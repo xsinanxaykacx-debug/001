@@ -52,9 +52,9 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
 
     let csv = concat!(
         "Tarih,Saat,Lig/Sezon,Ev Sahibi,Deplasman,Maç,İY Skor,Skor,",
-        "Maç Durumu,Maç ID,İddaa Kodu,Kaynak URL,Arşiv Sayfa Durumu,Maç Sonucu | 1\\n",
+        "Maç Durumu,Maç ID,İddaa Kodu,Kaynak URL,Arşiv Sayfa Durumu,Maç Sonucu | 1\n",
         "2025-01-01,12:00,Lig A,Ev A,Dep A,Ev A - Dep A,1-0,2-0,",
-        "FT,ext-1,code-1,https://source/1,complete,1.85\\n"
+        "FT,ext-1,code-1,https://source/1,complete,1.85\n"
     );
 
     let imported = import_csv(Cursor::new(csv.as_bytes()), &database_path, 1)?;
