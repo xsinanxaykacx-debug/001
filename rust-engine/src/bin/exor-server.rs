@@ -527,6 +527,7 @@ fn source_query(
     parameters: &HashMap<String, String>,
     origin: Option<String>,
 ) -> Result<HttpResponse, String> {
+    let started = std::time::Instant::now();
     let has_source_values = table_exists(connection, "match_source_values")
         .map_err(|error| error.to_string())?;
     let has_source_columns = table_exists(connection, "source_columns")
@@ -711,8 +712,9 @@ fn source_query(
         column_json.push(format!("{{\"ordinal\":{ordinal},\"name\":{}}}", json_string(&name)));
     }
 
+    let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"limit\":{limit},\"offset\":{offset},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
