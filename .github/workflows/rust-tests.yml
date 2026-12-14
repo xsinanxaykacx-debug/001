@@ -6,6 +6,9 @@ on:
       - feat/rust-unified-query-virtual
     paths:
       - "rust-engine/**"
+      - "dist/js/data/rust-archive.js"
+      - "dist/oran.html"
+      - "dist/css/rust-archive.css"
       - ".github/workflows/rust-tests.yml"
   workflow_dispatch:
 
@@ -28,5 +31,8 @@ jobs:
         uses: Swatinem/rust-cache@v2
         with:
           workspaces: rust-engine
-      - name: Run tests
+      - name: Run Rust tests
         run: cargo test --locked --all-targets
+      - name: Check archive UI JavaScript syntax
+        working-directory: .
+        run: node --check dist/js/data/rust-archive.js
