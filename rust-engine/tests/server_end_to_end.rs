@@ -105,6 +105,19 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
     assert!(matches.contains("\"match_name\":\"Ev A - Dep A\""));
     assert!(matches.contains("\"matched_odds\":1.85"));
 
+    let source_columns = request(&address, "/api/source-columns")?;
+    assert!(source_columns.starts_with("HTTP/1.1 200 OK"));
+    assert!(source_columns.contains(r#""ordinal":3,"name":"Ev Sahibi""#));
+
+    let source_query = request(
+        &address,
+        "/api/source-query?filter.3=Ev%20A&sort_ordinal=3&direction=asc&limit=10",
+    )?;
+    assert!(source_query.starts_with("HTTP/1.1 200 OK"));
+    assert!(source_query.contains(r#""total":1"#));
+    assert!(source_query.contains(r#""name":"Ev Sahibi""#));
+    assert!(source_query.contains(r#""values":["2025-01-01","12:00","Lig A","Ev A""#));
+
     let matches_with_odds = request(&address, "/api/matches?include_odds=1&limit=10")?;
     assert!(matches_with_odds.starts_with("HTTP/1.1 200 OK"));
     assert!(matches_with_odds
