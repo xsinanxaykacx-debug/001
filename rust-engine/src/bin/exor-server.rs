@@ -1081,6 +1081,79 @@ mod tests {
         connection
     }
 
+    fn source_connection() -> Connection {
+        let connection = Connection::open_in_memory().unwrap();
+        let source_definitions = (0..394)
+            .map(|ordinal| format!("c{ordinal:03} TEXT NOT NULL"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        connection.execute_batch(&format!(
+            "CREATE TABLE matches (id INTEGER PRIMARY KEY);
+             INSERT INTO matches (id) VALUES (1);
+             CREATE TABLE source_columns (source_ordinal INTEGER PRIMARY KEY, name TEXT NOT NULL);
+             CREATE TABLE match_source_values (match_id INTEGER PRIMARY KEY REFERENCES matches(id), {source_definitions});"
+        )).unwrap();
+
+        let known_headers = [
+            "Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman", "Maç",
+            "İY Skor", "Skor", "Maç Durumu", "Maç ID", "İddaa Kodu",
+            "Kaynak URL", "Arşiv Sayfa Durumu", "Maç Sonucu | 1",
+        ];
+        for ordinal in 0..394 {
+            let name = known_headers.get(ordinal)
+                .map(|value| value.to_string())
+                .unwrap_or_else(|| format!("Metadata {ordinal}"));
+            connection.execute(
+                "INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)",
+                (ordinal as i64, name),
+            ).unwrap();
+        }
+
+        let columns = (0..394)
+            .map(|ordinal| format!("c{ordinal:03}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let placeholders = (0..395).map(|_| "?").collect::<Vec<_>>().join(", ");
+        let sql = format!("INSERT INTO match_source_values (match_id, {columns}) VALUES ({placeholders})");
+        let mut values = Vec::with_capacity(395);
+        values.push(Value::Integer(1));
+        for ordinal in 0..394 {
+            let value = match ordinal {
+                0 => "2025-01-01".to_string(),
+                1 => "12:00".to_string(),
+                2 => "Lig A".to_string(),
+                3 => "Ev A".to_string(),
+                4 => "Dep A".to_string(),
+                13 => "1.85".to_string(),
+                393 => "tail-value".to_string(),
+                _ => String::new(),
+            };
+            values.push(Value::Text(value));
+        }
+        connection.execute(&sql, params_from_iter(values.iter())).unwrap();
+        connection
+    }
+
+    #[test]
+    fn source_column_api_filters_and_returns_the_394th_source_column() {
+        let connection = source_connection();
+        let columns = handle_request("GET", "/api/source-columns", None, &connection, "memory.db");
+        assert_eq!(columns.status, 200);
+        assert!(columns.body.contains(r#""ordinal":393,"name":"Metadata 393""#));
+
+        let result = handle_request(
+            "GET",
+            "/api/source-query?filter.393=tail-value&filter_min.13=1.8&filter_max.13=1.9&sort_ordinal=393&direction=asc&limit=20",
+            None,
+            &connection,
+            "memory.db",
+        );
+        assert_eq!(result.status, 200, "{}", result.body);
+        assert!(result.body.contains(r#""total":1"#));
+        assert!(result.body.contains("tail-value"));
+        assert!(result.body.contains(r#""name":"Metadata 393""#));
+    }
+
     #[test]
     fn http_connection_serves_health_and_local_cors_headers() {
         use std::io::Read;
