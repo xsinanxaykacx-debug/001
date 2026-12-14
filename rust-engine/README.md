@@ -37,9 +37,9 @@ From the repository root in PowerShell:
 .\start-exor.ps1
 ```
 
-The launcher checks the candidate database, builds the Rust API if Cargo is available, starts the API first, then starts the existing FIRO proxy (`dist\firo-proxy.exe` when present, otherwise `python proxy.py`). It waits for both HTTP endpoints and writes process logs in the dist folder. Press Ctrl+C in the launcher window to stop only the processes it started. Already-running services are reused.
+The launcher creates the Rust candidate database from `birlesik.csv` when it is missing, normalizes market odds, starts the Rust API and the existing Python proxy, verifies both HTTP endpoints, and opens `oran.html`. If a candidate database already exists, it is reused. Use `.\start-exor.ps1 -RebuildDatabase` to move the existing candidate DB to a timestamped backup and rebuild it from the source CSV.
 
-The launcher does not modify the source archive or database; the Rust API opens the candidate database read-only. This is a PowerShell launcher, not a single-file EXE package.
+The source CSV is never modified. Import creates a separate candidate SQLite database; the Rust API opens that candidate database read-only. This is a PowerShell launcher, not a single-file EXE package.
 
 ## Full archive query benchmark
 
