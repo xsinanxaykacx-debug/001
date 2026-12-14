@@ -591,7 +591,15 @@ fn source_query(
     let mut conditions = Vec::new();
     let mut values = Vec::<Value>::new();
     for (key, raw_value) in parameters {
-        let Some(ordinal_text) = key.strip_prefix("filter.") else { continue };
+        let (ordinal_text, forced_operator) = if let Some(value) = key.strip_prefix("filter_min.") {
+            (value, Some(">="))
+        } else if let Some(value) = key.strip_prefix("filter_max.") {
+            (value, Some("<="))
+        } else if let Some(value) = key.strip_prefix("filter.") {
+            (value, None)
+        } else {
+            continue;
+        };
         let ordinal = ordinal_text.parse::<usize>()
             .map_err(|_| format!("Filtre sütun numarası geçersiz: {ordinal_text}"))?;
         if ordinal >= column_count {
@@ -601,12 +609,23 @@ fn source_query(
         if value.is_empty() { continue; }
         let column = format!("c{ordinal:03}");
         let mut numeric = None;
-        for operator in [">=", "<=", ">", "<", "="] {
-            if let Some(number) = value.strip_prefix(operator) {
-                if let Ok(parsed) = number.trim().replace(',', ".").parse::<f64>() {
-                    if parsed.is_finite() { numeric = Some((operator, parsed)); }
+        if let Some(operator) = forced_operator {
+            if let Ok(parsed) = value.replace(',', ".").parse::<f64>() {
+                if parsed.is_finite() { numeric = Some((operator, parsed)); }
+            }
+            if numeric.is_none() {
+                conditions.push(format!("COALESCE(\"{column}\",'') {operator} ?"));
+                values.push(Value::Text(value.to_string()));
+                continue;
+            }
+        } else {
+            for operator in [">=", "<=", ">", "<", "="] {
+                if let Some(number) = value.strip_prefix(operator) {
+                    if let Ok(parsed) = number.trim().replace(',', ".").parse::<f64>() {
+                        if parsed.is_finite() { numeric = Some((operator, parsed)); }
+                    }
+                    break;
                 }
-                break;
             }
         }
         if let Some((operator, number)) = numeric {
@@ -617,6 +636,25 @@ fn source_query(
         } else {
             conditions.push(format!("instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"));
             values.push(Value::Text(exor_engine::tr_lower(value)));
+        }
+    }
+
+    if let Some(team) = parameters.get("team").map(String::as_str).filter(|value| !value.trim().is_empty()) {
+        let home: Option<i64> = connection.query_row(
+            "SELECT source_ordinal FROM source_columns WHERE name = 'Ev Sahibi' LIMIT 1",
+            [], |row| row.get(0)
+        ).ok();
+        let away: Option<i64> = connection.query_row(
+            "SELECT source_ordinal FROM source_columns WHERE name = 'Deplasman' LIMIT 1",
+            [], |row| row.get(0)
+        ).ok();
+        if let (Some(home), Some(away)) = (home, away) {
+            conditions.push(format!(
+                "(instr(exor_tr_lower(COALESCE(\"c{home:03}\",'')), ?) > 0 OR instr(exor_tr_lower(COALESCE(\"c{away:03}\",'')), ?) > 0)"
+            ));
+            let normalized = exor_engine::tr_lower(team.trim());
+            values.push(Value::Text(normalized.clone()));
+            values.push(Value::Text(normalized));
         }
     }
     let where_sql = if conditions.is_empty() {
