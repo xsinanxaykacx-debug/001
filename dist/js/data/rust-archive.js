@@ -220,7 +220,7 @@ export function initRustArchivePanel() {
       await runQuery();
     } catch (error) {
       setStatus("Rust API bağlantısı kurulamadı: " + (error?.message || error) +
-        " · rust-engine/start-server.ps1 dosyasını çalıştır.", "error");
+        " · proje kökündeki start-exor.ps1 dosyasını çalıştır.", "error");
     }
   });
   byId("rustArchivePrev")?.addEventListener("click", () => {
