@@ -1,0 +1,44 @@
+@layer r980 {
+  #rustArchivePanel {
+    margin: 14px 0 18px;
+    padding: 14px;
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .rust-archive-head {
+    display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    margin-bottom:10px;
+  }
+  .rust-archive-title {margin:0;color:var(--text);font-size:13px;font-weight:800;letter-spacing:.02em}
+  #rustArchiveStatus {font-size:11px;color:var(--muted);font-weight:600}
+  #rustArchiveStatus[data-state="success"] {color:var(--success,var(--primary))}
+  #rustArchiveStatus[data-state="error"] {color:var(--danger,#dc2626)}
+  #rustArchiveStatus[data-state="warning"] {color:var(--warning,#d97706)}
+  .rust-archive-meta {margin:0 0 12px;color:var(--muted);font-size:11px}
+  .rust-archive-filters {
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-bottom:10px;
+  }
+  .rust-archive-field {display:flex;min-width:0;flex-direction:column;gap:4px}
+  .rust-archive-field label {font-size:10px;color:var(--muted);font-weight:700}
+  .rust-archive-field input,.rust-archive-field select {
+    width:100%;min-width:0;height:35px;padding:6px 8px;border:1px solid var(--border);
+    border-radius:7px;background:var(--surface);color:var(--text);font:inherit;font-size:11px;
+  }
+  .rust-archive-odds-range {display:flex;gap:5px;min-width:0}
+  .rust-archive-odds-range input {width:50%;min-width:0}
+  .rust-archive-actions {display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:4px 0 12px}
+  .rust-archive-results {overflow:auto;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+  #rustArchiveTable {width:100%;min-width:720px;border-collapse:collapse;font-size:11px}
+  #rustArchiveTable th,#rustArchiveTable td {padding:8px 9px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap}
+  #rustArchiveTable thead th {background:var(--surface-2);color:var(--muted);font-weight:800}
+  #rustArchiveTable tbody tr:nth-child(even) {background:var(--surface-2)}
+  #rustArchiveTable tbody tr:hover {background:var(--primary-soft)}
+  #rustArchiveTable .rust-archive-match {font-weight:700}
+  .rust-archive-pager {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
+  .rust-archive-pager-info {font-size:11px;color:var(--muted)}
+  .rust-archive-page-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .rust-archive-foot {display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:8px;color:var(--muted);font-size:10px}
+  @media(max-width:800px){.rust-archive-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:460px){.rust-archive-filters{grid-template-columns:1fr}}
+}

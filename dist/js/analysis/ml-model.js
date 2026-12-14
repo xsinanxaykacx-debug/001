@@ -1,0 +1,1129 @@
+const MODEL_VERSION = 1;
+const STORAGE_KEY = "exor_ml_logistic_v1";
+const FEATURE_COUNT = 12;
+const CLASS_NAMES = ["Ev Sahibi Kazanır", "Beraberlik", "Deplasman Kazanır"];
+const FEATURE_NAMES = [
+  "homeAdvantage", "homeAvgGoals", "awayAvgGoals",
+  "homeWins", "homeDraws", "homeLosses",
+  "awayWins", "awayDraws", "awayLosses",
+  "oddsHome", "oddsDraw", "oddsAway"
+];
+
+let activeRows = null;
+let activePromise = null;
+let activeModel = null;
+let activeHistory = null;
+
+function value(row, key) {
+  return String(row?.[key] ?? "").trim();
+}
+
+function parseDateKey(input) {
+  const text = String(input ?? "").trim();
+  let match = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (match) return match[1] + "-" + match[2].padStart(2, "0") + "-" + match[3].padStart(2, "0");
+  match = text.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+  if (match) return match[3] + "-" + match[2].padStart(2, "0") + "-" + match[1].padStart(2, "0");
+  return "";
+}
+
+function parseTimeMinutes(input) {
+  const match = String(input ?? "").trim().match(/^(\d{1,2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+}
+
+function parseScore(input) {
+  const match = String(input ?? "").trim().match(/^(\d{1,2})\s*[-:]\s*(\d{1,2})$/);
+  if (!match) return null;
+  const home = Number(match[1]);
+  const away = Number(match[2]);
+  if (home >= 15 || away >= 15 || home + away >= 15) return null;
+  return { home, away, label: home > away ? 0 : home === away ? 1 : 2 };
+}
+
+function parseOdd(input) {
+  const number = Number(String(input ?? "").trim().replace(",", "."));
+  return Number.isFinite(number) && number > 1 ? number : NaN;
+}
+
+function normalizeOdds(odds) {
+  const values = [parseOdd(odds?.MS1), parseOdd(odds?.MSX), parseOdd(odds?.MS2)];
+  if (values.some(number => !Number.isFinite(number))) return null;
+  const inverse = values.map(number => 1 / number);
+  const total = inverse[0] + inverse[1] + inverse[2];
+  if (!Number.isFinite(total) || total <= 0) return null;
+  return inverse.map(number => number / total);
+}
+
+function normalizeTeam(input) {
+  return String(input ?? "").normalize("NFKC").toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+}
+
+function historySummary(history) {
+  const recent = Array.isArray(history) ? history : [];
+  let goals = 0, wins = 0, draws = 0, losses = 0;
+  for (const match of recent) {
+    goals += match.gf;
+    if (match.result === "W") wins++;
+    else if (match.result === "D") draws++;
+    else if (match.result === "L") losses++;
+  }
+  return {
+    averageGoals: recent.length ? goals / recent.length : 1.2,
+    wins, draws, losses
+  };
+}
+
+function makeFeatures(homeHistory, awayHistory, probabilities) {
+  const home = historySummary(homeHistory);
+  const away = historySummary(awayHistory);
+  return [
+    1,
+    home.averageGoals,
+    away.averageGoals,
+    home.wins, home.draws, home.losses,
+    away.wins, away.draws, away.losses,
+    probabilities[0], probabilities[1], probabilities[2]
+  ];
+}
+
+function addTeamResult(historyMap, team, goalsFor, goalsAgainst) {
+  if (!team) return;
+  const history = historyMap.get(team) || [];
+  history.push({
+    gf: goalsFor,
+    result: goalsFor > goalsAgainst ? "W" : goalsFor === goalsAgainst ? "D" : "L"
+  });
+  if (history.length > 5) history.shift();
+  historyMap.set(team, history);
+}
+
+function hashString(hash, input) {
+  const text = String(input);
+  for (let index = 0; index < text.length; index++) {
+    hash ^= text.charCodeAt(index);
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+function makeRecord(row, index) {
+  const dateKey = parseDateKey(value(row, "Tarih"));
+  const homeName = value(row, "Ev Sahibi");
+  const awayName = value(row, "Deplasman");
+  const score = parseScore(value(row, "Skor"));
+  if (!dateKey || !homeName || !awayName || !score) return null;
+  const odds = {
+    MS1: value(row, "Maç Sonucu | 1"),
+    MSX: value(row, "Maç Sonucu | X"),
+    MS2: value(row, "Maç Sonucu | 2")
+  };
+  return {
+    index,
+    matchKey: value(row, "Maç ID"),
+    dateKey,
+    timeMinutes: parseTimeMinutes(value(row, "Saat")),
+    homeName,
+    awayName,
+    home: normalizeTeam(homeName),
+    away: normalizeTeam(awayName),
+    score,
+    probabilities: normalizeOdds(odds)
+  };
+}
+
+function yieldToBrowser() {
+  return new Promise(resolve => setTimeout(resolve, 0));
+}
+
+export async function buildChronologicalDataset(rows, {
+  holdoutMatches = 10000,
+  trainingCutoffDate = null,
+  onProgress = null
+} = {}) {
+  const source = Array.isArray(rows) ? rows : [];
+  const requestedCutoffDate = parseDateKey(trainingCutoffDate);
+  const records = [];
+  let hash = 2166136261;
+  for (let index = 0; index < source.length; index++) {
+    if (requestedCutoffDate) {
+      const rowDate = parseDateKey(value(source[index], "Tarih"));
+      if (rowDate && rowDate >= requestedCutoffDate) continue;
+    }
+    const record = makeRecord(source[index], index);
+    if (!record) continue;
+    records.push(record);
+    hash = hashString(hash, [
+      record.dateKey, record.timeMinutes, record.home, record.away,
+      record.score.home, record.score.away,
+      record.probabilities ? record.probabilities.join(",") : "no-odds"
+    ].join("|"));
+    if (index > 0 && index % 12000 === 0) {
+      onProgress?.({ stage: "Tarihsel kayıtlar hazırlanıyor", processed: index, total: source.length });
+      await yieldToBrowser();
+    }
+  }
+
+  records.sort((a, b) =>
+    a.dateKey.localeCompare(b.dateKey) ||
+    a.timeMinutes - b.timeMinutes ||
+    a.index - b.index
+  );
+
+  const splitIndex = requestedCutoffDate
+    ? records.length
+    : Math.max(0, records.length - Math.max(1, Number(holdoutMatches) || 10000));
+  const cutoffDate = requestedCutoffDate || records[splitIndex]?.dateKey || "";
+  const trainX = new Float32Array(records.length * FEATURE_COUNT);
+  const trainY = new Uint8Array(records.length);
+  const trainDateKeys = [];
+  const trainMatchKeys = [];
+  const trainBaselineProbabilities = [];
+  const trainingDateCounts = new Map();
+  const testX = new Float32Array(records.length * FEATURE_COUNT);
+  const testY = new Uint8Array(records.length);
+  const testBaseline = new Uint8Array(records.length);
+  const testBaselineProbabilities = new Float32Array(records.length * 3);
+  let trainCount = 0, testCount = 0;
+  let trainingArchiveMatches = 0, testArchiveMatches = 0;
+  const teamHistory = new Map();
+
+  for (let start = 0; start < records.length;) {
+    let end = start + 1;
+    const dateKey = records[start].dateKey;
+    while (end < records.length && records[end].dateKey === dateKey) end++;
+
+    // All fixtures on one calendar day use only history from earlier dates.
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      const homeHistory = teamHistory.get(record.home) || [];
+      const awayHistory = teamHistory.get(record.away) || [];
+      if (requestedCutoffDate && record.dateKey < cutoffDate) {
+        trainingDateCounts.set(dateKey, (trainingDateCounts.get(dateKey) || 0) + 1);
+      }
+      if (record.probabilities) {
+        const features = makeFeatures(homeHistory, awayHistory, record.probabilities);
+        if (record.dateKey < cutoffDate) {
+          const offset = trainCount * FEATURE_COUNT;
+          for (let feature = 0; feature < FEATURE_COUNT; feature++) trainX[offset + feature] = features[feature];
+          trainY[trainCount] = record.score.label;
+          if (requestedCutoffDate) {
+            trainDateKeys.push(record.dateKey);
+            trainMatchKeys.push(record.matchKey);
+            trainBaselineProbabilities.push(...record.probabilities);
+          }
+          trainCount++;
+          trainingArchiveMatches++;
+        } else {
+          const offset = testCount * FEATURE_COUNT;
+          for (let feature = 0; feature < FEATURE_COUNT; feature++) testX[offset + feature] = features[feature];
+          testY[testCount] = record.score.label;
+          const baselineClass = record.probabilities.indexOf(Math.max(...record.probabilities));
+          testBaseline[testCount] = baselineClass;
+          testBaselineProbabilities.set(record.probabilities, testCount * 3);
+          testCount++;
+          testArchiveMatches++;
+        }
+      } else if (record.dateKey < cutoffDate) {
+        trainingArchiveMatches++;
+      } else {
+        testArchiveMatches++;
+      }
+    }
+
+    // Update team form only after every match on this date has had its features built.
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      addTeamResult(teamHistory, record.home, record.score.home, record.score.away);
+      addTeamResult(teamHistory, record.away, record.score.away, record.score.home);
+    }
+
+    start = end;
+    if (Math.floor(start / 8000) !== Math.floor(end / 8000) || end === records.length) {
+      onProgress?.({ stage: "Takım formu ve özellikler hesaplanıyor", processed: start, total: records.length });
+      await yieldToBrowser();
+    }
+  }
+
+  return {
+    trainX: trainX.subarray(0, trainCount * FEATURE_COUNT),
+    trainY: trainY.subarray(0, trainCount),
+    trainDateKeys,
+    trainMatchKeys,
+    trainBaselineProbabilities: Float32Array.from(trainBaselineProbabilities),
+    trainingDateCounts,
+    testX: testX.subarray(0, testCount * FEATURE_COUNT),
+    testY: testY.subarray(0, testCount),
+    testBaseline: testBaseline.subarray(0, testCount),
+    testBaselineProbabilities: testBaselineProbabilities.subarray(0, testCount * 3),
+    trainCount,
+    testCount,
+    trainingArchiveMatches,
+    testArchiveMatches,
+    archiveMatches: records.length,
+    cutoffDate,
+    oldestDate: records[0]?.dateKey || "",
+    newestDate: records.at(-1)?.dateKey || "",
+    signature: MODEL_VERSION + ":" + records.length + ":" + (records[0]?.dateKey || "") + ":" +
+      (records.at(-1)?.dateKey || "") + ":" + hash.toString(16),
+    teamHistory
+  };
+}
+
+function calculateNormalization(features, sampleCount) {
+  const means = new Float64Array(FEATURE_COUNT);
+  const scales = new Float64Array(FEATURE_COUNT);
+  for (let row = 0; row < sampleCount; row++) {
+    const offset = row * FEATURE_COUNT;
+    for (let column = 1; column < FEATURE_COUNT; column++) means[column] += features[offset + column];
+  }
+  for (let column = 1; column < FEATURE_COUNT; column++) means[column] /= Math.max(1, sampleCount);
+  for (let row = 0; row < sampleCount; row++) {
+    const offset = row * FEATURE_COUNT;
+    for (let column = 1; column < FEATURE_COUNT; column++) {
+      const delta = features[offset + column] - means[column];
+      scales[column] += delta * delta;
+    }
+  }
+  for (let column = 1; column < FEATURE_COUNT; column++) {
+    scales[column] = Math.sqrt(scales[column] / Math.max(1, sampleCount)) || 1;
+  }
+  means[0] = 0;
+  scales[0] = 1;
+  return { means, scales };
+}
+
+function probabilitiesFor(features, offset, weights, means, scales) {
+  const logits = [0, 0, 0];
+  for (let classIndex = 0; classIndex < 3; classIndex++) {
+    const weightOffset = classIndex * FEATURE_COUNT;
+    let sum = 0;
+    for (let column = 0; column < FEATURE_COUNT; column++) {
+      const normalized = (features[offset + column] - means[column]) / scales[column];
+      sum += weights[weightOffset + column] * normalized;
+    }
+    logits[classIndex] = sum;
+  }
+  const maxLogit = Math.max(logits[0], logits[1], logits[2]);
+  const exp = logits.map(value => Math.exp(value - maxLogit));
+  const total = exp[0] + exp[1] + exp[2];
+  return [exp[0] / total, exp[1] / total, exp[2] / total];
+}
+
+export async function trainSoftmaxRegression(trainX, trainY, {
+  epochs = 10,
+  learningRate = 0.018,
+  l2 = 0.00005,
+  onProgress = null
+} = {}) {
+  const sampleCount = trainY.length;
+  if (!sampleCount || trainX.length !== sampleCount * FEATURE_COUNT) {
+    throw new Error("Lojistik regresyon için eğitim verisi boş veya hatalı.");
+  }
+  const { means, scales } = calculateNormalization(trainX, sampleCount);
+  const weights = new Float64Array(3 * FEATURE_COUNT);
+  const order = new Uint32Array(sampleCount);
+  const normalized = new Float64Array(FEATURE_COUNT);
+  for (let index = 0; index < sampleCount; index++) order[index] = index;
+  let seed = 0x5f3759df;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let index = sampleCount - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      const current = order[index];
+      order[index] = order[swapIndex];
+      order[swapIndex] = current;
+    }
+    const rate = learningRate / (1 + epoch * 0.12);
+    for (let position = 0; position < sampleCount; position++) {
+      const sampleIndex = order[position];
+      const featureOffset = sampleIndex * FEATURE_COUNT;
+      for (let column = 0; column < FEATURE_COUNT; column++) {
+        normalized[column] = (trainX[featureOffset + column] - means[column]) / scales[column];
+      }
+      const logits = [0, 0, 0];
+      for (let classIndex = 0; classIndex < 3; classIndex++) {
+        const weightOffset = classIndex * FEATURE_COUNT;
+        let sum = 0;
+        for (let column = 0; column < FEATURE_COUNT; column++) sum += weights[weightOffset + column] * normalized[column];
+        logits[classIndex] = sum;
+      }
+      const maxLogit = Math.max(logits[0], logits[1], logits[2]);
+      const e0 = Math.exp(logits[0] - maxLogit);
+      const e1 = Math.exp(logits[1] - maxLogit);
+      const e2 = Math.exp(logits[2] - maxLogit);
+      const total = e0 + e1 + e2;
+      const probs = [e0 / total, e1 / total, e2 / total];
+      for (let classIndex = 0; classIndex < 3; classIndex++) {
+        const error = probs[classIndex] - (trainY[sampleIndex] === classIndex ? 1 : 0);
+        const weightOffset = classIndex * FEATURE_COUNT;
+        for (let column = 0; column < FEATURE_COUNT; column++) {
+          const weightIndex = weightOffset + column;
+          weights[weightIndex] -= rate * (error * normalized[column] + l2 * weights[weightIndex]);
+        }
+      }
+      if (position > 0 && position % 8192 === 0) {
+        onProgress?.({ epoch: epoch + 1, epochs, processed: position, total: sampleCount });
+        await yieldToBrowser();
+      }
+    }
+  }
+  return { version: MODEL_VERSION, weights: Array.from(weights), means: Array.from(means), scales: Array.from(scales) };
+}
+
+function evaluateProbabilities(labels, getProbabilities) {
+  const count = labels.length;
+  if (!count) return { count: 0, accuracy: 0, logLoss: 0, brier: 0 };
+  let correct = 0, logLoss = 0, brier = 0;
+  for (let index = 0; index < count; index++) {
+    const probabilities = getProbabilities(index);
+    const predicted = probabilities.indexOf(Math.max(...probabilities));
+    if (predicted === labels[index]) correct++;
+    logLoss -= Math.log(Math.max(1e-12, probabilities[labels[index]]));
+    for (let classIndex = 0; classIndex < 3; classIndex++) {
+      const target = labels[index] === classIndex ? 1 : 0;
+      const difference = probabilities[classIndex] - target;
+      brier += difference * difference;
+    }
+  }
+  return {
+    count,
+    accuracy: correct / count,
+    logLoss: logLoss / count,
+    brier: brier / count
+  };
+}
+
+export function evaluateModel(model, features, labels) {
+  const weights = model.weights instanceof Float64Array ? model.weights : Float64Array.from(model.weights);
+  const means = model.means instanceof Float64Array ? model.means : Float64Array.from(model.means);
+  const scales = model.scales instanceof Float64Array ? model.scales : Float64Array.from(model.scales);
+  return evaluateProbabilities(labels, index =>
+    probabilitiesFor(features, index * FEATURE_COUNT, weights, means, scales)
+  );
+}
+
+export function evaluateOddsBaseline(labels, baselineProbabilities) {
+  return evaluateProbabilities(labels, index => [
+    baselineProbabilities[index * 3],
+    baselineProbabilities[index * 3 + 1],
+    baselineProbabilities[index * 3 + 2]
+  ]);
+}
+
+export async function evaluateWalkForward(rows, {
+  trainingCutoffDate = "2025-04-12",
+  onProgress = null
+} = {}) {
+  const cutoffDate = parseDateKey(trainingCutoffDate);
+  if (!cutoffDate) throw new Error("Walk-forward için geçerli bir eğitim bitiş tarihi gerekli.");
+
+  const modelConfig = { epochs: 10, learningRate: 0.018, l2: 0.00005 };
+  const dataset = await buildChronologicalDataset(rows, {
+    trainingCutoffDate: cutoffDate,
+    onProgress
+  });
+  const dates = Array.from(dataset.trainingDateCounts, ([dateKey, matches]) => ({ dateKey, matches }))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+
+  if (dates.length < 5 || !dataset.trainingArchiveMatches) {
+    throw new Error("Dört walk-forward fold için en az beş farklı eğitim günü gerekli.");
+  }
+
+  const boundaries = [];
+  let dateCursor = 0;
+  let cumulativeMatches = 0;
+  for (let block = 1; block < 5; block++) {
+    const targetMatches = dataset.trainingArchiveMatches * block / 5;
+    const maxCursor = dates.length - (5 - block);
+    while (dateCursor < maxCursor && cumulativeMatches < targetMatches) {
+      cumulativeMatches += dates[dateCursor].matches;
+      dateCursor++;
+    }
+    if (dateCursor >= dates.length) {
+      throw new Error("Kronolojik blok sınırları oluşturulamadı.");
+    }
+    boundaries.push(dates[dateCursor].dateKey);
+  }
+
+  const blockStarts = [dates[0].dateKey, ...boundaries];
+  const blockEnds = [...boundaries, null];
+  const blocks = blockStarts.map((startDate, index) => {
+    const endDate = blockEnds[index];
+    const dayRows = dates.filter(item =>
+      item.dateKey >= startDate && (!endDate || item.dateKey < endDate)
+    );
+    return {
+      block: index + 1,
+      startDate,
+      endDate,
+      matches: dayRows.reduce((sum, item) => sum + item.matches, 0),
+      days: dayRows.length,
+      oddsSamples: dataset.trainDateKeys.filter(dateKey =>
+        dateKey >= startDate && (!endDate || dateKey < endDate)
+      ).length
+    };
+  });
+
+  const folds = [];
+  for (let foldIndex = 1; foldIndex <= 4; foldIndex++) {
+    const validationStart = blocks[foldIndex].startDate;
+    const validationEnd = blocks[foldIndex].endDate;
+    const trainingIndices = [];
+    const validationIndices = [];
+
+    for (let index = 0; index < dataset.trainDateKeys.length; index++) {
+      const dateKey = dataset.trainDateKeys[index];
+      if (dateKey < validationStart) trainingIndices.push(index);
+      else if (!validationEnd || dateKey < validationEnd) validationIndices.push(index);
+    }
+
+    if (!trainingIndices.length || !validationIndices.length) {
+      throw new Error("Fold " + foldIndex + " için oranlı eğitim veya doğrulama örneği bulunamadı.");
+    }
+
+    const copyFeatures = indices => {
+      const result = new Float32Array(indices.length * FEATURE_COUNT);
+      for (let row = 0; row < indices.length; row++) {
+        const sourceOffset = indices[row] * FEATURE_COUNT;
+        result.set(dataset.trainX.subarray(sourceOffset, sourceOffset + FEATURE_COUNT), row * FEATURE_COUNT);
+      }
+      return result;
+    };
+    const copyLabels = indices => Uint8Array.from(indices, index => dataset.trainY[index]);
+    const copyBaseline = indices => {
+      const result = new Float32Array(indices.length * 3);
+      for (let row = 0; row < indices.length; row++) {
+        const sourceOffset = indices[row] * 3;
+        result.set(dataset.trainBaselineProbabilities.subarray(sourceOffset, sourceOffset + 3), row * 3);
+      }
+      return result;
+    };
+
+    onProgress?.({
+      stage: "Walk-forward fold " + foldIndex + "/4 eğitiliyor",
+      fold: foldIndex,
+      totalFolds: 4
+    });
+    const trainingX = copyFeatures(trainingIndices);
+    const trainingY = copyLabels(trainingIndices);
+    const validationX = copyFeatures(validationIndices);
+    const validationY = copyLabels(validationIndices);
+    const model = await trainSoftmaxRegression(trainingX, trainingY, {
+      ...modelConfig,
+      onProgress: progress => onProgress?.({
+        ...progress,
+        fold: foldIndex,
+        totalFolds: 4,
+        stage: "Walk-forward fold " + foldIndex + "/4 · lojistik regresyon"
+      })
+    });
+
+    const trainingDates = dates.filter(item => item.dateKey < validationStart);
+    const trainingArchiveMatches = trainingDates.reduce((sum, item) => sum + item.matches, 0);
+    const validationArchiveMatches = blocks[foldIndex].matches;
+    folds.push({
+      fold: foldIndex,
+      trainingStartDate: blocks[0].startDate,
+      trainingEndDate: trainingDates.at(-1)?.dateKey || "",
+      validationStartDate: validationStart,
+      validationEndDate: validationEnd,
+      trainingArchiveMatches,
+      validationArchiveMatches,
+      trainingSamples: trainingIndices.length,
+      validationSamples: validationIndices.length,
+      ai: evaluateModel(model, validationX, validationY),
+      exor: evaluateOddsBaseline(validationY, copyBaseline(validationIndices))
+    });
+  }
+
+  return {
+    trainingCutoffDate: cutoffDate,
+    signature: dataset.signature,
+    archiveMatches: dataset.trainingArchiveMatches,
+    oddsSamples: dataset.trainCount,
+    modelConfig,
+    blocks,
+    folds
+  };
+}
+
+
+const RESIDUAL_FEATURE_INDICES = [1, 2, 3, 4, 5, 6, 7, 8];
+
+function normalizeResidualBaseline(probabilities, epsilon = 1e-7) {
+  if (!probabilities || probabilities.length !== 3) {
+    throw new Error("Residual model için üç piyasa olasılığı gerekli.");
+  }
+  const clipped = Array.from(probabilities, value => {
+    const number = Number(value);
+    if (!Number.isFinite(number)) throw new Error("Piyasa olasılığı sonlu bir sayı olmalı.");
+    return Math.min(1 - epsilon, Math.max(epsilon, number));
+  });
+  const total = clipped[0] + clipped[1] + clipped[2];
+  return clipped.map(value => value / total);
+}
+
+export function predictResidualProbabilities(model, features, baselineProbabilities) {
+  const weights = model.weights instanceof Float64Array ? model.weights : Float64Array.from(model.weights);
+  const means = model.means instanceof Float64Array ? model.means : Float64Array.from(model.means);
+  const scales = model.scales instanceof Float64Array ? model.scales : Float64Array.from(model.scales);
+  const alpha = Number(model.alpha);
+  if (weights.length !== 3 * RESIDUAL_FEATURE_INDICES.length ||
+      means.length !== RESIDUAL_FEATURE_INDICES.length ||
+      scales.length !== RESIDUAL_FEATURE_INDICES.length ||
+      !Number.isFinite(alpha) || alpha < 0) {
+    throw new Error("Residual model parametreleri hatalı.");
+  }
+  const baseline = normalizeResidualBaseline(baselineProbabilities, model.epsilon || 1e-7);
+  const vector = Float32Array.from(features);
+  const normalized = RESIDUAL_FEATURE_INDICES.map((column, index) =>
+    (vector[column] - means[index]) / scales[index]
+  );
+  const logits = baseline.map(value => Math.log(value));
+  for (let classIndex = 0; classIndex < 3; classIndex++) {
+    const weightOffset = classIndex * RESIDUAL_FEATURE_INDICES.length;
+    let offset = 0;
+    for (let column = 0; column < normalized.length; column++) {
+      offset += weights[weightOffset + column] * normalized[column];
+    }
+    logits[classIndex] += alpha * offset;
+  }
+  const maxLogit = Math.max(logits[0], logits[1], logits[2]);
+  const exp = logits.map(value => Math.exp(value - maxLogit));
+  const total = exp[0] + exp[1] + exp[2];
+  return exp.map(value => value / total);
+}
+
+export async function trainResidualSoftmaxRegression(trainX, trainY, trainBaselineProbabilities, {
+  epochs = 10,
+  learningRate = 0.018,
+  l2 = 0.00005,
+  alpha = 0.25,
+  epsilon = 1e-7,
+  onProgress = null
+} = {}) {
+  const sampleCount = trainY.length;
+  const featureCount = RESIDUAL_FEATURE_INDICES.length;
+  if (!sampleCount || trainX.length !== sampleCount * FEATURE_COUNT ||
+      trainBaselineProbabilities.length !== sampleCount * 3) {
+    throw new Error("Residual lojistik regresyon için eğitim verisi boş veya hatalı.");
+  }
+  if (!Number.isFinite(alpha) || alpha <= 0 || !Number.isFinite(epsilon) ||
+      epsilon <= 0 || epsilon >= 0.5 || !Number.isFinite(l2) || l2 < 0) {
+    throw new Error("Residual model hiperparametreleri geçersiz.");
+  }
+
+  const means = new Float64Array(featureCount);
+  const scales = new Float64Array(featureCount);
+  for (let row = 0; row < sampleCount; row++) {
+    const offset = row * FEATURE_COUNT;
+    for (let column = 0; column < featureCount; column++) {
+      means[column] += trainX[offset + RESIDUAL_FEATURE_INDICES[column]];
+    }
+  }
+  for (let column = 0; column < featureCount; column++) means[column] /= sampleCount;
+  for (let row = 0; row < sampleCount; row++) {
+    const offset = row * FEATURE_COUNT;
+    for (let column = 0; column < featureCount; column++) {
+      const delta = trainX[offset + RESIDUAL_FEATURE_INDICES[column]] - means[column];
+      scales[column] += delta * delta;
+    }
+  }
+  for (let column = 0; column < featureCount; column++) {
+    scales[column] = Math.sqrt(scales[column] / sampleCount) || 1;
+  }
+
+  const weights = new Float64Array(3 * featureCount);
+  const order = new Uint32Array(sampleCount);
+  const normalized = new Float64Array(featureCount);
+  for (let index = 0; index < sampleCount; index++) order[index] = index;
+  let seed = 0x5f3759df;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let index = sampleCount - 1; index > 0; index--) {
+      const swapIndex = Math.floor(random() * (index + 1));
+      const current = order[index];
+      order[index] = order[swapIndex];
+      order[swapIndex] = current;
+    }
+    const rate = learningRate / (1 + epoch * 0.12);
+    for (let position = 0; position < sampleCount; position++) {
+      const sampleIndex = order[position];
+      const featureOffset = sampleIndex * FEATURE_COUNT;
+      for (let column = 0; column < featureCount; column++) {
+        const sourceColumn = RESIDUAL_FEATURE_INDICES[column];
+        normalized[column] = (trainX[featureOffset + sourceColumn] - means[column]) / scales[column];
+      }
+      const baseline = normalizeResidualBaseline(
+        trainBaselineProbabilities.subarray(sampleIndex * 3, sampleIndex * 3 + 3),
+        epsilon
+      );
+      const logits = baseline.map(value => Math.log(value));
+      for (let classIndex = 0; classIndex < 3; classIndex++) {
+        const weightOffset = classIndex * featureCount;
+        let offset = 0;
+        for (let column = 0; column < featureCount; column++) {
+          offset += weights[weightOffset + column] * normalized[column];
+        }
+        logits[classIndex] += alpha * offset;
+      }
+      const maxLogit = Math.max(logits[0], logits[1], logits[2]);
+      const e0 = Math.exp(logits[0] - maxLogit);
+      const e1 = Math.exp(logits[1] - maxLogit);
+      const e2 = Math.exp(logits[2] - maxLogit);
+      const total = e0 + e1 + e2;
+      const probabilities = [e0 / total, e1 / total, e2 / total];
+
+      for (let classIndex = 0; classIndex < 3; classIndex++) {
+        const error = probabilities[classIndex] - (trainY[sampleIndex] === classIndex ? 1 : 0);
+        const weightOffset = classIndex * featureCount;
+        for (let column = 0; column < featureCount; column++) {
+          const weightIndex = weightOffset + column;
+          const gradient = error * alpha * normalized[column] + l2 * weights[weightIndex];
+          weights[weightIndex] -= rate * gradient;
+        }
+      }
+      if (position > 0 && position % 8192 === 0) {
+        onProgress?.({ epoch: epoch + 1, epochs, processed: position, total: sampleCount });
+        await yieldToBrowser();
+      }
+    }
+  }
+
+  return {
+    version: MODEL_VERSION,
+    weights: Array.from(weights),
+    means: Array.from(means),
+    scales: Array.from(scales),
+    alpha,
+    epsilon,
+    featureIndices: RESIDUAL_FEATURE_INDICES.slice(),
+    featureNames: RESIDUAL_FEATURE_INDICES.map(index => FEATURE_NAMES[index])
+  };
+}
+
+export function evaluateResidualModel(model, features, labels, baselineProbabilities) {
+  if (features.length !== labels.length * FEATURE_COUNT ||
+      baselineProbabilities.length !== labels.length * 3) {
+    throw new Error("Residual değerlendirme verisi boyutları uyuşmuyor.");
+  }
+  return evaluateProbabilities(labels, index =>
+    predictResidualProbabilities(
+      model,
+      features.subarray(index * FEATURE_COUNT, (index + 1) * FEATURE_COUNT),
+      baselineProbabilities.subarray(index * 3, index * 3 + 3)
+    )
+  );
+}
+
+function weightedWalkForwardMetrics(folds, key) {
+  const total = folds.reduce((sum, fold) => sum + fold[key].count, 0);
+  if (!total) return { count: 0, accuracy: 0, logLoss: 0, brier: 0 };
+  return {
+    count: total,
+    accuracy: folds.reduce((sum, fold) => sum + fold[key].accuracy * fold[key].count, 0) / total,
+    logLoss: folds.reduce((sum, fold) => sum + fold[key].logLoss * fold[key].count, 0) / total,
+    brier: folds.reduce((sum, fold) => sum + fold[key].brier * fold[key].count, 0) / total
+  };
+}
+
+export async function evaluateResidualWalkForward(rows, {
+  trainingCutoffDate = "2025-04-12",
+  onProgress = null
+} = {}) {
+  const cutoffDate = parseDateKey(trainingCutoffDate);
+  if (!cutoffDate) throw new Error("Residual walk-forward için geçerli bir eğitim bitiş tarihi gerekli.");
+
+  const modelConfig = {
+    epochs: 10,
+    learningRate: 0.018,
+    l2: 0.00005,
+    alpha: 0.25,
+    epsilon: 1e-7
+  };
+  const pairedPredictions = [];
+  const dataset = await buildChronologicalDataset(rows, {
+    trainingCutoffDate: cutoffDate,
+    onProgress
+  });
+  const dates = Array.from(dataset.trainingDateCounts, ([dateKey, matches]) => ({ dateKey, matches }))
+    .sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  if (dates.length < 5 || !dataset.trainingArchiveMatches) {
+    throw new Error("Dört residual walk-forward fold için en az beş farklı eğitim günü gerekli.");
+  }
+
+  const boundaries = [];
+  let dateCursor = 0;
+  let cumulativeMatches = 0;
+  for (let block = 1; block < 5; block++) {
+    const targetMatches = dataset.trainingArchiveMatches * block / 5;
+    const maxCursor = dates.length - (5 - block);
+    while (dateCursor < maxCursor && cumulativeMatches < targetMatches) {
+      cumulativeMatches += dates[dateCursor].matches;
+      dateCursor++;
+    }
+    if (dateCursor >= dates.length) throw new Error("Residual kronolojik blok sınırları oluşturulamadı.");
+    boundaries.push(dates[dateCursor].dateKey);
+  }
+
+  const blockStarts = [dates[0].dateKey, ...boundaries];
+  const blockEnds = [...boundaries, null];
+  const blocks = blockStarts.map((startDate, index) => {
+    const endDate = blockEnds[index];
+    const dayRows = dates.filter(item =>
+      item.dateKey >= startDate && (!endDate || item.dateKey < endDate)
+    );
+    return {
+      block: index + 1,
+      startDate,
+      endDate,
+      matches: dayRows.reduce((sum, item) => sum + item.matches, 0),
+      days: dayRows.length,
+      oddsSamples: dataset.trainDateKeys.filter(dateKey =>
+        dateKey >= startDate && (!endDate || dateKey < endDate)
+      ).length
+    };
+  });
+
+  const folds = [];
+  for (let foldIndex = 1; foldIndex <= 4; foldIndex++) {
+    const validationStart = blocks[foldIndex].startDate;
+    const validationEnd = blocks[foldIndex].endDate;
+    const trainingIndices = [];
+    const validationIndices = [];
+    for (let index = 0; index < dataset.trainDateKeys.length; index++) {
+      const dateKey = dataset.trainDateKeys[index];
+      if (dateKey < validationStart) trainingIndices.push(index);
+      else if (!validationEnd || dateKey < validationEnd) validationIndices.push(index);
+    }
+    if (!trainingIndices.length || !validationIndices.length) {
+      throw new Error("Residual fold " + foldIndex + " için eğitim veya doğrulama örneği bulunamadı.");
+    }
+
+    const copyFeatures = indices => {
+      const result = new Float32Array(indices.length * FEATURE_COUNT);
+      for (let row = 0; row < indices.length; row++) {
+        const sourceOffset = indices[row] * FEATURE_COUNT;
+        result.set(dataset.trainX.subarray(sourceOffset, sourceOffset + FEATURE_COUNT), row * FEATURE_COUNT);
+      }
+      return result;
+    };
+    const copyLabels = indices => Uint8Array.from(indices, index => dataset.trainY[index]);
+    const copyBaseline = indices => {
+      const result = new Float32Array(indices.length * 3);
+      for (let row = 0; row < indices.length; row++) {
+        const sourceOffset = indices[row] * 3;
+        result.set(dataset.trainBaselineProbabilities.subarray(sourceOffset, sourceOffset + 3), row * 3);
+      }
+      return result;
+    };
+
+    onProgress?.({ stage: "Residual walk-forward fold " + foldIndex + "/4 eğitiliyor", fold: foldIndex, totalFolds: 4 });
+    const trainingX = copyFeatures(trainingIndices);
+    const trainingY = copyLabels(trainingIndices);
+    const trainingBaseline = copyBaseline(trainingIndices);
+    const validationX = copyFeatures(validationIndices);
+    const validationY = copyLabels(validationIndices);
+    const validationBaseline = copyBaseline(validationIndices);
+    const model = await trainResidualSoftmaxRegression(trainingX, trainingY, trainingBaseline, {
+      ...modelConfig,
+      onProgress: progress => onProgress?.({
+        ...progress,
+        fold: foldIndex,
+        totalFolds: 4,
+        stage: "Residual walk-forward fold " + foldIndex + "/4 · offset eğitimi"
+      })
+    });
+
+    for (let row = 0; row < validationIndices.length; row++) {
+      const datasetIndex = validationIndices[row];
+      const featureOffset = row * FEATURE_COUNT;
+      const baselineOffset = row * 3;
+      const pExor = Array.from(validationBaseline.subarray(baselineOffset, baselineOffset + 3));
+      const pAi = predictResidualProbabilities(
+        model,
+        validationX.subarray(featureOffset, featureOffset + FEATURE_COUNT),
+        pExor
+      );
+      const y = validationY[row];
+      pairedPredictions.push({
+        matchKey: dataset.trainMatchKeys[datasetIndex],
+        date: dataset.trainDateKeys[datasetIndex],
+        fold: foldIndex,
+        y,
+        p_exor: pExor,
+        p_ai: pAi,
+        deltaLogLoss: Math.log(pExor[y]) - Math.log(pAi[y])
+      });
+    }
+
+    const trainingDates = dates.filter(item => item.dateKey < validationStart);
+    folds.push({
+      fold: foldIndex,
+      trainingStartDate: blocks[0].startDate,
+      trainingEndDate: trainingDates.at(-1)?.dateKey || "",
+      validationStartDate: validationStart,
+      validationEndDate: validationEnd,
+      trainingArchiveMatches: trainingDates.reduce((sum, item) => sum + item.matches, 0),
+      validationArchiveMatches: blocks[foldIndex].matches,
+      trainingSamples: trainingIndices.length,
+      validationSamples: validationIndices.length,
+      ai: evaluateResidualModel(model, validationX, validationY, validationBaseline),
+      exor: evaluateOddsBaseline(validationY, validationBaseline)
+    });
+  }
+
+  const expectedPredictionCount = folds.reduce((sum, fold) => sum + fold.validationSamples, 0);
+  if (pairedPredictions.length !== expectedPredictionCount) {
+    throw new Error("Eşleştirilmiş tahmin sayısı fold doğrulama toplamıyla uyuşmuyor.");
+  }
+  const seenMatchKeys = new Set();
+  const seenDateMatchKeys = new Set();
+  for (const prediction of pairedPredictions) {
+    const matchKey = String(prediction.matchKey || "").trim();
+    if (!matchKey) throw new Error("Doğrulama tahmininde Maç ID eksik.");
+    if (seenMatchKeys.has(matchKey)) throw new Error("Tekrarlanan Maç ID: " + matchKey);
+    seenMatchKeys.add(matchKey);
+    const dateMatchKey = prediction.date + "|" + matchKey;
+    if (seenDateMatchKeys.has(dateMatchKey)) {
+      throw new Error("Tekrarlanan tarih + Maç ID: " + dateMatchKey);
+    }
+    seenDateMatchKeys.add(dateMatchKey);
+  }
+
+  return {
+    experiment: "residual-logit-offset-v1",
+    trainingCutoffDate: cutoffDate,
+    signature: dataset.signature,
+    archiveMatches: dataset.trainingArchiveMatches,
+    oddsSamples: dataset.trainCount,
+    modelConfig,
+    featureNames: RESIDUAL_FEATURE_INDICES.map(index => FEATURE_NAMES[index]),
+    blocks,
+    folds,
+    predictionCount: pairedPredictions.length,
+    pairedPredictions,
+    weighted: {
+      ai: weightedWalkForwardMetrics(folds, "ai"),
+      exor: weightedWalkForwardMetrics(folds, "exor")
+    }
+  };
+}
+
+export function predictProbabilities(model, features) {
+  const weights = model.weights instanceof Float64Array ? model.weights : Float64Array.from(model.weights);
+  const means = model.means instanceof Float64Array ? model.means : Float64Array.from(model.means);
+  const scales = model.scales instanceof Float64Array ? model.scales : Float64Array.from(model.scales);
+  const vector = Float32Array.from(features);
+  return probabilitiesFor(vector, 0, weights, means, scales);
+}
+
+function readSavedModel(signature) {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+    if (!parsed || parsed.signature !== signature || parsed.version !== MODEL_VERSION) return null;
+    if (!Array.isArray(parsed.weights) || parsed.weights.length !== 3 * FEATURE_COUNT) return null;
+    return parsed;
+  } catch (_) {
+    return null;
+  }
+}
+
+function saveModel(model) {
+  try {
+    if (typeof localStorage !== "undefined") localStorage.setItem(STORAGE_KEY, JSON.stringify(model));
+  } catch (error) {
+    console.warn("[EXOR AI] Model localStorage'a kaydedilemedi:", error);
+  }
+}
+
+export async function ensureMLModel(rows, onProgress = null) {
+  if (rows === activeRows && activeModel) return activeModel;
+  if (rows === activeRows && activePromise) return activePromise;
+  activeRows = rows;
+  activeModel = null;
+  activePromise = (async () => {
+    const dataset = await buildChronologicalDataset(rows, { onProgress });
+    activeHistory = dataset.teamHistory;
+    const saved = readSavedModel(dataset.signature);
+    if (saved) {
+      activeModel = saved;
+      onProgress?.({ stage: "Kayıtlı AI modeli yüklendi", processed: 1, total: 1 });
+      return activeModel;
+    }
+    if (dataset.trainCount < 1000 || dataset.testCount < 100) {
+      throw new Error("AI modeli için yeterli MS 1-X-2 oranı bulunan eğitim/test maçı yok.");
+    }
+    onProgress?.({ stage: "Lojistik regresyon eğitiliyor", processed: 0, total: dataset.trainCount });
+    const trained = await trainSoftmaxRegression(dataset.trainX, dataset.trainY, {
+      epochs: 10,
+      learningRate: 0.018,
+      onProgress: progress => onProgress?.({
+        stage: "Lojistik regresyon eğitiliyor",
+        processed: (progress.epoch - 1) * progress.total + progress.processed,
+        total: progress.epochs * progress.total
+      })
+    });
+    const metrics = evaluateModel(trained, dataset.testX, dataset.testY);
+    const baseline = evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities);
+    activeModel = {
+      ...trained,
+      signature: dataset.signature,
+      cutoffDate: dataset.cutoffDate,
+      oldestDate: dataset.oldestDate,
+      newestDate: dataset.newestDate,
+      archiveMatches: dataset.archiveMatches,
+      trainingArchiveMatches: dataset.trainingArchiveMatches,
+      testArchiveMatches: dataset.testArchiveMatches,
+      trainingSamples: dataset.trainCount,
+      testSamples: dataset.testCount,
+      metrics,
+      baseline,
+      trainedAt: new Date().toISOString(),
+      featureNames: FEATURE_NAMES
+    };
+    saveModel(activeModel);
+    onProgress?.({ stage: "AI modeli hazır", processed: 1, total: 1 });
+    return activeModel;
+  })().catch(error => {
+    activePromise = null;
+    activeRows = null;
+    activeModel = null;
+    throw error;
+  });
+  return activePromise;
+}
+
+export function predictMatch({ home, away, odds } = {}) {
+  if (!activeModel || !activeHistory) return null;
+  const homeKey = normalizeTeam(home);
+  const awayKey = normalizeTeam(away);
+  if (!homeKey || !awayKey) return { error: "Ev sahibi ve deplasman takım adlarını girin." };
+  const probabilities = normalizeOdds(odds);
+  if (!probabilities) return { error: "AI tahmini için MS 1, X ve MS 2 oranlarının üçü de gerekli." };
+  const features = makeFeatures(activeHistory.get(homeKey) || [], activeHistory.get(awayKey) || [], probabilities);
+  const predictionProbabilities = predictProbabilities(activeModel, features);
+  const classIndex = predictionProbabilities.indexOf(Math.max(...predictionProbabilities));
+  return {
+    home,
+    away,
+    classIndex,
+    label: CLASS_NAMES[classIndex],
+    confidence: predictionProbabilities[classIndex],
+    probabilities: predictionProbabilities
+  };
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = String(text);
+  return node;
+}
+
+export function renderAIPrediction(host, prediction, model, status = "") {
+  if (!host) return;
+  host.style.display = "block";
+  host.replaceChildren();
+  const heading = element("h3", "ai-model-heading", "Yapay Zeka Tahmini · Lojistik Regresyon");
+  host.appendChild(heading);
+  if (status) {
+    host.appendChild(element("div", "ai-model-status", status));
+    return;
+  }
+  if (!prediction || prediction.error) {
+    host.appendChild(element("div", "ai-model-status", prediction?.error || "Tahmin için veri bekleniyor."));
+    return;
+  }
+  const title = element("div", "ai-prediction-title",
+    "AI: " + prediction.label + " (Güven: %" + (prediction.confidence * 100).toFixed(1).replace(".", ",") + ")");
+  host.appendChild(title);
+  host.appendChild(element("div", "ai-model-status",
+    prediction.home + " – " + prediction.away + " · Eğitim: " +
+    Number(model?.trainingSamples || 0).toLocaleString("tr-TR") + " maç · Test: " +
+    Number(model?.testSamples || 0).toLocaleString("tr-TR") + " maç"));
+  const grid = element("div", "ai-probability-grid");
+  ["MS 1", "MS X", "MS 2"].forEach((label, index) => {
+    const item = element("div", "ai-probability-item");
+    const line = element("div", "ai-probability-line");
+    line.append(element("span", "", label), element("strong", "", "%" +
+      (prediction.probabilities[index] * 100).toFixed(1).replace(".", ",")));
+    const track = element("div", "ai-probability-track");
+    const fill = element("span", "ai-probability-fill");
+    fill.style.width = (prediction.probabilities[index] * 100).toFixed(2) + "%";
+    track.appendChild(fill);
+    item.append(line, track);
+    grid.appendChild(item);
+  });
+  host.appendChild(grid);
+  if (model?.metrics && model?.baseline) {
+    const gap = (model.metrics.accuracy - model.baseline.accuracy) * 100;
+    const note = gap < 0
+      ? "Deneysel tahmin: son kronolojik testte EXOR oran referansından " + Math.abs(gap).toFixed(2).replace(".", ",") + " yüzde puan düşük doğruluk gösterdi."
+      : "Son kronolojik testte AI doğruluğu EXOR oran referansını geçti.";
+    host.appendChild(element("div", "ai-model-status", note));
+  }
+}
+
+export function renderMLBacktest(host, model) {
+  if (!host) return;
+  host.style.display = "block";
+  host.replaceChildren();
+  if (!model?.metrics || !model?.baseline) {
+    host.appendChild(element("div", "ai-model-status", "AI backtest sonucu henüz oluşturulmadı."));
+    return;
+  }
+  host.appendChild(element("h3", "ai-model-heading", "AI vs EXOR · Kronolojik Backtesting"));
+  host.appendChild(element("div", "ai-model-status",
+    "Arşiv: " + Number(model.archiveMatches).toLocaleString("tr-TR") +
+    " · Eğitim dönemi: " + model.oldestDate + " – " + model.cutoffDate +
+    " öncesi · Test başlangıcı: " + model.cutoffDate +
+    " · Test örneklemi: " + Number(model.testSamples).toLocaleString("tr-TR") +
+    " · Son arşiv tarihi: " + model.newestDate));
+  const table = element("table", "ai-backtest-table");
+  const thead = element("thead");
+  const header = element("tr");
+  ["Model", "Accuracy", "Log-loss", "Brier"].forEach(label => header.appendChild(element("th", "", label)));
+  thead.appendChild(header);
+  const tbody = element("tbody");
+  const rows = [
+    ["AI Lojistik Regresyon", model.metrics],
+    ["EXOR · Marjsız oran favorisi", model.baseline]
+  ];
+  for (const [label, metrics] of rows) {
+    const row = element("tr");
+    row.appendChild(element("th", "", label));
+    row.appendChild(element("td", "", "%" + (metrics.accuracy * 100).toFixed(2).replace(".", ",")));
+    row.appendChild(element("td", "", metrics.logLoss.toFixed(4)));
+    row.appendChild(element("td", "", metrics.brier.toFixed(4)));
+    tbody.appendChild(row);
+  }
+  table.append(thead, tbody);
+  host.appendChild(table);
+  const accuracyGap = (model.metrics.accuracy - model.baseline.accuracy) * 100;
+  const verdict = accuracyGap >= 0
+    ? "AI doğruluğu EXOR referansından " + accuracyGap.toFixed(2).replace(".", ",") + " yüzde puan yüksek."
+    : "AI, EXOR oran referansının " + Math.abs(accuracyGap).toFixed(2).replace(".", ",") + " yüzde puan gerisinde.";
+  host.appendChild(element("div", "ai-model-status", verdict));
+  host.appendChild(element("div", "ai-model-status",
+    "EXOR karşılaştırması, aynı test maçlarının marjdan arındırılmış 1X2 oran olasılıklarını referans alır. " +
+    "Eksik 1X2 oranlı maçlar model eğitim/test metriklerine dahil edilmez; takım form geçmişinde kullanılmaya devam eder."));
+}
+
+export function getMLModelState() {
+  return { model: activeModel, ready: Boolean(activeModel), historyReady: Boolean(activeHistory) };
+}
+
+export const ML_FEATURE_COUNT = FEATURE_COUNT;
+export const ML_FEATURE_NAMES = FEATURE_NAMES;
+export const ML_CLASS_NAMES = CLASS_NAMES;

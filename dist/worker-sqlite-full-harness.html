@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<base href="/">
+<title>EXOR source-to-SQLite Worker acceptance</title>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.2/dist/sql-wasm.js"></script>
+</head>
+<body>
+<script type="module">
+window.EXOR = { score: {
+  gecerliGolSkoruMu: (home, away) => Number.isInteger(home) && Number.isInteger(away) && home >= 0 && away >= 0 && home <= 15 && away <= 15,
+  trLower: value => String(value ?? "").toLocaleLowerCase("tr-TR")
+}};
+window.filtreMatrisiniKur = () => {};
+const loader = await import("/js/data/csv-loader.js?v=20261211-12");
+const sqlite = await import("/js/data/sqlite.js?v=20261211-11");
+let heartbeat = null;
+const digestRows = async values => {
+  const source = values.map(value => JSON.stringify(value)).join("\n") + "\n";
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+  return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+};
+try {
+  let tick = performance.now(), csvLag = 0, csvTicks = 0;
+  heartbeat = setInterval(() => { const now=performance.now(); csvLag=Math.max(csvLag,now-tick-50); tick=now; csvTicks++; },50);
+  const csvStarted = performance.now();
+  await loader.csvYukle();
+  const csvLoadMs = performance.now() - csvStarted;
+  clearInterval(heartbeat);
+
+  const rows = loader.CSV_ROWS, columns = loader.CSV_COLS, rowStore = loader.getCSVRowStore();
+  let sqliteLag = 0, sqliteTicks = 0;
+  tick = performance.now();
+  heartbeat = setInterval(() => { const now=performance.now(); sqliteLag=Math.max(sqliteLag,now-tick-50); tick=now; sqliteTicks++; },50);
+  const progress = [];
+  const sqliteStarted = performance.now();
+  const meta = await sqlite.createArchiveDatabase(rows, columns, (done,total)=>progress.push([done,total]), loader.CSV_META, { rowStore });
+  const sqliteBuildMs = performance.now() - sqliteStarted;
+  clearInterval(heartbeat);
+
+  const selectedColumns = ["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"];
+  const missing = sqlite.queryArchivePage({ columns: selectedColumns, filters: { missingOddsOnly: true }, page: 1, pageSize: 50 });
+  const hashes = [];
+  for (let page=1; page<=missing.pageCount; page++) {
+    const result = sqlite.queryArchivePage({ columns: selectedColumns, filters: { missingOddsOnly: true }, page, pageSize: 50 });
+    if (result.total !== missing.total) throw new Error("Eksik oran toplamı sayfalar arasında değişti.");
+    hashes.push(await digestRows(result.rows));
+  }
+  const pageFingerprint = await digestRows(hashes);
+
+  const odds = ["Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","Karşılıklı Gol | Var","Karşılıklı Gol | Yok"];
+  const quote = value => '"' + value.replace(/"/g,'""') + '"';
+  const where = "(" + odds.map(column => {
+    const q=quote(column);
+    return "(" + q + " IS NULL OR TRIM(" + q + ") = '' OR CAST(REPLACE(TRIM(" + q + "), ',', '.') AS REAL) <= 1)";
+  }).join(" OR ") + ")";
+  const caseWhere = "(CASE WHEN " + where + " THEN 1 ELSE 0 END) = 1";
+  const plan = sqlite.queryArchiveSql("EXPLAIN QUERY PLAN SELECT rowid FROM archive WHERE " + caseWhere);
+  const indexList = sqlite.queryArchiveSql("PRAGMA index_list('archive')");
+  const indexSql = sqlite.queryArchiveSql("SELECT sql FROM sqlite_master WHERE name='idx_archive_missing_odds'");
+  const customFunction = sqlite.queryArchiveSql("SELECT EXOR_TR_LOWER('I') AS value");
+  const sortCheck = sqlite.queryArchivePage({ columns: ["Tarih","Maç ID"], sortBy: "Tarih", sortDirection: "ASC", page: 1, pageSize: 5 });
+
+  const beforeCancel = sqlite.getArchiveDatabaseMeta();
+  let cancelName = "", cancelRequested = false;
+  const manyRows = Array.from({length:10001},()=>rows[0]);
+  try {
+    await sqlite.createArchiveDatabase(manyRows, columns, done => {
+      if (done >= 5000 && !cancelRequested) cancelRequested = sqlite.cancelArchiveDatabaseCreation();
+    }, loader.CSV_META, { rowStore, skipCache: true });
+  } catch(error) { cancelName = error?.name || "Error"; }
+  const afterCancel = sqlite.getArchiveDatabaseMeta();
+  const afterCancelQuery = sqlite.queryArchivePage({ columns: ["Maç ID"], filters: { missingOddsOnly: true }, page: 1, pageSize: 50 });
+
+  const NativeWorker = window.Worker;
+  window.Worker = class { constructor() { throw new Error("SQLite Worker fallback probe"); } };
+  const fallbackMeta = await sqlite.createArchiveDatabase(rows.slice(0,2), columns, () => {}, loader.CSV_META, { rowStore, skipCache: true });
+  window.Worker = NativeWorker;
+
+  window.__sqliteFullWorkerResult = {
+    status: "PASS",
+    csvRows: rows.length,
+    csvColumns: columns.length,
+    csvLoadMs,
+    csvMaxMainThreadLagMs: Math.max(0,csvLag),
+    csvHeartbeatTicks: csvTicks,
+    sourceRows: loader.CSV_META.kaynakToplam,
+    footballRows: loader.CSV_META.futbolKayit,
+    cleanup: loader.CSV_META.cleanup,
+    backtestSamples: Object.fromEntries(Object.entries(window.exorBacktestSamples || {}).map(([key,value])=>[key,value.length])),
+    sqliteRowCount: meta.rowCount,
+    sqliteColumnCount: meta.columnCount,
+    sqliteBuildMs,
+    sqliteMaxMainThreadLagMs: Math.max(0,sqliteLag),
+    sqliteHeartbeatTicks: sqliteTicks,
+    workerBuilt: meta.workerBuilt,
+    exportedBytes: meta.exportedBytes,
+    cachePersisted: meta.cachePersisted,
+    workerIndexes: meta.indexes,
+    progress,
+    missingOddsTotal: missing.total,
+    missingOddsPages: missing.pageCount,
+    pageFingerprint,
+    indexPlan: plan,
+    indexList,
+    indexSql,
+    customFunction,
+    sortCheckRows: sortCheck.rows.length,
+    cancelName,
+    cancelRequested,
+    activeDbPreserved: beforeCancel.rowCount===afterCancel.rowCount && afterCancelQuery.total===missing.total,
+    fallbackWorkerBuilt: Boolean(fallbackMeta.workerBuilt),
+    fallbackRowCount: fallbackMeta.rowCount
+  };
+} catch(error) {
+  clearInterval(heartbeat);
+  window.__sqliteFullWorkerResult = { status:"ERROR", name:error?.name, message:error?.message };
+}
+</script>
+</body>
+</html>

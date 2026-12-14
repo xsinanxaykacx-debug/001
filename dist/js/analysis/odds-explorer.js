@@ -1,0 +1,385 @@
+import { restoreArchiveDatabaseCache, getArchiveDatabaseMeta, queryArchiveSql } from "../data/sqlite.js?v=20261211-44";
+import { skorParcala, gecerliGolSkoruMu, skorSonucKodu } from "../core/score.js";
+
+const SCORE_COLUMN = "Skor";
+const DEFAULT_MARKET = "Maç Sonucu | 1";
+const collator = new Intl.Collator("tr-TR", { numeric: true, sensitivity: "base" });
+let archiveColumns = [];
+let oddsColumns = [];
+let frequencyRows = [];
+let selectedMarket = "";
+let selectedOdds = "";
+let selectedSampleCount = 0;
+
+function quoteIdentifier(value) {
+  return '"' + String(value).replace(/"/g, '""') + '"';
+}
+
+function normalizeOddsValue(value) {
+  const raw = String(value ?? "").trim();
+  if (!raw) return "";
+  const number = Number(raw.replace(",", "."));
+  return Number.isFinite(number) && number > 0 ? number.toFixed(2) : raw;
+}
+
+function numericOdds(value) {
+  const number = Number(normalizeOddsValue(value));
+  return Number.isFinite(number) ? number : Number.POSITIVE_INFINITY;
+}
+
+function validScore(value) {
+  const parts = skorParcala(value);
+  return parts && gecerliGolSkoruMu(parts[0], parts[1]) ? parts : null;
+}
+
+export function buildOddsFrequencyRows(groupedRows) {
+  const byOdds = new Map();
+  for (const row of groupedRows || []) {
+    const odds = normalizeOddsValue(row.odds);
+    if (!odds) continue;
+    let item = byOdds.get(odds);
+    if (!item) {
+      item = { odds, total: 0, scored: 0, ms1: 0, msx: 0, ms2: 0 };
+      byOdds.set(odds, item);
+    }
+    const count = Math.max(0, Number(row.matches) || 0);
+    item.total += count;
+    const parts = validScore(row.score);
+    if (!parts) continue;
+    item.scored += count;
+    const result = skorSonucKodu(parts);
+    if (result === "1") item.ms1 += count;
+    else if (result === "X") item.msx += count;
+    else if (result === "2") item.ms2 += count;
+  }
+  return [...byOdds.values()].sort((a, b) => numericOdds(a.odds) - numericOdds(b.odds) || collator.compare(a.odds, b.odds));
+}
+
+function normalizeMarketText(value) {
+  return String(value || '').toLocaleLowerCase('tr-TR')
+    .replace(/ı/g, 'i').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/ü/g, 'u').replace(/ş/g, 's').replace(/ğ/g, 'g')
+    .replace(/ç/g, 'c').replace(/ö/g, 'o');
+}
+
+export function settleSelectedMarket(column, score) {
+  const parts = Array.isArray(score) ? score : validScore(score);
+  if (!parts) return null;
+  const separator = String(column || '').indexOf(' | ');
+  if (separator < 1) return null;
+  const market = normalizeMarketText(String(column).slice(0, separator));
+  const selection = normalizeMarketText(String(column).slice(separator + 3).trim());
+  const [home, away] = parts;
+  const total = home + away;
+
+  if (market.includes('mac sonucu') && ['1', 'x', '2'].includes(selection)) {
+    const actual = skorSonucKodu(parts);
+    return { market: 'Maç Sonucu', selection: selection.toUpperCase(), won: actual === selection.toUpperCase(), pushed: false, opposite: 'Diğer sonuçlar' };
+  }
+
+  const lineMatch = market.match(/(\d+(?:[.,]\d+)?)/);
+  const isOverUnder = lineMatch && (
+    market.includes('au') || market.includes('alt') || market.includes('ust') ||
+    market.includes('over') || market.includes('under') || market.includes('toplam gol')
+  );
+  if (isOverUnder && ['alt', 'ust', 'under', 'over'].includes(selection)) {
+    const line = Number(lineMatch[1].replace(',', '.'));
+    if (!Number.isFinite(line)) return null;
+    const isUnder = selection === 'alt' || selection === 'under';
+    const pushed = total === line;
+    const actualUnder = total < line;
+    return {
+      market: String(column).slice(0, separator),
+      selection: isUnder ? 'Alt' : 'Üst',
+      won: !pushed && (isUnder ? actualUnder : !actualUnder),
+      pushed,
+      opposite: isUnder ? 'Üst' : 'Alt'
+    };
+  }
+
+  if ((market.includes('karsilikli gol') || /^kg(?:\s|$)/.test(market)) && ['var', 'yok'].includes(selection)) {
+    const bothScored = home > 0 && away > 0;
+    const isYes = selection === 'var';
+    return {
+      market: String(column).slice(0, separator),
+      selection: isYes ? 'Var' : 'Yok',
+      won: isYes ? bothScored : !bothScored,
+      pushed: false,
+      opposite: isYes ? 'Yok' : 'Var'
+    };
+  }
+  return null;
+}
+
+export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLUMN) {
+  const result = { supported: false, wins: 0, losses: 0, pushes: 0, scored: 0, settled: 0, percentage: 0, fairOdds: null };
+  for (const row of rows || []) {
+    const parts = validScore(row[scoreColumn]);
+    if (!parts) continue;
+    result.scored++;
+    const settlement = settleSelectedMarket(column, parts);
+    if (!settlement) continue;
+    result.supported = true;
+    result.market = settlement.market;
+    result.selection = settlement.selection;
+    result.opposite = settlement.opposite;
+    if (settlement.pushed) result.pushes++;
+    else if (settlement.won) result.wins++;
+    else result.losses++;
+  }
+  result.settled = result.wins + result.losses;
+  result.percentage = result.settled ? result.wins / result.settled * 100 : 0;
+  result.fairOdds = result.wins ? result.settled / result.wins : null;
+  return result;
+}
+
+export function buildSampleAnalysis(rows, columns, scoreColumn = SCORE_COLUMN) {
+  const result = { total: (rows || []).length, scored: 0, ms1: 0, msx: 0, ms2: 0, markets: new Map() };
+  for (const column of columns || []) result.markets.set(column, new Map());
+  for (const row of rows || []) {
+    const parts = validScore(row[scoreColumn]);
+    if (parts) {
+      result.scored++;
+      const outcome = skorSonucKodu(parts);
+      if (outcome === "1") result.ms1++;
+      else if (outcome === "X") result.msx++;
+      else if (outcome === "2") result.ms2++;
+    }
+    for (const column of columns || []) {
+      const odds = normalizeOddsValue(row[column]);
+      if (!odds || numericOdds(odds) <= 1 || !Number.isFinite(numericOdds(odds))) continue;
+      const counts = result.markets.get(column);
+      counts.set(odds, (counts.get(odds) || 0) + 1);
+    }
+  }
+  return result;
+}
+
+const NON_MARKET_NAMES = new Set([
+  "yeni", "ülke", "lig", "ev kırmızı kart", "deplasman kırmızı kart"
+]);
+
+export function isOddsMarketColumn(column) {
+  const value = String(column || "");
+  const separator = value.indexOf(" | ");
+  if (separator < 1) return false;
+  const market = value.slice(0, separator).trim();
+  const normalized = market.toLocaleLowerCase("tr-TR");
+  if (/^(kod(?:\.|\/)|mbs(?:\/|$))/i.test(market)) return false;
+  if (NON_MARKET_NAMES.has(normalized)) return false;
+  return true;
+}
+
+export function groupOddsColumns(columns) {
+  const groups = new Map();
+  for (const column of columns || []) {
+    if (!isOddsMarketColumn(column)) continue;
+    const separator = column.indexOf(" | ");
+    const market = column.slice(0, separator).trim();
+    const outcome = column.slice(separator + 3).trim();
+    if (!market || !outcome) continue;
+    if (!groups.has(market)) groups.set(market, []);
+    groups.get(market).push({ column, outcome });
+  }
+  return [...groups.entries()].map(([name, outcomes]) => ({ name, outcomes }));
+}
+
+function formatNumber(value) {
+  return Number(value || 0).toLocaleString("tr-TR");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, character => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+  })[character]);
+}
+
+function setText(id, value) {
+  const element = document.getElementById(id);
+  if (element) element.textContent = value;
+}
+
+function setStatus(message, isError = false) {
+  const status = document.getElementById("archiveStatus");
+  const connection = document.getElementById("connectionState");
+  if (status) {
+    status.textContent = message;
+    status.classList.toggle("error", isError);
+  }
+  if (connection) connection.textContent = isError ? "Arşiv bağlantısı kurulamadı" : "Yerel SQLite arşivine bağlı";
+}
+
+function queryFrequency(column) {
+  const odds = quoteIdentifier(column);
+  const score = quoteIdentifier(SCORE_COLUMN);
+  const sql = "SELECT TRIM(COALESCE(" + odds + ", '')) AS odds, TRIM(COALESCE(" + score + ", '')) AS score, COUNT(*) AS matches " +
+    "FROM archive WHERE TRIM(COALESCE(" + odds + ", '')) <> '' " +
+    "AND CAST(REPLACE(TRIM(" + odds + "), ',', '.') AS REAL) > 1 " +
+    "GROUP BY TRIM(COALESCE(" + odds + ", '')), TRIM(COALESCE(" + score + ", ''))";
+  return buildOddsFrequencyRows(queryArchiveSql(sql));
+}
+
+function renderOddsList() {
+  const body = document.getElementById("oddsList");
+  const search = String(document.getElementById("oddsSearch")?.value || "").trim().replace(",", ".").toLocaleLowerCase("tr-TR");
+  if (!body) return;
+  const visible = frequencyRows.filter(item => !search || item.odds.toLocaleLowerCase("tr-TR").includes(search));
+  if (!visible.length) {
+    body.innerHTML = '<tr><td colspan="3" class="empty-cell">Bu aramayla eşleşen oran yok.</td></tr>';
+  } else {
+    body.innerHTML = visible.map(item => {
+      const active = item.odds === selectedOdds ? " selected" : "";
+      return '<tr class="odds-row' + active + '" data-odds="' + escapeHtml(item.odds) + '">' +
+        '<td>' + escapeHtml(item.odds) + '</td><td>' + formatNumber(item.total) + '</td><td>' + formatNumber(item.scored) + '</td></tr>';
+    }).join("");
+  }
+  setText("valueCount", formatNumber(visible.length) + " / " + formatNumber(frequencyRows.length));
+  setText("listFoot", "Ondalık oranlar standart olarak nokta ile gösterilir; virgül/nokta biçimleri aynı oran altında birleştirilir.");
+}
+
+function renderSelection(analysis, selectedResult) {
+  const scored = analysis.scored;
+  const percentages = {
+    ms1: scored ? analysis.ms1 / scored * 100 : 0,
+    msx: scored ? analysis.msx / scored * 100 : 0,
+    ms2: scored ? analysis.ms2 / scored * 100 : 0
+  };
+  const total = analysis.total;
+  const panel = document.getElementById("selectionPanel");
+  if (!panel) return;
+  panel.innerHTML =
+    '<div class="selection-head"><div><div class="selection-title">' + escapeHtml(selectedMarket) + '</div>' +
+    '<div class="selection-odds">' + escapeHtml(selectedOdds) + '</div><div class="selection-subtitle">Seçilen standart oran değeri</div></div>' +
+    '<div class="sample-badge">' + formatNumber(total) + ' eşleşen maç</div></div>' +
+    (selectedResult?.supported ? (
+      '<div class="selected-market-result"><div class="selected-market-top"><div><span class="selected-market-kicker">SEÇİLEN MARKETİN GERÇEKLEŞME ORANI</span><div class="selected-market-value">%' + selectedResult.percentage.toFixed(1).replace('.', ',') + '</div><div class="selected-market-caption">' + escapeHtml(selectedResult.market) + ' · ' + escapeHtml(selectedResult.selection) + ' · ' + escapeHtml(selectedOdds) + '</div></div><div class="selected-market-wins"><strong>' + formatNumber(selectedResult.wins) + ' / ' + formatNumber(selectedResult.settled) + '</strong><span>Kazanan / sonuçlanan maç</span></div></div>' +
+      '<div class="selected-market-bar"><span class="selected-market-win" style="width:' + selectedResult.percentage + '%"></span><span class="selected-market-loss" style="width:' + (100 - selectedResult.percentage) + '%"></span></div>' +
+      '<div class="selected-market-legend"><span>' + escapeHtml(selectedResult.selection) + ' <b>%' + selectedResult.percentage.toFixed(1).replace('.', ',') + '</b></span><span>' + escapeHtml(selectedResult.opposite) + ' <b>%' + (100 - selectedResult.percentage).toFixed(1).replace('.', ',') + '</b></span>' +
+      (selectedResult.pushes ? '<span>İade <b>' + formatNumber(selectedResult.pushes) + '</b></span>' : '') +
+      (selectedResult.fairOdds ? '<span>Geçmiş frekans adil oranı <b>' + selectedResult.fairOdds.toFixed(2) + '</b></span>' : '') +
+      '</div></div>'
+    ) : '<div class="selected-market-result unavailable"><span class="selected-market-kicker">SEÇİLEN MARKETİN GERÇEKLEŞME ORANI</span><p>Bu marketin sonuç kuralı skor verisinden güvenilir biçimde çözümlenemedi. Aşağıdaki MS 1/X/2 dağılımı ayrı bir istatistiktir.</p></div>') +
+    '<div class="sample-metrics">' +
+      '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
+      '<div class="sample-metric"><span>Geçerli skor</span><strong>' + formatNumber(scored) + '</strong></div>' +
+      '<div class="sample-metric"><span>MS 1</span><strong>' + formatNumber(analysis.ms1) + '</strong></div>' +
+      '<div class="sample-metric"><span>Skorsuz / geçersiz</span><strong>' + formatNumber(total - scored) + '</strong></div>' +
+    '</div>' +
+    '<div class="result-block"><div class="result-heading"><strong>Maç sonucu dağılımı</strong><span>Payda: ' + formatNumber(scored) + ' geçerli skor</span></div>' +
+    '<div class="result-bar"><span class="home" style="width:' + percentages.ms1 + '%"></span><span class="draw" style="width:' + percentages.msx + '%"></span><span class="away" style="width:' + percentages.ms2 + '%"></span></div>' +
+    '<div class="result-legend">' +
+      '<div class="legend-item"><i class="legend-dot" style="background:var(--green)"></i>MS 1<strong>' + formatNumber(analysis.ms1) + ' · %' + percentages.ms1.toFixed(1).replace(".", ",") + '</strong></div>' +
+      '<div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>MS X<strong>' + formatNumber(analysis.msx) + ' · %' + percentages.msx.toFixed(1).replace(".", ",") + '</strong></div>' +
+      '<div class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i>MS 2<strong>' + formatNumber(analysis.ms2) + ' · %' + percentages.ms2.toFixed(1).replace(".", ",") + '</strong></div>' +
+    '</div></div>';
+}
+
+function renderMarketDistributions(analysis) {
+  const target = document.getElementById("marketDistributions");
+  if (!target) return;
+  const groups = groupOddsColumns(oddsColumns);
+  const visibleGroups = [];
+  for (const group of groups) {
+    const outcomes = group.outcomes.map(outcome => {
+      const counts = analysis.markets.get(outcome.column) || new Map();
+      const top = [...counts.entries()].sort((a, b) => b[1] - a[1] || numericOdds(a[0]) - numericOdds(b[0])).slice(0, 4);
+      if (!top.length) return "";
+      const chips = top.map(([odds, count]) => '<span class="odds-chip"><b>' + escapeHtml(odds) + '</b><em>' + formatNumber(count) + '</em></span>').join("");
+      return '<div class="outcome-row"><span class="outcome-label" title="' + escapeHtml(outcome.column) + '">' + escapeHtml(outcome.outcome) + '</span><div class="outcome-values">' + chips + '</div></div>';
+    }).filter(Boolean);
+    if (outcomes.length) visibleGroups.push('<article class="market-card"><h3>' + escapeHtml(group.name) + '</h3>' + outcomes.join("") + '</article>');
+  }
+  setText("marketGroupCount", formatNumber(visibleGroups.length) + " market");
+  target.innerHTML = visibleGroups.length ? visibleGroups.join("") : '<div class="empty-cell">Bu maç kümesinde diğer marketler için geçerli oran verisi bulunamadı.</div>';
+}
+
+function selectOdds(odds) {
+  selectedOdds = String(odds || "").trim();
+  if (!selectedOdds) return;
+  renderOddsList();
+  const projection = [SCORE_COLUMN, ...oddsColumns].filter((column, index, all) => archiveColumns.includes(column) && all.indexOf(column) === index);
+  const sql = "SELECT " + projection.map(quoteIdentifier).join(", ") + " FROM archive WHERE CAST(REPLACE(TRIM(COALESCE(" +
+    quoteIdentifier(selectedMarket) + ", '')), ',', '.') AS REAL) = CAST(? AS REAL)";
+  setStatus("Seçilen oranla eşleşen maçlar analiz ediliyor…");
+  window.setTimeout(() => {
+    try {
+      const rows = queryArchiveSql(sql, [selectedOdds]);
+      selectedSampleCount = rows.length;
+      const analysis = buildSampleAnalysis(rows, oddsColumns);
+      const selectedResult = buildSelectedMarketResult(rows, selectedMarket);
+      renderSelection(analysis, selectedResult);
+      renderMarketDistributions(analysis);
+      setStatus(formatNumber(rows.length) + " maç analiz edildi.");
+    } catch (error) {
+      setStatus("Oran sorgusu başarısız: " + (error?.message || error), true);
+    }
+  }, 0);
+}
+
+function loadMarket(column) {
+  selectedMarket = column;
+  selectedOdds = "";
+  const name = document.getElementById("selectedMarketName");
+  if (name) name.textContent = column;
+  setText("distinctCount", "—");
+  setText("valueCount", "—");
+  const panel = document.getElementById("selectionPanel");
+  if (panel) panel.innerHTML = '<div class="empty-selection"><div class="empty-icon">↗</div><h2>Oran seçimi bekleniyor</h2><p>Soldaki listeden bir oran seç. Sistem bu oranı taşıyan maçları ve diğer marketleri hesaplayacak.</p></div>';
+  const distributions = document.getElementById("marketDistributions");
+  if (distributions) distributions.innerHTML = '<div class="empty-cell">Bir oran seçildiğinde aynı maç kümesinin diğer marketleri burada listelenir.</div>';
+  setStatus("Benzersiz oran değerleri hesaplanıyor…");
+  window.setTimeout(() => {
+    try {
+      frequencyRows = queryFrequency(column);
+      setText("distinctCount", formatNumber(frequencyRows.length));
+      const search = document.getElementById("oddsSearch");
+      if (search) search.value = "";
+      renderOddsList();
+      setStatus(formatNumber(frequencyRows.length) + " farklı oran değeri bulundu.");
+    } catch (error) {
+      setStatus("Market sorgusu başarısız: " + (error?.message || error), true);
+    }
+  }, 0);
+}
+
+async function initialize() {
+  try {
+    setStatus("Yerel SQLite arşivi aranıyor…");
+    let meta = getArchiveDatabaseMeta();
+    if (!meta) meta = await restoreArchiveDatabaseCache();
+    if (!meta) {
+      throw new Error("Bu tarayıcı kaynağında kayıtlı SQLite arşivi bulunamadı. Önce oran.html sayfasında arşivi aç; ardından bu sayfayı aynı adres/port üzerinden yeniden yükle.");
+    }
+    archiveColumns = Array.isArray(meta.columns) ? meta.columns : [];
+    if (!archiveColumns.includes(SCORE_COLUMN)) throw new Error("Arşivde Skor kolonu bulunamadı.");
+    oddsColumns = archiveColumns.filter(isOddsMarketColumn);
+    if (!oddsColumns.length) throw new Error("Arşivde analiz edilebilir market kolonu bulunamadı.");
+    setText("archiveMatches", formatNumber(meta.rowCount));
+    setText("marketCount", formatNumber(groupOddsColumns(oddsColumns).length));
+    const select = document.getElementById("marketSelect");
+    select.innerHTML = oddsColumns.map(column => '<option value="' + escapeHtml(column) + '">' + escapeHtml(column) + '</option>').join("");
+    select.disabled = false;
+    document.getElementById("oddsSearch").disabled = false;
+    selectedMarket = oddsColumns.includes(DEFAULT_MARKET) ? DEFAULT_MARKET : oddsColumns[0];
+    select.value = selectedMarket;
+    select.addEventListener("change", () => loadMarket(select.value));
+    document.getElementById("oddsSearch").addEventListener("input", renderOddsList);
+    document.getElementById("oddsList").addEventListener("click", event => {
+      const row = event.target.closest("tr[data-odds]");
+      if (row) selectOdds(row.dataset.odds);
+    });
+    setStatus(formatNumber(meta.rowCount) + " maçlık SQLite arşivine bağlandı.");
+    loadMarket(selectedMarket);
+  } catch (error) {
+    setStatus(error?.message || String(error), true);
+    const list = document.getElementById("oddsList");
+    if (list) list.innerHTML = '<tr><td colspan="3" class="empty-cell">' + escapeHtml(error?.message || String(error)) + '</td></tr>';
+    const panel = document.getElementById("selectionPanel");
+    if (panel) panel.innerHTML = '<div class="empty-selection"><h2>Arşiv bağlantısı kurulamadı</h2><p>' + escapeHtml(error?.message || String(error)) + '</p></div>';
+  }
+}
+
+if (typeof document !== "undefined") {
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initialize, { once: true });
+  else initialize();
+}

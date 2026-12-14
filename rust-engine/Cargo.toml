@@ -1,0 +1,13 @@
+[package]
+name = "exor-engine"
+version = "0.1.0"
+edition = "2021"
+description = "EXOR local archive and query engine"
+license = "UNLICENSED"
+
+[lib]
+name = "exor_engine"
+path = "src/lib.rs"
+
+[dependencies]
+rusqlite = { version = "0.44.0", features = ["bundled", "functions", "collation"] }

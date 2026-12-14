@@ -1,0 +1,3 @@
+Bu dosya eski sürüm için yazılmıştır. Güncel dokümantasyon için:
+- README.md (kurulum, özellikler)
+- ARCHITECTURE.md (mimari, modüller)

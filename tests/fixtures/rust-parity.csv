@@ -1,0 +1,6 @@
+Tarih,Saat,Lig/Sezon,Ev Sahibi,Deplasman,Maç,İY Skor,Skor,Maç Durumu,Maç ID,İddaa Kodu,Kaynak URL,Arşiv Sayfa Durumu,Maç Sonucu | 1,Karşılıklı Gol | Var,Özel Market
+2025-01-01,20:00,Süper Lig,"İstanbul, FK",Dep A,"İstanbul, FK - Dep ""A""
+Derbi",1-0,2-1,FT,100,ID100,https://example.test/1,complete,1.85,2.10,
+2025-01-02,21:00,Süper Lig,Ev X,Dep X,Ev X - Dep X,0-0,0-0,FT,101,ID101,https://example.test/2,complete,,,3.25
+2025-01-03,18:00,Lig B,Ev B,Dep B,Ev B - Dep B,0-0,1-0,FT,102,ID102,https://example.test/3,complete,,2.30,
+2025-01-04,19:00,Lig C,Ev C,Dep C,Ev C - Dep C,0-0,2-0,FT,103,ID103,https://example.test/4,complete

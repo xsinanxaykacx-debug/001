@@ -1,0 +1,8 @@
+<!doctype html><meta charset="utf-8"><title>SQL.js worker probe</title><script>
+window.__probe = new Promise(resolve => {
+  const worker = new Worker("/js/data/sqlite-classic-probe.worker.js");
+  worker.onmessage = event => { window.__probeResult = event.data; worker.terminate(); resolve(event.data); };
+  worker.onerror = event => { window.__probeResult = { status: "ERROR", message: event.message }; worker.terminate(); resolve(window.__probeResult); };
+  worker.postMessage({ run: true });
+});
+</script>

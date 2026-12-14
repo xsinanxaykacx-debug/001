@@ -1,0 +1,825 @@
+[
+  {
+    "matchId": "3374755",
+    "date": "2026-12-13",
+    "time": "10:00",
+    "league": "Timor-Leste · Tayvan Premier Ligi",
+    "home": "Hang Yuen FC",
+    "away": "Kaohsiung Attackers",
+    "minutes": {
+      "38": {
+        "minuteIndex": 38,
+        "minuteLabel": "38",
+        "timestamp": 1797147581826,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.19,
+          "MSX": 2.27,
+          "MS2": 2.65,
+          "A15Alt": 1.69,
+          "A15Ust": 1.46
+        }
+      },
+      "39": {
+        "minuteIndex": 39,
+        "minuteLabel": "39",
+        "timestamp": 1797147642045,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.23,
+          "MSX": 2.26,
+          "MS2": 2.6,
+          "A15Alt": 1.68,
+          "A15Ust": 1.47
+        }
+      },
+      "40": {
+        "minuteIndex": 40,
+        "minuteLabel": "40",
+        "timestamp": 1797147704411,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.29,
+          "MSX": 2.2,
+          "MS2": 2.61,
+          "A15Alt": 1.6,
+          "A15Ust": 1.54
+        }
+      },
+      "41": {
+        "minuteIndex": 41,
+        "minuteLabel": "41",
+        "timestamp": 1797147747797,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.3,
+          "MSX": 2.16,
+          "MS2": 2.63,
+          "A15Alt": 1.56,
+          "A15Ust": 1.58
+        }
+      },
+      "42": {
+        "minuteIndex": 42,
+        "minuteLabel": "42",
+        "timestamp": 1797147807775,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.25,
+          "MSX": 2.16,
+          "MS2": 2.73,
+          "A15Alt": 1.54,
+          "A15Ust": 1.6
+        }
+      },
+      "43": {
+        "minuteIndex": 43,
+        "minuteLabel": "43",
+        "timestamp": 1797147867794,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.25,
+          "MSX": 2.15,
+          "MS2": 2.73,
+          "A15Alt": 1.53,
+          "A15Ust": 1.61
+        }
+      },
+      "44": {
+        "minuteIndex": 44,
+        "minuteLabel": "44",
+        "timestamp": 1797147943129,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.27,
+          "MSX": 2.12,
+          "MS2": 2.76,
+          "A15Alt": 1.49,
+          "A15Ust": 1.66
+        }
+      },
+      "45": {
+        "minuteIndex": 45,
+        "minuteLabel": "45",
+        "timestamp": 1797149191150,
+        "score": "0-0",
+        "odds": {
+          "MS1": 2.42,
+          "MSX": 2.03,
+          "MS2": 2.71,
+          "A15Alt": 1.4,
+          "A15Ust": 1.79
+        }
+      }
+    }
+  },
+  {
+    "matchId": "3374740",
+    "date": "2026-12-13",
+    "time": "10:00",
+    "league": "Hong Kong · Hong Kong Premier Lig",
+    "home": "Sha Tin",
+    "away": "Southern District FC",
+    "minutes": {
+      "39": {
+        "minuteIndex": 39,
+        "minuteLabel": "39",
+        "timestamp": 1797147610341,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.79,
+          "MSX": 2.72,
+          "MS2": 2.87,
+          "A25Alt": 1.99,
+          "A25Ust": 1.29
+        }
+      },
+      "40": {
+        "minuteIndex": 40,
+        "minuteLabel": "40",
+        "timestamp": 1797147655336,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.79,
+          "MSX": 2.69,
+          "MS2": 2.9,
+          "A25Alt": 1.96,
+          "A25Ust": 1.31
+        }
+      },
+      "41": {
+        "minuteIndex": 41,
+        "minuteLabel": "41",
+        "timestamp": 1797147715792,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.79,
+          "MSX": 2.7,
+          "MS2": 2.89,
+          "A25Alt": 1.93,
+          "A25Ust": 1.32
+        }
+      },
+      "42": {
+        "minuteIndex": 42,
+        "minuteLabel": "42",
+        "timestamp": 1797147762521,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.79,
+          "MSX": 2.69,
+          "MS2": 2.9,
+          "A25Alt": 1.91,
+          "A25Ust": 1.33
+        }
+      },
+      "43": {
+        "minuteIndex": 43,
+        "minuteLabel": "43",
+        "timestamp": 1797147822724,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.77,
+          "MSX": 2.69,
+          "MS2": 2.95,
+          "A25Alt": 1.86,
+          "A25Ust": 1.35
+        }
+      },
+      "44": {
+        "minuteIndex": 44,
+        "minuteLabel": "44",
+        "timestamp": 1797147910326,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.77,
+          "MSX": 2.67,
+          "MS2": 2.99,
+          "A25Alt": 1.82,
+          "A25Ust": 1.38
+        }
+      },
+      "45": {
+        "minuteIndex": 45,
+        "minuteLabel": "45",
+        "timestamp": 1797149009534,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.79,
+          "MSX": 2.62,
+          "MS2": 2.99,
+          "A25Alt": 1.73,
+          "A25Ust": 1.44
+        }
+      },
+      "46": {
+        "minuteIndex": 46,
+        "minuteLabel": "46",
+        "timestamp": 1797148030786,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.77,
+          "MSX": 2.64,
+          "MS2": 3.02,
+          "A25Alt": 1.76,
+          "A25Ust": 1.41
+        }
+      }
+    }
+  },
+  {
+    "matchId": "3374772",
+    "date": "2026-12-13",
+    "time": "10:30",
+    "league": "Hong Kong · Hong Kong 1.Lig",
+    "home": "Yuen Long FC",
+    "away": "Hoi King",
+    "minutes": {
+      "1": {
+        "minuteIndex": 1,
+        "minuteLabel": "1",
+        "timestamp": 1797147655336,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.46,
+          "MSX": 3.57,
+          "MS2": 3.23,
+          "A35Alt": 1.72,
+          "A35Ust": 1.44
+        }
+      },
+      "2": {
+        "minuteIndex": 2,
+        "minuteLabel": "2",
+        "timestamp": 1797147715793,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.46,
+          "MSX": 3.57,
+          "MS2": 3.23,
+          "A35Alt": 1.71,
+          "A35Ust": 1.45
+        }
+      },
+      "3": {
+        "minuteIndex": 3,
+        "minuteLabel": "3",
+        "timestamp": 1797147762521,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.47,
+          "MSX": 3.55,
+          "MS2": 3.22,
+          "A35Alt": 1.7,
+          "A35Ust": 1.46
+        }
+      },
+      "4": {
+        "minuteIndex": 4,
+        "minuteLabel": "4",
+        "timestamp": 1797147822724,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.45,
+          "MSX": 3.58,
+          "MS2": 3.25,
+          "A35Alt": 1.71,
+          "A35Ust": 1.45
+        }
+      },
+      "5": {
+        "minuteIndex": 5,
+        "minuteLabel": "5",
+        "timestamp": 1797147882722,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.44,
+          "MSX": 3.6,
+          "MS2": 3.29,
+          "A35Alt": 1.71,
+          "A35Ust": 1.45
+        }
+      },
+      "6": {
+        "minuteIndex": 6,
+        "minuteLabel": "6",
+        "timestamp": 1797147955770,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.46,
+          "MSX": 3.57,
+          "MS2": 3.23,
+          "A35Alt": 1.71,
+          "A35Ust": 1.45
+        }
+      },
+      "7": {
+        "minuteIndex": 7,
+        "minuteLabel": "7",
+        "timestamp": 1797148015335,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.51,
+          "MSX": 3.52,
+          "MS2": 3.06,
+          "A35Alt": 1.7,
+          "A35Ust": 1.46
+        }
+      },
+      "8": {
+        "minuteIndex": 8,
+        "minuteLabel": "8",
+        "timestamp": 1797148075833,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.54,
+          "MSX": 3.49,
+          "MS2": 2.97,
+          "A35Alt": 1.7,
+          "A35Ust": 1.46
+        }
+      },
+      "9": {
+        "minuteIndex": 9,
+        "minuteLabel": "9",
+        "timestamp": 1797148107776,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.54,
+          "MSX": 3.49,
+          "MS2": 2.97,
+          "A35Alt": 1.7,
+          "A35Ust": 1.46
+        }
+      },
+      "10": {
+        "minuteIndex": 10,
+        "minuteLabel": "10",
+        "timestamp": 1797148169548,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.54,
+          "MSX": 3.46,
+          "MS2": 2.97,
+          "A35Alt": 1.66,
+          "A35Ust": 1.49
+        }
+      },
+      "11": {
+        "minuteIndex": 11,
+        "minuteLabel": "11",
+        "timestamp": 1797148229742,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.57,
+          "MSX": 3.42,
+          "MS2": 2.87,
+          "A35Alt": 1.63,
+          "A35Ust": 1.51
+        }
+      },
+      "12": {
+        "minuteIndex": 12,
+        "minuteLabel": "12",
+        "timestamp": 1797148290670,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.66,
+          "MSX": 3.34,
+          "MS2": 2.67,
+          "A35Alt": 1.58,
+          "A35Ust": 1.56
+        }
+      },
+      "13": {
+        "minuteIndex": 13,
+        "minuteLabel": "13",
+        "timestamp": 1797148350190,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.72,
+          "MSX": 3.31,
+          "MS2": 2.55,
+          "A35Alt": 1.57,
+          "A35Ust": 1.57
+        }
+      },
+      "14": {
+        "minuteIndex": 14,
+        "minuteLabel": "14",
+        "timestamp": 1797148409564,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.67,
+          "MSX": 3.27,
+          "MS2": 2.69,
+          "A35Alt": 1.48,
+          "A35Ust": 1.66
+        }
+      },
+      "15": {
+        "minuteIndex": 15,
+        "minuteLabel": "15",
+        "timestamp": 1797148469481,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.7,
+          "MSX": 3.22,
+          "MS2": 2.66,
+          "A35Alt": 1.43,
+          "A35Ust": 1.73
+        }
+      },
+      "16": {
+        "minuteIndex": 16,
+        "minuteLabel": "16",
+        "timestamp": 1797148530388,
+        "score": "0-0",
+        "odds": {
+          "MS1": 1.73,
+          "MSX": 3.19,
+          "MS2": 2.6,
+          "A35Alt": 1.41,
+          "A35Ust": 1.76
+        }
+      },
+      "17": {
+        "minuteIndex": 17,
+        "minuteLabel": "17",
+        "timestamp": 1797148589585,
+        "score": "1-0",
+        "odds": {
+          "MS1": 1.23,
+          "MSX": 3.99,
+          "MS2": 4.66,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "18": {
+        "minuteIndex": 18,
+        "minuteLabel": "18",
+        "timestamp": 1797148709996,
+        "score": "1-1",
+        "odds": {
+          "MS1": 1.75,
+          "MSX": 3.12,
+          "MS2": 2.61,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "20": {
+        "minuteIndex": 20,
+        "minuteLabel": "20",
+        "timestamp": 1797148769931,
+        "score": "1-1",
+        "odds": {
+          "MS1": 1.75,
+          "MSX": 3.11,
+          "MS2": 2.61,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "21": {
+        "minuteIndex": 21,
+        "minuteLabel": "21",
+        "timestamp": 1797148829498,
+        "score": "1-1",
+        "odds": {
+          "MS1": 1.9,
+          "MSX": 3.04,
+          "MS2": 2.38,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "22": {
+        "minuteIndex": 22,
+        "minuteLabel": "22",
+        "timestamp": 1797148889502,
+        "score": "1-1",
+        "odds": {
+          "MS1": 1.92,
+          "MSX": 3.03,
+          "MS2": 2.35,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "23": {
+        "minuteIndex": 23,
+        "minuteLabel": "23",
+        "timestamp": 1797148949829,
+        "score": "1-1",
+        "odds": {
+          "MS1": 1.91,
+          "MSX": 3.04,
+          "MS2": 2.36,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "24": {
+        "minuteIndex": 24,
+        "minuteLabel": "24",
+        "timestamp": 1797149009533,
+        "score": "1-2",
+        "odds": {
+          "MS1": 2.78,
+          "MSX": 3.22,
+          "MS2": 1.66,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "25": {
+        "minuteIndex": 25,
+        "minuteLabel": "25",
+        "timestamp": 1797149069833,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.49,
+          "MSX": 3.39,
+          "MS2": 1.44,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "26": {
+        "minuteIndex": 26,
+        "minuteLabel": "26",
+        "timestamp": 1797149130351,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.54,
+          "MSX": 3.36,
+          "MS2": 1.44,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "27": {
+        "minuteIndex": 27,
+        "minuteLabel": "27",
+        "timestamp": 1797149191150,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.54,
+          "MSX": 3.35,
+          "MS2": 1.44,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "28": {
+        "minuteIndex": 28,
+        "minuteLabel": "28",
+        "timestamp": 1797149249984,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.48,
+          "MSX": 3.32,
+          "MS2": 1.46,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "29": {
+        "minuteIndex": 29,
+        "minuteLabel": "29",
+        "timestamp": 1797149309441,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.52,
+          "MSX": 3.29,
+          "MS2": 1.46,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "30": {
+        "minuteIndex": 30,
+        "minuteLabel": "30",
+        "timestamp": 1797149369433,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.23,
+          "MSX": 3.21,
+          "MS2": 1.53,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "31": {
+        "minuteIndex": 31,
+        "minuteLabel": "31",
+        "timestamp": 1797149430545,
+        "score": "1-2",
+        "odds": {
+          "MS1": 3.56,
+          "MSX": 3.27,
+          "MS2": 1.45,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "32": {
+        "minuteIndex": 32,
+        "minuteLabel": "32",
+        "timestamp": 1797149489648,
+        "score": "2-2",
+        "odds": {
+          "MS1": 1.96,
+          "MSX": 2.85,
+          "MS2": 2.42,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "33": {
+        "minuteIndex": 33,
+        "minuteLabel": "33",
+        "timestamp": 1797149549731,
+        "score": "2-2",
+        "odds": {
+          "MS1": 1.95,
+          "MSX": 2.85,
+          "MS2": 2.43,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "34": {
+        "minuteIndex": 34,
+        "minuteLabel": "34",
+        "timestamp": 1797149609892,
+        "score": "2-2",
+        "odds": {
+          "MS1": 1.9,
+          "MSX": 2.86,
+          "MS2": 2.5,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "35": {
+        "minuteIndex": 35,
+        "minuteLabel": "35",
+        "timestamp": 1797149669441,
+        "score": "3-2",
+        "odds": {
+          "MS1": 1.16,
+          "MSX": 4,
+          "MS2": 6.16,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "36": {
+        "minuteIndex": 36,
+        "minuteLabel": "36",
+        "timestamp": 1797149729433,
+        "score": "3-2",
+        "odds": {
+          "MS1": 1.22,
+          "MSX": 3.71,
+          "MS2": 5.32,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "37": {
+        "minuteIndex": 37,
+        "minuteLabel": "37",
+        "timestamp": 1797149789952,
+        "score": "3-2",
+        "odds": {
+          "MS1": 1.24,
+          "MSX": 3.63,
+          "MS2": 5.2,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "38": {
+        "minuteIndex": 38,
+        "minuteLabel": "38",
+        "timestamp": 1797149909663,
+        "score": "3-3",
+        "odds": {
+          "MS1": 2.08,
+          "MSX": 2.74,
+          "MS2": 2.32,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "40": {
+        "minuteIndex": 40,
+        "minuteLabel": "40",
+        "timestamp": 1797149969785,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.93,
+          "MSX": 2.76,
+          "MS2": 2.53,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "41": {
+        "minuteIndex": 41,
+        "minuteLabel": "41",
+        "timestamp": 1797150030017,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.88,
+          "MSX": 2.72,
+          "MS2": 2.67,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "42": {
+        "minuteIndex": 42,
+        "minuteLabel": "42",
+        "timestamp": 1797150089505,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.87,
+          "MSX": 2.69,
+          "MS2": 2.71,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "43": {
+        "minuteIndex": 43,
+        "minuteLabel": "43",
+        "timestamp": 1797150149446,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.99,
+          "MSX": 2.73,
+          "MS2": 2.46,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "44": {
+        "minuteIndex": 44,
+        "minuteLabel": "44",
+        "timestamp": 1797150269598,
+        "score": "3-3",
+        "odds": {
+          "MS1": 2,
+          "MSX": 2.66,
+          "MS2": 2.5,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "45": {
+        "minuteIndex": 45,
+        "minuteLabel": "45",
+        "timestamp": 1797151409404,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.92,
+          "MSX": 2.6,
+          "MS2": 2.69,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "47": {
+        "minuteIndex": 47,
+        "minuteLabel": "47",
+        "timestamp": 1797150389589,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.94,
+          "MSX": 2.68,
+          "MS2": 2.59,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      },
+      "48": {
+        "minuteIndex": 48,
+        "minuteLabel": "48",
+        "timestamp": 1797150449767,
+        "score": "3-3",
+        "odds": {
+          "MS1": 1.93,
+          "MSX": 2.68,
+          "MS2": 2.59,
+          "A35Alt": 1.4,
+          "A35Ust": 1.79
+        }
+      }
+    }
+  }
+]

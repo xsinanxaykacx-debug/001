@@ -1,0 +1,599 @@
+/* =========================================
+   EXOR BÜLTEN CSS (SIFIRDAN TEMİZ YAPI)
+   ========================================= */
+
+/* 1. ARAÇ ÇUBUĞU (Tek Satır Düzeni) */
+.bulletin-toolbar {
+  display: grid;
+  grid-template-columns: 150px minmax(180px, auto) minmax(220px, 1fr) minmax(220px, 280px);
+  align-items: end;
+  gap: 10px;
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-2);
+}
+
+.bulletin-control,
+.bulletin-filter-control {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+}
+
+.bulletin-control label,
+.bulletin-control-label,
+.bulletin-filter-control > .bulletin-filter-label {
+  min-height: 14px;
+  color: var(--muted);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .05em;
+  text-transform: uppercase;
+}
+
+.visually-hidden {
+  position:absolute !important;
+  width:1px !important;
+  height:1px !important;
+  padding:0 !important;
+  margin:-1px !important;
+  overflow:hidden !important;
+  clip:rect(0,0,0,0) !important;
+  white-space:nowrap !important;
+  border:0 !important;
+}
+
+#bulletinDate {
+  width: 150px;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+}
+
+#bulletinLoadBtn {
+  height: 38px;
+  padding: 0 16px;
+  white-space: nowrap;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bulletin-status-line {
+  display: none;
+}
+
+.bulk-toolbar {
+  display:flex;
+  align-items:center;
+  flex-wrap:wrap;
+  gap:10px 14px;
+  margin:14px 0 10px;
+  padding:12px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  background:var(--surface-2);
+}
+
+.bulk-toolbar-actions {
+  display:flex;
+  align-items:center;
+  gap:8px;
+  flex-wrap:wrap;
+}
+
+.bulk-toolbar-actions button {
+  min-height:38px;
+  margin:0;
+}
+
+.bulk-status {
+  min-height:38px;
+  display:inline-flex;
+  align-items:center;
+  color:var(--muted);
+  font-size:12px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.bulk-progress {
+  flex:1 1 260px;
+  min-width:220px;
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+.bulk-progress[hidden] {
+  display:none;
+}
+
+.bulk-progress-head {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.bulk-progress-head strong {
+  color:var(--primary);
+  font-size:12px;
+  font-variant-numeric:tabular-nums;
+}
+
+.bulk-progress-track {
+  width:100%;
+  height:7px;
+  overflow:hidden;
+  border-radius:999px;
+  background:color-mix(in srgb,var(--primary) 12%,var(--border));
+}
+
+.bulk-progress-bar {
+  width:0;
+  height:100%;
+  border-radius:999px;
+  background:linear-gradient(90deg,var(--primary),#34d399);
+  transition:width .25s ease;
+}
+
+#bulletinStatus {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  width:100%;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+  cursor: pointer;
+}
+
+#bulten > .card-head {
+  align-items:center;
+}
+
+.bulletin-live-controls {
+  justify-content:flex-end;
+}
+
+.bulletin-filters {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.bulletin-filters select {
+  height: 38px;
+  padding: 0 30px 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  width: auto;
+  min-width: 180px;
+}
+
+.bulletin-league-picker {
+  position: relative;
+}
+
+.bulletin-league-toggle {
+  height: 38px;
+  min-width: 180px;
+  max-width: 280px;
+  padding: 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.bulletin-league-toggle span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.bulletin-league-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 6px);
+  z-index: 40;
+  width: min(360px, calc(100vw - 32px));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  box-shadow: var(--shadow);
+}
+
+.bulletin-league-menu[hidden] {
+  display: none;
+}
+
+.bulletin-league-search {
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--text);
+}
+
+.bulletin-league-actions {
+  display: flex;
+  gap: 6px;
+  padding: 7px 0;
+}
+
+.bulletin-league-action {
+  min-height: 34px;
+  padding: 6px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bulletin-league-options {
+  max-height: 280px;
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+
+.bulletin-league-option {
+  min-width: 0;
+  min-height: 38px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 8px;
+  border-radius: 7px;
+  color: var(--text);
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.bulletin-league-option:hover {
+  background: var(--primary-soft);
+}
+
+.bulletin-league-option input {
+  width: 16px;
+  height: 16px;
+  flex: 0 0 auto;
+  accent-color: var(--primary);
+}
+
+.bulletin-league-option span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Canlı Rozet ve Durdur Butonu */
+.bulletin-live-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.bulletin-live-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #059669;
+  white-space: nowrap;
+}
+
+.bulletin-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #059669;
+  box-shadow: 0 0 0 3px rgba(5,150,105,.14);
+}
+
+.bulletin-live-badge.is-paused {
+  color: var(--muted);
+}
+.bulletin-live-badge.is-paused .bulletin-live-dot {
+  background: var(--muted);
+  box-shadow: none;
+}
+
+#btnToggleLive {
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  border-radius: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulletin-last-updated {
+  font-size: 12px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+/* 2. BÜLTEN LİSTESİ VE GRUPLAR */
+.bulletin-list {
+  display: block;
+  margin: 10px 0 18px;
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.bulletin-group {
+  min-width: 650px;
+}
+
+.bulletin-group + .bulletin-group {
+  border-top: 1px solid var(--border-strong);
+}
+
+.bulletin-league {
+  padding: 8px 12px;
+  color: var(--primary);
+  background: var(--surface-2);
+  font-size: 12px;
+  font-weight: 400;
+  border-bottom: 1px solid var(--border);
+}
+
+/* 3. MAÇ SATIRI GRID YAPISI */
+.bulletin-match {
+  display: grid;
+  /* Saat | Takımlar | 1 | X | 2 | Tekli Analiz | Karşılaştır | Toplu Seçim */
+  grid-template-columns: 60px minmax(220px, 1fr) 55px 55px 55px 96px 95px 30px;
+  align-items: center;
+  gap: 8px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  min-width: 650px;
+  box-sizing: border-box;
+}
+
+.bulletin-match:hover {
+  background: var(--surface-2);
+}
+
+.bulletin-match:last-child {
+  border-bottom: 0;
+}
+
+.bulletin-match.is-live {
+  background: rgba(220, 38, 38, 0.05);
+  border-left: 3px solid var(--danger);
+  padding-left: 9px; /* Sol kenarlık çıkınca içeriği kaydır */
+}
+
+/* 4. HÜCRE İÇERİKLERİ */
+.bulletin-meta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.bulletin-meta .bulletin-match-live,
+.bulletin-meta .canli-rozet {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-top: 3px;
+  color: var(--danger);
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.bulletin-meta .bulletin-match-live::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--danger);
+}
+
+.bulletin-teams {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* 5. ORANLAR VE BUTONLAR */
+.bulletin-odds,
+.bulletin-select-wrap {
+  display: contents;
+}
+
+.bulletin-odd {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 32px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.bulletin-odd-value {
+  display: block;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.bulletin-odds-change {
+  display: block;
+  margin-top: 2px;
+  font-size: 9px;
+  font-weight: 700;
+}
+.bulletin-odds-change.odds-up { color: #059669; }
+.bulletin-odds-change.odds-down { color: var(--danger); }
+
+/* Seç Butonu */
+.bulletin-select-wrap > button:first-child {
+  width: 96px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: var(--primary);
+  color: #fff;
+  border: none;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+/* Karşılaştır Butonu */
+.bulletin-match .compare-match-button {
+  width: 95px;
+  min-width: 0;
+  height: 32px;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.bulletin-match .compare-match-button.is-selected {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Checkbox */
+.bulletin-pick {
+  display: block !important;
+  visibility: visible !important;
+  opacity: 1 !important;
+  width: 16px;
+  height: 16px;
+  margin: 0 auto;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.bulletin-no-odds {
+  grid-column: 3 / 6;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted);
+}
+
+.bulletin-empty {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 12px;
+  border: 1px dashed var(--border);
+  border-radius: 9px;
+}
+
+/* 6. MOBİL GÖRÜNÜM */
+@media (max-width: 850px) {
+  .bulletin-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .bulletin-status-control,
+  .bulletin-filter-control {
+    grid-column: 1 / -1;
+  }
+  #bulletinStatus, #bulletinDate, #bulletinLoadBtn, .bulletin-filters select,
+  .bulletin-league-picker, .bulletin-league-toggle {
+    width: 100%;
+  }
+
+  .bulletin-group {
+    min-width: 0;
+  }
+  
+  .bulletin-match {
+    grid-template-columns: 40px minmax(120px, 1fr) repeat(3, 40px) 50px 30px;
+    grid-template-areas:
+      "meta teams teams teams teams teams teams"
+      "meta odd1 oddX odd2 select pick ."
+      ". . . . compare compare compare";
+    gap: 6px;
+    padding: 10px;
+  }
+  
+  .bulletin-meta { grid-area: meta; }
+  .bulletin-teams { grid-area: teams; }
+  .bulletin-match .bulletin-odd:nth-child(1) { grid-area: odd1; }
+  .bulletin-match .bulletin-odd:nth-child(2) { grid-area: oddX; }
+  .bulletin-match .bulletin-odd:nth-child(3) { grid-area: odd2; }
+  .bulletin-select-wrap > button:first-child { grid-area: select; width: 92px; }
+  .bulletin-pick { grid-area: pick; justify-self: center; }
+  .bulletin-match .compare-match-button { grid-area: compare; justify-self: end; width: 90px; }
+  .bulletin-no-odds { grid-column: 1 / -1; grid-row: 2; }
+}

@@ -1,0 +1,2601 @@
+[
+  {
+    "id": "mxljkn3q7rqyq",
+    "name": "4 maçlık toplu analiz",
+    "createdAt": "2026-12-13T07:48:12.662Z",
+    "count": 4,
+    "matchType": "Toplu analiz · 4/4 maçta eşleşme · 16 grup · 16 tercih · İlk 5 sonuç saklandı",
+    "fields": {
+      "dateStart": {
+        "value": ""
+      },
+      "dateEnd": {
+        "value": ""
+      },
+      "filterLig": {
+        "value": ""
+      },
+      "filterEvSahibi": {
+        "value": ""
+      },
+      "filterDeplasman": {
+        "value": ""
+      },
+      "filterMinOdds": {
+        "value": ""
+      },
+      "filterIYSKor": {
+        "value": ""
+      },
+      "filterIYSonuc": {
+        "value": ""
+      },
+      "chk_csv_0": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_0": {
+        "value": ""
+      },
+      "chk_csv_1": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_1": {
+        "value": ""
+      },
+      "chk_csv_2": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_2": {
+        "value": ""
+      },
+      "chk_csv_3": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_3": {
+        "value": ""
+      },
+      "chk_csv_4": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_4": {
+        "value": ""
+      },
+      "chk_csv_5": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_5": {
+        "value": ""
+      },
+      "chk_csv_6": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_6": {
+        "value": ""
+      },
+      "chk_csv_7": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_7": {
+        "value": ""
+      },
+      "chk_csv_8": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_8": {
+        "value": ""
+      },
+      "chk_csv_9": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_9": {
+        "value": ""
+      },
+      "chk_csv_10": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_10": {
+        "value": ""
+      },
+      "chk_csv_11": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_11": {
+        "value": ""
+      },
+      "chk_csv_12": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_12": {
+        "value": ""
+      },
+      "chk_csv_13": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_13": {
+        "value": ""
+      },
+      "filterMSSkor": {
+        "value": ""
+      },
+      "filterMSSonuc": {
+        "value": ""
+      },
+      "chk_csv_14": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_14": {
+        "value": ""
+      },
+      "chk_csv_15": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_15": {
+        "value": ""
+      },
+      "chk_csv_16": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_16": {
+        "value": ""
+      },
+      "chk_csv_17": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_17": {
+        "value": ""
+      },
+      "chk_csv_18": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_18": {
+        "value": ""
+      },
+      "chk_csv_19": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_19": {
+        "value": ""
+      },
+      "chk_csv_20": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_20": {
+        "value": ""
+      },
+      "chk_csv_21": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_21": {
+        "value": ""
+      },
+      "chk_csv_22": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_22": {
+        "value": ""
+      },
+      "chk_csv_23": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_23": {
+        "value": ""
+      },
+      "chk_csv_24": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_24": {
+        "value": ""
+      },
+      "chk_csv_25": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_25": {
+        "value": ""
+      },
+      "chk_csv_26": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_26": {
+        "value": ""
+      },
+      "chk_csv_27": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_27": {
+        "value": ""
+      },
+      "chk_csv_28": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_28": {
+        "value": ""
+      },
+      "chk_csv_29": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_29": {
+        "value": ""
+      },
+      "chk_csv_30": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_30": {
+        "value": ""
+      },
+      "chk_csv_31": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_31": {
+        "value": ""
+      },
+      "chk_csv_32": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_32": {
+        "value": ""
+      },
+      "chk_csv_33": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_33": {
+        "value": ""
+      },
+      "chk_csv_34": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_34": {
+        "value": ""
+      },
+      "chk_csv_35": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_35": {
+        "value": ""
+      },
+      "chk_csv_36": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_36": {
+        "value": ""
+      },
+      "chk_csv_37": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_37": {
+        "value": ""
+      },
+      "chk_csv_38": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_38": {
+        "value": ""
+      },
+      "chk_csv_39": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_39": {
+        "value": ""
+      },
+      "chk_csv_40": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_40": {
+        "value": ""
+      },
+      "chk_csv_41": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_41": {
+        "value": ""
+      },
+      "chk_csv_42": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_42": {
+        "value": ""
+      },
+      "chk_csv_43": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_43": {
+        "value": ""
+      },
+      "chk_csv_44": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_44": {
+        "value": ""
+      },
+      "chk_csv_45": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_45": {
+        "value": ""
+      },
+      "chk_csv_46": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_46": {
+        "value": ""
+      },
+      "chk_csv_47": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_47": {
+        "value": ""
+      },
+      "chk_csv_48": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_48": {
+        "value": ""
+      },
+      "chk_csv_49": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_49": {
+        "value": ""
+      },
+      "chk_csv_50": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_50": {
+        "value": ""
+      },
+      "chk_csv_51": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_51": {
+        "value": ""
+      },
+      "chk_csv_52": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_52": {
+        "value": ""
+      },
+      "chk_csv_53": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_53": {
+        "value": ""
+      },
+      "chk_csv_54": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_54": {
+        "value": ""
+      },
+      "chk_csv_55": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_55": {
+        "value": ""
+      },
+      "chk_csv_56": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_56": {
+        "value": ""
+      },
+      "chk_csv_57": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_57": {
+        "value": ""
+      },
+      "chk_csv_58": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_58": {
+        "value": ""
+      },
+      "chk_csv_59": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_59": {
+        "value": ""
+      },
+      "chk_csv_60": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_60": {
+        "value": ""
+      },
+      "chk_csv_61": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_61": {
+        "value": ""
+      },
+      "chk_csv_62": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_62": {
+        "value": ""
+      },
+      "chk_csv_63": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_63": {
+        "value": ""
+      },
+      "chk_csv_64": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_64": {
+        "value": ""
+      },
+      "chk_csv_65": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_65": {
+        "value": ""
+      },
+      "chk_csv_66": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_66": {
+        "value": ""
+      },
+      "chk_csv_67": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_67": {
+        "value": ""
+      },
+      "chk_csv_68": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_68": {
+        "value": ""
+      },
+      "chk_csv_69": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_69": {
+        "value": ""
+      },
+      "chk_csv_70": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_70": {
+        "value": ""
+      },
+      "chk_csv_71": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_71": {
+        "value": ""
+      },
+      "chk_csv_72": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_72": {
+        "value": ""
+      },
+      "chk_csv_73": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_73": {
+        "value": ""
+      },
+      "chk_csv_74": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_74": {
+        "value": ""
+      },
+      "chk_csv_75": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_75": {
+        "value": ""
+      },
+      "chk_csv_76": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_76": {
+        "value": ""
+      },
+      "chk_csv_77": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_77": {
+        "value": ""
+      },
+      "chk_csv_78": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_78": {
+        "value": ""
+      },
+      "chk_csv_79": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_79": {
+        "value": ""
+      },
+      "chk_csv_80": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_80": {
+        "value": ""
+      },
+      "chk_csv_81": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_81": {
+        "value": ""
+      },
+      "chk_csv_82": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_82": {
+        "value": ""
+      },
+      "chk_csv_83": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_83": {
+        "value": ""
+      },
+      "chk_csv_84": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_84": {
+        "value": ""
+      },
+      "chk_csv_85": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_85": {
+        "value": ""
+      },
+      "chk_csv_86": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_86": {
+        "value": ""
+      },
+      "chk_csv_87": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_87": {
+        "value": ""
+      },
+      "chk_csv_88": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_88": {
+        "value": ""
+      },
+      "chk_csv_89": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_89": {
+        "value": ""
+      },
+      "chk_csv_90": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_90": {
+        "value": ""
+      },
+      "chk_csv_91": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_91": {
+        "value": ""
+      },
+      "chk_csv_92": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_92": {
+        "value": ""
+      },
+      "chk_csv_93": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_93": {
+        "value": ""
+      },
+      "chk_csv_94": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_94": {
+        "value": ""
+      },
+      "chk_csv_95": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_95": {
+        "value": ""
+      },
+      "chk_csv_96": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_96": {
+        "value": ""
+      },
+      "chk_csv_97": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_97": {
+        "value": ""
+      },
+      "chk_csv_98": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_98": {
+        "value": ""
+      },
+      "chk_csv_99": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_99": {
+        "value": ""
+      },
+      "chk_csv_100": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_100": {
+        "value": ""
+      },
+      "chk_csv_101": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_101": {
+        "value": ""
+      },
+      "chk_csv_102": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_102": {
+        "value": ""
+      },
+      "chk_csv_103": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_103": {
+        "value": ""
+      },
+      "chk_csv_104": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_104": {
+        "value": ""
+      },
+      "chk_csv_105": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_105": {
+        "value": ""
+      },
+      "chk_csv_106": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_106": {
+        "value": ""
+      },
+      "chk_csv_107": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_107": {
+        "value": ""
+      },
+      "chk_csv_108": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_108": {
+        "value": ""
+      },
+      "filter25AU": {
+        "value": ""
+      },
+      "filterKG": {
+        "value": ""
+      },
+      "filterToplamGol": {
+        "value": ""
+      },
+      "chk_csv_109": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_109": {
+        "value": ""
+      },
+      "chk_csv_110": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_110": {
+        "value": ""
+      },
+      "chk_csv_111": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_111": {
+        "value": ""
+      },
+      "chk_csv_112": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_112": {
+        "value": ""
+      },
+      "chk_csv_113": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_113": {
+        "value": ""
+      },
+      "chk_csv_114": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_114": {
+        "value": ""
+      },
+      "chk_csv_115": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_115": {
+        "value": ""
+      },
+      "chk_csv_116": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_116": {
+        "value": ""
+      },
+      "chk_csv_117": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_117": {
+        "value": ""
+      },
+      "chk_csv_118": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_118": {
+        "value": ""
+      },
+      "chk_csv_119": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_119": {
+        "value": ""
+      },
+      "chk_csv_120": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_120": {
+        "value": ""
+      },
+      "chk_csv_121": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_121": {
+        "value": ""
+      },
+      "chk_csv_122": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_122": {
+        "value": ""
+      },
+      "chk_csv_123": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_123": {
+        "value": ""
+      },
+      "chk_csv_124": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_124": {
+        "value": ""
+      },
+      "chk_csv_125": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_125": {
+        "value": ""
+      },
+      "chk_csv_126": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_126": {
+        "value": ""
+      },
+      "chk_csv_127": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_127": {
+        "value": ""
+      },
+      "chk_csv_128": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_128": {
+        "value": ""
+      },
+      "chk_csv_129": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_129": {
+        "value": ""
+      },
+      "chk_csv_130": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_130": {
+        "value": ""
+      },
+      "chk_csv_131": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_131": {
+        "value": ""
+      },
+      "chk_csv_132": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_132": {
+        "value": ""
+      },
+      "chk_csv_133": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_133": {
+        "value": ""
+      },
+      "chk_csv_134": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_134": {
+        "value": ""
+      },
+      "chk_csv_135": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_135": {
+        "value": ""
+      },
+      "chk_csv_136": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_136": {
+        "value": ""
+      },
+      "chk_csv_137": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_137": {
+        "value": ""
+      },
+      "chk_csv_138": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_138": {
+        "value": ""
+      },
+      "chk_csv_139": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_139": {
+        "value": ""
+      },
+      "chk_csv_140": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_140": {
+        "value": ""
+      },
+      "chk_csv_141": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_141": {
+        "value": ""
+      },
+      "chk_csv_142": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_142": {
+        "value": ""
+      },
+      "chk_csv_143": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_143": {
+        "value": ""
+      },
+      "chk_csv_144": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_144": {
+        "value": ""
+      },
+      "chk_csv_145": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_145": {
+        "value": ""
+      },
+      "chk_csv_146": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_146": {
+        "value": ""
+      },
+      "chk_csv_147": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_147": {
+        "value": ""
+      },
+      "chk_csv_148": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_148": {
+        "value": ""
+      },
+      "chk_csv_149": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_149": {
+        "value": ""
+      },
+      "chk_csv_150": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_150": {
+        "value": ""
+      },
+      "chk_csv_151": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_151": {
+        "value": ""
+      },
+      "chk_csv_152": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_152": {
+        "value": ""
+      },
+      "chk_csv_153": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_153": {
+        "value": ""
+      },
+      "chk_csv_154": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_154": {
+        "value": ""
+      },
+      "chk_csv_155": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_155": {
+        "value": ""
+      },
+      "chk_csv_156": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_156": {
+        "value": ""
+      },
+      "chk_csv_157": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_157": {
+        "value": ""
+      },
+      "chk_csv_158": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_158": {
+        "value": ""
+      },
+      "chk_csv_159": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_159": {
+        "value": ""
+      },
+      "chk_csv_160": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_160": {
+        "value": ""
+      },
+      "chk_csv_161": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_161": {
+        "value": ""
+      },
+      "chk_csv_162": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_162": {
+        "value": ""
+      },
+      "chk_csv_163": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_163": {
+        "value": ""
+      },
+      "chk_csv_164": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_164": {
+        "value": ""
+      },
+      "chk_csv_165": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_165": {
+        "value": ""
+      },
+      "chk_csv_166": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_166": {
+        "value": ""
+      },
+      "chk_csv_167": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_167": {
+        "value": ""
+      },
+      "chk_csv_168": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_168": {
+        "value": ""
+      },
+      "chk_csv_169": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_169": {
+        "value": ""
+      },
+      "chk_csv_170": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_170": {
+        "value": ""
+      },
+      "chk_csv_171": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_171": {
+        "value": ""
+      },
+      "chk_csv_172": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_172": {
+        "value": ""
+      },
+      "chk_csv_173": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_173": {
+        "value": ""
+      },
+      "chk_csv_174": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_174": {
+        "value": ""
+      },
+      "chk_csv_175": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_175": {
+        "value": ""
+      },
+      "chk_csv_176": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_176": {
+        "value": ""
+      },
+      "chk_csv_177": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_177": {
+        "value": ""
+      },
+      "chk_csv_178": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_178": {
+        "value": ""
+      },
+      "chk_csv_179": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_179": {
+        "value": ""
+      },
+      "chk_csv_180": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_180": {
+        "value": ""
+      },
+      "chk_csv_181": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_181": {
+        "value": ""
+      },
+      "chk_csv_182": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_182": {
+        "value": ""
+      },
+      "chk_csv_183": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_183": {
+        "value": ""
+      },
+      "chk_csv_184": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_184": {
+        "value": ""
+      },
+      "chk_csv_185": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_185": {
+        "value": ""
+      },
+      "chk_csv_186": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_186": {
+        "value": ""
+      },
+      "chk_csv_187": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_187": {
+        "value": ""
+      },
+      "chk_csv_188": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_188": {
+        "value": ""
+      },
+      "chk_csv_189": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_189": {
+        "value": ""
+      },
+      "chk_csv_190": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_190": {
+        "value": ""
+      },
+      "chk_csv_191": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_191": {
+        "value": ""
+      },
+      "chk_csv_192": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_192": {
+        "value": ""
+      },
+      "chk_csv_193": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_193": {
+        "value": ""
+      },
+      "chk_csv_194": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_194": {
+        "value": ""
+      },
+      "chk_csv_195": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_195": {
+        "value": ""
+      },
+      "chk_csv_196": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_196": {
+        "value": ""
+      },
+      "chk_csv_197": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_197": {
+        "value": ""
+      },
+      "chk_csv_198": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_198": {
+        "value": ""
+      },
+      "chk_csv_199": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_199": {
+        "value": ""
+      },
+      "chk_csv_200": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_200": {
+        "value": ""
+      },
+      "chk_csv_201": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_201": {
+        "value": ""
+      },
+      "chk_csv_202": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_202": {
+        "value": ""
+      },
+      "chk_csv_203": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_203": {
+        "value": ""
+      },
+      "chk_csv_204": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_204": {
+        "value": ""
+      },
+      "chk_csv_205": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_205": {
+        "value": ""
+      },
+      "chk_csv_206": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_206": {
+        "value": ""
+      },
+      "chk_csv_207": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_207": {
+        "value": ""
+      },
+      "chk_csv_208": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_208": {
+        "value": ""
+      },
+      "chk_csv_209": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_209": {
+        "value": ""
+      },
+      "chk_csv_210": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_210": {
+        "value": ""
+      },
+      "chk_csv_211": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_211": {
+        "value": ""
+      },
+      "chk_csv_212": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_212": {
+        "value": ""
+      },
+      "chk_csv_213": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_213": {
+        "value": ""
+      },
+      "chk_csv_214": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_214": {
+        "value": ""
+      },
+      "chk_csv_215": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_215": {
+        "value": ""
+      },
+      "chk_csv_216": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_216": {
+        "value": ""
+      },
+      "chk_csv_217": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_217": {
+        "value": ""
+      },
+      "chk_csv_218": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_218": {
+        "value": ""
+      },
+      "chk_csv_219": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_219": {
+        "value": ""
+      },
+      "chk_csv_220": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_220": {
+        "value": ""
+      },
+      "chk_csv_221": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_221": {
+        "value": ""
+      },
+      "chk_csv_222": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_222": {
+        "value": ""
+      },
+      "chk_csv_223": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_223": {
+        "value": ""
+      },
+      "chk_csv_224": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_224": {
+        "value": ""
+      },
+      "chk_csv_225": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_225": {
+        "value": ""
+      },
+      "chk_csv_226": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_226": {
+        "value": ""
+      },
+      "chk_csv_227": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_227": {
+        "value": ""
+      },
+      "chk_csv_228": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_228": {
+        "value": ""
+      },
+      "chk_csv_229": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_229": {
+        "value": ""
+      },
+      "chk_csv_230": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_230": {
+        "value": ""
+      },
+      "chk_csv_231": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_231": {
+        "value": ""
+      },
+      "chk_csv_232": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_232": {
+        "value": ""
+      },
+      "chk_csv_233": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_233": {
+        "value": ""
+      },
+      "chk_csv_234": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_234": {
+        "value": ""
+      },
+      "chk_csv_235": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_235": {
+        "value": ""
+      },
+      "chk_csv_236": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_236": {
+        "value": ""
+      },
+      "chk_csv_237": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_237": {
+        "value": ""
+      },
+      "chk_csv_238": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_238": {
+        "value": ""
+      },
+      "chk_csv_239": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_239": {
+        "value": ""
+      },
+      "chk_csv_240": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_240": {
+        "value": ""
+      },
+      "chk_csv_241": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_241": {
+        "value": ""
+      },
+      "chk_csv_242": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_242": {
+        "value": ""
+      },
+      "chk_csv_243": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_243": {
+        "value": ""
+      },
+      "chk_csv_244": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_244": {
+        "value": ""
+      },
+      "chk_csv_245": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_245": {
+        "value": ""
+      },
+      "chk_csv_246": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_246": {
+        "value": ""
+      },
+      "chk_csv_247": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_247": {
+        "value": ""
+      },
+      "chk_csv_248": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_248": {
+        "value": ""
+      },
+      "chk_csv_249": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_249": {
+        "value": ""
+      },
+      "chk_csv_250": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_250": {
+        "value": ""
+      },
+      "chk_csv_251": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_251": {
+        "value": ""
+      },
+      "chk_csv_252": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_252": {
+        "value": ""
+      },
+      "chk_csv_253": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_253": {
+        "value": ""
+      },
+      "chk_csv_254": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_254": {
+        "value": ""
+      },
+      "chk_csv_255": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_255": {
+        "value": ""
+      },
+      "chk_csv_256": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_256": {
+        "value": ""
+      },
+      "chk_csv_257": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_257": {
+        "value": ""
+      },
+      "chk_csv_258": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_258": {
+        "value": ""
+      },
+      "chk_csv_259": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_259": {
+        "value": ""
+      },
+      "chk_csv_260": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_260": {
+        "value": ""
+      },
+      "chk_csv_261": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_261": {
+        "value": ""
+      },
+      "chk_csv_262": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_262": {
+        "value": ""
+      },
+      "chk_csv_263": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_263": {
+        "value": ""
+      },
+      "chk_csv_264": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_264": {
+        "value": ""
+      },
+      "chk_csv_265": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_265": {
+        "value": ""
+      },
+      "chk_csv_266": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_266": {
+        "value": ""
+      },
+      "chk_csv_267": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_267": {
+        "value": ""
+      },
+      "chk_csv_268": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_268": {
+        "value": ""
+      },
+      "chk_csv_269": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_269": {
+        "value": ""
+      },
+      "filterIYKorner": {
+        "value": ""
+      },
+      "filterMSKorner": {
+        "value": ""
+      },
+      "filterSariKart": {
+        "value": ""
+      },
+      "filterKirmiziKart": {
+        "value": ""
+      },
+      "chk_csv_270": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_270": {
+        "value": ""
+      },
+      "chk_csv_271": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_271": {
+        "value": ""
+      },
+      "chk_csv_272": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_272": {
+        "value": ""
+      },
+      "chk_csv_273": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_273": {
+        "value": ""
+      },
+      "chk_csv_274": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_274": {
+        "value": ""
+      },
+      "chk_csv_275": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_275": {
+        "value": ""
+      },
+      "chk_csv_276": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_276": {
+        "value": ""
+      },
+      "chk_csv_277": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_277": {
+        "value": ""
+      },
+      "chk_csv_278": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_278": {
+        "value": ""
+      },
+      "chk_csv_279": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_279": {
+        "value": ""
+      },
+      "chk_csv_280": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_280": {
+        "value": ""
+      },
+      "chk_csv_281": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_281": {
+        "value": ""
+      },
+      "chk_csv_282": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_282": {
+        "value": ""
+      },
+      "chk_csv_283": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_283": {
+        "value": ""
+      },
+      "chk_csv_284": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_284": {
+        "value": ""
+      },
+      "chk_csv_285": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_285": {
+        "value": ""
+      },
+      "chk_csv_286": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_286": {
+        "value": ""
+      },
+      "chk_csv_287": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_287": {
+        "value": ""
+      },
+      "chk_csv_288": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_288": {
+        "value": ""
+      },
+      "chk_csv_289": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_289": {
+        "value": ""
+      },
+      "chk_csv_290": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_290": {
+        "value": ""
+      },
+      "chk_csv_291": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_291": {
+        "value": ""
+      },
+      "chk_csv_292": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_292": {
+        "value": ""
+      },
+      "chk_csv_293": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_293": {
+        "value": ""
+      },
+      "chk_csv_294": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_294": {
+        "value": ""
+      },
+      "chk_csv_295": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_295": {
+        "value": ""
+      },
+      "chk_csv_296": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_296": {
+        "value": ""
+      },
+      "chk_csv_297": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_297": {
+        "value": ""
+      },
+      "chk_csv_298": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_298": {
+        "value": ""
+      },
+      "chk_csv_299": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_299": {
+        "value": ""
+      },
+      "chk_csv_300": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_300": {
+        "value": ""
+      },
+      "chk_csv_301": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_301": {
+        "value": ""
+      },
+      "chk_csv_302": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_302": {
+        "value": ""
+      },
+      "chk_csv_303": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_303": {
+        "value": ""
+      },
+      "chk_csv_304": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_304": {
+        "value": ""
+      },
+      "chk_csv_305": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_305": {
+        "value": ""
+      },
+      "chk_csv_306": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_306": {
+        "value": ""
+      },
+      "chk_csv_307": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_307": {
+        "value": ""
+      },
+      "chk_csv_308": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_308": {
+        "value": ""
+      },
+      "chk_csv_309": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_309": {
+        "value": ""
+      },
+      "chk_csv_310": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_310": {
+        "value": ""
+      },
+      "chk_csv_311": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_311": {
+        "value": ""
+      },
+      "chk_csv_312": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_312": {
+        "value": ""
+      },
+      "chk_csv_313": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_313": {
+        "value": ""
+      },
+      "chk_csv_314": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_314": {
+        "value": ""
+      },
+      "chk_csv_315": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_315": {
+        "value": ""
+      },
+      "chk_csv_316": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_316": {
+        "value": ""
+      },
+      "chk_csv_317": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_317": {
+        "value": ""
+      },
+      "chk_csv_318": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_318": {
+        "value": ""
+      },
+      "chk_csv_319": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_319": {
+        "value": ""
+      },
+      "chk_csv_320": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_320": {
+        "value": ""
+      },
+      "chk_csv_321": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_321": {
+        "value": ""
+      },
+      "chk_csv_322": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_322": {
+        "value": ""
+      },
+      "chk_csv_323": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_323": {
+        "value": ""
+      },
+      "chk_csv_324": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_324": {
+        "value": ""
+      },
+      "chk_csv_325": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_325": {
+        "value": ""
+      },
+      "chk_csv_326": {
+        "value": "on",
+        "checked": false
+      },
+      "csv_kutu_326": {
+        "value": ""
+      },
+      "savedFilterName": {
+        "value": ""
+      },
+      "savedFilterSelect": {
+        "value": "1796901552193"
+      },
+      "bulletinDate": {
+        "value": "2026-12-13"
+      },
+      "bulletinLeagueSearch": {
+        "value": "süp"
+      },
+      "bulletinLeagueFilter": {
+        "value": ""
+      },
+      "url": {
+        "value": "https://www.iddaa.com/program"
+      },
+      "refEvSahibi": {
+        "value": "Fenerbahçe"
+      },
+      "refDeplasman": {
+        "value": "Trabzonspor"
+      },
+      "refIY1": {
+        "value": "2.02"
+      },
+      "refIYX": {
+        "value": "2.38"
+      },
+      "refIY2": {
+        "value": "3.93"
+      },
+      "refIY05Alt": {
+        "value": "3.70"
+      },
+      "refIY05Ust": {
+        "value": "1.11"
+      },
+      "refIY15Alt": {
+        "value": ""
+      },
+      "refIY15Ust": {
+        "value": ""
+      },
+      "refMS1": {
+        "value": "1.63"
+      },
+      "refMSX": {
+        "value": "3.92"
+      },
+      "refMS2": {
+        "value": "3.79"
+      },
+      "refTGA01": {
+        "value": "5.52"
+      },
+      "refTGA23": {
+        "value": "2.03"
+      },
+      "refTGA45": {
+        "value": "2.63"
+      },
+      "refTGA6": {
+        "value": "6.13"
+      },
+      "refA05Alt": {
+        "value": ""
+      },
+      "refA05Ust": {
+        "value": ""
+      },
+      "refA45Alt": {
+        "value": ""
+      },
+      "refA45Ust": {
+        "value": ""
+      },
+      "refA55Alt": {
+        "value": ""
+      },
+      "refA55Ust": {
+        "value": ""
+      },
+      "refA15Alt": {
+        "value": ""
+      },
+      "refA15Ust": {
+        "value": ""
+      },
+      "refA25Alt": {
+        "value": ""
+      },
+      "refA25Ust": {
+        "value": ""
+      },
+      "refA35Alt": {
+        "value": ""
+      },
+      "refA35Ust": {
+        "value": ""
+      },
+      "refKGVar": {
+        "value": "1.38"
+      },
+      "refKGYok": {
+        "value": "2.46"
+      },
+      "backtestMarket": {
+        "value": "MS1"
+      },
+      "backtestSample": {
+        "value": "10000"
+      },
+      "backtestMinOdds": {
+        "value": "1.5"
+      },
+      "backtestMaxOdds": {
+        "value": "10"
+      },
+      "forwardGroup": {
+        "value": "ms"
+      },
+      "forwardScope": {
+        "value": "all"
+      },
+      "forwardTrain": {
+        "value": "1000"
+      },
+      "forwardMinSample": {
+        "value": "20"
+      },
+      "forwardTolerance": {
+        "value": "0.05"
+      },
+      "forwardMaxMatches": {
+        "value": "5000"
+      },
+      "forwardMinEdge": {
+        "value": "3"
+      }
+    },
+    "bulkMatches": [
+      {
+        "id": "3375898",
+        "home": "Kocaelispor",
+        "away": "Gençlerbirliği",
+        "league": "Türkiye Süper Lig",
+        "date": "13/12/2026",
+        "odds": {
+          "MS1": "1.67",
+          "MSX": "3.19",
+          "MS2": "3.89",
+          "A25Alt": "",
+          "A25Ust": ""
+        }
+      },
+      {
+        "id": "3375412",
+        "home": "Rizespor",
+        "away": "Başakşehir",
+        "league": "Türkiye Süper Lig",
+        "date": "13/12/2026",
+        "odds": {
+          "MS1": "1.99",
+          "MSX": "3.44",
+          "MS2": "2.65",
+          "A25Alt": "",
+          "A25Ust": ""
+        }
+      },
+      {
+        "id": "3375633",
+        "home": "Göztepe",
+        "away": "Konyaspor",
+        "league": "Türkiye Süper Lig",
+        "date": "13/12/2026",
+        "odds": {
+          "MS1": "1.75",
+          "MSX": "3.21",
+          "MS2": "3.48",
+          "A25Alt": "",
+          "A25Ust": ""
+        }
+      },
+      {
+        "id": "3375644",
+        "home": "Fenerbahçe",
+        "away": "Trabzonspor",
+        "league": "Türkiye Süper Lig",
+        "date": "13/12/2026",
+        "odds": {
+          "MS1": "1.63",
+          "MSX": "3.92",
+          "MS2": "3.79",
+          "A25Alt": "",
+          "A25Ust": ""
+        }
+      }
+    ],
+    "topFive": [
+      {
+        "matchName": "Fenerbahçe - Trabzonspor",
+        "market": "İY 0,5 Alt / Üst",
+        "choice": "Üst",
+        "percent": 87.17948717948718,
+        "hits": 68,
+        "count": 78,
+        "wilson": 77.98385083935379,
+        "matchLevel": 1,
+        "selectedCount": 2
+      },
+      {
+        "matchName": "Rizespor - Başakşehir",
+        "market": "İY 0,5 Alt / Üst",
+        "choice": "Üst",
+        "percent": 80.50139275766016,
+        "hits": 289,
+        "count": 359,
+        "wilson": 76.08905974111771,
+        "matchLevel": 2,
+        "selectedCount": 2
+      },
+      {
+        "matchName": "Göztepe - Konyaspor",
+        "market": "İY 0,5 Alt / Üst",
+        "choice": "Üst",
+        "percent": 71.69717961405246,
+        "hits": 2898,
+        "count": 4042,
+        "wilson": 70.28833518580157,
+        "matchLevel": 2,
+        "selectedCount": 2
+      },
+      {
+        "matchName": "Kocaelispor - Gençlerbirliği",
+        "market": "İY 0,5 Alt / Üst",
+        "choice": "Üst",
+        "percent": 70.31948352921702,
+        "hits": 4248,
+        "count": 6041,
+        "wilson": 69.15480357788294,
+        "matchLevel": 2,
+        "selectedCount": 2
+      }
+    ],
+    "summary": {
+      "completed": 4,
+      "cohorts": 16,
+      "picks": 16
+    }
+  }
+]

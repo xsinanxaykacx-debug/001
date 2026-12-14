@@ -1,0 +1,147 @@
+@layer r41 {
+body.dark-mode input, body.dark-mode select {
+    background: var(--surface-2);
+  }
+}
+
+@layer r85 {
+body.dark-mode .stat-chip.chip-kirmizi {
+    background: rgba(248, 113, 113, 0.22);
+    border-color: rgba(248, 113, 113, 0.55);
+    color: #fca5a5;
+  }
+}
+
+@layer r86 {
+body.dark-mode .stat-chip.chip-turuncu {
+    background: rgba(245, 158, 11, 0.22);
+    border-color: rgba(245, 158, 11, 0.55);
+    color: #fcd34d;
+  }
+}
+
+@layer r87 {
+body.dark-mode .stat-chip.chip-yesil {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: rgba(16, 185, 129, 0.55);
+    color: #6EE7B7;
+  }
+}
+
+@layer r107 {
+body.dark-mode .oran-mavi {
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #6EE7B7 !important;
+  }
+}
+
+@layer r108 {
+body.dark-mode .oran-yesil {
+    background: rgba(16, 185, 129, 0.24) !important;
+    color: #6EE7B7 !important;
+  }
+}
+
+@layer r109 {
+body.dark-mode .oran-turuncu {
+    background: rgba(245, 158, 11, 0.24) !important;
+    color: #fcd34d !important;
+  }
+}
+
+@layer r110 {
+body.dark-mode .oran-kirmizi {
+    background: rgba(248, 113, 113, 0.25) !important;
+    color: #fca5a5 !important;
+  }
+}
+
+@layer r416 {
+body.dark-mode #genelBakis {
+    background:linear-gradient(145deg,#0d1723,#111d2a);
+    border-color:#293847;
+  }
+}
+
+@layer r417 {
+body.dark-mode #genelBakis .overview-card, body.dark-mode #genelBakis .analysis-card, body.dark-mode #genelBakis .analysis-detail-card {
+    background:linear-gradient(145deg,#142130,#111b28);
+    border-color:#293a49;
+    box-shadow:0 8px 22px rgba(0,0,0,.16);
+  }
+}
+
+@layer r418 {
+body.dark-mode #genelBakis .overview-card { background:linear-gradient(145deg,#172636,#121e2b); }
+}
+
+@layer r419 {
+body.dark-mode #genelBakis .bar-track { background:#1b2a38; }
+}
+
+@layer r420 {
+body.dark-mode #genelBakis .score-row, body.dark-mode #genelBakis .confidence-row { background:#172533; border-color:#293a49; }
+}
+
+@layer r459 {
+body.dark-mode #istatistikler {
+    background:linear-gradient(145deg,#0d1723,#111d2a);
+    border-color:#293847;
+  }
+}
+
+@layer r460 {
+body.dark-mode #istatistikler .stats-row-group, body.dark-mode #marketAnalysisCards .market-analysis-card {
+    background:linear-gradient(145deg,#172636,#111e2b);
+    border-color:#293a49;
+    box-shadow:0 7px 20px rgba(0,0,0,.18);
+  }
+}
+
+@layer r461 {
+body.dark-mode #marketAnalysisCards .market-analysis-track { background:#1d2b39; }
+}
+
+@layer r480 {
+body.dark-mode #arsivTablosu .archive-table-wrap {background:#111d2a;border-color:#293a49}
+}
+
+@layer r481 {
+body.dark-mode #arsivTablosu thead th {background:#1a2a39}
+}
+
+@layer r482 {
+body.dark-mode #arsivTablosu thead tr.archive-filter-row th {background:#111d2a}
+}
+
+@layer r511 {
+body.dark-mode .oran-kirmizi { color:#FDA4AF !important; }
+}
+
+@layer r512 {
+body.dark-mode .brand-mark { color:#FFFFFF; }
+}
+
+@layer r513 {
+body.dark-mode .btn-primary, body.dark-mode .stat-chip.active { color:#FFFFFF; }
+}
+
+@layer r514 {
+body.dark-mode .btn-primary:hover { color:#FFFFFF; }
+}
+
+@layer r515 {
+body.dark-mode .stat-chip.active .pct { color:rgba(6,36,22,.78); }
+}
+
+@layer r516 {
+body.dark-mode .archive-table-wrap { background:var(--surface); border-color:var(--border); }
+}
+
+@layer r517 {
+body.dark-mode #arsivTablosu thead th { background:#1B222E; }
+}
+
+@layer r518 {
+body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#151A23; }
+}

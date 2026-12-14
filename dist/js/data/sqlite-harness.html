@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>EXOR SQLite Worker acceptance</title>
+<script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.2/dist/sql-wasm.js"></script>
+</head>
+<body>
+<script type="module">
+  window.EXOR = { score: {
+    gecerliGolSkoruMu: (home, away) => Number.isInteger(home) && Number.isInteger(away) && home >= 0 && away >= 0 && home <= 15 && away <= 15,
+    trLower: value => String(value ?? "").toLocaleLowerCase("tr-TR")
+  }};
+  window.filtreMatrisiniKur = () => {};
+  const loader = await import("./csv-loader.js?v=20261211-12");
+  const sqlite = await import("./sqlite.js?v=20261211-11");
+  try {
+    await loader.csvYukle();
+    const rows = loader.CSV_ROWS;
+    const columns = loader.CSV_COLS;
+    const rowStore = loader.getCSVRowStore();
+    const progress = [];
+    let lastTick = performance.now(), maxLag = 0, ticks = 0;
+    const heartbeat = setInterval(() => {
+      const now = performance.now();
+      maxLag = Math.max(maxLag, now - lastTick - 50);
+      lastTick = now;
+      ticks++;
+    }, 50);
+    const started = performance.now();
+    const meta = await sqlite.createArchiveDatabase(rows, columns, (done, total) => progress.push([done, total]), loader.CSV_META, { rowStore });
+    const buildMs = performance.now() - started;
+    clearInterval(heartbeat);
+
+    const missing = sqlite.queryArchivePage({ columns: ["Maç ID", "Skor"], filters: { missingOddsOnly: true }, page: 1, pageSize: 50 });
+    const oddsColumns = ["Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","Karşılıklı Gol | Var","Karşılıklı Gol | Yok"];
+    const quote = column => '"' + column.replace(/"/g, '""') + '"';
+    const selectedColumns = ["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"];
+    const where = "(" + oddsColumns.map(column => {
+      const q = quote(column);
+      return "(" + q + " IS NULL OR TRIM(" + q + ") = '' OR CAST(REPLACE(TRIM(" + q + "), ',', '.') AS REAL) <= 1)";
+    }).join(" OR ") + ")";
+    const hashRows = async values => {
+      const source = values.map(value => JSON.stringify(value)).join("\n") + "\n";
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+    };
+    const firstOldRows = sqlite.queryArchiveSql(
+      "SELECT " + ["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"].map(quote).join(",") + " FROM archive WHERE " + where + " ORDER BY rowid ASC LIMIT ? OFFSET ?",
+      [50, 0]
+    );
+    const firstNewPage = sqlite.queryArchivePage({ columns: ["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"], filters: { missingOddsOnly: true }, page: 1, pageSize: 50 });
+    const firstPageEqual = JSON.stringify(firstOldRows) === JSON.stringify(firstNewPage.rows);
+    const firstPageOldHash = await hashRows(firstOldRows);
+    const firstPageNewHash = await hashRows(firstNewPage.rows);
+    const indexList = sqlite.queryArchiveSql("PRAGMA index_list('archive')");
+    const indexSql = sqlite.queryArchiveSql("SELECT sql FROM sqlite_master WHERE name='idx_archive_missing_odds'");
+    const createIndexSql = indexSql[0]?.sql || "";
+    const expressionMarker = " ON archive (";
+    const expressionStart = createIndexSql.indexOf(expressionMarker);
+    if (expressionStart < 0) throw new Error("Index expression could not be extracted from sqlite_master.");
+    const indexedExpression = createIndexSql.slice(expressionStart + expressionMarker.length, -1);
+    const planExact = sqlite.queryArchiveSql("EXPLAIN QUERY PLAN SELECT rowid FROM archive WHERE " + indexedExpression + " = 1");
+    const referenceRows = sqlite.queryArchiveSql(
+      "SELECT " + selectedColumns.map(quote).join(",") + " FROM archive WHERE " + where + " ORDER BY rowid ASC"
+    );
+    if (referenceRows.length !== missing.total) throw new Error("Referans eksik oran satır sayısı uyuşmuyor.");
+    const referenceRowsAsArrays = referenceRows.map(row => selectedColumns.map(column => row[column]));
+    const referencePageSignatures = [];
+    for (let offset = 0; offset < referenceRowsAsArrays.length; offset += 50) {
+      referencePageSignatures.push(await hashRows(referenceRowsAsArrays.slice(offset, offset + 50)));
+    }
+    const candidatePageSignatures = [];
+    const candidateRowsAsArrays = [];
+    for (let page = 1; page <= missing.pageCount; page++) {
+      const newPage = sqlite.queryArchivePage({ columns: selectedColumns, filters: { missingOddsOnly: true }, page, pageSize: 50 });
+      if (newPage.total !== missing.total) throw new Error("Eksik oran toplamı sayfalar arasında değişti.");
+      const pageRows = newPage.rows.map(row => selectedColumns.map(column => row[column]));
+      candidateRowsAsArrays.push(...pageRows);
+      candidatePageSignatures.push(await hashRows(pageRows));
+    }
+    const all464PageSignaturesEqual = JSON.stringify(candidatePageSignatures) === JSON.stringify(referencePageSignatures);
+    if (!all464PageSignaturesEqual) throw new Error("464 sayfanın sıralı sayfa imzaları referansla eşleşmiyor.");
+    const referenceFingerprint = await hashRows(referenceRowsAsArrays);
+    const pageFingerprint = await hashRows(candidateRowsAsArrays);
+    const allRowsFingerprintEqual = pageFingerprint === referenceFingerprint;
+    if (!allRowsFingerprintEqual || pageFingerprint !== "ab3a222e9a81c603dd16d066d02d777f3995a7a387e9f64a0d0404836ac543c2") {
+      throw new Error("Tüm satırların SHA-256 imzası referansla eşleşmiyor: " + pageFingerprint);
+    }
+    const beforeCancel = sqlite.getArchiveDatabaseMeta();
+    let cancelName = "";
+    let cancelRequested = false;
+    const manyRows = Array.from({ length: 10001 }, () => rows[0]);
+    try {
+      await sqlite.createArchiveDatabase(manyRows, columns, done => {
+        if (done >= 5000 && !cancelRequested) cancelRequested = sqlite.cancelArchiveDatabaseCreation();
+      }, loader.CSV_META, { rowStore });
+    } catch (error) {
+      cancelName = error?.name || "Error";
+    }
+    const afterCancel = sqlite.getArchiveDatabaseMeta();
+    const afterCancelQuery = sqlite.queryArchivePage({ columns: ["Maç ID"], filters: { missingOddsOnly: true }, page: 1, pageSize: 50 });
+
+    const NativeWorker = window.Worker;
+    window.Worker = class { constructor() { throw new Error("SQLite Worker constructor fallback test"); } };
+    const fallbackMeta = await sqlite.createArchiveDatabase(rows.slice(0, 2), columns, () => {}, loader.CSV_META, { rowStore, skipCache: true });
+    window.Worker = NativeWorker;
+
+    window.__sqliteWorkerResult = {
+      status: "PASS",
+      csvRows: rows.length,
+      csvColumns: columns.length,
+      workerBuilt: meta.workerBuilt,
+      rowCount: meta.rowCount,
+      columnCount: meta.columnCount,
+      exportedBytes: meta.exportedBytes,
+      cachePersisted: meta.cachePersisted,
+      buildMs,
+      progress,
+      missingOddsTotal: missing.total,
+      missingOddsPages: missing.pageCount,
+      missingOddsFirstPageIds: missing.rows.map(row => row["Maç ID"]),
+      indexPlan: planExact,
+      firstPageEqual,
+      firstPageOldHash,
+      firstPageNewHash,
+      indexList,
+      indexSql,
+      all464PageSignaturesEqual,
+      allRowsFingerprintEqual,
+      referenceFingerprint,
+      pageFingerprint,
+      cancelName,
+      cancelRequested,
+      activeDbPreserved: beforeCancel.rowCount === afterCancel.rowCount && afterCancelQuery.total === missing.total,
+      fallbackWorkerBuilt: Boolean(fallbackMeta.workerBuilt),
+      fallbackRowCount: fallbackMeta.rowCount,
+      heartbeatTicks: ticks,
+      maxMainThreadLagMs: Math.max(0, maxLag)
+    };
+  } catch (error) {
+    window.__sqliteWorkerResult = { status: "ERROR", name: error?.name, message: error?.message };
+  }
+</script>
+</body></html>

@@ -1,0 +1,1117 @@
+use exor_engine::query::{query_matches, MatchFilter, OddsFilter, SortDirection, SortField};
+use rusqlite::{params_from_iter, Connection, OpenFlags};
+use std::collections::HashMap;
+use std::error::Error;
+use std::io::{self, BufRead, BufReader, Write};
+use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
+use std::path::PathBuf;
+use std::sync::{mpsc, Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+const DEFAULT_BIND: &str = "127.0.0.1:8001";
+const MAX_REQUEST_LINE: usize = 8192;
+const MAX_HEADER_BYTES: usize = 16384;
+const ALLOWED_ORIGINS: [&str; 2] = ["http://localhost:8000", "http://127.0.0.1:8000"];
+
+struct HttpResponse {
+    status: u16,
+    body: String,
+    cors_origin: Option<String>,
+}
+
+impl HttpResponse {
+    fn new(status: u16, body: String, cors_origin: Option<String>) -> Self {
+        Self {
+            status,
+            body,
+            cors_origin,
+        }
+    }
+
+    fn json(status: u16, body: String, cors_origin: Option<String>) -> Self {
+        Self::new(status, body, cors_origin)
+    }
+}
+
+fn json_string(value: &str) -> String {
+    let mut output = String::with_capacity(value.len() + 2);
+    output.push('"');
+
+    for character in value.chars() {
+        match character {
+            '"' => output.push_str("\\\""),
+            '\\' => output.push_str("\\\\"),
+            '\n' => output.push_str("\\n"),
+            '\r' => output.push_str("\\r"),
+            '\t' => output.push_str("\\t"),
+            '\u{0008}' => output.push_str("\\b"),
+            '\u{000c}' => output.push_str("\\f"),
+            control if control <= '\u{001f}' => {
+                output.push_str(&format!("\\u{:04x}", control as u32));
+            }
+            other => output.push(other),
+        }
+    }
+
+    output.push('"');
+    output
+}
+
+fn hex_value(byte: u8) -> Option<u8> {
+    match byte {
+        b'0'..=b'9' => Some(byte - b'0'),
+        b'a'..=b'f' => Some(byte - b'a' + 10),
+        b'A'..=b'F' => Some(byte - b'A' + 10),
+        _ => None,
+    }
+}
+
+fn decode_component(input: &str) -> Result<String, String> {
+    let source = input.as_bytes();
+    let mut decoded = Vec::with_capacity(source.len());
+    let mut index = 0;
+
+    while index < source.len() {
+        match source[index] {
+            b'+' => {
+                decoded.push(b' ');
+                index += 1;
+            }
+            b'%' => {
+                if index + 2 >= source.len() {
+                    return Err("URL kodlaması eksik yüzde dizisi içeriyor.".to_string());
+                }
+                let high = hex_value(source[index + 1])
+                    .ok_or_else(|| "URL kodlamasında geçersiz hex karakteri.".to_string())?;
+                let low = hex_value(source[index + 2])
+                    .ok_or_else(|| "URL kodlamasında geçersiz hex karakteri.".to_string())?;
+                decoded.push((high << 4) | low);
+                index += 3;
+            }
+            byte => {
+                decoded.push(byte);
+                index += 1;
+            }
+        }
+    }
+
+    String::from_utf8(decoded).map_err(|_| "URL parametresi geçerli UTF-8 değil.".to_string())
+}
+
+fn parse_query_parameters(target: &str) -> Result<HashMap<String, String>, String> {
+    let Some((_, query)) = target.split_once('?') else {
+        return Ok(HashMap::new());
+    };
+
+    let mut parameters = HashMap::new();
+
+    for pair in query.split('&').filter(|part| !part.is_empty()) {
+        let (raw_key, raw_value) = pair.split_once('=').unwrap_or((pair, ""));
+        let key = decode_component(raw_key)?;
+        let value = decode_component(raw_value)?;
+
+        if key.is_empty() {
+            return Err("Boş sorgu parametresi adı kullanılamaz.".to_string());
+        }
+        if parameters.insert(key.clone(), value).is_some() {
+            return Err(format!("'{key}' parametresi birden fazla gönderildi."));
+        }
+    }
+
+    Ok(parameters)
+}
+
+fn parse_optional_number<T>(
+    parameters: &HashMap<String, String>,
+    key: &str,
+) -> Result<Option<T>, String>
+where
+    T: std::str::FromStr,
+{
+    parameters
+        .get(key)
+        .map(|value| {
+            value
+                .parse::<T>()
+                .map_err(|_| format!("'{key}' parametresi geçerli bir sayı değil."))
+        })
+        .transpose()
+}
+
+fn parse_match_query(
+    parameters: &HashMap<String, String>,
+) -> Result<(MatchFilter, SortField, SortDirection, usize, usize), String> {
+    let mut filter = MatchFilter {
+        date_from: parameters.get("date_from").cloned(),
+        date_to: parameters.get("date_to").cloned(),
+        league: parameters.get("league").cloned(),
+        home_team: parameters.get("home_team").cloned(),
+        away_team: parameters.get("away_team").cloned(),
+        team: parameters.get("team").cloned(),
+        score: parameters.get("score").cloned(),
+        ht_score: parameters.get("ht_score").cloned(),
+        odds: None,
+        column_filters: parameters
+            .iter()
+            .filter_map(|(key, value)| {
+                key.strip_prefix("filter.")
+                    .map(|column| (column.to_string(), value.clone()))
+            })
+            .collect(),
+        candidate_market: parameters.get("candidate_market").cloned(),
+        missing_odds_only: parameters
+            .get("missing_odds_only")
+            .is_some_and(|value| value == "1" || value.eq_ignore_ascii_case("true")),
+    };
+
+    let has_odds_parameter = ["odds_ordinal", "odds_min", "odds_max"]
+        .iter()
+        .any(|key| parameters.contains_key(*key));
+
+    if has_odds_parameter {
+        let ordinal = parameters
+            .get("odds_ordinal")
+            .ok_or_else(|| "Oran filtresi için odds_ordinal zorunludur.".to_string())?
+            .parse::<usize>()
+            .map_err(|_| "odds_ordinal geçerli bir tam sayı değil.".to_string())?;
+
+        filter.odds = Some(OddsFilter {
+            ordinal,
+            min: parse_optional_number(parameters, "odds_min")?,
+            max: parse_optional_number(parameters, "odds_max")?,
+        });
+    }
+
+    let sort = match parameters.get("sort").map(String::as_str).unwrap_or("date") {
+        "date" => SortField::Date,
+        "league" => SortField::League,
+        "home_team" => SortField::HomeTeam,
+        "away_team" => SortField::AwayTeam,
+        value => return Err(format!("Desteklenmeyen sıralama alanı: {value}")),
+    };
+
+    let direction = match parameters
+        .get("direction")
+        .map(String::as_str)
+        .unwrap_or("asc")
+    {
+        "asc" => SortDirection::Asc,
+        "desc" => SortDirection::Desc,
+        value => return Err(format!("Desteklenmeyen sıralama yönü: {value}")),
+    };
+
+    let limit = parse_optional_number(parameters, "limit")?.unwrap_or(50usize);
+    let offset = parse_optional_number(parameters, "offset")?.unwrap_or(0usize);
+
+    Ok((filter, sort, direction, limit, offset))
+}
+
+fn error_response(status: u16, message: &str, origin: Option<String>) -> HttpResponse {
+    HttpResponse::json(
+        status,
+        format!("{{\"error\":{}}}", json_string(message)),
+        origin,
+    )
+}
+
+fn import_metadata_json(connection: &Connection) -> Result<String, Box<dyn Error>> {
+    let table_exists: bool = connection.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM sqlite_master
+            WHERE type = 'table' AND name = 'engine_metadata'
+        )",
+        [],
+        |row| row.get(0),
+    )?;
+    if !table_exists {
+        return Ok("null".to_string());
+    }
+
+    let mut statement = connection.prepare("SELECT key, value FROM engine_metadata")?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
+    })?;
+    let metadata = rows.collect::<rusqlite::Result<HashMap<String, String>>>()?;
+
+    let string_value = |key: &str| {
+        metadata
+            .get(key)
+            .map(|value| json_string(value))
+            .unwrap_or_else(|| "null".to_string())
+    };
+    let number_value = |key: &str| {
+        metadata
+            .get(key)
+            .and_then(|value| value.parse::<u64>().ok())
+            .map(|value| value.to_string())
+            .unwrap_or_else(|| "null".to_string())
+    };
+
+    Ok(format!(
+        "{{\"schema_version\":{},\"source_filename\":{},\"source_fingerprint_algorithm\":{},\"source_fingerprint\":{},\"source_size_bytes\":{},\"source_record_count\":{},\"imported_match_count\":{},\"imported_at_unix_seconds\":{}}}",
+        number_value("schema_version"),
+        string_value("source_filename"),
+        string_value("source_fingerprint_algorithm"),
+        string_value("source_fingerprint"),
+        number_value("source_size_bytes"),
+        number_value("source_record_count"),
+        number_value("imported_match_count"),
+        number_value("imported_at_unix_seconds")
+    ))
+}
+
+fn archive_metadata(
+    connection: &Connection,
+    database_path: &str,
+    origin: Option<String>,
+) -> Result<HttpResponse, Box<dyn Error>> {
+    let matches: i64 =
+        connection.query_row("SELECT COUNT(*) FROM matches", [], |row| row.get(0))?;
+    let markets: i64 =
+        connection.query_row("SELECT COUNT(*) FROM market_columns", [], |row| row.get(0))?;
+    let odds: i64 =
+        connection.query_row("SELECT COUNT(*) FROM odds_values", [], |row| row.get(0))?;
+
+    let (first_date, last_date): (Option<String>, Option<String>) = connection.query_row(
+        "SELECT
+            MIN(CASE
+                WHEN match_date GLOB '????-??-??' THEN match_date
+                WHEN match_date GLOB '??/??/????'
+                THEN substr(match_date, 7, 4) || '-' ||
+                     substr(match_date, 4, 2) || '-' ||
+                     substr(match_date, 1, 2)
+                ELSE NULL
+            END),
+            MAX(CASE
+                WHEN match_date GLOB '????-??-??' THEN match_date
+                WHEN match_date GLOB '??/??/????'
+                THEN substr(match_date, 7, 4) || '-' ||
+                     substr(match_date, 4, 2) || '-' ||
+                     substr(match_date, 1, 2)
+                ELSE NULL
+            END)
+         FROM matches",
+        [],
+        |row| Ok((row.get(0)?, row.get(1)?)),
+    )?;
+
+    let import_metadata = import_metadata_json(connection)?;
+    let body = format!(
+        "{{\"database\":{},\"matches\":{},\"market_columns\":{},\"normalized_odds\":{},\"searchable_market_columns\":256,\"first_date\":{},\"last_date\":{},\"import_metadata\":{}}}",
+        json_string(database_path),
+        matches,
+        markets,
+        odds,
+        first_date
+            .as_deref()
+            .map(json_string)
+            .unwrap_or_else(|| "null".to_string()),
+        last_date
+            .as_deref()
+            .map(json_string)
+            .unwrap_or_else(|| "null".to_string()),
+        import_metadata
+    );
+
+    Ok(HttpResponse::json(200, body, origin))
+}
+
+fn market_list(
+    connection: &Connection,
+    origin: Option<String>,
+) -> Result<HttpResponse, Box<dyn Error>> {
+    let mut statement =
+        connection.prepare("SELECT ordinal, name FROM market_columns ORDER BY ordinal")?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+    })?;
+
+    let mut items = Vec::new();
+    for row in rows {
+        let (ordinal, name) = row?;
+        items.push(format!(
+            "{{\"ordinal\":{},\"name\":{},\"searchable\":{}}}",
+            ordinal,
+            json_string(&name),
+            ordinal < 256
+        ));
+    }
+
+    Ok(HttpResponse::json(
+        200,
+        format!("[{}]", items.join(",")),
+        origin,
+    ))
+}
+
+fn match_list(
+    connection: &Connection,
+    parameters: &HashMap<String, String>,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let (filter, sort, direction, limit, offset) = parse_match_query(parameters)?;
+    let result = query_matches(connection, &filter, sort, direction, limit, offset)
+        .map_err(|error| error.to_string())?;
+
+    let include_odds = parameters
+        .get("include_odds")
+        .is_some_and(|value| value == "1" || value.eq_ignore_ascii_case("true"));
+    let mut odds_by_match: HashMap<i64, Vec<String>> = HashMap::new();
+
+    if include_odds && !result.matches.is_empty() {
+        let match_ids = result
+            .matches
+            .iter()
+            .map(|item| item.id)
+            .collect::<Vec<_>>();
+        let placeholders = vec!["?"; match_ids.len()].join(",");
+        let odds_sql = format!(
+            "SELECT ov.match_id, ov.ordinal, mc.name, ov.value
+             FROM odds_values ov
+             JOIN market_columns mc ON mc.ordinal = ov.ordinal
+             WHERE ov.match_id IN ({placeholders})
+             ORDER BY ov.match_id, ov.ordinal"
+        );
+        let mut statement = connection
+            .prepare(&odds_sql)
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map(params_from_iter(match_ids.iter()), |row| {
+                Ok((
+                    row.get::<_, i64>(0)?,
+                    row.get::<_, i64>(1)?,
+                    row.get::<_, String>(2)?,
+                    row.get::<_, f64>(3)?,
+                ))
+            })
+            .map_err(|error| error.to_string())?;
+
+        for row in rows {
+            let (match_id, ordinal, market, value) = row.map_err(|error| error.to_string())?;
+            odds_by_match.entry(match_id).or_default().push(format!(
+                "{{\"ordinal\":{ordinal},\"market\":{},\"value\":{value}}}",
+                json_string(&market)
+            ));
+        }
+    }
+
+    let records = result
+        .matches
+        .iter()
+        .map(|item| {
+            let odds_json = if include_odds {
+                format!(
+                    ",\"odds\":[{}]",
+                    odds_by_match
+                        .get(&item.id)
+                        .map(|odds| odds.join(","))
+                        .unwrap_or_default()
+                )
+            } else {
+                String::new()
+            };
+            format!(
+                "{{\"id\":{},\"date\":{},\"time\":{},\"league\":{},\"home_team\":{},\"away_team\":{},\"match_name\":{},\"ht_score\":{},\"score\":{},\"match_status\":{},\"external_match_id\":{},\"iddaa_code\":{},\"source_url\":{},\"archive_status\":{},\"matched_odds\":{}{odds_json}}}",
+                item.id,
+                json_string(&item.date),
+                json_string(&item.time),
+                json_string(&item.league),
+                json_string(&item.home_team),
+                json_string(&item.away_team),
+                json_string(&item.match_name),
+                json_string(&item.ht_score),
+                json_string(&item.score),
+                json_string(&item.match_status),
+                json_string(&item.external_match_id),
+                json_string(&item.iddaa_code),
+                json_string(&item.source_url),
+                json_string(&item.archive_status),
+                item.matched_odds
+                    .map(|value| value.to_string())
+                    .unwrap_or_else(|| "null".to_string())
+            )
+        })
+        .collect::<Vec<_>>()
+        .join(",");
+
+    let body = format!(
+        "{{\"total\":{},\"limit\":{},\"offset\":{},\"elapsed_ms\":{},\"matches\":[{}]}}",
+        result.total, result.limit, result.offset, result.elapsed_ms, records
+    );
+
+    Ok(HttpResponse::json(200, body, origin))
+}
+
+fn match_odds(
+    connection: &Connection,
+    match_id: i64,
+    origin: Option<String>,
+) -> Result<HttpResponse, Box<dyn Error>> {
+    let exists: bool = connection.query_row(
+        "SELECT EXISTS(SELECT 1 FROM matches WHERE id = ?1)",
+        [match_id],
+        |row| row.get(0),
+    )?;
+
+    if !exists {
+        return Ok(error_response(404, "Maç bulunamadı.", origin));
+    }
+
+    let mut statement = connection.prepare(
+        "SELECT ov.ordinal, mc.name, ov.value
+         FROM odds_values ov
+         JOIN market_columns mc ON mc.ordinal = ov.ordinal
+         WHERE ov.match_id = ?1
+         ORDER BY ov.ordinal",
+    )?;
+    let rows = statement.query_map([match_id], |row| {
+        Ok((
+            row.get::<_, i64>(0)?,
+            row.get::<_, String>(1)?,
+            row.get::<_, f64>(2)?,
+        ))
+    })?;
+
+    let mut odds = Vec::new();
+    for row in rows {
+        let (ordinal, name, value) = row?;
+        odds.push(format!(
+            "{{\"ordinal\":{},\"market\":{},\"value\":{}}}",
+            ordinal,
+            json_string(&name),
+            value
+        ));
+    }
+
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"match_id\":{},\"odds\":[{}]}}",
+            match_id,
+            odds.join(",")
+        ),
+        origin,
+    ))
+}
+
+fn handle_request(
+    method: &str,
+    target: &str,
+    origin: Option<&str>,
+    connection: &Connection,
+    database_path: &str,
+) -> HttpResponse {
+    let allowed_origin = origin
+        .filter(|value| ALLOWED_ORIGINS.contains(value))
+        .map(str::to_string);
+
+    if origin.is_some() && allowed_origin.is_none() {
+        return error_response(403, "Bu kaynak için CORS izni verilmedi.", None);
+    }
+
+    if method == "OPTIONS" {
+        return HttpResponse::new(204, String::new(), allowed_origin);
+    }
+
+    if method != "GET" {
+        return error_response(405, "Yalnızca GET ve OPTIONS desteklenir.", allowed_origin);
+    }
+
+    let path = target.split('?').next().unwrap_or(target);
+
+    match path {
+        "/health" | "/api/health" => HttpResponse::json(
+            200,
+            format!(
+                "{{\"status\":\"ok\",\"service\":\"exor-rust-engine\",\"database\":{}}}",
+                json_string(database_path)
+            ),
+            allowed_origin,
+        ),
+        "/api/archive/meta" => {
+            match archive_metadata(connection, database_path, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error.to_string(), allowed_origin),
+            }
+        }
+        "/api/markets" => match market_list(connection, allowed_origin.clone()) {
+            Ok(response) => response,
+            Err(error) => error_response(500, &error.to_string(), allowed_origin),
+        },
+        "/api/matches" => {
+            let parameters = match parse_query_parameters(target) {
+                Ok(parameters) => parameters,
+                Err(error) => return error_response(400, &error, allowed_origin),
+            };
+            match match_list(connection, &parameters, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(400, &error, allowed_origin),
+            }
+        }
+        _ if path.starts_with("/api/matches/") && path.ends_with("/odds") => {
+            let id_text = path
+                .strip_prefix("/api/matches/")
+                .and_then(|value| value.strip_suffix("/odds"))
+                .unwrap_or("")
+                .trim_end_matches('/');
+            let match_id = match id_text.parse::<i64>() {
+                Ok(id) if id > 0 => id,
+                _ => {
+                    return error_response(
+                        400,
+                        "Maç ID geçerli bir pozitif tam sayı olmalıdır.",
+                        allowed_origin,
+                    )
+                }
+            };
+            match match_odds(connection, match_id, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error.to_string(), allowed_origin),
+            }
+        }
+        _ => error_response(404, "API yolu bulunamadı.", allowed_origin),
+    }
+}
+
+fn status_text(status: u16) -> &'static str {
+    match status {
+        200 => "OK",
+        204 => "No Content",
+        400 => "Bad Request",
+        403 => "Forbidden",
+        404 => "Not Found",
+        405 => "Method Not Allowed",
+        431 => "Request Header Fields Too Large",
+        500 => "Internal Server Error",
+        _ => "Error",
+    }
+}
+
+fn write_response(stream: &mut TcpStream, response: HttpResponse) -> io::Result<()> {
+    let body = response.body.as_bytes();
+    write!(
+        stream,
+        "HTTP/1.1 {} {}\r\nContent-Type: application/json; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\nCache-Control: no-store\r\nVary: Origin\r\n",
+        response.status,
+        status_text(response.status),
+        body.len()
+    )?;
+
+    if let Some(origin) = response.cors_origin {
+        write!(
+            stream,
+            "Access-Control-Allow-Origin: {}\r\nAccess-Control-Allow-Methods: GET, OPTIONS\r\nAccess-Control-Allow-Headers: Content-Type\r\n",
+            origin
+        )?;
+    }
+
+    stream.write_all(b"\r\n")?;
+    stream.write_all(body)?;
+    stream.flush()
+}
+
+fn serve_connection(
+    mut stream: TcpStream,
+    connection: &Connection,
+    database_path: &str,
+) -> io::Result<()> {
+    stream.set_read_timeout(Some(Duration::from_secs(5)))?;
+    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut request_line = String::new();
+
+    if reader.read_line(&mut request_line)? == 0 {
+        return Ok(());
+    }
+    if request_line.len() > MAX_REQUEST_LINE {
+        return write_response(
+            &mut stream,
+            error_response(431, "HTTP istek satırı çok uzun.", None),
+        );
+    }
+
+    let mut parts = request_line.split_whitespace();
+    let method = parts.next().unwrap_or("");
+    let target = parts.next().unwrap_or("");
+    let version = parts.next().unwrap_or("");
+
+    if target.is_empty() || !(version == "HTTP/1.0" || version == "HTTP/1.1") {
+        return write_response(
+            &mut stream,
+            error_response(400, "Geçersiz HTTP istek satırı.", None),
+        );
+    }
+
+    let mut origin = None;
+    let mut header_bytes = 0usize;
+
+    loop {
+        let mut line = String::new();
+        let bytes = reader.read_line(&mut line)?;
+        if bytes == 0 {
+            break;
+        }
+        header_bytes += bytes;
+        if header_bytes > MAX_HEADER_BYTES {
+            return write_response(
+                &mut stream,
+                error_response(431, "HTTP başlıkları çok büyük.", None),
+            );
+        }
+        if line == "\r\n" || line == "\n" {
+            break;
+        }
+
+        if let Some((name, value)) = line.split_once(':') {
+            if name.eq_ignore_ascii_case("origin") {
+                origin = Some(value.trim().to_string());
+            }
+        }
+    }
+
+    drop(reader);
+    let response = handle_request(method, target, origin.as_deref(), connection, database_path);
+    write_response(&mut stream, response)
+}
+
+fn table_exists(connection: &Connection, table: &str) -> rusqlite::Result<bool> {
+    connection.query_row(
+        "SELECT EXISTS(
+            SELECT 1 FROM sqlite_master
+            WHERE type = 'table' AND name = ?1
+        )",
+        [table],
+        |row| row.get(0),
+    )
+}
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = std::env::args().collect();
+
+    let mut project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    project_root.pop();
+
+    let database_path = args.get(1).map(PathBuf::from).unwrap_or_else(|| {
+        project_root
+            .join("dist")
+            .join("exor-rust-import-candidate.db")
+    });
+
+    let bind_address = args.get(2).map(String::as_str).unwrap_or(DEFAULT_BIND);
+    let socket_address: SocketAddr = bind_address.parse()?;
+
+    if !matches!(socket_address.ip(), IpAddr::V4(ip) if ip.is_loopback())
+        && !matches!(socket_address.ip(), IpAddr::V6(ip) if ip.is_loopback())
+    {
+        return Err("Güvenlik nedeniyle sunucu yalnızca loopback adresine bağlanabilir.".into());
+    }
+
+    if !database_path.is_file() {
+        return Err(format!("Aday veritabanı bulunamadı: {}", database_path.display()).into());
+    }
+
+    let connection = Connection::open_with_flags(&database_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
+
+    for table in ["matches", "market_columns", "odds_values"] {
+        if !table_exists(&connection, table)? {
+            return Err(format!("Veritabanında gerekli '{table}' tablosu bulunamadı.").into());
+        }
+    }
+
+    let listener = TcpListener::bind(socket_address)?;
+    println!("EXOR Rust API hazır: http://{socket_address}");
+    println!("Veritabanı (salt okunur): {}", database_path.display());
+    println!("Ctrl+C ile durdurabilirsiniz.");
+
+    // Her worker kendi salt-okunur SQLite bağlantısını kullanır.
+    // Böylece SQLite sorguları global bir Mutex arkasında seri hale gelmez.
+    let worker_count = thread::available_parallelism()
+        .map(usize::from)
+        .unwrap_or(4)
+        .clamp(2, 8);
+    let (sender, receiver) = mpsc::sync_channel::<TcpStream>(worker_count * 4);
+    let receiver = Arc::new(Mutex::new(receiver));
+    let database_path_text = database_path.display().to_string();
+
+    for worker_id in 0..worker_count {
+        let worker_receiver = Arc::clone(&receiver);
+        let worker_database_path = database_path.clone();
+        let worker_database_path_text = database_path_text.clone();
+
+        thread::Builder::new()
+            .name(format!("exor-api-worker-{worker_id}"))
+            .spawn(move || {
+                let worker_connection = match Connection::open_with_flags(
+                    &worker_database_path,
+                    OpenFlags::SQLITE_OPEN_READ_ONLY,
+                ) {
+                    Ok(connection) => connection,
+                    Err(error) => {
+                        eprintln!("Worker {worker_id} SQLite bağlantısı açılamadı: {error}");
+                        return;
+                    }
+                };
+
+                loop {
+                    // Receiver yalnızca yeni işi dağıtmak için kilitlenir;
+                    // HTTP ve SQLite işlemleri kilit dışında paralel yürür.
+                    let incoming = {
+                        let guard = match worker_receiver.lock() {
+                            Ok(guard) => guard,
+                            Err(_) => {
+                                eprintln!("Worker {worker_id}: iş kuyruğu kilidi bozuldu.");
+                                return;
+                            }
+                        };
+                        guard.recv()
+                    };
+
+                    match incoming {
+                        Ok(stream) => {
+                            if let Err(error) = serve_connection(
+                                stream,
+                                &worker_connection,
+                                &worker_database_path_text,
+                            ) {
+                                eprintln!("Worker {worker_id} HTTP bağlantı hatası: {error}");
+                            }
+                        }
+                        Err(_) => return,
+                    }
+                }
+            })?;
+    }
+
+    println!("Worker sayısı: {worker_count}");
+    println!("İstek kuyruğu kapasitesi: {}", worker_count * 4);
+
+    for incoming in listener.incoming() {
+        match incoming {
+            Ok(stream) => {
+                if let Err(error) = sender.send(stream) {
+                    eprintln!("İstek worker kuyruğuna gönderilemedi: {error}");
+                    break;
+                }
+            }
+            Err(error) => eprintln!("Bağlantı kabul edilemedi: {error}"),
+        }
+    }
+
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn test_connection() -> Connection {
+        let connection = Connection::open_in_memory().unwrap();
+        connection
+            .execute_batch(
+                "CREATE TABLE matches (
+                    id INTEGER PRIMARY KEY,
+                    match_date TEXT,
+                    match_time TEXT,
+                    league TEXT,
+                    home_team TEXT,
+                    away_team TEXT,
+                    match_name TEXT,
+                    ht_score TEXT,
+                    score TEXT,
+                    match_status TEXT,
+                    external_match_id TEXT,
+                    iddaa_code TEXT,
+                    source_url TEXT,
+                    archive_status TEXT
+                );
+                CREATE TABLE market_columns (
+                    ordinal INTEGER PRIMARY KEY,
+                    name TEXT NOT NULL
+                );
+                CREATE TABLE odds_values (
+                    match_id INTEGER NOT NULL,
+                    ordinal INTEGER NOT NULL,
+                    value REAL NOT NULL,
+                    PRIMARY KEY (match_id, ordinal)
+                );
+                INSERT INTO matches VALUES
+                    (1, '2025-01-01', '12:00', 'Lig A', 'Ev A', 'Dep A', 'Ev A - Dep A', '1-0', '2-0', 'FT', 'ext-1', 'code-1', 'https://source/1', 'complete');
+                INSERT INTO market_columns VALUES (0, 'Maç Sonucu | 1');
+                INSERT INTO odds_values VALUES (1, 0, 1.85);",
+            )
+            .unwrap();
+        connection
+    }
+
+    #[test]
+    fn http_connection_serves_health_and_local_cors_headers() {
+        use std::io::Read;
+        use std::thread;
+
+        let connection = test_connection();
+        let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+        let address = listener.local_addr().unwrap();
+
+        let worker = thread::spawn(move || {
+            let (stream, _) = listener.accept().unwrap();
+            serve_connection(stream, &connection, "candidate.db").unwrap();
+        });
+
+        let mut client = TcpStream::connect(address).unwrap();
+        client
+            .write_all(
+                b"GET /health HTTP/1.1\r\nHost: 127.0.0.1\r\nOrigin: http://localhost:8000\r\n\r\n",
+            )
+            .unwrap();
+
+        let mut response = String::new();
+        client.read_to_string(&mut response).unwrap();
+        worker.join().unwrap();
+
+        assert!(response.starts_with("HTTP/1.1 200 OK"));
+        assert!(response.contains("Access-Control-Allow-Origin: http://localhost:8000"));
+        assert!(response.contains("\"status\":\"ok\""));
+    }
+
+    #[test]
+    fn query_parameters_decode_turkish_utf8_and_plus_spaces() {
+        let parameters =
+            parse_query_parameters("/api/matches?home_team=%C4%B0stanbulspor&league=Lig+A")
+                .unwrap();
+        assert_eq!(parameters.get("home_team").unwrap(), "İstanbulspor");
+        assert_eq!(parameters.get("league").unwrap(), "Lig A");
+    }
+
+    #[test]
+    fn query_parameters_reject_malformed_and_duplicate_values() {
+        assert!(parse_query_parameters("/api/matches?team=%Q0").is_err());
+        assert!(parse_query_parameters("/api/matches?team=a&team=b").is_err());
+    }
+
+    #[test]
+    fn query_parameter_builder_validates_sort_and_odds() {
+        let parameters = HashMap::from([
+            ("sort".to_string(), "league".to_string()),
+            ("direction".to_string(), "desc".to_string()),
+            ("odds_ordinal".to_string(), "0".to_string()),
+            ("odds_min".to_string(), "1.5".to_string()),
+            ("limit".to_string(), "25".to_string()),
+            ("offset".to_string(), "50".to_string()),
+            ("score".to_string(), "2–0".to_string()),
+            ("ht_score".to_string(), "1:0".to_string()),
+        ]);
+        let (filter, sort, direction, limit, offset) = parse_match_query(&parameters).unwrap();
+        assert_eq!(filter.odds.unwrap().min, Some(1.5));
+        assert_eq!(filter.score.as_deref(), Some("2–0"));
+        assert_eq!(filter.ht_score.as_deref(), Some("1:0"));
+        assert!(matches!(sort, SortField::League));
+        assert!(matches!(direction, SortDirection::Desc));
+        assert_eq!(limit, 25);
+        assert_eq!(offset, 50);
+
+        let invalid = HashMap::from([("sort".to_string(), "raw_sql".to_string())]);
+        assert!(parse_match_query(&invalid).is_err());
+    }
+
+    #[test]
+    fn query_parameter_builder_exposes_archive_candidate_and_missing_odds_filters() {
+        let parameters = HashMap::from([
+            ("filter.Lig/Sezon".to_string(), "Türkiye".to_string()),
+            ("candidate_market".to_string(), "Maç Sonucu | 1".to_string()),
+            ("missing_odds_only".to_string(), "true".to_string()),
+        ]);
+        let (filter, _, _, _, _) = parse_match_query(&parameters).unwrap();
+        assert_eq!(
+            filter.column_filters,
+            vec![("Lig/Sezon".to_string(), "Türkiye".to_string())]
+        );
+        assert_eq!(filter.candidate_market.as_deref(), Some("Maç Sonucu | 1"));
+        assert!(filter.missing_odds_only);
+    }
+
+    #[test]
+    fn json_encoder_escapes_control_characters_and_quotes() {
+        assert_eq!(json_string("A\"B\\C\nD"), "\"A\\\"B\\\\C\\nD\"");
+    }
+
+    #[test]
+    fn health_and_archive_metadata_endpoints_return_json() {
+        let connection = test_connection();
+        let health = handle_request("GET", "/health", None, &connection, "candidate.db");
+        assert_eq!(health.status, 200);
+        assert!(health.body.contains("\"status\":\"ok\""));
+
+        let metadata = handle_request(
+            "GET",
+            "/api/archive/meta",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(metadata.status, 200);
+        assert!(metadata.body.contains("\"matches\":1"));
+        assert!(metadata.body.contains("\"normalized_odds\":1"));
+        assert!(metadata.body.contains("\"import_metadata\":null"));
+    }
+
+    #[test]
+    fn archive_metadata_exposes_import_provenance_when_available() {
+        let connection = test_connection();
+        connection
+            .execute_batch(
+                "CREATE TABLE engine_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+                 INSERT INTO engine_metadata VALUES
+                    ('schema_version', '1'),
+                    ('source_filename', 'birlesik.csv'),
+                    ('source_fingerprint_algorithm', 'fnv1a64-v1'),
+                    ('source_fingerprint', '0123456789abcdef'),
+                    ('source_size_bytes', '123456'),
+                    ('source_record_count', '5'),
+                    ('imported_match_count', '4'),
+                    ('imported_at_unix_seconds', '1760000000');",
+            )
+            .unwrap();
+
+        let response = handle_request(
+            "GET",
+            "/api/archive/meta",
+            None,
+            &connection,
+            "candidate.db",
+        );
+
+        assert_eq!(response.status, 200);
+        assert!(response.body.contains("\"schema_version\":1"));
+        assert!(response
+            .body
+            .contains("\"source_filename\":\"birlesik.csv\""));
+        assert!(response
+            .body
+            .contains("\"source_fingerprint\":\"0123456789abcdef\""));
+        assert!(response.body.contains("\"source_size_bytes\":123456"));
+        assert!(response.body.contains("\"imported_match_count\":4"));
+    }
+
+    #[test]
+    fn matches_endpoint_returns_filtered_paged_records() {
+        let connection = test_connection();
+        let response = handle_request(
+            "GET",
+            "/api/matches?date_from=2025-01-01&score=2-0&ht_score=1-0&odds_ordinal=0&odds_min=1.5&limit=10",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200);
+        assert!(response.body.contains("\"total\":1"));
+        assert!(response.body.contains("\"home_team\":\"Ev A\""));
+        assert!(response.body.contains("\"match_name\":\"Ev A - Dep A\""));
+        assert!(response.body.contains("\"matched_odds\":1.85"));
+    }
+
+    #[test]
+    fn matches_endpoint_can_include_all_normalized_odds_for_each_page_row() {
+        let connection = test_connection();
+        let response = handle_request(
+            "GET",
+            "/api/matches?include_odds=1&limit=10",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200);
+        assert!(response
+            .body
+            .contains(r#""odds":[{"ordinal":0,"market":"Maç Sonucu | 1","value":1.85}]"#));
+    }
+
+    #[test]
+    fn match_odds_endpoint_returns_normalized_market_values() {
+        let connection = test_connection();
+        let response = handle_request(
+            "GET",
+            "/api/matches/1/odds",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200);
+        assert!(response.body.contains("\"market\":\"Maç Sonucu | 1\""));
+        assert!(response.body.contains("\"value\":1.85"));
+
+        let missing = handle_request(
+            "GET",
+            "/api/matches/999/odds",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(missing.status, 404);
+    }
+
+    #[test]
+    fn server_rejects_untrusted_origins_and_non_get_methods() {
+        let connection = test_connection();
+        let blocked = handle_request(
+            "GET",
+            "/health",
+            Some("https://attacker.example"),
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(blocked.status, 403);
+
+        let method = handle_request("POST", "/health", None, &connection, "candidate.db");
+        assert_eq!(method.status, 405);
+
+        let preflight = handle_request(
+            "OPTIONS",
+            "/api/matches",
+            Some("http://localhost:8000"),
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(preflight.status, 204);
+        assert_eq!(
+            preflight.cors_origin.as_deref(),
+            Some("http://localhost:8000")
+        );
+    }
+    #[test]
+    fn matches_endpoint_applies_team_and_partial_league_filters() {
+        let connection = test_connection();
+        connection.execute(
+            "INSERT INTO matches VALUES
+                (2, '2025-01-02', '13:00', 'Türkiye Süper Lig', 'Galatasaray', 'Takım B', 'Galatasaray - Takım B', '', '', '', '', '', '', ''),
+                (3, '2025-01-03', '14:00', 'Türkiye 1. Lig', 'Takım C', 'Galatasaray', 'Takım C - Galatasaray', '', '', '', '', '', '', '')",
+            [],
+        ).unwrap();
+
+        let team = handle_request(
+            "GET",
+            "/api/matches?team=Galatasaray",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(team.status, 200);
+        assert!(team.body.contains("\"total\":2"));
+
+        let league = handle_request(
+            "GET",
+            "/api/matches?league=T\u{00fc}rkiye",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(league.status, 200);
+        assert!(league.body.contains("\"total\":2"));
+    }
+
+    #[test]
+    fn match_query_parser_reads_combined_team_filter() {
+        let parameters = HashMap::from([("team".to_string(), "Galatasaray".to_string())]);
+        let (filter, _, _, _, _) = parse_match_query(&parameters).unwrap();
+        assert_eq!(filter.team.as_deref(), Some("Galatasaray"));
+    }
+}

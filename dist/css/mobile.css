@@ -1,0 +1,59 @@
+/* EXOR mobile layout: desktop styles remain unchanged above 640px. */
+@media (max-width: 640px) {
+  #bulten .bulletin-toolbar { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+  #bulten .bulletin-status-control, #bulten .bulletin-filter-control { grid-column:1 / -1; }
+  #bulten .bulletin-date-control label,
+  #bulten .bulletin-control-label,
+  #bulten .bulletin-filter-control > .bulletin-filter-label { font-size:9px; }
+  #bulten .ref-toolbar { display:grid; grid-template-columns:minmax(0,1fr); gap:9px; }
+  #bulten .ref-toolbar input, #bulten .ref-toolbar button { width:100%; min-height:44px; }
+  #bulten .action-bar { align-items:stretch; }
+  #bulten .single-analysis-actions { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); width:100%; }
+  #bulten .single-analysis-actions button { width:100%; min-height:44px; }
+  #bulten .analysis-section-label { grid-column:1 / -1; }
+  #bulten .bulletin-toolbar { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 9px; }
+  #bulten #bulletinDate, #bulten #bulletinLoadBtn { width: 100%; min-width: 0; min-height: 44px; }
+  #bulten .bulletin-status-line { grid-column: 1 / -1; display: flex; flex-direction: column; align-items: stretch; gap: 9px; min-width: 0; }
+  #bulten #bulletinStatus { min-height: 40px; text-align: left; }
+  #bulten .bulletin-live-controls { gap: 8px; }
+  #bulten .bulletin-last-updated { flex-basis: 100%; }
+  #bulten .bulletin-filters, #bulten .bulletin-filters select, #bulten .bulletin-league-picker, #bulten .bulletin-league-toggle { width: 100%; min-height: 42px; }
+  #bulten .bulletin-league-toggle { max-width: none; }
+  #bulten .bulletin-league-menu { left: 0; right: auto; width: 100%; }
+  #bulten .bulletin-league-options { grid-template-columns: minmax(0, 1fr); max-height: 220px; }
+  #bulten .bulletin-list { display: grid; gap: 10px; overflow: visible; }
+  #bulten .bulletin-group { min-width: 0; }
+  #bulten .bulletin-match { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; min-width: 0; padding: 13px; border-radius: 13px; }
+  #bulten .bulletin-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 12px; }
+  #bulten .bulletin-teams { min-width: 0; font-size: 15px; line-height: 1.4; white-space: normal; overflow-wrap: anywhere; }
+  #bulten .bulletin-odds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; min-width: 0; }
+  #bulten .bulletin-odd { display: flex; min-width: 0; min-height: 52px; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 3px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2); }
+  #bulten .bulletin-odd-value { font-size: 17px; font-variant-numeric: tabular-nums; }
+  #bulten .bulletin-odds-change { max-width: 100%; font-size: 9px; white-space: normal; text-align: center; }
+  #bulten .bulletin-select-wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  #bulten .bulletin-select-wrap button { min-width: 96px; min-height: 44px; }
+  #bulten .bulletin-pick { width: 22px; height: 22px; }
+  #bulten .bulk-toolbar { align-items: stretch; flex-direction: column; gap:10px; padding:12px; }
+  #bulten .bulk-toolbar-actions { display:grid; grid-template-columns:minmax(0,1fr) 130px; gap:8px; }
+  #bulten #bulkAnalyzeBtn, #bulten #bulkClearBtn { min-height:46px; width:100%; }
+  #bulten .bulk-status { min-height:auto; white-space:normal; }
+  #bulten .bulk-progress { min-width:0; width:100%; flex-basis:auto; }
+
+  .table-wrap { overflow-x: hidden !important; touch-action: pan-y; }
+  #sonucTablosu { display: block; width: 100%; min-width: 0; }
+  #sonucTablosu thead { display: none; }
+  #sonucTablosu tbody { display: grid; grid-template-columns: minmax(0, 1fr); gap: 9px; width: 100%; }
+  #sonucTablosu tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); min-width: 0; padding: 8px; border: 1px solid var(--border); border-radius: 11px; background: var(--surface); }
+  #sonucTablosu tbody td { display: flex; min-width: 0; align-items: center; padding: 7px 6px; border: 0; border-bottom: 1px solid var(--border); font-size: 11px; overflow-wrap: anywhere; }
+  #sonucTablosu tbody td:nth-child(2), #sonucTablosu tbody td:nth-child(3), #sonucTablosu tbody td:nth-child(6), #sonucTablosu tbody td:nth-child(n+10) { display: none; }
+  #sonucTablosu tbody td.oran { justify-content: center; min-height: 38px; margin: 2px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
+  #sayfalama { position: sticky; bottom: 8px; z-index: 5; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 4px 16px rgba(0,0,0,.10); }
+  #sayfalama { justify-content: center; }
+  #sayfalama button { display: none; }
+  .color-legend { display: none !important; }
+  .market-analysis-grid, .recommendation-list, .bulk-results .recommendation-list { grid-template-columns: minmax(0, 1fr) !important; }
+  .market-analysis-card, .recommendation-card, .analysis-detail-card, .bulk-result-item { min-width: 0; }
+  .market-analysis-card { padding: 12px; }
+  .stat-chip, .filter-bulk-tools button, .saved-filter-tools button { min-height: 42px; }
+  button, select, input[type="date"] { touch-action: manipulation; }
+}

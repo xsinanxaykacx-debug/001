@@ -1,0 +1,21 @@
+/* Faz 13 ? eri?ilebilirlik */
+:where(button, input, select, textarea, a[href], [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 3px solid var(--primary, currentColor) !important;
+  outline-offset: 3px !important;
+  box-shadow: 0 0 0 2px var(--surface, #fff) !important;
+}
+.stat-chip.clickable {
+  min-height: 30px; height: auto; padding: 4px 9px; border-radius: 6px;
+  font: inherit; font-size: 12px; font-weight: 600; line-height: 1.35; white-space: normal; color: inherit;
+}
+td.oran.oran-mavi { background-image: repeating-linear-gradient(135deg, transparent 0 5px, rgba(5,150,105,.22) 5px 6px, transparent 6px 10px) !important; }
+td.oran.oran-yesil { background-image: radial-gradient(rgba(0,90,55,.42) 1px, transparent 1.4px) !important; background-size: 6px 6px !important; }
+td.oran.oran-turuncu { background-image: repeating-linear-gradient(0deg, transparent 0 4px, rgba(146,64,14,.24) 4px 5px) !important; }
+td.oran.oran-kirmizi { background-image: repeating-linear-gradient(45deg, transparent 0 5px, rgba(153,27,27,.22) 5px 6px), repeating-linear-gradient(-45deg, transparent 0 5px, rgba(153,27,27,.16) 5px 6px) !important; }
+@media (prefers-contrast: more) {
+  body:not(.dark-mode) { --border: #111; --border-strong: #111; --muted: #222; }
+  body.dark-mode { --border: #fff; --border-strong: #fff; --muted: #fff; }
+  button, input, select, textarea, .stat-chip, .acc-item, td, th { border-width: 2px !important; border-color: currentColor !important; }
+  :where(button, input, select, textarea, a[href], [role="button"], [tabindex]:not([tabindex="-1"])):focus-visible { outline-width: 4px !important; outline-offset: 4px !important; }
+  .oran-mavi, .oran-yesil, .oran-turuncu, .oran-kirmizi { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px; }
+}

@@ -1,0 +1,10 @@
+{
+  "include": ["dist/js/**/*.js"],
+  "exclude": ["dist/js/**/*.test.mjs", "tests/**"],
+  "reporter": ["text", "html", "lcov"],
+  "report-dir": "coverage",
+  "check-coverage": true,
+  "lines": 70,
+  "functions": 75,
+  "branches": 70
+}

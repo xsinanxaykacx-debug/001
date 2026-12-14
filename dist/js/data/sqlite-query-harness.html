@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="tr">
+<head><meta charset="utf-8"><title>EXOR SQLite query parity</title><script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.2/dist/sql-wasm.js"></script></head>
+<body>
+<script type="module">
+  const sqlite = await import("./sqlite.js?v=20261211-11");
+  try {
+    const restored = await sqlite.restoreArchiveDatabaseCache();
+    const odds = ["Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","Karşılıklı Gol | Var","Karşılıklı Gol | Yok"];
+    const columns = ["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"];
+    const quote = value => '"' + value.replace(/"/g, '""') + '"';
+    const where = "(" + odds.map(column => {
+      const q = quote(column);
+      return "(" + q + " IS NULL OR TRIM(" + q + ") = '' OR CAST(REPLACE(TRIM(" + q + "), ',', '.') AS REAL) <= 1)";
+    }).join(" OR ") + ")";
+    const caseWhere = "(CASE WHEN " + where + " THEN 1 ELSE 0 END) = 1";
+    const plan = sqlite.queryArchiveSql("EXPLAIN QUERY PLAN SELECT rowid FROM archive WHERE " + caseWhere);
+    const indexList = sqlite.queryArchiveSql("PRAGMA index_list('archive')");
+    const indexSql = sqlite.queryArchiveSql("SELECT sql FROM sqlite_master WHERE name='idx_archive_missing_odds'");
+    const hashRows = async values => {
+      const source = values.map(value => JSON.stringify(value)).join("\n") + "\n";
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(source));
+      return Array.from(new Uint8Array(digest), value => value.toString(16).padStart(2, "0")).join("");
+    };
+    const oldHashes = [], newHashes = [];
+    const oldRowsAll = sqlite.queryArchiveSql(
+      "SELECT " + columns.map(quote).join(",") + " FROM archive WHERE " + where + " ORDER BY rowid ASC"
+    );
+    const firstPageEqualRows = { old: oldRowsAll.slice(0, 3), current: null };
+    for (let page = 1; page <= 464; page++) {
+      const offset = (page - 1) * 50;
+      const oldRows = oldRowsAll.slice(offset, offset + 50);
+      const current = sqlite.queryArchivePage({ columns, filters: { missingOddsOnly: true }, page, pageSize: 50 });
+      if (page === 1) firstPageEqualRows.current = current.rows.slice(0, 3);
+      oldHashes.push(await hashRows(oldRows));
+      newHashes.push(await hashRows(current.rows));
+    }
+    const oldFingerprint = await hashRows(oldHashes);
+    const newFingerprint = await hashRows(newHashes);
+    window.__sqliteQueryResult = {
+      status: "PASS",
+      restored,
+      meta: sqlite.getArchiveDatabaseMeta(),
+      total: sqlite.queryArchivePage({ columns: ["Maç ID"], filters: { missingOddsOnly: true }, page: 1, pageSize: 50 }).total,
+      pages: 464,
+      allPageSignaturesEqual: JSON.stringify(oldHashes) === JSON.stringify(newHashes),
+      oldFingerprint,
+      newFingerprint,
+      firstPageEqual: JSON.stringify(firstPageEqualRows.old) === JSON.stringify(firstPageEqualRows.current),
+      firstPageEqualRows,
+      plan,
+      indexList,
+      indexSql
+    };
+  } catch (error) {
+    window.__sqliteQueryResult = { status: "ERROR", name: error?.name, message: error?.message };
+  }
+</script>
+</body></html>

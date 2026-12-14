@@ -1,0 +1,17 @@
+<!doctype html><html lang="tr"><head><meta charset="utf-8"><title>EXOR SQLite first page check</title><script src="https://cdn.jsdelivr.net/npm/sql.js@1.10.2/dist/sql-wasm.js"></script></head><body>
+<script type="module">
+const sqlite=await import("./sqlite.js?v=20261211-11");
+try {
+ const restored=await sqlite.restoreArchiveDatabaseCache();
+ const odds=["Maç Sonucu | 1","Maç Sonucu | X","Maç Sonucu | 2","2,5 Alt/Üst | Alt","2,5 Alt/Üst | Üst","Karşılıklı Gol | Var","Karşılıklı Gol | Yok"];
+ const columns=["Maç ID","Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","Skor"];
+ const quote=v=>'"'+v.replace(/"/g,'""')+'"';
+ const where="("+odds.map(c=>{const q=quote(c);return "("+q+" IS NULL OR TRIM("+q+") = '' OR CAST(REPLACE(TRIM("+q+"), ',', '.') AS REAL) <= 1)"}).join(" OR ")+")";
+ const caseWhere="(CASE WHEN "+where+" THEN 1 ELSE 0 END) = 1";
+ const plan=sqlite.queryArchiveSql("EXPLAIN QUERY PLAN SELECT rowid FROM archive WHERE "+caseWhere);
+ const oldRows=sqlite.queryArchiveSql("SELECT "+columns.map(quote).join(",")+" FROM archive WHERE "+where+" ORDER BY rowid ASC LIMIT ? OFFSET ?",[50,0]);
+ const newPage=sqlite.queryArchivePage({columns,filters:{missingOddsOnly:true},page:1,pageSize:50});
+ const hash=async values=>{const source=values.map(v=>JSON.stringify(v)).join("\n")+"\n";const digest=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(source));return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,"0")).join("")};
+ window.__sqliteFirstPageResult={status:"PASS",restored,total:newPage.total,plan,indexList:sqlite.queryArchiveSql("PRAGMA index_list('archive')"),indexSql:sqlite.queryArchiveSql("SELECT sql FROM sqlite_master WHERE name='idx_archive_missing_odds'"),equal:JSON.stringify(oldRows)===JSON.stringify(newPage.rows),oldHash:await hash(oldRows),newHash:await hash(newPage.rows),oldFirst:oldRows.slice(0,3),newFirst:newPage.rows.slice(0,3)};
+} catch(error) { window.__sqliteFirstPageResult={status:"ERROR",name:error?.name,message:error?.message}; }
+</script></body></html>

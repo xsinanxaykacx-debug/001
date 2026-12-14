@@ -1,0 +1,39 @@
+﻿@layer r0 {
+.chart-heatmap { min-width: 310px; }
+.chart-heatmap .chart-heat-cell { min-width: 38px; position: relative; font-weight: 650; }
+.chart-heat-cell .chart-cell-value { display: inline-block; }
+.chart-heat-cell .chart-cell-mark { display: block; min-height: 10px; font-size: 9px; line-height: 10px; }
+.chart-heat-cell.heat-level-0 { background: var(--surface-2); color: var(--muted); }
+.chart-heat-cell.heat-level-1 { background-color: color-mix(in srgb, var(--primary) 10%, var(--surface)); background-image: repeating-linear-gradient(135deg, transparent 0 7px, color-mix(in srgb, var(--primary) 22%, transparent) 7px 8px); }
+.chart-heat-cell.heat-level-2 { background-color: color-mix(in srgb, var(--primary) 18%, var(--surface)); background-image: repeating-linear-gradient(45deg, transparent 0 5px, color-mix(in srgb, var(--primary) 28%, transparent) 5px 7px); }
+.chart-heat-cell.heat-level-3 { background-color: color-mix(in srgb, var(--primary) 28%, var(--surface)); background-image: repeating-linear-gradient(0deg, transparent 0 5px, color-mix(in srgb, var(--primary) 35%, transparent) 5px 7px); }
+.chart-heat-cell.heat-level-4 { background-color: color-mix(in srgb, var(--primary) 40%, var(--surface)); background-image: repeating-linear-gradient(135deg, transparent 0 3px, color-mix(in srgb, var(--primary) 45%, transparent) 3px 5px); font-weight: 800; }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 8px 14px; margin-top: 10px; color: var(--muted); font-size: 11px; }
+.chart-legend-item { display: inline-flex; align-items: center; gap: 5px; }
+.chart-legend-item b { min-width: 12px; text-align: center; color: var(--text); }
+.exor-chart-svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart-gridline { stroke: var(--border); stroke-width: 1; }
+.chart-axis-label { fill: var(--muted); font-size: 10px; }
+.chart-bar-value { fill: var(--text); font-size: 10px; font-weight: 650; text-anchor: middle; }
+.chart-series-line { fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.chart-series-0 { stroke: var(--primary); }
+.chart-series-1 { stroke: var(--success); }
+.chart-series-2 { stroke: var(--danger); }
+.chart-series-marker.chart-series-0 { fill: var(--primary); }
+.chart-series-marker.chart-series-1 { fill: var(--success); }
+.chart-series-marker.chart-series-2 { fill: var(--danger); }
+.chart-series-marker { stroke: var(--surface); stroke-width: 1.5; }
+.chart-histogram-bar { stroke: var(--primary); stroke-width: 1; }
+.histogram-pattern-0 { fill: var(--primary); }
+.histogram-pattern-1 { fill: url(#exorHistogramPatternA); }
+.histogram-pattern-2 { fill: url(#exorHistogramPatternB); }
+.histogram-pattern-3 { fill: url(#exorHistogramPatternC); }
+@media (prefers-reduced-motion: reduce) { .exor-chart-svg * { transition: none !important; animation: none !important; } }
+}
+@layer r0 {
+.chart-subheading { margin: 18px 0 8px; font-size: 13px; font-weight: 700; }
+.chart-host { min-width: 0; margin: 10px 0 14px; }
+.chart-legend-series-0 b { color: var(--primary); }
+.chart-legend-series-1 b { color: var(--success); }
+.chart-legend-series-2 b { color: var(--danger); }
+}
