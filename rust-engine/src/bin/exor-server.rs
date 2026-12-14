@@ -539,9 +539,11 @@ fn source_query(
         ));
     }
 
-    let column_count: usize = connection.query_row(
+    let column_count_raw: i64 = connection.query_row(
         "SELECT COUNT(*) FROM source_columns", [], |row| row.get(0)
     ).map_err(|error| error.to_string())?;
+    let column_count = usize::try_from(column_count_raw)
+        .map_err(|_| "Kaynak sütun sayısı negatif veya geçersiz.".to_string())?;
     if column_count == 0 || column_count > 1999 {
         return Err("Kaynak sütun sayısı desteklenen aralıkta değil.".to_string());
     }
