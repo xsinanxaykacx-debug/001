@@ -111,7 +111,7 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
 
     let source_query = request(
         &address,
-        "/api/source-query?filter.3=Ev%20A&sort_ordinal=3&direction=asc&limit=10",
+        "/api/source-query?filter.3=Ev%20A&filter_min.0=2025-01-01&filter_max.0=2025-01-01&filter_min.13=1.8&filter_max.13=1.9&team=Ev%20A&sort_ordinal=3&direction=asc&limit=10",
     )?;
     assert!(source_query.starts_with("HTTP/1.1 200 OK"));
     assert!(source_query.contains(r#""total":1"#));
