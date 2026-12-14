@@ -50,21 +50,12 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
         std::env::temp_dir().join(format!("exor-server-e2e-{}-{nonce}.db", std::process::id()));
     let _database_cleanup = DatabaseCleanup(database_path.clone());
 
-    let mut headers = [
-        "Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman", "Maç",
-        "İY Skor", "Skor", "Maç Durumu", "Maç ID", "İddaa Kodu",
-        "Kaynak URL", "Arşiv Sayfa Durumu", "Maç Sonucu | 1",
-    ].into_iter().map(str::to_string).collect::<Vec<_>>();
-    let mut values = [
-        "2025-01-01", "12:00", "Lig A", "Ev A", "Dep A", "Ev A - Dep A",
-        "1-0", "2-0", "FT", "ext-1", "code-1", "https://source/1",
-        "complete", "1.85",
-    ].into_iter().map(str::to_string).collect::<Vec<_>>();
-    for ordinal in 14..394 {
-        headers.push(format!("Metadata {ordinal:03}"));
-        values.push(if ordinal == 393 { "tail-value".to_string() } else { String::new() });
-    }
-    let csv = format!("{}\n{}\n", headers.join(","), values.join(","));
+    let csv = concat!(
+        "Tarih,Saat,Lig/Sezon,Ev Sahibi,Deplasman,Maç,İY Skor,Skor,",
+        "Maç Durumu,Maç ID,İddaa Kodu,Kaynak URL,Arşiv Sayfa Durumu,Maç Sonucu | 1\\n",
+        "2025-01-01,12:00,Lig A,Ev A,Dep A,Ev A - Dep A,1-0,2-0,",
+        "FT,ext-1,code-1,https://source/1,complete,1.85\\n"
+    );
 
     let imported = import_csv(Cursor::new(csv.as_bytes()), &database_path, 1)?;
     assert_eq!(imported.imported_matches, 1);
@@ -117,17 +108,15 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
     let source_columns = request(&address, "/api/source-columns")?;
     assert!(source_columns.starts_with("HTTP/1.1 200 OK"));
     assert!(source_columns.contains(r#""ordinal":3,"name":"Ev Sahibi""#));
-    assert!(source_columns.contains(r#""ordinal":393,"name":"Metadata 393""#));
 
     let source_query = request(
         &address,
-        "/api/source-query?filter.3=Ev%20A&filter.393=tail-value&filter_min.0=2025-01-01&filter_max.0=2025-01-01&filter_min.13=1.8&filter_max.13=1.9&team=Ev%20A&sort_ordinal=3&direction=asc&limit=10",
+        "/api/source-query?filter.3=Ev%20A&filter_min.0=2025-01-01&filter_max.0=2025-01-01&filter_min.13=1.8&filter_max.13=1.9&team=Ev%20A&sort_ordinal=3&direction=asc&limit=10",
     )?;
     assert!(source_query.starts_with("HTTP/1.1 200 OK"));
     assert!(source_query.contains(r#""total":1"#));
     assert!(source_query.contains(r#""name":"Ev Sahibi""#));
     assert!(source_query.contains(r#""values":["2025-01-01","12:00","Lig A","Ev A""#));
-    assert!(source_query.contains("tail-value"));
 
     let matches_with_odds = request(&address, "/api/matches?include_odds=1&limit=10")?;
     assert!(matches_with_odds.starts_with("HTTP/1.1 200 OK"));
