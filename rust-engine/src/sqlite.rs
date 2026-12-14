@@ -959,6 +959,54 @@ mod tests {
     }
 
     #[test]
+    fn import_preserves_all_source_columns_including_excluded_metadata_and_tail_columns() {
+        let path = unique_temp_path("import-all-source-columns");
+        let mut headers = vec!["Tarih".to_string(), "Maç Sonucu | 1".to_string()];
+        headers.extend((2..394).map(|index| format!("Ek Kolon {index}")));
+
+        let mut values = vec!["2025-01-01".to_string(), "1.85".to_string()];
+        values.extend((2..394).map(|index| format!("deger-{index}")));
+
+        let csv = format!("{}\n{}\n", headers.join(","), values.join(","));
+        let stats = import_csv(Cursor::new(csv.as_bytes()), &path, 1).unwrap();
+        assert_eq!(stats.imported_matches, 1);
+
+        let conn = Connection::open(&path).unwrap();
+        let source_column_count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM source_columns", [], |row| row.get(0))
+            .unwrap();
+        let last_header: String = conn
+            .query_row(
+                "SELECT name FROM source_columns WHERE source_ordinal = 393",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let last_value: String = conn
+            .query_row(
+                "SELECT c393 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let first_metadata_value: String = conn
+            .query_row(
+                "SELECT c000 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+
+        assert_eq!(source_column_count, 394);
+        assert_eq!(last_header, "Ek Kolon 393");
+        assert_eq!(last_value, "deger-393");
+        assert_eq!(first_metadata_value, "2025-01-01");
+
+        drop(conn);
+        remove_import_artifacts(&path);
+    }
+
+    #[test]
     fn imported_csv_can_be_normalized_and_queried() {
         let path = unique_temp_path("import-normalize-query");
         let csv = concat!(
