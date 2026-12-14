@@ -1,12 +1,28 @@
 const API_BASE = "http://127.0.0.1:8001";
-const PAGE_SIZE = 50;
+const PAGE_SIZE = 500;
+const ROW_HEIGHT = 34;
+const COLUMN_WIDTH = 160;
+const HEADER_HEIGHT = 72;
+const VIRTUAL_OVERSCAN = 8;
+const VIRTUAL_CORE_URL = "https://esm.sh/@tanstack/virtual-core@3.13.12";
 
 const state = {
   page: 1,
   total: 0,
   markets: [],
+  sourceColumns: [],
+  sourceRows: [],
+  columnFilters: Object.create(null),
+  virtualCore: null,
+  rowVirtualizer: null,
+  columnVirtualizer: null,
+  sourceGridActive: false,
   busy: false,
-  controller: null
+  controller: null,
+  filterTimer: null,
+  gridHost: null,
+  scrollElement: null,
+  canvas: null
 };
 
 const byId = id => document.getElementById(id);
@@ -58,6 +74,10 @@ function setStatus(message, kind = "info") {
   node.dataset.state = kind;
 }
 
+function sourceOrdinal(name) {
+  return state.sourceColumns.find(column => column.name === name)?.ordinal;
+}
+
 async function loadMetadata() {
   const [health, meta, markets] = await Promise.all([
     api("/health"),
@@ -65,6 +85,13 @@ async function loadMetadata() {
     api("/api/markets")
   ]);
   state.markets = Array.isArray(markets) ? markets.filter(item => item.searchable) : [];
+  try {
+    const columns = await api("/api/source-columns");
+    state.sourceColumns = Array.isArray(columns) ? columns : [];
+  } catch {
+    state.sourceColumns = [];
+  }
+
   const select = byId("rustArchiveMarket");
   if (select) {
     const previous = select.value;
@@ -81,38 +108,185 @@ async function loadMetadata() {
     formatNumber(meta.matches) + " maç · " +
       formatNumber(meta.market_columns) + " market · " +
       formatNumber(meta.normalized_odds) + " oran kaydı" +
-      (meta.first_date && meta.last_date ? " · " + meta.first_date + " – " + meta.last_date : "")
+      (meta.first_date && meta.last_date ? " · " + meta.first_date + " – " + meta.last_date : "") +
+      (state.sourceColumns.length ? " · " + state.sourceColumns.length + " kaynak sütunu" : "")
   );
   setStatus("Rust motoru bağlı · " + health.service, "success");
 }
 
-function buildQuery() {
+function setCellPosition(node, left, top, width, height) {
+  node.style.left = left + "px";
+  node.style.top = top + "px";
+  node.style.width = width + "px";
+  node.style.height = height + "px";
+}
+
+function renderVirtualGrid() {
+  const { canvas, rowVirtualizer, columnVirtualizer, sourceRows, sourceColumns } = state;
+  if (!canvas || !rowVirtualizer || !columnVirtualizer) return;
+
+  const rowItems = rowVirtualizer.getVirtualItems();
+  const columnItems = columnVirtualizer.getVirtualItems();
+  const totalWidth = Math.max(columnVirtualizer.getTotalSize(), state.scrollElement?.clientWidth || 0);
+  const totalHeight = HEADER_HEIGHT + Math.max(rowVirtualizer.getTotalSize(), state.scrollElement?.clientHeight || 0);
+  canvas.style.width = totalWidth + "px";
+  canvas.style.height = totalHeight + "px";
+
+  const header = document.createElement("div");
+  header.className = "rust-source-header";
+  header.style.width = totalWidth + "px";
+  for (const item of columnItems) {
+    const column = sourceColumns[item.index];
+    if (!column) continue;
+    const title = document.createElement("div");
+    title.className = "rust-source-head-cell";
+    title.textContent = column.name;
+    title.title = column.name;
+    setCellPosition(title, item.start, 0, item.size, 34);
+
+    const filterCell = document.createElement("div");
+    filterCell.className = "rust-source-filter-cell";
+    setCellPosition(filterCell, item.start, 34, item.size, 38);
+    const input = document.createElement("input");
+    input.type = "search";
+    input.placeholder = "Filtrele…";
+    input.setAttribute("aria-label", column.name + " filtresi");
+    input.value = state.columnFilters[column.ordinal] || "";
+    input.addEventListener("input", () => {
+      const value = input.value.trim();
+      if (value) state.columnFilters[column.ordinal] = value;
+      else delete state.columnFilters[column.ordinal];
+      state.page = 1;
+      clearTimeout(state.filterTimer);
+      state.filterTimer = setTimeout(() => void runQuery(), 320);
+    });
+    filterCell.appendChild(input);
+    header.append(title, filterCell);
+  }
+
+  const fragment = document.createDocumentFragment();
+  fragment.appendChild(header);
+  for (const rowItem of rowItems) {
+    const record = sourceRows[rowItem.index];
+    if (!record) continue;
+    for (const columnItem of columnItems) {
+      const column = sourceColumns[columnItem.index];
+      if (!column) continue;
+      const cell = document.createElement("div");
+      cell.className = "rust-source-data-cell" + (rowItem.index % 2 ? " is-even" : "");
+      if (column.name === "Ev Sahibi" || column.name === "Deplasman") cell.classList.add("is-match");
+      cell.textContent = record.values[columnItem.index] ?? "";
+      cell.title = cell.textContent;
+      setCellPosition(
+        cell,
+        columnItem.start,
+        HEADER_HEIGHT + rowItem.start,
+        columnItem.size,
+        rowItem.size
+      );
+      fragment.appendChild(cell);
+    }
+  }
+  canvas.replaceChildren(fragment);
+}
+
+async function loadVirtualCore() {
+  if (state.virtualCore) return state.virtualCore;
+  const core = await import(VIRTUAL_CORE_URL);
+  if (!core?.Virtualizer || !core?.observeElementRect || !core?.observeElementOffset || !core?.elementScroll) {
+    throw new Error("TanStack Virtual Core API beklenen dışa aktarımları sağlamadı.");
+  }
+  state.virtualCore = core;
+  return core;
+}
+
+async function activateSourceGrid() {
+  if (!state.sourceColumns.length) return false;
+  const host = byId("rustArchiveSourceGrid");
+  const table = byId("rustArchiveTable");
+  if (!host || !table) return false;
+
+  const core = await loadVirtualCore();
+  host.hidden = false;
+  table.hidden = true;
+  host.replaceChildren();
+
+  const scroll = document.createElement("div");
+  scroll.className = "rust-source-scroll";
+  const canvas = document.createElement("div");
+  canvas.className = "rust-source-canvas";
+  scroll.appendChild(canvas);
+  host.appendChild(scroll);
+
+  state.gridHost = host;
+  state.scrollElement = scroll;
+  state.canvas = canvas;
+
+  const render = () => renderVirtualGrid();
+  const common = {
+    getScrollElement: () => scroll,
+    overscan: VIRTUAL_OVERSCAN,
+    observeElementRect: core.observeElementRect,
+    observeElementOffset: core.observeElementOffset,
+    scrollToFn: core.elementScroll,
+    onChange: render
+  };
+  state.rowVirtualizer = new core.Virtualizer({
+    ...common,
+    count: state.sourceRows.length,
+    estimateSize: () => ROW_HEIGHT
+  });
+  state.columnVirtualizer = new core.Virtualizer({
+    ...common,
+    count: state.sourceColumns.length,
+    horizontal: true,
+    estimateSize: () => COLUMN_WIDTH
+  });
+  state.rowVirtualizer._didMount();
+  state.columnVirtualizer._didMount();
+  renderVirtualGrid();
+  return true;
+}
+
+function buildSourceQuery() {
   const params = new URLSearchParams();
-  const fields = [
-    ["date_from", "rustArchiveDateFrom"],
-    ["date_to", "rustArchiveDateTo"],
-    ["league", "rustArchiveLeague"],
-    ["team", "rustArchiveTeam"],
-    ["score", "rustArchiveScore"],
-    ["ht_score", "rustArchiveHtScore"]
-  ];
-  for (const [key, id] of fields) {
-    const value = byId(id)?.value?.trim();
-    if (value) params.set(key, value);
+  const addContains = (name, value) => {
+    const ordinal = sourceOrdinal(name);
+    if (ordinal !== undefined && value) params.set("filter." + ordinal, value);
+  };
+  const addRange = (name, min, max) => {
+    const ordinal = sourceOrdinal(name);
+    if (ordinal === undefined) return;
+    if (min) params.set("filter_min." + ordinal, min.replace(",", "."));
+    if (max) params.set("filter_max." + ordinal, max.replace(",", "."));
+  };
+
+  for (const [ordinal, value] of Object.entries(state.columnFilters)) {
+    if (value) params.set("filter." + ordinal, value);
+  }
+  addRange("Tarih", byId("rustArchiveDateFrom")?.value, byId("rustArchiveDateTo")?.value);
+  addContains("Lig/Sezon", byId("rustArchiveLeague")?.value?.trim() || "");
+  const team = byId("rustArchiveTeam")?.value?.trim();
+  if (team) params.set("team", team);
+  addContains("Skor", byId("rustArchiveScore")?.value?.trim() || "");
+  addContains("İY Skor", byId("rustArchiveHtScore")?.value?.trim() || "");
+
+  const selectedMarket = byId("rustArchiveMarket")?.value;
+  if (selectedMarket) {
+    const market = state.markets.find(item => String(item.ordinal) === selectedMarket);
+    if (market) {
+      addRange(market.name, byId("rustArchiveOddsMin")?.value?.trim(), byId("rustArchiveOddsMax")?.value?.trim());
+    }
   }
 
-  const marketOrdinal = byId("rustArchiveMarket")?.value;
-  const oddsMin = byId("rustArchiveOddsMin")?.value?.trim();
-  const oddsMax = byId("rustArchiveOddsMax")?.value?.trim();
-  if (marketOrdinal && (oddsMin || oddsMax)) {
-    params.set("odds_ordinal", marketOrdinal);
-    if (oddsMin) params.set("odds_min", oddsMin.replace(",", "."));
-    if (oddsMax) params.set("odds_max", oddsMax.replace(",", "."));
-  } else if (marketOrdinal) {
-    params.set("odds_ordinal", marketOrdinal);
-  }
-
-  params.set("sort", byId("rustArchiveSort")?.value || "date");
+  const sortMap = {
+    date: "Tarih",
+    league: "Lig/Sezon",
+    home_team: "Ev Sahibi",
+    away_team: "Deplasman"
+  };
+  const sortOrdinal = sourceOrdinal(sortMap[byId("rustArchiveSort")?.value] || "Tarih");
+  params.set("sort_ordinal", String(sortOrdinal ?? 0));
   params.set("direction", byId("rustArchiveDirection")?.value || "desc");
   params.set("limit", String(PAGE_SIZE));
   params.set("offset", String((state.page - 1) * PAGE_SIZE));
@@ -159,21 +333,71 @@ function updatePager() {
   text("rustArchiveCount", formatNumber(state.total) + " eşleşme");
 }
 
+async function runLegacyQuery(controller) {
+  const params = new URLSearchParams();
+  const fields = [
+    ["date_from", "rustArchiveDateFrom"],
+    ["date_to", "rustArchiveDateTo"],
+    ["league", "rustArchiveLeague"],
+    ["team", "rustArchiveTeam"],
+    ["score", "rustArchiveScore"],
+    ["ht_score", "rustArchiveHtScore"]
+  ];
+  for (const [key, id] of fields) {
+    const value = byId(id)?.value?.trim();
+    if (value) params.set(key, value);
+  }
+  const marketOrdinal = byId("rustArchiveMarket")?.value;
+  const oddsMin = byId("rustArchiveOddsMin")?.value?.trim();
+  const oddsMax = byId("rustArchiveOddsMax")?.value?.trim();
+  if (marketOrdinal && (oddsMin || oddsMax)) {
+    params.set("odds_ordinal", marketOrdinal);
+    if (oddsMin) params.set("odds_min", oddsMin.replace(",", "."));
+    if (oddsMax) params.set("odds_max", oddsMax.replace(",", "."));
+  } else if (marketOrdinal) {
+    params.set("odds_ordinal", marketOrdinal);
+  }
+  params.set("sort", byId("rustArchiveSort")?.value || "date");
+  params.set("direction", byId("rustArchiveDirection")?.value || "desc");
+  params.set("limit", String(PAGE_SIZE));
+  params.set("offset", String((state.page - 1) * PAGE_SIZE));
+  const result = await api("/api/matches?" + params.toString(), { signal: controller.signal });
+  state.total = Number(result.total || 0);
+  renderRows(result.matches || []);
+  updatePager();
+  text("rustArchiveTiming", Number(result.elapsed_ms || 0).toLocaleString("tr-TR") + " ms SQLite sorgusu");
+  setStatus("Sorgu tamamlandı · " + formatNumber(result.matches?.length || 0) + " satır döndü.", "success");
+}
+
+async function runSourceQuery(controller) {
+  const result = await api("/api/source-query?" + buildSourceQuery().toString(), { signal: controller.signal });
+  state.total = Number(result.total || 0);
+  state.sourceColumns = result.columns || state.sourceColumns;
+  state.sourceRows = result.rows || [];
+  if (state.rowVirtualizer && state.columnVirtualizer) {
+    state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
+    state.columnVirtualizer.setOptions({ ...state.columnVirtualizer.options, count: state.sourceColumns.length });
+    if (state.page === 1 && state.scrollElement) state.scrollElement.scrollTop = 0;
+    renderVirtualGrid();
+  }
+  updatePager();
+  text("rustArchiveTiming", Number(result.elapsed_ms || 0).toLocaleString("tr-TR") + " ms SQLite sorgusu");
+  setStatus(
+    "Rust/SQLite · " + formatNumber(state.total) + " eşleşme · " +
+    state.sourceColumns.length + " sütun · sayfada " + state.sourceRows.length + " satır",
+    "success"
+  );
+}
+
 async function runQuery() {
-  if (state.busy) return;
   state.controller?.abort();
   const controller = new AbortController();
   state.controller = controller;
   setBusy(true);
   setStatus("Rust arşiv sorgusu çalışıyor…");
   try {
-    const params = buildQuery();
-    const result = await api("/api/matches?" + params.toString(), { signal: controller.signal });
-    state.total = Number(result.total || 0);
-    renderRows(result.matches || []);
-    updatePager();
-    text("rustArchiveTiming", Number(result.elapsed_ms || 0).toLocaleString("tr-TR") + " ms SQLite sorgusu");
-    setStatus("Sorgu tamamlandı · " + formatNumber(result.matches?.length || 0) + " satır döndü.", "success");
+    if (state.sourceGridActive) await runSourceQuery(controller);
+    else await runLegacyQuery(controller);
   } catch (error) {
     if (error?.name !== "AbortError") {
       setStatus("Rust sorgusu başarısız: " + (error?.message || error), "error");
@@ -195,6 +419,7 @@ function resetFilters() {
     const node = byId(id);
     if (node) node.value = "";
   }
+  state.columnFilters = Object.create(null);
   const market = byId("rustArchiveMarket");
   if (market) market.value = "";
   const sort = byId("rustArchiveSort");
@@ -202,10 +427,11 @@ function resetFilters() {
   const direction = byId("rustArchiveDirection");
   if (direction) direction.value = "desc";
   state.page = 1;
+  if (state.scrollElement) state.scrollElement.scrollTop = 0;
   void runQuery();
 }
 
-export function initRustArchivePanel() {
+export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
   byId("rustArchiveSearch")?.addEventListener("click", () => {
     state.page = 1;
@@ -217,21 +443,26 @@ export function initRustArchivePanel() {
       setStatus("Rust API bağlantısı kontrol ediliyor…");
       await loadMetadata();
       state.page = 1;
+      if (!state.sourceGridActive && state.sourceColumns.length) {
+        try { await activateSourceGrid(); state.sourceGridActive = true; } catch { /* legacy table remains available */ }
+      }
       await runQuery();
     } catch (error) {
       setStatus("Rust API bağlantısı kurulamadı: " + (error?.message || error) +
-        " · proje kökündeki start-exor.ps1 dosyasını çalıştır.", "error");
+        " · API'yi rust-engine/start-server.ps1 ile başlat.", "error");
     }
   });
   byId("rustArchivePrev")?.addEventListener("click", () => {
     if (state.page > 1) {
       state.page -= 1;
+      if (state.scrollElement) state.scrollElement.scrollTop = 0;
       void runQuery();
     }
   });
   byId("rustArchiveNext")?.addEventListener("click", () => {
     if (state.page * PAGE_SIZE < state.total) {
       state.page += 1;
+      if (state.scrollElement) state.scrollElement.scrollTop = 0;
       void runQuery();
     }
   });
@@ -248,10 +479,25 @@ export function initRustArchivePanel() {
       }
     });
   }
-  void loadMetadata()
-    .then(() => runQuery())
-    .catch(error => {
-      setStatus("Rust API çevrimdışı: " + (error?.message || error) +
-        " · API'yi rust-engine/start-server.ps1 ile başlat. Eski arşiv görünümü çalışmaya devam eder.", "warning");
-    });
+  try {
+    await loadMetadata();
+    if (state.sourceColumns.length) {
+      try {
+        await activateSourceGrid();
+        state.sourceGridActive = true;
+        setStatus("TanStack Virtual hazır · " + state.sourceColumns.length + " kaynak sütunu", "success");
+      } catch (error) {
+        const host = byId("rustArchiveSourceGrid");
+        const table = byId("rustArchiveTable");
+        if (host) host.hidden = true;
+        if (table) table.hidden = false;
+        setStatus("TanStack Virtual yüklenemedi; klasik Rust sonuç tablosu kullanılacak: " +
+          (error?.message || error), "warning");
+      }
+    }
+    await runQuery();
+  } catch (error) {
+    setStatus("Rust API çevrimdışı: " + (error?.message || error) +
+      " · API'yi rust-engine/start-server.ps1 ile başlat. Eski arşiv görünümü çalışmaya devam eder.", "warning");
+  }
 }
