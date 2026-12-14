@@ -64,7 +64,7 @@ fn csv_import_normalization_and_http_api_work_end_to_end() -> Result<(), Box<dyn
         headers.push(format!("Metadata {ordinal:03}"));
         values.push(if ordinal == 393 { "tail-value".to_string() } else { String::new() });
     }
-    let csv = format!("{}\\n{}\\n", headers.join(","), values.join(","));
+    let csv = format!("{}\n{}\n", headers.join(","), values.join(","));
 
     let imported = import_csv(Cursor::new(csv.as_bytes()), &database_path, 1)?;
     assert_eq!(imported.imported_matches, 1);
