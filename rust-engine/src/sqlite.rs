@@ -31,7 +31,7 @@ pub struct ImportStats {
 }
 
 pub const MAX_NORMALIZED_MARKET_COLUMNS: usize = 256;
-pub const SQLITE_SCHEMA_VERSION: &str = "5";
+pub const SQLITE_SCHEMA_VERSION: &str = "6";
 
 struct FingerprintingReader<R> {
     inner: R,
@@ -280,7 +280,40 @@ fn create_schema(
         }
     );
 
+    // Keep every source CSV column, including metadata and headers currently
+    // excluded from the legacy market-only pipeline. Generated identifiers avoid
+    // collisions from duplicate or non-SQL-safe source header names.
+    let source_definitions = (0..headers.len())
+        .map(|i| format!("c{:03} TEXT NOT NULL", i))
+        .collect::<Vec<_>>()
+        .join(", ");
+
+    tx.execute_batch(
+        "CREATE TABLE source_columns (
+            source_ordinal INTEGER PRIMARY KEY,
+            name TEXT NOT NULL
+        );",
+    )?;
+
+    {
+        let mut source_column_stmt = tx.prepare(
+            "INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)",
+        )?;
+        for (source_ordinal, name) in headers.iter().enumerate() {
+            source_column_stmt.execute((source_ordinal as i64, name.as_str()))?;
+        }
+    }
+
+    let source_values_sql = format!(
+        "CREATE TABLE match_source_values (
+            match_id INTEGER PRIMARY KEY REFERENCES matches(id),
+            {}
+        );",
+        source_definitions
+    );
+
     tx.execute_batch(&odds_sql)?;
+    tx.execute_batch(&source_values_sql)?;
     tx.commit()
 }
 
@@ -289,6 +322,7 @@ fn flush_batch(
     batch: &[(usize, Vec<String>)],
     meta_indices: &[Option<usize>],
     market_indices: &[usize],
+    source_column_count: usize,
 ) -> rusqlite::Result<()> {
     if batch.is_empty() {
         return Ok(());
@@ -327,9 +361,23 @@ fn flush_batch(
         )
     };
 
+    let source_columns = (0..source_column_count)
+        .map(|i| format!("c{:03}", i))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let source_placeholders = (0..=source_column_count)
+        .map(|_| "?")
+        .collect::<Vec<_>>()
+        .join(", ");
+    let source_sql = format!(
+        "INSERT INTO match_source_values (match_id, {}) VALUES ({})",
+        source_columns, source_placeholders
+    );
+
     {
         let mut match_stmt = tx.prepare(match_sql)?;
         let mut odds_stmt = tx.prepare(&odds_sql)?;
+        let mut source_stmt = tx.prepare(&source_sql)?;
 
         for (source_row_ordinal, row) in batch {
             let mut metadata_values = Vec::with_capacity(16);
@@ -367,6 +415,11 @@ fn flush_batch(
             }
 
             odds_stmt.execute(params_from_iter(odds_values.iter()))?;
+
+            let mut source_values = Vec::with_capacity(source_column_count + 1);
+            source_values.push(Value::Integer(match_id));
+            source_values.extend(row.iter().take(source_column_count).cloned().map(Value::Text));
+            source_stmt.execute(params_from_iter(source_values.iter()))?;
         }
     }
 
@@ -415,6 +468,7 @@ fn import_csv_inner<R: BufRead>(
     let mut imported_matches = 0usize;
     let mut saved_market_indices: Vec<usize> = Vec::new();
     let mut saved_meta_indices: Vec<Option<usize>> = Vec::new();
+    let mut saved_source_column_count = 0usize;
 
     let mut fingerprint_reader =
         BufReader::with_capacity(1024 * 1024, FingerprintingReader::new(reader));
@@ -428,6 +482,17 @@ fn import_csv_inner<R: BufRead>(
             if !schema_created {
                 saved_market_indices = market_indices.to_vec();
                 saved_meta_indices = metadata_indices(headers);
+                saved_source_column_count = headers.len();
+
+                // SQLite supports at most 2000 columns per table by default.
+                // One additional match_id column is used in match_source_values.
+                if saved_source_column_count > 1999 {
+                    saved_error = Some(format!(
+                        "CSV sütun sayısı SQLite sınırını aşıyor: {} (en fazla 1999).",
+                        saved_source_column_count
+                    ));
+                    return;
+                }
 
                 if let Err(error) = create_schema(&mut conn, headers, &saved_market_indices) {
                     saved_error = Some(error.to_string());
@@ -450,6 +515,7 @@ fn import_csv_inner<R: BufRead>(
                     &batch,
                     &saved_meta_indices,
                     &saved_market_indices,
+                    saved_source_column_count,
                 ) {
                     Ok(()) => {
                         imported_matches += batch.len();
@@ -480,6 +546,7 @@ fn import_csv_inner<R: BufRead>(
             &batch,
             &saved_meta_indices,
             &saved_market_indices,
+            saved_source_column_count,
         )?;
         imported_matches += batch.len();
         batch.clear();
