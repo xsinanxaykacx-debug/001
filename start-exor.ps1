@@ -1,18 +1,14 @@
 param(
-    [string]$DatabasePath
+    [string]$DatabasePath,
+    [string]$BindAddress = "127.0.0.1:8001",
+    [switch]$RebuildDatabase
 )
-
 $ErrorActionPreference = "Stop"
-
 $root = $PSScriptRoot
-if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
-    $DatabasePath = Join-Path $root "dist\exor-rust-import-candidate.db"
-}
-elseif (-not [System.IO.Path]::IsPathRooted($DatabasePath)) {
-    $DatabasePath = Join-Path $root $DatabasePath
-}
-$database = [System.IO.Path]::GetFullPath($DatabasePath)
-$rustScript = Join-Path $root "rust-engine\start-server.ps1"
+$dist = Join-Path $root "dist"
+$rustRoot = Join-Path $root "rust-engine"
+$manifest = Join-Path $rustRoot "Cargo.toml"
+$rustScript = Join-Path $rustRoot "start-server.ps1"
 $proxyScript = Join-Path $root "start-proxy.ps1"
 
 function Test-LocalPort([int]$Port) {
@@ -20,42 +16,107 @@ function Test-LocalPort([int]$Port) {
         return [bool](Get-NetTCPConnection -State Listen -LocalPort $Port -ErrorAction Stop |
             Where-Object { $_.LocalAddress -in @("127.0.0.1", "0.0.0.0", "::1", "::") } |
             Select-Object -First 1)
+    } catch { return $false }
+}
+function Test-HttpEndpoint([string]$Url) {
+    try {
+        $null = Invoke-RestMethod -Uri $Url -Method Get -TimeoutSec 3
+        return $true
+    } catch { return $false }
+}
+function Wait-HttpEndpoint([string]$Url, [int]$TimeoutSeconds, [string]$ServiceName) {
+    $deadline = (Get-Date).AddSeconds($TimeoutSeconds)
+    do {
+        if (Test-HttpEndpoint $Url) {
+            Write-Host "$ServiceName hazır: $Url" -ForegroundColor Green
+            return
+        }
+        Start-Sleep -Seconds 2
+    } while ((Get-Date) -lt $deadline)
+    throw "$ServiceName belirtilen sürede hazır olmadı: $Url"
+}
+function Start-PowerShellCommand([string]$Command) {
+    $encoded = [Convert]::ToBase64String([Text.Encoding]::Unicode.GetBytes($Command))
+    Start-Process -FilePath "powershell.exe" -ArgumentList "-NoProfile -ExecutionPolicy Bypass -EncodedCommand $encoded"
+}
+
+if (-not (Test-Path -LiteralPath $manifest -PathType Leaf)) { throw "Rust projesi bulunamadı: $manifest" }
+if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) { throw "Cargo bulunamadı. Rust toolchain kurulu olmalı." }
+if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw "Python bulunamadı. EXOR proxy sunucusu için Python 3 gerekli." }
+if (-not (Test-Path -LiteralPath $proxyScript -PathType Leaf)) { throw "EXOR proxy başlatıcısı bulunamadı: $proxyScript" }
+
+if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
+    $DatabasePath = Join-Path $dist "exor-rust-import-candidate.db"
+} elseif (-not [System.IO.Path]::IsPathRooted($DatabasePath)) {
+    $DatabasePath = Join-Path $root $DatabasePath
+}
+$database = [System.IO.Path]::GetFullPath($DatabasePath)
+New-Item -ItemType Directory -Path (Split-Path -Parent $database) -Force | Out-Null
+
+if ($RebuildDatabase -and (Test-Path -LiteralPath $database -PathType Leaf)) {
+    $backup = "$database.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
+    Move-Item -LiteralPath $database -Destination $backup
+    foreach ($suffix in @("-wal", "-shm")) {
+        $sidecar = "$database$suffix"
+        if (Test-Path -LiteralPath $sidecar) { Move-Item -LiteralPath $sidecar -Destination "$backup$suffix" }
     }
-    catch {
-        return $false
-    }
+    Write-Host "Eski aday veritabanı yedeklendi: $backup" -ForegroundColor Yellow
 }
 
 if (-not (Test-Path -LiteralPath $database -PathType Leaf)) {
-    throw ("Rust aday veritabanı bulunamadı: " + $database + [Environment]::NewLine +
-        "Önce Rust içe aktarma ve normalizasyon adımlarını tamamlayın veya mevcut DB yolunu -DatabasePath ile verin. Kaynak CSV otomatik değiştirilmez.")
-}
-if (-not (Get-Command python -ErrorAction SilentlyContinue)) {
-    throw "Python bulunamadı. Mevcut EXOR proxy sunucusu için Python 3 gereklidir."
-}
-if (-not (Get-Command cargo -ErrorAction SilentlyContinue)) {
-    throw "Cargo bulunamadı. Rust API'yi başlatmak için Rust toolchain gereklidir."
+    $csvCandidates = @((Join-Path $dist "birlesik.csv"), (Join-Path $root "birlesik.csv"))
+    $csv = $csvCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+    if (-not $csv) {
+        $csv = Get-ChildItem -LiteralPath $root -Filter "birlesik.csv" -File -Recurse |
+            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
+            Select-Object -First 1 -ExpandProperty FullName
+    }
+    if (-not $csv) { throw "birlesik.csv bulunamadı. CSV dosyasını proje köküne veya dist klasörüne koyup tekrar çalıştır." }
+
+    Write-Host ""
+    Write-Host "=== RUST ADAY VERITABANI OLUŞTURULUYOR ===" -ForegroundColor Cyan
+    Write-Host "Kaynak CSV: $csv"
+    Write-Host "Hedef DB: $database"
+    & cargo run --release --manifest-path $manifest --bin exor-import -- $csv $database
+    if ($LASTEXITCODE -ne 0) { throw "Rust CSV aktarımı başarısız." }
+    & cargo run --release --manifest-path $manifest --bin exor-normalize -- $database
+    if ($LASTEXITCODE -ne 0) { throw "Rust oran normalizasyonu başarısız." }
+} else {
+    Write-Host "Mevcut Rust aday veritabanı kullanılacak: $database" -ForegroundColor Green
 }
 
-Write-Host "EXOR servisleri kontrol ediliyor..." -ForegroundColor Cyan
+$healthUrl = "http://$BindAddress/health"
+$metaUrl = "http://$BindAddress/api/archive/meta"
+$siteUrl = "http://localhost:8000/oran.html"
 
-if (Test-LocalPort 8000) {
-    Write-Host "Statik/proxy sunucusu zaten çalışıyor: http://localhost:8000" -ForegroundColor Green
-}
-else {
-    Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -File `"$proxyScript`""
-    Write-Host "EXOR statik/proxy sunucusu yeni pencerede başlatıldı." -ForegroundColor Green
+if (Test-HttpEndpoint $healthUrl) {
+    Write-Host "Rust API zaten çalışıyor: $healthUrl" -ForegroundColor Green
+} else {
+    if (Test-LocalPort 8001) { throw "8001 portu dolu ancak EXOR Rust /health yanıtı vermiyor. Portu kullanan işlemi kontrol et." }
+    $rustCommand = "& '" + $rustScript.Replace("'", "''") + "' -DatabasePath '" +
+        $database.Replace("'", "''") + "' -BindAddress '" + $BindAddress.Replace("'", "''") + "'"
+    Start-PowerShellCommand $rustCommand
+    Wait-HttpEndpoint $healthUrl 120 "Rust API"
 }
 
-if (Test-LocalPort 8001) {
-    Write-Host "Rust API zaten çalışıyor: http://127.0.0.1:8001" -ForegroundColor Green
+if (-not (Test-HttpEndpoint $metaUrl)) {
+    throw "Rust API açıldı ancak arşiv meta verisi okunamadı. Aday DB şema/normalizasyon bakımından hazır değil. Yedek alarak yeniden oluşturmak için .\start-exor.ps1 -RebuildDatabase komutunu çalıştır."
 }
-else {
-    Start-Process -FilePath "powershell.exe" -ArgumentList "-NoExit -ExecutionPolicy Bypass -File `"$rustScript`" -DatabasePath `"$database`""
-    Write-Host "Rust API yeni pencerede başlatıldı." -ForegroundColor Green
+$meta = Invoke-RestMethod -Uri $metaUrl -Method Get -TimeoutSec 10
+if ([int64]$meta.matches -le 0) { throw "Rust aday veritabanında maç kaydı yok." }
+Write-Host ("Rust arşivi doğrulandı: {0:N0} maç / {1:N0} market / {2:N0} normalize oran" -f $meta.matches, $meta.market_columns, $meta.normalized_odds) -ForegroundColor Green
+
+if (Test-HttpEndpoint $siteUrl) {
+    Write-Host "EXOR web sunucusu zaten çalışıyor." -ForegroundColor Green
+} else {
+    $proxyCommand = "& '" + $proxyScript.Replace("'", "''") + "'"
+    Start-PowerShellCommand $proxyCommand
+    Wait-HttpEndpoint $siteUrl 60 "EXOR web sunucusu"
 }
 
 Write-Host ""
-Write-Host "EXOR: http://localhost:8000/oran.html" -ForegroundColor Cyan
-Write-Host "Rust API: http://127.0.0.1:8001/health" -ForegroundColor Cyan
-Write-Host "Servisleri durdurmak için açılan iki PowerShell penceresini kapatın." -ForegroundColor DarkGray
+Write-Host "=== EXOR + RUST HAZIR ===" -ForegroundColor Green
+Write-Host "Site: $siteUrl" -ForegroundColor Cyan
+Write-Host "Rust API: $healthUrl" -ForegroundColor Cyan
+Write-Host "Rust arşiv sorgu paneli oran.html içinde otomatik bağlanır." -ForegroundColor Cyan
+Start-Process $siteUrl
