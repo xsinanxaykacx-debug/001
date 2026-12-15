@@ -576,6 +576,8 @@ fn source_query(
     };
     let has_matches_fts =
         table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let has_metadata_fts =
+        table_exists(connection, "matches_metadata_fts").map_err(|error| error.to_string())?;
     let has_odds_values =
         table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
 
@@ -735,27 +737,50 @@ fn source_query(
         } else {
             let normalized = exor_engine::tr_lower(value);
             let indexed_field = source_column_names.get(&ordinal).map(String::as_str);
-            let fts_column = match indexed_field {
+            let metadata_fts_column = match indexed_field {
+                Some("Tarih") => Some("match_date"),
+                Some("Saat") => Some("match_time"),
+                Some("Lig/Sezon") => Some("league"),
+                Some("Ev Sahibi") => Some("home_team"),
+                Some("Deplasman") => Some("away_team"),
+                Some("Maç") => Some("match_name"),
+                Some("İY Skor") => Some("ht_score"),
+                Some("Skor") => Some("score"),
+                Some("Maç Durumu") => Some("match_status"),
+                Some("Maç ID") => Some("external_match_id"),
+                Some("İddaa Kodu") => Some("iddaa_code"),
+                Some("Kaynak URL") => Some("source_url"),
+                Some("Arşiv Sayfa Durumu") => Some("archive_status"),
+                _ => None,
+            };
+            let legacy_fts_column = match indexed_field {
                 Some("Lig/Sezon") => Some("league"),
                 Some("Ev Sahibi") => Some("home_team"),
                 Some("Deplasman") => Some("away_team"),
                 _ => None,
             };
-            if has_matches_fts && normalized.chars().count() >= 3 {
-                if let Some(fts_column) = fts_column {
-                    conditions.push(format!(
-                        "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
-                    ));
-                    values.push(Value::Text(format!(
-                        "\"{}\"",
-                        normalized.replace('"', "\"\"")
-                    )));
-                } else {
-                    conditions.push(format!(
-                        "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
-                    ));
-                    values.push(Value::Text(normalized));
-                }
+            if normalized.chars().count() >= 3
+                && has_metadata_fts
+                && metadata_fts_column.is_some()
+            {
+                let fts_column = metadata_fts_column.unwrap();
+                conditions.push(format!(
+                    "match_id IN (SELECT rowid FROM matches_metadata_fts WHERE {fts_column} MATCH ?)"
+                ));
+                values.push(Value::Text(format!(
+                    "\"{}\"", normalized.replace('"', "\"\"")
+                )));
+            } else if normalized.chars().count() >= 3
+                && has_matches_fts
+                && legacy_fts_column.is_some()
+            {
+                let fts_column = legacy_fts_column.unwrap();
+                conditions.push(format!(
+                    "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
+                ));
+                values.push(Value::Text(format!(
+                    "\"{}\"", normalized.replace('"', "\"\"")
+                )));
             } else {
                 conditions.push(format!(
                     "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
@@ -1626,6 +1651,37 @@ mod tests {
         assert!(result.body.contains(r#""total":1"#));
         assert!(result.body.contains("tail-value"));
         assert!(result.body.contains(r#""name":"Metadata 393""#));
+    }
+
+    #[test]
+    fn source_query_uses_metadata_fts_for_match_name_substrings() {
+        let connection = source_connection();
+        connection.execute_batch(
+            "UPDATE match_source_values
+             SET c005 = 'Gençlerbirliği vs Başakşehir FK'
+             WHERE match_id = 1;
+             CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
+                match_date, match_time, league, home_team, away_team, match_name,
+                ht_score, score, match_status, external_match_id, iddaa_code,
+                source_url, archive_status,
+                content='',
+                tokenize='trigram case_sensitive 1'
+             );
+             INSERT INTO matches_metadata_fts (rowid, match_name)
+             VALUES (1, 'gençlerbirliği vs başakşehir fk');",
+        )
+        .unwrap();
+
+        let response = handle_request(
+            "GET",
+            "/api/source-query?filter.5=Gen%C3%A7lerbirli%C4%9Fi",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200, "{}", response.body);
+        assert!(response.body.contains("\\"total\\":1"));
+        assert!(response.body.contains("Gençlerbirliği vs Başakşehir FK"));
     }
 
     #[test]

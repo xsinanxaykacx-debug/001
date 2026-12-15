@@ -1164,6 +1164,28 @@ mod tests {
             .unwrap();
         assert!(away_team_index);
 
+        let metadata_fts_index: bool = conn
+            .query_row(
+                "SELECT EXISTS(
+                    SELECT 1 FROM sqlite_master
+                    WHERE type = 'table' AND name = 'matches_metadata_fts'
+                )",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(metadata_fts_index);
+
+        let indexed_date_matches: i64 = conn
+            .query_row(
+                "SELECT COUNT(*) FROM matches_metadata_fts
+                 WHERE match_date MATCH '\"2025-01-01\"'",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert_eq!(indexed_date_matches, 1);
+
         drop(conn);
         remove_import_artifacts(&path);
     }
