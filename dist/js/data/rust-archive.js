@@ -1,7 +1,7 @@
 const API_BASE = "http://127.0.0.1:8001";
 const PAGE_SIZE = 500;
 const ROW_HEIGHT = 34;
-const COLUMN_WIDTH = 160;
+const DEFAULT_COLUMN_WIDTH = 112;
 const HEADER_HEIGHT = 72;
 const VIRTUAL_OVERSCAN = 8;
 const VIRTUAL_CORE_URL = "https://esm.sh/@tanstack/virtual-core@3.13.12";
@@ -12,6 +12,7 @@ const state = {
   markets: [],
   sourceColumns: [],
   sourceRows: [],
+  columnWidths: [],
   columnFilters: Object.create(null),
   sortOrdinal: 0,
   sortDirection: "desc",
@@ -122,6 +123,49 @@ function setCellPosition(node, left, top, width, height) {
   node.style.top = top + "px";
   node.style.width = width + "px";
   node.style.height = height + "px";
+}
+
+function measureSourceColumnWidths() {
+  const measureCanvas = document.createElement("canvas");
+  const context = measureCanvas.getContext("2d");
+  if (!context) {
+    state.columnWidths = state.sourceColumns.map(() => DEFAULT_COLUMN_WIDTH);
+    return;
+  }
+
+  context.font = "400 12px Arial";
+  state.columnWidths = state.sourceColumns.map((column, index) => {
+    const name = String(column.name || "");
+    const values = state.sourceRows
+      .slice(0, 100)
+      .map(row => String(row.values?.[index] ?? "").trim())
+      .filter(Boolean);
+
+    const numericCount = values.filter(value =>
+      /^[-+]?\d+(?:[.,]\d+)?$/.test(value)
+    ).length;
+    const numericRatio = values.length ? numericCount / values.length : 0;
+    const isDate = /^(tarih|date)$/i.test(name);
+    const isTime = /^(saat|time)$/i.test(name);
+    const isTeam = /ev sahibi|deplasman|home|away/i.test(name);
+    const isLeague = /lig|league|sezon/i.test(name);
+    const isScore = /skor|score/i.test(name);
+    const isCompactNumeric = numericRatio >= 0.7 || /oran|odds|ms\s*[1x2]|kg|alt|üst|ust/i.test(name);
+
+    if (isDate) return 94;
+    if (isTime) return 68;
+    if (isCompactNumeric) return 68;
+    if (isScore) return 66;
+
+    let maxTextWidth = context.measureText(name).width;
+    for (const value of values) {
+      maxTextWidth = Math.max(maxTextWidth, context.measureText(value).width);
+    }
+    const padding = isTeam ? 22 : 18;
+    const minWidth = isTeam ? 96 : isLeague ? 90 : 58;
+    const maxWidth = isTeam ? 174 : isLeague ? 190 : 156;
+    return Math.max(minWidth, Math.min(maxWidth, Math.ceil(maxTextWidth + padding)));
+  });
 }
 
 function renderVirtualGrid() {
@@ -253,7 +297,7 @@ async function activateSourceGrid() {
     ...common,
     count: state.sourceColumns.length,
     horizontal: true,
-    estimateSize: () => COLUMN_WIDTH
+    estimateSize: index => state.columnWidths[index] || DEFAULT_COLUMN_WIDTH
   });
   // The headless core has no framework adapter to invoke its lifecycle hooks.
   // Attach the scroll element before mounting observers.
@@ -433,9 +477,15 @@ async function runSourceQuery(controller) {
   renderSummary(result.summary || { matches: state.total });
   state.sourceColumns = result.columns || state.sourceColumns;
   state.sourceRows = result.rows || [];
+  measureSourceColumnWidths();
   if (state.rowVirtualizer && state.columnVirtualizer) {
     state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
-    state.columnVirtualizer.setOptions({ ...state.columnVirtualizer.options, count: state.sourceColumns.length });
+    state.columnVirtualizer.setOptions({
+      ...state.columnVirtualizer.options,
+      count: state.sourceColumns.length,
+      estimateSize: index => state.columnWidths[index] || DEFAULT_COLUMN_WIDTH
+    });
+    state.columnVirtualizer.measure?.();
     if (state.page === 1 && state.scrollElement) state.scrollElement.scrollTop = 0;
     renderVirtualGrid();
   }
