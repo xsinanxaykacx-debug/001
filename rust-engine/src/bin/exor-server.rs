@@ -2922,11 +2922,11 @@ mod tests {
             "candidate.db",
         );
         assert_eq!(response.status, 200, "{}", response.body);
-        assert!(response.body.contains("\\\"team\\\":\\\"Ev A\\\""));
-        assert!(response.body.contains("\\\"played\\\":1"));
-        assert!(response.body.contains("\\\"wins\\\":1"));
-        assert!(response.body.contains("\\\"ht_played\\\":1"));
-        assert!(response.body.contains("\\\"over15\\\":1"));
+        assert!(response.body.contains(r#""team":"Ev A""#));
+        assert!(response.body.contains(r#""played":1"#));
+        assert!(response.body.contains(r#""wins":1"#));
+        assert!(response.body.contains(r#""ht_played":1"#));
+        assert!(response.body.contains(r#""over15":1"#));
     }
 
     #[test]
