@@ -963,7 +963,7 @@ fn source_benchmark(
             .map_err(|error| error.to_string())?;
         let rows = statement
             .query_map([], |row| {
-                Ok((row.get::<_, usize>(0)?, row.get::<_, String>(1)?))
+                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
             })
             .map_err(|error| error.to_string())?;
         rows.collect::<rusqlite::Result<Vec<_>>>()
