@@ -934,6 +934,179 @@ fn source_query(
     ), origin))
 }
 
+
+fn source_benchmark(
+    connection: &Connection,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    const SAMPLE_ROWS: usize = 10_000;
+
+    let has_source_values =
+        table_exists(connection, "match_source_values").map_err(|error| error.to_string())?;
+    let has_source_columns =
+        table_exists(connection, "source_columns").map_err(|error| error.to_string())?;
+    if !has_source_values || !has_source_columns {
+        return Ok(error_response(
+            409,
+            "Kaynak sütun tabloları bulunamadı. Şema 6 arşivi gerekli.",
+            origin,
+        ));
+    }
+
+    exor_engine::query::register_query_functions(connection)
+        .map_err(|error| error.to_string())?;
+
+    let started = std::time::Instant::now();
+    let columns = {
+        let mut statement = connection
+            .prepare("SELECT source_ordinal, name FROM source_columns ORDER BY source_ordinal")
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, usize>(0)?, row.get::<_, String>(1)?))
+            })
+            .map_err(|error| error.to_string())?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()
+            .map_err(|error| error.to_string())?
+    };
+    if columns.is_empty() || columns.len() > 1999 {
+        return Err("Benchmark için kaynak sütun sayısı geçersiz.".to_string());
+    }
+
+    // Read one representative non-empty value per column from the same
+    // deterministic 10,000-row sample used by the scan benchmarks.
+    let selected_sql = columns
+        .iter()
+        .map(|(ordinal, _)| format!("c{ordinal:03}"))
+        .collect::<Vec<_>>()
+        .join(", ");
+    let sample_sql = format!(
+        "SELECT {selected_sql} FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}"
+    );
+    let mut samples = vec![None::<String>; columns.len()];
+    {
+        let mut statement = connection
+            .prepare(&sample_sql)
+            .map_err(|error| error.to_string())?;
+        let mut rows = statement.query([]).map_err(|error| error.to_string())?;
+        while let Some(row) = rows.next().map_err(|error| error.to_string())? {
+            for (index, sample) in samples.iter_mut().enumerate() {
+                if sample.is_some() {
+                    continue;
+                }
+                let value = row
+                    .get::<_, Option<String>>(index)
+                    .map_err(|error| error.to_string())?;
+                if let Some(value) = value.filter(|value| !value.trim().is_empty()) {
+                    *sample = Some(value);
+                }
+            }
+            if samples.iter().all(Option::is_some) {
+                break;
+            }
+        }
+    }
+
+    let has_matches_fts =
+        table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let archive_matches: i64 = connection
+        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| row.get(0))
+        .map_err(|error| error.to_string())?;
+
+    let mut results = Vec::with_capacity(columns.len());
+    for ((ordinal, name), sample) in columns.iter().zip(samples.iter()) {
+        let Some(sample) = sample.as_deref() else {
+            results.push(format!(
+                "{{\"ordinal\":{ordinal},\"name\":{},\"mode\":\"Veri yok\",\"sample\":\"\",\"matches\":0,\"elapsed_ms\":0.0}}",
+                json_string(name)
+            ));
+            continue;
+        };
+
+        let normalized = exor_engine::tr_lower(sample);
+        let fts_column = match name.as_str() {
+            "Lig/Sezon" => Some("league"),
+            "Ev Sahibi" => Some("home_team"),
+            "Deplasman" => Some("away_team"),
+            _ => None,
+        };
+        let can_use_fts = has_matches_fts
+            && normalized.chars().count() >= 3
+            && fts_column.is_some();
+
+        let started_column = std::time::Instant::now();
+        let (matches, mode) = if can_use_fts {
+            let field = fts_column.unwrap_or("home_team");
+            let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+            let sql = format!(
+                "SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1"
+            );
+            match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
+                Ok(count) => (count, "FTS · tüm arşiv"),
+                Err(_) => {
+                    let column = format!("c{ordinal:03}");
+                    let sql = format!(
+                        "SELECT COUNT(*) FROM (
+                            SELECT \"{column}\" AS value
+                            FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
+                         )
+                         WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
+                    );
+                    let count = connection
+                        .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
+                        .map_err(|error| error.to_string())?;
+                    (count, "Metin · 10.000 satır")
+                }
+            }
+        } else {
+            let column = format!("c{ordinal:03}");
+            let sql = format!(
+                "SELECT COUNT(*) FROM (
+                    SELECT \"{column}\" AS value
+                    FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
+                 )
+                 WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
+            );
+            let count = connection
+                .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
+                .map_err(|error| error.to_string())?;
+            (count, "Metin · 10.000 satır")
+        };
+        let elapsed_ms = started_column.elapsed().as_secs_f64() * 1000.0;
+        let sample_preview = sample.chars().take(72).collect::<String>();
+        results.push(format!(
+            "{{\"ordinal\":{ordinal},\"name\":{},\"mode\":{},\"sample\":{},\"matches\":{matches},\"elapsed_ms\":{elapsed_ms:.3}}}",
+            json_string(name),
+            json_string(mode),
+            json_string(&sample_preview)
+        ));
+    }
+
+    results.sort_by(|left, right| {
+        let elapsed = |item: &str| {
+            item.split("\"elapsed_ms\":")
+                .nth(1)
+                .and_then(|value| value.split('}').next())
+                .and_then(|value| value.parse::<f64>().ok())
+                .unwrap_or(0.0)
+        };
+        elapsed(right)
+            .partial_cmp(&elapsed(left))
+            .unwrap_or(std::cmp::Ordering::Equal)
+    });
+
+    let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"columns\":{},\"archive_matches\":{archive_matches},\"sample_rows\":{SAMPLE_ROWS},\"elapsed_ms\":{elapsed_ms:.3},\"results\":[{}]}}",
+            columns.len(),
+            results.join(",")
+        ),
+        origin,
+    ))
+}
+
 fn handle_request(
     method: &str,
     target: &str,
@@ -978,6 +1151,12 @@ fn handle_request(
             Ok(response) => response,
             Err(error) => error_response(500, &error.to_string(), allowed_origin),
         },
+        "/api/source-benchmark" => {
+            match source_benchmark(connection, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error, allowed_origin),
+            }
+        }
         "/api/source-query" => {
             let parameters = match parse_query_parameters(target) {
                 Ok(parameters) => parameters,
