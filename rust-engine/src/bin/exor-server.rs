@@ -1010,6 +1010,29 @@ impl ArsivMotoru {
             .find(|value| !value.trim().is_empty())
             .map(String::as_str)
     }
+    // Numeric source fields (scores/goals/etc.) are dictionary-encoded too.
+    // Count them directly from RAM instead of falling back to a SQLite table scan.
+    fn benchmark_source_numeric(&self, ordinal: i64, min: f64, max: f64) -> Option<i64> {
+        let ordinal = usize::try_from(ordinal).ok()?;
+        let values = self.source_values.get(ordinal)?;
+        let dictionary = self.source_dictionaries.get(ordinal)?;
+        if values.len() != self.row_count || !min.is_finite() || !max.is_finite() {
+            return None;
+        }
+        let matching_ids = dictionary
+            .iter()
+            .map(|value| {
+                value.trim()
+                    .replace(',', ".")
+                    .parse::<f64>()
+                    .map(|number| number.is_finite() && number >= min && number <= max)
+                    .unwrap_or(false)
+            })
+            .collect::<Vec<_>>();
+        Some(values.iter()
+            .filter(|&&id| matching_ids.get(id as usize).copied().unwrap_or(false))
+            .count() as i64)
+    }
     fn benchmark_text(&self, ordinal: i64, needle: &str) -> Option<i64> {
         let ordinal = usize::try_from(ordinal).ok()?;
         let values = self.source_values.get(ordinal)?;
@@ -1691,13 +1714,13 @@ fn source_benchmark(
         let (matches, mode) = if let Some(engine) = memory_engine {
             if let Some(sample_value) = sample_number {
                 if let Some(count) = engine.benchmark(*ordinal, sample_value * 0.9, sample_value * 1.1) {
-                    (count, "RAM · sütun belleği · tüm arşiv")
+                    (count, "RAM · oran belleği · tüm arşiv")
+                } else if let Some(count) = engine.benchmark_source_numeric(
+                    *ordinal, sample_value * 0.9, sample_value * 1.1
+                ) {
+                    (count, "RAM · sayısal sütun belleği · tüm arşiv")
                 } else {
-                    let column = format!("c{ordinal:03}");
-                    let sql = format!("SELECT COUNT(*) FROM match_source_values WHERE TRIM(COALESCE(\"{column}\",'')) <> '' AND CAST(REPLACE(TRIM(\"{column}\"),',','.') AS REAL) BETWEEN ?1 AND ?2");
-                    let count = connection.query_row(&sql, rusqlite::params![sample_value * 0.9, sample_value * 1.1], |row| row.get::<_, i64>(0))
-                        .map_err(|error| error.to_string())?;
-                    (count, "Sayısal tarama · tüm arşiv")
+                    return Err(format!("{} sayısal sütunu RAM benchmark'ında bulunamadı.", name));
                 }
             } else if let Some(count) = engine.benchmark_text(*ordinal, sample) {
                 (count, "RAM · metin · tüm arşiv")
