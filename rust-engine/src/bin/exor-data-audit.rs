@@ -239,8 +239,8 @@ fn main() -> Result<(), Box<dyn Error>> {
         let mut statement = connection.prepare(
             "SELECT name FROM source_columns ORDER BY source_ordinal"
         )?;
-        statement.query_map([], |row| row.get::<_, String>(0))?
-            .collect::<rusqlite::Result<Vec<_>>>()?
+        let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
     if source_column_count != 254 || source_headers.len() != 254 {
         return Err(format!(
@@ -253,24 +253,37 @@ fn main() -> Result<(), Box<dyn Error>> {
         let mut statement = connection.prepare(
             "SELECT ordinal, source_ordinal, name FROM market_columns ORDER BY ordinal"
         )?;
-        statement.query_map([], |row| {
+        let rows = statement.query_map([], |row| {
             Ok((
                 row.get::<_, i64>(0)?,
                 row.get::<_, i64>(1)?,
                 row.get::<_, String>(2)?,
             ))
-        })?.collect::<rusqlite::Result<Vec<_>>>()?
+        })?;
+        rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
     if market_count != 240 || market_columns.len() != 240 {
         return Err(format!("Pazar sütunu sayısı 240 değil: {market_count}").into());
+    }
+    for (expected_ordinal, (ordinal, source_ordinal, name)) in market_columns.iter().enumerate() {
+        if *ordinal != expected_ordinal as i64
+            || *source_ordinal < 0
+            || *source_ordinal as usize >= source_headers.len()
+            || source_headers[*source_ordinal as usize] != *name
+        {
+            return Err(format!(
+                "Pazar başlık eşlemesi bozuk: ordinal={ordinal}, source_ordinal={source_ordinal}, name='{name}'"
+            ).into());
+        }
     }
 
     let (source_hash, source_bytes) = fingerprint_file(&csv_path)?;
     let metadata = {
         let mut statement = connection.prepare("SELECT key, value FROM engine_metadata")?;
-        statement.query_map([], |row| {
+        let rows = statement.query_map([], |row| {
             Ok((row.get::<_, String>(0)?, row.get::<_, String>(1)?))
-        })?.collect::<rusqlite::Result<std::collections::HashMap<_, _>>>()?
+        })?;
+        rows.collect::<rusqlite::Result<std::collections::HashMap<_, _>>>()?
     };
     let get = |key: &str| metadata.get(key).map(String::as_str).unwrap_or("");
     let db_hash = get("source_fingerprint");
@@ -307,6 +320,12 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Eşleşen normalize oran: {matched_odds}");
     if expected_odds != matched_odds {
         return Err("Normalize oran eşdeğerliği başarısız.".into());
+    }
+    let normalized_odds_count = scalar_i64(&connection, "SELECT COUNT(*) FROM odds_values")? as u64;
+    if normalized_odds_count != matched_odds {
+        return Err(format!(
+            "Normalize oran tablosunda fazla/eksik kayıt var: tablo={normalized_odds_count}, kaynakta beklenen={matched_odds}"
+        ).into());
     }
 
     println!("SONUÇ: DATA.CSV TAM EŞDEĞERLİK DENETİMİ BAŞARILI");
