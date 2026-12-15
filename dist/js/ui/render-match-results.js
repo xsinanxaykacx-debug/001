@@ -1,6 +1,91 @@
+
+function renderCompetitionPerformancePanel(host, performance) {
+  if (!host || !performance) return;
+  const panel = document.createElement("section");
+  panel.className = "analysis-extra competition-performance-panel";
+  panel.style.cssText = "grid-column:1 / -1;margin:0 0 14px";
+  const heading = document.createElement("div");
+  heading.className = "analysis-extra-title";
+  heading.textContent = "Lig / Sezon Geçmiş Performansı";
+  panel.appendChild(heading);
+  if (performance.status !== "OK") {
+    const note = document.createElement("div");
+    note.className = "analysis-extra-content";
+    note.textContent = performance.reason || "Bu analiz için lig/sezon ve ev sahibi/deplasman takımlarının tam eşleşmesi gerekli. Kısmi lig adıyla istatistik birleştirilmedi.";
+    panel.appendChild(note);
+    host.appendChild(panel);
+    host.style.display = "grid";
+    return;
+  }
+  const meta = document.createElement("div");
+  meta.className = "analysis-extra-content";
+  meta.style.marginBottom = "10px";
+  meta.textContent = performance.leagueSeason + " · " + performance.homeTeam + " – " + performance.awayTeam + " · Her bölüm kendi geçerli skor örneklemiyle hesaplandı.";
+  panel.appendChild(meta);
+  const labels = [
+    ["leagueSeason", "Lig + sezon geneli"],
+    ["homeAtHome", "Ev sahibi takım · iç saha"],
+    ["awayAway", "Deplasman takımı · deplasman"],
+    ["headToHead", "Karşılıklı maçlar"]
+  ];
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px";
+  const fmt = value => Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+  for (const [key, label] of labels) {
+    const data = performance.segments[key];
+    const card = document.createElement("div");
+    card.style.cssText = "padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);min-width:0";
+    const title = document.createElement("strong");
+    title.style.cssText = "display:block;font-size:12px;margin-bottom:6px;color:var(--text)";
+    title.textContent = label;
+    card.appendChild(title);
+    const count = document.createElement("div");
+    count.style.cssText = "font-size:10px;color:var(--muted);margin-bottom:8px";
+    count.textContent = data.validScoreCount.toLocaleString("tr-TR") + " geçerli skor / " + data.matchCount.toLocaleString("tr-TR") + " maç · " + (data.sampleStatus === "SUFFICIENT" ? "Örneklem yeterli" : "Düşük örneklem");
+    card.appendChild(count);
+    if (!data.validScoreCount) {
+      const empty = document.createElement("div");
+      empty.className = "analysis-extra-content";
+      empty.textContent = "Hesaplanabilir skor bulunamadı.";
+      card.appendChild(empty);
+    } else {
+      for (const [marketKey, marketLabel] of [["1_5","1,5"],["2_5","2,5"],["3_5","3,5"]]) {
+        const market = data.markets[marketKey];
+        const line = document.createElement("div");
+        line.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:3px 0;font-size:11px;border-top:1px solid var(--border)";
+        const name = document.createElement("span");
+        name.textContent = marketLabel + " Alt / Üst";
+        const value = document.createElement("strong");
+        value.style.whiteSpace = "nowrap";
+        value.textContent = "A " + fmt(market.under.percent) + "% (" + market.under.count + ") · Ü " + fmt(market.over.percent) + "% (" + market.over.count + ")";
+        line.append(name, value);
+        card.appendChild(line);
+      }
+      const btts = document.createElement("div");
+      btts.style.cssText = "font-size:11px;padding-top:5px;color:var(--muted)";
+      btts.textContent = "KG Var " + fmt(data.btts.yes.percent) + "% · KG Yok " + fmt(data.btts.no.percent) + "%";
+      card.appendChild(btts);
+      const avg = document.createElement("div");
+      avg.style.cssText = "font-size:11px;color:var(--muted)";
+      avg.textContent = "Ort. gol " + fmt(data.averageGoals);
+      card.appendChild(avg);
+    }
+    grid.appendChild(card);
+  }
+  panel.appendChild(grid);
+  const disclaimer = document.createElement("div");
+  disclaimer.className = "analysis-extra-content";
+  disclaimer.style.marginTop = "8px";
+  disclaimer.textContent = "Bunlar gerçekleşmiş maç sonuçlarının frekanslarıdır; gelecek maç olasılığı veya bahis önerisi değildir. Sezon/lig eşleşmesi tam değilse veri karıştırılmaz.";
+  panel.appendChild(disclaimer);
+  host.appendChild(panel);
+  host.style.display = "grid";
+}
+
 export function renderMarketResults(context) {
  const {marketSonuclari,gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi}=context;
     window.kartlariGoster(null,"",{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
+    renderCompetitionPerformancePanel(marketCardsEl, context.competitionPerformance);
 
     // Eşleşme kalitesi: market başına oran kapsamı, eşleşme tipi ve skor örneklemi.
     // Düşük örneklem gizlenmez; yalnızca güvenilirlik seviyesi açıkça belirtilir.
