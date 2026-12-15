@@ -693,8 +693,8 @@ fn score_total_goals(score: &str) -> Option<u32> {
     if away.contains('-') {
         return None;
     }
-    let home = home.parse::<u32>().ok()?;
-    let away = away.parse::<u32>().ok()?;
+    let home = home.trim().parse::<u32>().ok()?;
+    let away = away.trim().parse::<u32>().ok()?;
     home.checked_add(away)
 }
 fn score_codes(score: &str) -> (u8, u8, u8) {
@@ -762,7 +762,7 @@ impl ArsivMotoru {
             .map(|i| format!("COALESCE(s.c{i:03},'')"))
             .unwrap_or("''".into());
         let se = score_column
-            .map(|i| format!("COALESCE(NULLIF(TRIM(s.c{i:03}),''),COALESCE(m.score_norm,''))"))
+            .map(|i| format!("REPLACE(COALESCE(NULLIF(TRIM(s.c{i:03}),''),COALESCE(m.score_norm,'')),' ','')"))
             .unwrap_or("COALESCE(m.score_norm,'')".into());
         let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},{se} FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
@@ -1504,7 +1504,7 @@ fn source_query(
                 SELECT s.match_id, s.c{league:03} AS league,
                        s.c{home:03} AS home, s.c{away:03} AS away,
                        s.c{date:03} AS match_date,
-                       COALESCE(NULLIF(TRIM(s.c{score_col:03}),''),m.score_norm) AS score
+                       REPLACE(COALESCE(NULLIF(TRIM(s.c{score_col:03}),''),m.score_norm),' ','') AS score
                 FROM match_source_values s
                 JOIN matches m ON m.id = s.match_id{where_sql}
              ), teams AS (
