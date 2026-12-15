@@ -1642,6 +1642,68 @@ fn team_organization_audit(
     let away_col = format!("c{away:03}");
     let team_filter = parameters.get("team").map(|value| value.trim()).filter(|value| !value.is_empty());
 
+    let limit = parse_optional_number::<usize>(parameters, "limit")?.unwrap_or(250).clamp(1, 1000);
+    let offset = parse_optional_number::<usize>(parameters, "offset")?.unwrap_or(0);
+
+    if parameters.get("details").map(String::as_str) == Some("all") {
+        let cte = format!(
+            "WITH team_rows AS (
+                SELECT TRIM(COALESCE(\"{home_col}\",'')) AS team,
+                       TRIM(COALESCE(\"{league_col}\",'')) AS league
+                FROM match_source_values
+                WHERE TRIM(COALESCE(\"{home_col}\",'')) <> ''
+                  AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+                UNION ALL
+                SELECT TRIM(COALESCE(\"{away_col}\",'')) AS team,
+                       TRIM(COALESCE(\"{league_col}\",'')) AS league
+                FROM match_source_values
+                WHERE TRIM(COALESCE(\"{away_col}\",'')) <> ''
+                  AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+            ), team_leagues AS (
+                SELECT team, league, COUNT(*) AS match_appearances
+                FROM team_rows
+                GROUP BY team, league
+            )"
+        );
+        let total_pairs: i64 = connection
+            .query_row(&format!("{cte} SELECT COUNT(*) FROM team_leagues"), [], |row| row.get(0))
+            .map_err(|error| error.to_string())?;
+        let sql = format!(
+            "{cte}
+             SELECT team, league, match_appearances
+             FROM team_leagues
+             ORDER BY team COLLATE NOCASE, match_appearances DESC, league COLLATE NOCASE
+             LIMIT ?1 OFFSET ?2"
+        );
+        let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
+        let rows = statement.query_map((limit as i64, offset as i64), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        }).map_err(|error| error.to_string())?;
+        let mut items = Vec::new();
+        for row in rows {
+            let (team, title, count) = row.map_err(|error| error.to_string())?;
+            items.push(format!(
+                "{{\"team\":{},\"raw_title\":{},\"match_appearances\":{count}}}",
+                json_string(&team),
+                json_string(&title)
+            ));
+        }
+        let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+        return Ok(HttpResponse::json(
+            200,
+            format!(
+                "{{\"mode\":\"all_team_leagues\",\"total_pairs\":{total_pairs},\"limit\":{limit},\"offset\":{offset},\"returned\":{},\"elapsed_ms\":{elapsed_ms:.3},\"items\":[{}]}}",
+                items.len(),
+                items.join(",")
+            ),
+            origin,
+        ));
+    }
+
     if let Some(team) = team_filter {
         let sql = format!(
             "SELECT league, COUNT(*) AS matches
@@ -1686,8 +1748,6 @@ fn team_organization_audit(
         ));
     }
 
-    let limit = parse_optional_number::<usize>(parameters, "limit")?.unwrap_or(250).clamp(1, 1000);
-    let offset = parse_optional_number::<usize>(parameters, "offset")?.unwrap_or(0);
     let cte = format!(
         "WITH team_rows AS (
             SELECT TRIM(COALESCE(\"{home_col}\",'')) AS team,
