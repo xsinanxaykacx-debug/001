@@ -614,34 +614,6 @@ fn dictionary_id(value: &str, map: &mut HashMap<String, u16>) -> Result<u16, Str
     map.insert(value.to_string(), id);
     Ok(id)
 }
-fn country_from_league(value: &str) -> String {
-    let v = value.to_lowercase()
-        .replace('ı', "i").replace('İ', "i")
-        .replace('ş', "s").replace('ğ', "g")
-        .replace('ü', "u").replace('ö', "o").replace('ç', "c");
-    let checks: &[(&str, &[&str])] = &[
-        ("Türkiye", &["turkiye", "turkey", "super lig", "1. lig", "2. lig", "3. lig", "tff"]),
-        ("Almanya", &["germany", "deutschland", "bundesliga", "2. bundesliga", "3. liga"]),
-        ("İtalya", &["italy", "italia", "serie a", "serie b", "serie c"]),
-        ("İspanya", &["spain", "espana", "laliga", "la liga", "segunda", "primera division"]),
-        ("İngiltere", &["england", "premier league", "championship", "league one", "league two"]),
-        ("Fransa", &["france", "ligue 1", "ligue 2"]),
-        ("Hollanda", &["netherlands", "holland", "eredivisie", " eerste divisie"]),
-        ("Portekiz", &["portugal", "primeira liga", "liga portugal"]),
-        ("Belçika", &["belgium", "belgie", "jupiler", "pro league"]),
-        ("İskoçya", &["scotland", "premiership"]),
-        ("Rusya", &["russia", "russian premier"]),
-        ("Ukrayna", &["ukraine", "premier liha"]),
-        ("Yunanistan", &["greece", "super league greece"]),
-        ("Suudi Arabistan", &["saudi", "arabia"]),
-        ("ABD", &["usa", "united states", "mls"]),
-        ("Brezilya", &["brazil", "brasil", "serie a brazil"]),
-        ("Arjantin", &["argentina", "primera division"]),
-    ];
-    checks.iter().find(|(_, keys)| keys.iter().any(|k| v.contains(k)))
-        .map(|(country, _)| (*country).to_string())
-        .unwrap_or_else(|| "Diğer".to_string())
-}
 fn football_season_from_date(value: &str) -> String {
     let value = value.trim();
     if value.is_empty() {
@@ -798,9 +770,8 @@ impl ArsivMotoru {
                     .map_err(|_| "Satır sayısı u32 sınırını aşıyor.".to_string())?;
                 row_map.insert(id, ix);
                 ids.push(id);
-                let country = country_from_league(&league);
                 let season = football_season_from_date(&date);
-                leagues.push(dictionary_id(&country, &mut league_map)?);
+                leagues.push(dictionary_id(&league, &mut league_map)?);
                 seasons.push(dictionary_id(&season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
