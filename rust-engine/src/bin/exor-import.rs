@@ -4,7 +4,7 @@ use std::io::BufReader;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use exor_engine::sqlite::import_csv_with_source;
+use exor_engine::sqlite::import_csv_with_normalized_odds;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().collect();
@@ -43,7 +43,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let file = File::open(&csv_path)?;
     let reader = BufReader::with_capacity(1024 * 1024, file);
     let source_filename = csv_path.file_name().and_then(|name| name.to_str());
-    let stats = import_csv_with_source(reader, &db_path, batch_size, source_filename)?;
+    let stats = import_csv_with_normalized_odds(reader, &db_path, batch_size, source_filename)?;
 
     let elapsed = start.elapsed();
     let db_size = std::fs::metadata(&db_path)?.len();
@@ -54,8 +54,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Football matches: {}", stats.csv.football_rows);
     println!("Imported matches: {}", stats.imported_matches);
     println!("Retained market columns: {}", stats.csv.retained_columns);
-    println!("Normalized market columns: {}", stats.normalized_odds.normalized_market_columns);
-    println!("Normalized odds records: {}", stats.normalized_odds.inserted_odds);
+    println!(
+        "Normalized market columns: {}",
+        stats.normalized_odds.normalized_market_columns
+    );
+    println!(
+        "Normalized odds records: {}",
+        stats.normalized_odds.inserted_odds
+    );
     println!("Database size: {:.2} MB", db_size as f64 / 1_048_576.0);
     println!("Elapsed: {:.2} seconds", elapsed.as_secs_f64());
     println!("Database: {}", stats.database_path);

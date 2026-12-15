@@ -496,17 +496,19 @@ fn match_odds(
     ))
 }
 
-
 fn source_columns(
     connection: &Connection,
     origin: Option<String>,
 ) -> Result<HttpResponse, Box<dyn Error>> {
     if !table_exists(connection, "source_columns")? {
-        return Ok(error_response(409, "Bu veritabanında kaynak sütun arşivi yok. CSV dosyasını şema 6 ile yeniden içe aktar.", origin));
+        return Ok(error_response(
+            409,
+            "Bu veritabanında kaynak sütun arşivi yok. CSV dosyasını şema 6 ile yeniden içe aktar.",
+            origin,
+        ));
     }
-    let mut statement = connection.prepare(
-        "SELECT source_ordinal, name FROM source_columns ORDER BY source_ordinal"
-    )?;
+    let mut statement = connection
+        .prepare("SELECT source_ordinal, name FROM source_columns ORDER BY source_ordinal")?;
     let rows = statement.query_map([], |row| {
         Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
     })?;
@@ -519,7 +521,11 @@ fn source_columns(
             json_string(&name)
         ));
     }
-    Ok(HttpResponse::json(200, format!("[{}]", columns.join(",")), origin))
+    Ok(HttpResponse::json(
+        200,
+        format!("[{}]", columns.join(",")),
+        origin,
+    ))
 }
 
 fn source_query(
@@ -528,10 +534,10 @@ fn source_query(
     origin: Option<String>,
 ) -> Result<HttpResponse, String> {
     let started = std::time::Instant::now();
-    let has_source_values = table_exists(connection, "match_source_values")
-        .map_err(|error| error.to_string())?;
-    let has_source_columns = table_exists(connection, "source_columns")
-        .map_err(|error| error.to_string())?;
+    let has_source_values =
+        table_exists(connection, "match_source_values").map_err(|error| error.to_string())?;
+    let has_source_columns =
+        table_exists(connection, "source_columns").map_err(|error| error.to_string())?;
     if !has_source_values || !has_source_columns {
         return Ok(error_response(
             409,
@@ -540,9 +546,9 @@ fn source_query(
         ));
     }
 
-    let column_count_raw: i64 = connection.query_row(
-        "SELECT COUNT(*) FROM source_columns", [], |row| row.get(0)
-    ).map_err(|error| error.to_string())?;
+    let column_count_raw: i64 = connection
+        .query_row("SELECT COUNT(*) FROM source_columns", [], |row| row.get(0))
+        .map_err(|error| error.to_string())?;
     let column_count = usize::try_from(column_count_raw)
         .map_err(|_| "Kaynak sütun sayısı negatif veya geçersiz.".to_string())?;
     if column_count == 0 || column_count > 1999 {
@@ -552,7 +558,8 @@ fn source_query(
     let selected = if let Some(raw) = parameters.get("columns") {
         let mut values = Vec::new();
         for part in raw.split(',').filter(|part| !part.is_empty()) {
-            let ordinal = part.parse::<usize>()
+            let ordinal = part
+                .parse::<usize>()
                 .map_err(|_| "columns parametresi geçersiz.".to_string())?;
             if ordinal >= column_count || values.contains(&ordinal) {
                 return Err(format!("Geçersiz veya yinelenen sütun numarası: {ordinal}"));
@@ -567,24 +574,46 @@ fn source_query(
         (0..column_count).collect::<Vec<_>>()
     };
 
-    let sort_ordinal = parameters.get("sort_ordinal")
-        .map(|value| value.parse::<usize>()
-            .map_err(|_| "sort_ordinal geçerli bir tam sayı değil.".to_string()))
-        .transpose()?.unwrap_or(0);
+    let sort_ordinal = parameters
+        .get("sort_ordinal")
+        .map(|value| {
+            value
+                .parse::<usize>()
+                .map_err(|_| "sort_ordinal geçerli bir tam sayı değil.".to_string())
+        })
+        .transpose()?
+        .unwrap_or(0);
     if sort_ordinal >= column_count {
         return Err("Sıralama sütunu kaynak aralığının dışında.".to_string());
     }
-    let direction = match parameters.get("direction").map(String::as_str).unwrap_or("asc") {
+    let direction = match parameters
+        .get("direction")
+        .map(String::as_str)
+        .unwrap_or("asc")
+    {
         "asc" => "ASC",
         "desc" => "DESC",
         value => return Err(format!("Desteklenmeyen sıralama yönü: {value}")),
     };
-    let limit = parameters.get("limit")
-        .map(|value| value.parse::<usize>().map_err(|_| "limit geçersiz.".to_string()))
-        .transpose()?.unwrap_or(100).clamp(1, 500);
-    let offset = parameters.get("offset")
-        .map(|value| value.parse::<usize>().map_err(|_| "offset geçersiz.".to_string()))
-        .transpose()?.unwrap_or(0);
+    let limit = parameters
+        .get("limit")
+        .map(|value| {
+            value
+                .parse::<usize>()
+                .map_err(|_| "limit geçersiz.".to_string())
+        })
+        .transpose()?
+        .unwrap_or(100)
+        .clamp(1, 500);
+    let offset = parameters
+        .get("offset")
+        .map(|value| {
+            value
+                .parse::<usize>()
+                .map_err(|_| "offset geçersiz.".to_string())
+        })
+        .transpose()?
+        .unwrap_or(0);
     if offset > 10_000_000 {
         return Err("offset üst sınırı 10.000.000.".to_string());
     }
@@ -601,18 +630,25 @@ fn source_query(
         } else {
             continue;
         };
-        let ordinal = ordinal_text.parse::<usize>()
+        let ordinal = ordinal_text
+            .parse::<usize>()
             .map_err(|_| format!("Filtre sütun numarası geçersiz: {ordinal_text}"))?;
         if ordinal >= column_count {
-            return Err(format!("Filtre sütunu kaynak aralığının dışında: {ordinal}"));
+            return Err(format!(
+                "Filtre sütunu kaynak aralığının dışında: {ordinal}"
+            ));
         }
         let value = raw_value.trim();
-        if value.is_empty() { continue; }
+        if value.is_empty() {
+            continue;
+        }
         let column = format!("c{ordinal:03}");
         let mut numeric = None;
         if let Some(operator) = forced_operator {
             if let Ok(parsed) = value.replace(',', ".").parse::<f64>() {
-                if parsed.is_finite() { numeric = Some((operator, parsed)); }
+                if parsed.is_finite() {
+                    numeric = Some((operator, parsed));
+                }
             }
             if numeric.is_none() {
                 conditions.push(format!("COALESCE(\"{column}\",'') {operator} ?"));
@@ -623,7 +659,9 @@ fn source_query(
             for operator in [">=", "<=", ">", "<", "="] {
                 if let Some(number) = value.strip_prefix(operator) {
                     if let Ok(parsed) = number.trim().replace(',', ".").parse::<f64>() {
-                        if parsed.is_finite() { numeric = Some((operator, parsed)); }
+                        if parsed.is_finite() {
+                    numeric = Some((operator, parsed));
+                }
                     }
                     break;
                 }
@@ -635,20 +673,32 @@ fn source_query(
             ));
             values.push(Value::Real(number));
         } else {
-            conditions.push(format!("instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"));
+            conditions.push(format!(
+                "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
+            ));
             values.push(Value::Text(exor_engine::tr_lower(value)));
         }
     }
 
-    if let Some(team) = parameters.get("team").map(String::as_str).filter(|value| !value.trim().is_empty()) {
-        let home: Option<i64> = connection.query_row(
-            "SELECT source_ordinal FROM source_columns WHERE name = 'Ev Sahibi' LIMIT 1",
-            [], |row| row.get(0)
-        ).ok();
-        let away: Option<i64> = connection.query_row(
-            "SELECT source_ordinal FROM source_columns WHERE name = 'Deplasman' LIMIT 1",
-            [], |row| row.get(0)
-        ).ok();
+    if let Some(team) = parameters
+        .get("team")
+        .map(String::as_str)
+        .filter(|value| !value.trim().is_empty())
+    {
+        let home: Option<i64> = connection
+            .query_row(
+                "SELECT source_ordinal FROM source_columns WHERE name = 'Ev Sahibi' LIMIT 1",
+                [],
+                |row| row.get(0),
+            )
+            .ok();
+        let away: Option<i64> = connection
+            .query_row(
+                "SELECT source_ordinal FROM source_columns WHERE name = 'Deplasman' LIMIT 1",
+                [],
+                |row| row.get(0),
+            )
+            .ok();
         if let (Some(home), Some(away)) = (home, away) {
             conditions.push(format!(
                 "(instr(exor_tr_lower(COALESCE(\"c{home:03}\",'')), ?) > 0 OR instr(exor_tr_lower(COALESCE(\"c{away:03}\",'')), ?) > 0)"
@@ -663,36 +713,48 @@ fn source_query(
     } else {
         format!(" WHERE {}", conditions.join(" AND "))
     };
-    exor_engine::query::register_query_functions(connection)
-        .map_err(|error| error.to_string())?;
+    exor_engine::query::register_query_functions(connection).map_err(|error| error.to_string())?;
 
     let total_sql = format!("SELECT COUNT(*) FROM match_source_values{where_sql}");
-    let total: i64 = connection.query_row(
-        &total_sql, params_from_iter(values.iter()), |row| row.get(0)
-    ).map_err(|error| error.to_string())?;
+    let total: i64 = connection
+        .query_row(&total_sql, params_from_iter(values.iter()), |row| {
+            row.get(0)
+        })
+        .map_err(|error| error.to_string())?;
 
-    let selected_sql = selected.iter().map(|ordinal| format!("\"c{ordinal:03}\""))
-        .collect::<Vec<_>>().join(", ");
+    let selected_sql = selected
+        .iter()
+        .map(|ordinal| format!("\"c{ordinal:03}\""))
+        .collect::<Vec<_>>()
+        .join(", ");
     let data_sql = format!(
         "SELECT match_id, {selected_sql} FROM match_source_values{where_sql} ORDER BY \"c{sort_ordinal:03}\" COLLATE EXOR_TR_V2 {direction}, match_id ASC LIMIT ? OFFSET ?"
     );
     let mut data_values = values.clone();
     data_values.push(Value::Integer(limit as i64));
     data_values.push(Value::Integer(offset as i64));
-    let mut statement = connection.prepare(&data_sql).map_err(|error| error.to_string())?;
-    let rows = statement.query_map(params_from_iter(data_values.iter()), |row| {
-        let id = row.get::<_, i64>(0)?;
-        let mut cells = Vec::with_capacity(selected.len());
-        for index in 0..selected.len() {
-            cells.push(row.get::<_, String>(index + 1)?);
-        }
-        Ok((id, cells))
-    }).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&data_sql)
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map(params_from_iter(data_values.iter()), |row| {
+            let id = row.get::<_, i64>(0)?;
+            let mut cells = Vec::with_capacity(selected.len());
+            for index in 0..selected.len() {
+                cells.push(row.get::<_, String>(index + 1)?);
+            }
+            Ok((id, cells))
+        })
+        .map_err(|error| error.to_string())?;
 
     let mut records = Vec::new();
     for row in rows {
         let (id, cells) = row.map_err(|error| error.to_string())?;
-        let cells_json = cells.iter().map(|value| json_string(value)).collect::<Vec<_>>().join(",");
+        let cells_json = cells
+            .iter()
+            .map(|value| json_string(value))
+            .collect::<Vec<_>>()
+            .join(",");
         records.push(format!("{{\"id\":{id},\"values\":[{cells_json}]}}"));
     }
 
@@ -702,14 +764,22 @@ fn source_query(
             selected.iter().map(|_| "?").collect::<Vec<_>>().join(",")
         )
     ).map_err(|error| error.to_string())?;
-    let selected_i64 = selected.iter().map(|value| *value as i64).collect::<Vec<_>>();
-    let column_rows = column_statement.query_map(params_from_iter(selected_i64.iter()), |row| {
-        Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
-    }).map_err(|error| error.to_string())?;
+    let selected_i64 = selected
+        .iter()
+        .map(|value| *value as i64)
+        .collect::<Vec<_>>();
+    let column_rows = column_statement
+        .query_map(params_from_iter(selected_i64.iter()), |row| {
+            Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+        })
+        .map_err(|error| error.to_string())?;
     let mut column_json = Vec::new();
     for row in column_rows {
         let (ordinal, name) = row.map_err(|error| error.to_string())?;
-        column_json.push(format!("{{\"ordinal\":{ordinal},\"name\":{}}}", json_string(&name)));
+        column_json.push(format!(
+            "{{\"ordinal\":{ordinal},\"name\":{}}}",
+            json_string(&name)
+        ));
     }
 
     let elapsed_ms = started.elapsed().as_millis();
@@ -1095,18 +1165,32 @@ mod tests {
         )).unwrap();
 
         let known_headers = [
-            "Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman", "Maç",
-            "İY Skor", "Skor", "Maç Durumu", "Maç ID", "İddaa Kodu",
-            "Kaynak URL", "Arşiv Sayfa Durumu", "Maç Sonucu | 1",
+            "Tarih",
+            "Saat",
+            "Lig/Sezon",
+            "Ev Sahibi",
+            "Deplasman",
+            "Maç",
+            "İY Skor",
+            "Skor",
+            "Maç Durumu",
+            "Maç ID",
+            "İddaa Kodu",
+            "Kaynak URL",
+            "Arşiv Sayfa Durumu",
+            "Maç Sonucu | 1",
         ];
         for ordinal in 0..394 {
-            let name = known_headers.get(ordinal)
+            let name = known_headers
+                .get(ordinal)
                 .map(|value| value.to_string())
                 .unwrap_or_else(|| format!("Metadata {ordinal}"));
-            connection.execute(
-                "INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)",
-                (ordinal as i64, name),
-            ).unwrap();
+            connection
+                .execute(
+                    "INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)",
+                    (ordinal as i64, name),
+                )
+                .unwrap();
         }
 
         let columns = (0..394)
@@ -1114,7 +1198,9 @@ mod tests {
             .collect::<Vec<_>>()
             .join(", ");
         let placeholders = (0..395).map(|_| "?").collect::<Vec<_>>().join(", ");
-        let sql = format!("INSERT INTO match_source_values (match_id, {columns}) VALUES ({placeholders})");
+        let sql = format!(
+            "INSERT INTO match_source_values (match_id, {columns}) VALUES ({placeholders})"
+        );
         let mut values = Vec::with_capacity(395);
         values.push(Value::Integer(1));
         for ordinal in 0..394 {
@@ -1130,7 +1216,9 @@ mod tests {
             };
             values.push(Value::Text(value));
         }
-        connection.execute(&sql, params_from_iter(values.iter())).unwrap();
+        connection
+            .execute(&sql, params_from_iter(values.iter()))
+            .unwrap();
         connection
     }
 
@@ -1139,7 +1227,9 @@ mod tests {
         let connection = source_connection();
         let columns = handle_request("GET", "/api/source-columns", None, &connection, "memory.db");
         assert_eq!(columns.status, 200);
-        assert!(columns.body.contains(r#""ordinal":393,"name":"Metadata 393""#));
+        assert!(columns
+            .body
+            .contains(r#""ordinal":393,"name":"Metadata 393""#));
 
         let result = handle_request(
             "GET",

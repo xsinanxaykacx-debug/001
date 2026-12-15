@@ -297,9 +297,8 @@ fn create_schema(
     )?;
 
     {
-        let mut source_column_stmt = tx.prepare(
-            "INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)",
-        )?;
+        let mut source_column_stmt =
+            tx.prepare("INSERT INTO source_columns (source_ordinal, name) VALUES (?1, ?2)")?;
         for (source_ordinal, name) in headers.iter().enumerate() {
             source_column_stmt.execute((source_ordinal as i64, name.as_str()))?;
         }
@@ -419,7 +418,12 @@ fn flush_batch(
 
             let mut source_values = Vec::with_capacity(source_column_count + 1);
             source_values.push(Value::Integer(match_id));
-            source_values.extend(row.iter().take(source_column_count).cloned().map(Value::Text));
+            source_values.extend(
+                row.iter()
+                    .take(source_column_count)
+                    .cloned()
+                    .map(Value::Text),
+            );
             source_stmt.execute(params_from_iter(source_values.iter()))?;
         }
     }
@@ -709,6 +713,25 @@ pub fn import_csv_with_source<R: BufRead>(
     batch_size: usize,
     source_filename: Option<&str>,
 ) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal(reader, database_path, batch_size, source_filename, false)
+}
+
+pub fn import_csv_with_normalized_odds<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal(reader, database_path, batch_size, source_filename, true)
+}
+
+fn import_csv_with_source_internal<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+    normalize_odds: bool,
+) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Database already exists; not overwritten: {}",
@@ -729,16 +752,18 @@ pub fn import_csv_with_source<R: BufRead>(
         .into());
     }
 
-    // Normalize odds before publishing: the API requires odds_values to exist.
-    // The candidate remains hidden until both import and normalization succeed.
-    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename)
-        .and_then(|mut stats| {
+    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename);
+    let result = if normalize_odds {
+        result.and_then(|mut stats| {
             let mut connection = Connection::open(&temporary_path)?;
             stats.normalized_odds = normalize_odds_values(&mut connection)?;
             connection.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
             drop(connection);
             Ok(stats)
-        });
+        })
+    } else {
+        result
+    };
 
     match result {
         Ok(mut stats) => match std::fs::hard_link(&temporary_path, database_path) {
@@ -765,8 +790,8 @@ pub fn import_csv_with_source<R: BufRead>(
 #[cfg(test)]
 mod tests {
     use super::{
-        import_csv, metadata_indices, normalize_odds_values, remove_import_artifacts,
-        METADATA_HEADERS, SQLITE_SCHEMA_VERSION,
+        import_csv, import_csv_with_normalized_odds, metadata_indices, normalize_odds_values,
+        remove_import_artifacts, METADATA_HEADERS, SQLITE_SCHEMA_VERSION,
     };
     use rusqlite::{params, Connection};
     use std::io::{BufReader, Cursor, Read, Write};
@@ -1028,18 +1053,11 @@ mod tests {
 
         let import_stats = import_csv(Cursor::new(csv.as_bytes()), &path, 1).unwrap();
         assert_eq!(import_stats.imported_matches, 2);
-        assert_eq!(import_stats.normalized_odds.processed_matches, 2);
-        assert_eq!(import_stats.normalized_odds.inserted_odds, 4);
 
-        let conn = Connection::open(&path).unwrap();
-        let normalized_table_exists: bool = conn
-            .query_row(
-                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='odds_values')",
-                [],
-                |row| row.get(0),
-            )
-            .unwrap();
-        assert!(normalized_table_exists);
+        let mut conn = Connection::open(&path).unwrap();
+        let normalize_stats = normalize_odds_values(&mut conn).unwrap();
+        assert_eq!(normalize_stats.processed_matches, 2);
+        assert_eq!(normalize_stats.inserted_odds, 4);
 
         let query_result = crate::query::query_matches(
             &conn,
@@ -1067,6 +1085,37 @@ mod tests {
     }
 
     #[test]
+    fn normalized_import_publishes_odds_values_before_success() {
+        let path = unique_temp_path("normalized-import-success");
+        let csv = concat!(
+            "Tarih,Maç Sonucu | 1,Karşılıklı Gol | Var\n",
+            "2025-01-01,1.85,1.70\n",
+            "2025-01-02,2.50,2.10\n"
+        );
+
+        let stats = import_csv_with_normalized_odds(
+            Cursor::new(csv.as_bytes()),
+            &path,
+            1,
+            Some("fixture.csv"),
+        )
+        .unwrap();
+
+        assert_eq!(stats.imported_matches, 2);
+        assert_eq!(stats.normalized_odds.processed_matches, 2);
+        assert_eq!(stats.normalized_odds.inserted_odds, 4);
+
+        let connection = Connection::open(&path).unwrap();
+        let odds_count: i64 = connection
+            .query_row("SELECT COUNT(*) FROM odds_values", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(odds_count, 4);
+
+        drop(connection);
+        remove_import_artifacts(&path);
+    }
+
+    #[test]
     fn import_publishes_complete_database_after_success() {
         let path = unique_temp_path("import-success");
         let csv = "Tarih,Maç Sonucu | 1\n2025-01-01,1.85\n";
@@ -1090,11 +1139,6 @@ mod tests {
 
         assert_eq!(matches, 1);
         assert_eq!(odds, "1.85");
-
-        let normalized_odds_count: i64 = conn
-            .query_row("SELECT COUNT(*) FROM odds_values", [], |row| row.get(0))
-            .unwrap();
-        assert_eq!(normalized_odds_count, 1);
 
         let normalized_date_index: bool = conn
             .query_row(
