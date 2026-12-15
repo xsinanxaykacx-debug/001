@@ -20,6 +20,7 @@ const state = {
   columnVirtualizer: null,
   sourceGridActive: false,
   busy: false,
+  benchmarkBusy: false,
   controller: null,
   filterTimer: null,
   gridHost: null,
@@ -447,6 +448,66 @@ async function runSourceQuery(controller) {
   );
 }
 
+async function runSourceBenchmark() {
+  if (state.busy || state.benchmarkBusy) return;
+  const button = byId("rustArchiveBenchmark");
+  const panel = byId("rustArchiveBenchmarkPanel");
+  const body = byId("rustArchiveBenchmarkRows");
+  state.benchmarkBusy = true;
+  if (button) button.disabled = true;
+  if (panel) panel.hidden = false;
+  text("rustArchiveBenchmarkStatus", "Sütunlar ölçülüyor… 10.000 satırlık örnek taraması; indeksli alanlarda tüm arşiv.");
+  if (body) {
+    const row = document.createElement("tr");
+    const cell = makeCell("Benchmark çalışıyor…");
+    cell.colSpan = 6;
+    row.appendChild(cell);
+    body.replaceChildren(row);
+  }
+
+  try {
+    const result = await api("/api/source-benchmark");
+    const fragment = document.createDocumentFragment();
+    for (const [index, item] of (result.results || []).entries()) {
+      const row = document.createElement("tr");
+      row.append(
+        makeCell(index + 1),
+        makeCell(item.name + " · " + item.ordinal),
+        makeCell(item.mode),
+        makeCell(formatNumber(item.matches)),
+        makeCell(Number(item.elapsed_ms || 0).toLocaleString("tr-TR", {
+          minimumFractionDigits: 3,
+          maximumFractionDigits: 3
+        }) + " ms"),
+        makeCell(item.sample || "—")
+      );
+      row.lastElementChild.title = item.sample || "";
+      fragment.appendChild(row);
+    }
+    if (body) body.replaceChildren(fragment);
+    const totalMs = Number(result.elapsed_ms || 0);
+    text(
+      "rustArchiveBenchmarkStatus",
+      formatNumber(result.columns) + " sütun ölçüldü · toplam " +
+      totalMs.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
+      " ms · arşiv " + formatNumber(result.archive_matches) + " maç. Metin araması ilk " +
+      formatNumber(result.sample_rows) + " satırda; FTS alanları tüm arşivde ölçüldü. En yavaş sütunlar üstte."
+    );
+  } catch (error) {
+    text("rustArchiveBenchmarkStatus", "Benchmark başarısız: " + (error?.message || error));
+    if (body) {
+      const row = document.createElement("tr");
+      const cell = makeCell(error?.message || String(error));
+      cell.colSpan = 6;
+      row.appendChild(cell);
+      body.replaceChildren(row);
+    }
+  } finally {
+    state.benchmarkBusy = false;
+    if (button) button.disabled = state.busy;
+  }
+}
+
 async function runQuery() {
   state.controller?.abort();
   const controller = new AbortController();
@@ -490,6 +551,7 @@ function resetFilters() {
 export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
   byId("rustArchiveReset")?.addEventListener("click", resetFilters);
+  byId("rustArchiveBenchmark")?.addEventListener("click", () => void runSourceBenchmark());
   byId("rustArchiveRefresh")?.addEventListener("click", async () => {
     try {
       setStatus("Rust API bağlantısı kontrol ediliyor…");
