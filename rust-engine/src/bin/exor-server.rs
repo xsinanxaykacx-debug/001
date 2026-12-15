@@ -2086,6 +2086,26 @@ fn main() -> Result<(), Box<dyn Error>> {
         }
     }
 
+    // RAM motorunu sunucu açılışında otomatik yükle.
+    // Yükleme başarısız olursa API, SQLite tabanlı yedek yoluyla çalışmaya devam eder.
+    let memory_engine = match ArsivMotoru::load(&connection) {
+        Ok(engine) => {
+            println!(
+                "RAM motoru otomatik yüklendi: {} maç, {} oran, {} kaynak hücresi ({} MB).",
+                engine.row_count,
+                engine.odds_count,
+                engine.source_value_count,
+                (engine.memory_bytes + engine.source_memory_bytes) / (1024 * 1024)
+            );
+            Arc::new(RwLock::new(Some(Arc::new(engine))))
+        }
+        Err(error) => {
+            eprintln!("UYARI: RAM motoru otomatik yüklenemedi: {error}");
+            eprintln!("API SQLite yedek yolu ile başlatılacak.");
+            Arc::new(RwLock::new(None::<Arc<ArsivMotoru>>))
+        }
+    };
+
     let listener = TcpListener::bind(socket_address)?;
     println!("EXOR Rust API hazır: http://{socket_address}");
     println!("Veritabanı (salt okunur): {}", database_path.display());
@@ -2100,8 +2120,6 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (sender, receiver) = mpsc::sync_channel::<TcpStream>(worker_count * 4);
     let receiver = Arc::new(Mutex::new(receiver));
     let database_path_text = database_path.display().to_string();
-    let memory_engine = Arc::new(RwLock::new(None::<Arc<ArsivMotoru>>));
-
     for worker_id in 0..worker_count {
         let worker_receiver = Arc::clone(&receiver);
         let worker_database_path = database_path.clone();
