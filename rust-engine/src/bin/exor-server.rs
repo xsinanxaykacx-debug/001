@@ -1576,7 +1576,27 @@ fn source_benchmark(
     connection: &Connection,
     origin: Option<String>,
     memory_engine: Option<&ArsivMotoru>,
-) -> Result<HttpResponse, String> {
+ ) -> Result<HttpResponse, String> {
+    let started = std::time::Instant::now();
+    let columns = {
+        let mut statement = connection
+            .prepare("SELECT source_ordinal, name FROM source_columns ORDER BY source_ordinal")
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+            })
+            .map_err(|error| error.to_string())?;
+        let mut columns = Vec::new();
+        for row in rows {
+            columns.push(row.map_err(|error| error.to_string())?);
+        }
+        columns
+    };
+    let archive_matches: i64 = connection
+        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| row.get(0))
+        .map_err(|error| error.to_string())?;
+
     // Select one representative value from the full in-memory dictionary.
     // The non-RAM fallback scans the full source table without a row cap.
     let mut samples = vec![None::<String>; columns.len()];
