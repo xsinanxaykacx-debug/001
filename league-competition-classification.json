@@ -6,17 +6,19 @@
     "purpose": "Conservative first-pass classification; not an approved normalization map.",
     "rules": "Preserves all raw titles and match counts. Does not assign canonical IDs or merge any title.",
     "generated_from": "league-inventory.json",
-    "classification_revision": 2
+    "classification_revision": 3
   },
   "summary": {
     "event_type_counts": {
       "cup": 1616,
-      "league": 1510,
-      "unclassified": 288,
+      "league": 1518,
+      "unclassified": 76,
       "tournament": 245,
       "super_cup": 101,
       "continental_or_national_champions_league": 159,
       "continental_league": 118,
+      "regional_state_championship": 201,
+      "qualification_tournament": 3,
       "friendly": 29
     },
     "stage_marker_counts": {
@@ -6245,7 +6247,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Angola Girabola",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -6254,7 +6256,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Arap Kulüpler Şampiyonası - Final",
@@ -13805,7 +13807,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Belarus ALF C. Vysshaya 2X35DK",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -13814,7 +13816,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Belarus Kupa 1.Tur",
@@ -15649,7 +15651,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Acreano 1.Aşama Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15660,7 +15662,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Acreano 1.Aşama Grup B",
@@ -15668,7 +15670,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Acreano 1.Aşama Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15679,7 +15681,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Acreano 2.Aşama",
@@ -15687,7 +15689,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Acreano 2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15696,7 +15698,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Alagoano 1.Aşama",
@@ -15704,7 +15706,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Alagoano 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15713,7 +15715,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Alagoano 1.Aşama Final",
@@ -15721,7 +15723,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Alagoano 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15732,7 +15734,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Alagoano 1.Aşama Yarı Final",
@@ -15740,7 +15742,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Alagoano 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15752,7 +15754,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Amapaense",
@@ -15777,7 +15779,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Amazonense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15786,7 +15788,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Amazonense 1.Aşama Final",
@@ -15794,7 +15796,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Amazonense 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15805,7 +15807,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Amazonense 1.Aşama Yarı Final",
@@ -15813,7 +15815,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Amazonense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15825,7 +15827,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Amazonense 1.Aşama Çeyrek Final",
@@ -15833,7 +15835,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Amazonense 1.Aşama Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15845,7 +15847,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Baiano 1 Final",
@@ -15853,7 +15855,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Baiano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15864,7 +15866,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Baiano 1 Yarı Final",
@@ -15872,7 +15874,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Baiano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15884,7 +15886,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Baiano 1-1.Aşama",
@@ -15892,7 +15894,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Baiano 1-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15901,7 +15903,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Brasiliense 1.Aşama",
@@ -15909,7 +15911,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Brasiliense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15918,7 +15920,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Brasiliense 1.Aşama Final",
@@ -15926,7 +15928,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Brasiliense 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15937,7 +15939,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Brasiliense 1.Aşama Yarı Final",
@@ -15945,7 +15947,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Brasiliense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15957,7 +15959,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Capixaba 1.Aşama",
@@ -15965,7 +15967,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Capixaba 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15974,7 +15976,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Capixaba Final",
@@ -15982,7 +15984,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Capixaba Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -15993,7 +15995,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Capixaba Yarı Final",
@@ -16001,7 +16003,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Capixaba Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16013,7 +16015,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Capixaba Çeyrek Final",
@@ -16021,7 +16023,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Capixaba Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16033,7 +16035,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Carioca 1 Final",
@@ -16041,7 +16043,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Carioca 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16052,7 +16054,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Carioca 1 Taça Guanabara",
@@ -16060,7 +16062,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Carioca 1 Taça Guanabara",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16069,7 +16071,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Carioca 1 Taça Rio Final",
@@ -16077,7 +16079,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Carioca 1 Taça Rio Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16088,7 +16090,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Carioca 1 Taça Rio Yarı Final",
@@ -16096,7 +16098,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Carioca 1 Taça Rio Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16108,7 +16110,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Carioca 1 Şampiyona Yarı Final",
@@ -16116,7 +16118,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Carioca 1 Şampiyona Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16128,7 +16130,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Catarinense 1",
@@ -16136,7 +16138,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Catarinense 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16145,7 +16147,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Catarinense 1 Final",
@@ -16153,7 +16155,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Catarinense 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16164,7 +16166,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Catarinense 1 Yarı Final",
@@ -16172,7 +16174,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Catarinense 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16184,7 +16186,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Catarinense 1 Çeyrek Final",
@@ -16192,7 +16194,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Catarinense 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16204,7 +16206,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 1 Final",
@@ -16212,7 +16214,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16223,7 +16225,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 1 Küme Düşme Turu",
@@ -16231,7 +16233,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 1 Küme Düşme Turu",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16242,7 +16244,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 1 Yarı Final",
@@ -16250,7 +16252,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16262,7 +16264,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 1 Çeyrek Final",
@@ -16270,7 +16272,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16282,7 +16284,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 1-1.Aşama",
@@ -16290,7 +16292,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 1-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16299,7 +16301,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Cearense 2-1.Aşama",
@@ -16307,7 +16309,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Cearense 2-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16316,7 +16318,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Copa Do Nordeste Final",
@@ -16402,7 +16404,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Gaucho 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16411,7 +16413,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Gaucho 1 Final",
@@ -16419,7 +16421,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Gaucho 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16430,7 +16432,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Gaucho 1 Yarı Final",
@@ -16438,7 +16440,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Gaucho 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16450,7 +16452,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Goiano 1 Final",
@@ -16458,7 +16460,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Goiano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16469,7 +16471,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Goiano 1 Yarı Final",
@@ -16477,7 +16479,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Goiano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16489,7 +16491,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Goiano 1 Çeyrek Final",
@@ -16497,7 +16499,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Goiano 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16509,7 +16511,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Kupa 1.Tur",
@@ -16652,7 +16654,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16663,7 +16665,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Maranhense 1.Aşama Grup A",
@@ -16671,7 +16673,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense 1.Aşama Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16682,7 +16684,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Maranhense 1.Aşama Grup B",
@@ -16690,7 +16692,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense 1.Aşama Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16701,7 +16703,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Maranhense 1.Aşama Yarı Final",
@@ -16709,7 +16711,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16721,7 +16723,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Maranhense 2.Aşama Grup A",
@@ -16729,7 +16731,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense 2.Aşama Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16740,7 +16742,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Maranhense Şampiyona Final",
@@ -16748,7 +16750,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Maranhense Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16759,7 +16761,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Matogrossense 1.Tur",
@@ -16767,7 +16769,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Matogrossense 1.Tur",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16778,7 +16780,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Matogrossense Final",
@@ -16786,7 +16788,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Matogrossense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16797,7 +16799,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Matogrossense Yarı Final",
@@ -16805,7 +16807,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Matogrossense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16817,7 +16819,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Matogrossense Çeyrek Final",
@@ -16825,7 +16827,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Matogrossense Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16837,7 +16839,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1",
@@ -16845,7 +16847,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16854,7 +16856,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1 Küme Düşme Turu",
@@ -16862,7 +16864,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1 Küme Düşme Turu",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16873,7 +16875,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1 Trofeu Inconfidencia Final",
@@ -16881,7 +16883,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1 Trofeu Inconfidencia Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16892,7 +16894,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1 Trofeu Inconfidencia Yarı Final",
@@ -16900,7 +16902,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1 Trofeu Inconfidencia Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16912,7 +16914,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1 Şampiyona Final",
@@ -16920,7 +16922,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1 Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16931,7 +16933,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Mineiro 1 Şampiyona Yarı Final",
@@ -16939,7 +16941,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Mineiro 1 Şampiyona Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16951,7 +16953,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paraense 1.Aşama",
@@ -16959,7 +16961,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paraense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16968,7 +16970,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paraense 1.Aşama Yarı Final",
@@ -16976,7 +16978,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paraense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -16988,7 +16990,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paraense 1.Aşama Çeyrek Final",
@@ -16996,7 +16998,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paraense 1.Aşama Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17008,7 +17010,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paraense 3.lük",
@@ -17016,7 +17018,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paraense 3.lük",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17025,7 +17027,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paraibano 1.Tur",
@@ -17091,7 +17093,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paranaense 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17100,7 +17102,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paranaense 1 Final",
@@ -17108,7 +17110,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paranaense 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17119,7 +17121,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paranaense 1 Yarı Final",
@@ -17127,7 +17129,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paranaense 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17139,7 +17141,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paranaense 1 Çeyrek Final",
@@ -17147,7 +17149,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paranaense 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17159,7 +17161,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1",
@@ -17167,7 +17169,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17176,7 +17178,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Final",
@@ -17184,7 +17186,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17195,7 +17197,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Trofeu Do Interior Final",
@@ -17203,7 +17205,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Trofeu Do Interior Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17214,7 +17216,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Trofeu Do Interior Yarı Final",
@@ -17222,7 +17224,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Trofeu Do Interior Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17234,7 +17236,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Trofeu Do Interior Çeyrek Final",
@@ -17242,7 +17244,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Trofeu Do Interior Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17254,7 +17256,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Yarı Final",
@@ -17262,7 +17264,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17274,7 +17276,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A1 Çeyrek Final",
@@ -17282,7 +17284,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17294,7 +17296,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A2",
@@ -17302,7 +17304,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A2",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17311,7 +17313,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista A3",
@@ -17319,7 +17321,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Paulista A3",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17328,7 +17330,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Paulista Kupası 1. Tur Grup 1",
@@ -17416,7 +17418,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Pernambucano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17427,7 +17429,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Pernambucano 1 Yarı Final",
@@ -17435,7 +17437,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Pernambucano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17447,7 +17449,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Pernambucano 1 Çeyrek Final",
@@ -17455,7 +17457,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Pernambucano 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17467,7 +17469,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Pernambucano 1-1.Aşama",
@@ -17475,7 +17477,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Pernambucano 1-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17484,7 +17486,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Piauiense 1.Aşama",
@@ -17492,7 +17494,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Piauiense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17501,7 +17503,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Piauiense Final",
@@ -17509,7 +17511,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Piauiense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17520,7 +17522,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Piauiense Yarı Final",
@@ -17528,7 +17530,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Piauiense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17540,7 +17542,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Potiguar 1.Aşama",
@@ -17548,7 +17550,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Potiguar 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17557,7 +17559,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Potiguar 2.Aşama",
@@ -17565,7 +17567,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Potiguar 2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17574,7 +17576,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Rondoniense 1.Aşama",
@@ -17582,7 +17584,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Rondoniense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17591,7 +17593,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Rondoniense 1.Aşama Yarı Final",
@@ -17599,7 +17601,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Rondoniense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17611,7 +17613,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Roraimense 1.Aşama Grup A",
@@ -17693,7 +17695,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sergipano 1 Küme Düşme Play-out",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17704,7 +17706,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sergipano 1 Play-off",
@@ -17712,7 +17714,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sergipano 1 Play-off",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17723,7 +17725,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sergipano 1.Aşama",
@@ -17731,7 +17733,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sergipano 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17740,7 +17742,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sergipano 1.Aşama Final",
@@ -17748,7 +17750,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sergipano 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17759,7 +17761,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sergipano 1.Aşama Yarı Final",
@@ -17767,7 +17769,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sergipano 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -17779,7 +17781,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Serie A",
@@ -18086,7 +18088,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sul-Matogrossense 1.Tur Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18098,7 +18100,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sul-Matogrossense 1.Tur Grup B",
@@ -18106,7 +18108,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sul-Matogrossense 1.Tur Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18118,7 +18120,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sul-Matogrossense Final",
@@ -18126,7 +18128,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sul-Matogrossense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18137,7 +18139,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Sul-Matogrossense Yarı Final",
@@ -18145,7 +18147,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Sul-Matogrossense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18157,7 +18159,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Süper Kupa",
@@ -18182,7 +18184,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Tocantinense",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18191,7 +18193,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Tocantinense Final",
@@ -18199,7 +18201,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Tocantinense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18210,7 +18212,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Tocantinense Yarı Final",
@@ -18218,7 +18220,7 @@
       "geography_or_organizer": "Brezilya",
       "organizer": null,
       "competition_label": "Tocantinense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18230,7 +18232,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya - Verde Kupası 1.Tur",
@@ -18316,7 +18318,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18325,7 +18327,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Alagoano 1.Aşama 3.lük",
@@ -18333,7 +18335,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano 1.Aşama 3.lük",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18342,7 +18344,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Alagoano 1.Aşama Final",
@@ -18350,7 +18352,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18361,7 +18363,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Alagoano 1.Aşama Play Off Final",
@@ -18369,7 +18371,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano 1.Aşama Play Off Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18381,7 +18383,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Alagoano 1.Aşama Yarı Final",
@@ -18389,7 +18391,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18401,7 +18403,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Alagoano Şampiyona Final",
@@ -18409,7 +18411,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Alagoano Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18420,7 +18422,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amapaense",
@@ -18484,7 +18486,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18493,7 +18495,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amazonense 1.Aşama Grup A",
@@ -18501,7 +18503,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense 1.Aşama Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18512,7 +18514,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amazonense 1.Aşama Grup B",
@@ -18520,7 +18522,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense 1.Aşama Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18531,7 +18533,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amazonense 1.Aşama Yarı Final",
@@ -18539,7 +18541,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18551,7 +18553,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amazonense 1.Aşama Çeyrek Final",
@@ -18559,7 +18561,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense 1.Aşama Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18571,7 +18573,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Amazonense Final",
@@ -18579,7 +18581,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Amazonense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18590,7 +18592,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Baiano 1 Final",
@@ -18598,7 +18600,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Baiano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18609,7 +18611,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Baiano 1 Yarı Final",
@@ -18617,7 +18619,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Baiano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18629,7 +18631,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Baiano 1-1.Aşama",
@@ -18637,7 +18639,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Baiano 1-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18646,7 +18648,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Brasiliense 1.Aşama",
@@ -18654,7 +18656,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Brasiliense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18663,7 +18665,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Brasiliense 2.Aşama Grup C",
@@ -18671,7 +18673,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Brasiliense 2.Aşama Grup C",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18682,7 +18684,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Brasiliense 2.Aşama Grup D",
@@ -18690,7 +18692,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Brasiliense 2.Aşama Grup D",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18701,7 +18703,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Brasiliense 3.Aşama",
@@ -18709,7 +18711,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Brasiliense 3.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18718,7 +18720,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Brasiliense Final",
@@ -18726,7 +18728,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Brasiliense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18737,7 +18739,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Capixaba 1.Aşama",
@@ -18745,7 +18747,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Capixaba 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18754,7 +18756,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Capixaba Final",
@@ -18762,7 +18764,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Capixaba Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18773,7 +18775,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Capixaba Yarı Final",
@@ -18781,7 +18783,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Capixaba Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18793,7 +18795,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Capixaba Çeyrek Finaller",
@@ -18801,7 +18803,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Capixaba Çeyrek Finaller",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18812,7 +18814,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Küme Düşme Play Off",
@@ -18820,7 +18822,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Küme Düşme Play Off",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18831,7 +18833,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Taça Guanabara",
@@ -18839,7 +18841,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Taça Guanabara",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18848,7 +18850,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Taça Rio",
@@ -18856,7 +18858,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Taça Rio",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18865,7 +18867,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Taça Rio Final",
@@ -18873,7 +18875,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Taça Rio Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18884,7 +18886,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Taça Rio Yarı Final",
@@ -18892,7 +18894,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Taça Rio Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18904,7 +18906,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Ön Eleme Turu",
@@ -18912,7 +18914,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Ön Eleme Turu",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18924,7 +18926,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Şampiyona Final",
@@ -18932,7 +18934,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18943,7 +18945,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Carioca 1 Şampiyona Yarı Final",
@@ -18951,7 +18953,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Carioca 1 Şampiyona Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18963,7 +18965,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Catarinense 1",
@@ -18971,7 +18973,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Catarinense 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18980,7 +18982,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Catarinense 1 Final",
@@ -18988,7 +18990,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Catarinense 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -18999,7 +19001,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Catarinense 1 Küme Düşme Play Off",
@@ -19007,7 +19009,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Catarinense 1 Küme Düşme Play Off",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19018,7 +19020,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Catarinense 1 Yarı Final",
@@ -19026,7 +19028,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Catarinense 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19038,7 +19040,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Catarinense 1 Çeyrek Final",
@@ -19046,7 +19048,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Catarinense 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19058,7 +19060,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Cearense 1",
@@ -19066,7 +19068,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Cearense 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19075,7 +19077,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Cearense 1-2.Aşama",
@@ -19083,7 +19085,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Cearense 1-2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19092,7 +19094,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Copa Do Nordeste Final",
@@ -19178,7 +19180,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19187,7 +19189,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1 Final",
@@ -19195,7 +19197,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19206,7 +19208,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1 Yarı Final",
@@ -19214,7 +19216,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19226,7 +19228,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1 Şampiyona Final",
@@ -19234,7 +19236,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1 Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19245,7 +19247,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1-2.Aşama",
@@ -19253,7 +19255,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1-2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19262,7 +19264,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1-2.Aşama Final",
@@ -19270,7 +19272,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1-2.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19281,7 +19283,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Gaucho 1-2.Aşama Yarı Final",
@@ -19289,7 +19291,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Gaucho 1-2.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19301,7 +19303,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Goiano 1 Final",
@@ -19309,7 +19311,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Goiano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19320,7 +19322,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Goiano 1 Grup A",
@@ -19328,7 +19330,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Goiano 1 Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19339,7 +19341,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Goiano 1 Grup B",
@@ -19347,7 +19349,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Goiano 1 Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19358,7 +19360,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Goiano 1 Yarı Final",
@@ -19366,7 +19368,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Goiano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19378,7 +19380,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Goiano 1 Çeyrek Final",
@@ -19386,7 +19388,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Goiano 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19398,7 +19400,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Kupa 1.Tur",
@@ -19560,7 +19562,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Maranhense",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19569,7 +19571,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Maranhense 2.Aşama",
@@ -19577,7 +19579,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Maranhense 2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19586,7 +19588,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Maranhense Final",
@@ -19594,7 +19596,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Maranhense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19605,7 +19607,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Maranhense Yarı Final",
@@ -19613,7 +19615,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Maranhense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19625,7 +19627,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Matogrossense 1.Tur",
@@ -19633,7 +19635,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Matogrossense 1.Tur",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19644,7 +19646,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Matogrossense 3.lük",
@@ -19652,7 +19654,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Matogrossense 3.lük",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19661,7 +19663,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Matogrossense Final",
@@ -19669,7 +19671,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Matogrossense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19680,7 +19682,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Matogrossense Yarı Final",
@@ -19688,7 +19690,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Matogrossense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19700,7 +19702,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Matogrossense Çeyrek Final",
@@ -19708,7 +19710,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Matogrossense Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19720,7 +19722,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1",
@@ -19728,7 +19730,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19737,7 +19739,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1 Final",
@@ -19745,7 +19747,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19756,7 +19758,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1 Trofeu Inconfidencia Yarı Final",
@@ -19764,7 +19766,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1 Trofeu Inconfidencia Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19776,7 +19778,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1 Yarı Final",
@@ -19784,7 +19786,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19796,7 +19798,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1 Şampiyona Final",
@@ -19804,7 +19806,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1 Şampiyona Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19815,7 +19817,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Mineiro 1 Şampiyona Yarı Final",
@@ -19823,7 +19825,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Mineiro 1 Şampiyona Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19835,7 +19837,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense 1.Aşama",
@@ -19843,7 +19845,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19852,7 +19854,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense 1.Aşama Final",
@@ -19860,7 +19862,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19871,7 +19873,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense 1.Aşama Çeyrek Final",
@@ -19879,7 +19881,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense 1.Aşama Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19891,7 +19893,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense 3.lük",
@@ -19899,7 +19901,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense 3.lük",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19908,7 +19910,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense Final",
@@ -19916,7 +19918,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19927,7 +19929,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraense Yarı Final",
@@ -19935,7 +19937,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paraense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -19947,7 +19949,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paraibano 1.Tur",
@@ -20051,7 +20053,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paranaense 1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20060,7 +20062,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paranaense 1 Final",
@@ -20068,7 +20070,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paranaense 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20079,7 +20081,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paranaense 1 Yarı Final",
@@ -20087,7 +20089,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paranaense 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20099,7 +20101,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paranaense 1 Çeyrek Final",
@@ -20107,7 +20109,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paranaense 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20119,7 +20121,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1",
@@ -20127,7 +20129,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20136,7 +20138,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Final",
@@ -20144,7 +20146,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20155,7 +20157,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Trofeu Do Interior Final",
@@ -20163,7 +20165,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Trofeu Do Interior Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20174,7 +20176,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Trofeu Do Interior Yarı Final",
@@ -20182,7 +20184,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Trofeu Do Interior Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20194,7 +20196,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Trofeu Do Interior Çeyrek Final",
@@ -20202,7 +20204,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Trofeu Do Interior Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20214,7 +20216,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Yarı Final",
@@ -20222,7 +20224,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20234,7 +20236,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista A1 Çeyrek Final",
@@ -20242,7 +20244,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Paulista A1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20254,7 +20256,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Paulista Kupası 1.Tur Grup 1",
@@ -20420,7 +20422,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Pernambucano 1 Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20431,7 +20433,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Pernambucano 1 Küme Düşme Turu",
@@ -20439,7 +20441,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Pernambucano 1 Küme Düşme Turu",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20450,7 +20452,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Pernambucano 1 Yarı Final",
@@ -20458,7 +20460,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Pernambucano 1 Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20470,7 +20472,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Pernambucano 1 Çeyrek Final",
@@ -20478,7 +20480,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Pernambucano 1 Çeyrek Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20490,7 +20492,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Pernambucano 1-1.Aşama",
@@ -20498,7 +20500,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Pernambucano 1-1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20507,7 +20509,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Piauiense 1.Aşama",
@@ -20515,7 +20517,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Piauiense 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20524,7 +20526,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Piauiense Final",
@@ -20532,7 +20534,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Piauiense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20543,7 +20545,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Potiguar 1.Aşama",
@@ -20551,7 +20553,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Potiguar 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20560,7 +20562,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Potiguar 1.Aşama Final",
@@ -20568,7 +20570,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Potiguar 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20579,7 +20581,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Potiguar 2.Aşama",
@@ -20587,7 +20589,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Potiguar 2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20596,7 +20598,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Potiguar Şampiyonluk Final",
@@ -20604,7 +20606,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Potiguar Şampiyonluk Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20615,7 +20617,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Roraimense 1.Aşama",
@@ -20657,7 +20659,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sergipano 1.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20666,7 +20668,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Sergipano 1.Aşama Final",
@@ -20674,7 +20676,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sergipano 1.Aşama Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20685,7 +20687,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Sergipano 1.Aşama Yarı Final",
@@ -20693,7 +20695,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sergipano 1.Aşama Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20705,7 +20707,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Sergipano 2.Aşama",
@@ -20713,7 +20715,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sergipano 2.Aşama",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20722,7 +20724,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Serie A",
@@ -20802,7 +20804,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sul-Matogrossense 1.Tur Grup A",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20814,7 +20816,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Sul-Matogrossense 1.Tur Grup B",
@@ -20822,7 +20824,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sul-Matogrossense 1.Tur Grup B",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20834,7 +20836,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Sul-Matogrossense 2. Tur",
@@ -20842,7 +20844,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Sul-Matogrossense 2. Tur",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20853,7 +20855,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Süper Kupa",
@@ -20878,7 +20880,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Tocantinense",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20887,7 +20889,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Tocantinense Final",
@@ -20895,7 +20897,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Tocantinense Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20906,7 +20908,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Tocantinense Yarı Final",
@@ -20914,7 +20916,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Brezilya Tocantinense Yarı Final",
-      "event_type": "unclassified",
+      "event_type": "regional_state_championship",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -20926,7 +20928,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Brezilya Verde Kupası 1.Tur",
@@ -24717,7 +24719,7 @@
       "geography_or_organizer": "CONMEBOL",
       "organizer": "CONMEBOL",
       "competition_label": "Final Grubu",
-      "event_type": "unclassified",
+      "event_type": "qualification_tournament",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -24731,7 +24733,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "CONMEBOL Olimpiyat Elemeleri - Grup A",
@@ -24739,7 +24741,7 @@
       "geography_or_organizer": "CONMEBOL",
       "organizer": "CONMEBOL",
       "competition_label": "Grup A",
-      "event_type": "unclassified",
+      "event_type": "qualification_tournament",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -24752,7 +24754,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "CONMEBOL Olimpiyat Elemeleri - Grup B",
@@ -24760,7 +24762,7 @@
       "geography_or_organizer": "CONMEBOL",
       "organizer": "CONMEBOL",
       "competition_label": "Grup B",
-      "event_type": "unclassified",
+      "event_type": "qualification_tournament",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -24773,7 +24775,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Copa America",
@@ -28714,7 +28716,7 @@
       "geography_or_organizer": "Estonya",
       "organizer": null,
       "competition_label": "Esiliiga A",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -28723,7 +28725,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Estonya - Kupa Final",
@@ -28913,7 +28915,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Estonya Esiliiga A",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -28922,7 +28924,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Estonya Esiliiga A Yükselme Grubu",
@@ -28930,7 +28932,7 @@
       "geography_or_organizer": null,
       "organizer": null,
       "competition_label": "Estonya Esiliiga A Yükselme Grubu",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -28942,7 +28944,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Estonya Kupa Final",
@@ -30819,7 +30821,7 @@
       "geography_or_organizer": "Finlandiya",
       "organizer": null,
       "competition_label": "Ykkösliiga",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": null,
       "season_phase": null,
@@ -30828,7 +30830,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Finlandiya Avrupa Ligi Play Off 1.Tur",
@@ -50216,7 +50218,7 @@
       "geography_or_organizer": "Portekiz",
       "organizer": null,
       "competition_label": "U23 Ulusal Şampiyona Küme Düşme Turu",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": "U23",
       "season_phase": null,
@@ -50227,7 +50229,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Portekiz - U23 Ulusal Şampiyona Şampiyonluk Turu",
@@ -50235,7 +50237,7 @@
       "geography_or_organizer": "Portekiz",
       "organizer": null,
       "competition_label": "U23 Ulusal Şampiyona Şampiyonluk Turu",
-      "event_type": "unclassified",
+      "event_type": "league",
       "gender": null,
       "age_category": "U23",
       "season_phase": null,
@@ -50244,7 +50246,7 @@
       "merge_decision": "NOT_MERGED",
       "review_status": "PENDING_COMPETITION_IDENTITY_REVIEW",
       "confidence": "LOW",
-      "review_note": "İlk geçişte başlık sözcüklerinden sınıflandırıldı. Lig seviyesi, ülke, sezon, grup ve turnuva kimliği doğrulanmadan başka başlıkla birleştirilmemeli."
+      "review_note": "Başlıkta bölgesel lig/şampiyona veya eleme turnuvası göstergesi bulundu; ana organizasyon ve aşama doğrulaması yine gerekli."
     },
     {
       "raw_title": "Portekiz - U23 Ulusal Şampiyonası Grup A",
