@@ -498,6 +498,21 @@ async function runSourceQuery(controller) {
   );
 }
 
+function clearSourceBenchmark() {
+  if (state.benchmarkBusy) return;
+  const panel = byId("rustArchiveBenchmarkPanel");
+  const body = byId("rustArchiveBenchmarkRows");
+  if (body) {
+    const row = document.createElement("tr");
+    const cell = makeCell("Ölçüm başlatılmadı.");
+    cell.colSpan = 6;
+    row.appendChild(cell);
+    body.replaceChildren(row);
+  }
+  text("rustArchiveBenchmarkStatus", "Henüz ölçüm yapılmadı.");
+  if (panel) panel.hidden = true;
+}
+
 async function runSourceBenchmark() {
   if (state.busy || state.benchmarkBusy) return;
   const button = byId("rustArchiveBenchmark");
@@ -602,6 +617,7 @@ export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
   byId("rustArchiveReset")?.addEventListener("click", resetFilters);
   byId("rustArchiveBenchmark")?.addEventListener("click", () => void runSourceBenchmark());
+  byId("rustArchiveBenchmarkClear")?.addEventListener("click", clearSourceBenchmark);
   byId("rustArchiveRefresh")?.addEventListener("click", async () => {
     try {
       setStatus("Rust API bağlantısı kontrol ediliyor…");

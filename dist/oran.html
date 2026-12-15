@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="css/backtest.css?v=20261211-32">
 <link rel="stylesheet" href="css/market-cards.css?v=20261211-30">
 <link rel="stylesheet" href="css/archive.css?v=20261211-48">
-<link rel="stylesheet" href="css/rust-archive.css?v=20261215-widths1">
+<link rel="stylesheet" href="css/rust-archive.css?v=20261215-benchmark-clear1">
 <link rel="stylesheet" href="css/bulletin.css?v=20261211-37">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
@@ -242,7 +242,10 @@ body.dark-mode a:focus-visible {
         <section class="rust-benchmark-panel" id="rustArchiveBenchmarkPanel" hidden aria-live="polite">
           <div class="rust-benchmark-head">
             <strong>Sütun arama benchmarkı</strong>
-            <span id="rustArchiveBenchmarkStatus">Henüz ölçüm yapılmadı.</span>
+            <div class="rust-benchmark-controls">
+              <span id="rustArchiveBenchmarkStatus">Henüz ölçüm yapılmadı.</span>
+              <button type="button" class="btn-secondary btn-sm" id="rustArchiveBenchmarkClear">Sonuçları Temizle</button>
+            </div>
           </div>
           <div class="rust-benchmark-table-wrap">
             <table class="rust-benchmark-table">
@@ -655,6 +658,6 @@ const CSV_URL = "birlesik.csv";
 
 
 </script>
-  <script type="module" src="js/main.js?v=20261215-3"></script>
+  <script type="module" src="js/main.js?v=20261215-4"></script>
 </body>
 </html>
