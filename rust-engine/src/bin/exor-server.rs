@@ -581,6 +581,9 @@ struct RamSummary {
     under35: i64,
     over35: i64,
     ht_scored: i64,
+    ht_goals_scored: i64,
+    ht_under05: i64,
+    ht_over05: i64,
     ht1: i64,
     htx: i64,
     ht2: i64,
@@ -776,6 +779,7 @@ impl ArsivMotoru {
         let mut kg = Vec::new();
         let mut over25 = Vec::new();
         let mut ht_ms = Vec::new();
+        let mut ht_goals = Vec::new();
         let mut goals = Vec::new();
         let mut league_map = HashMap::new();
         let mut season_map = HashMap::new();
@@ -811,6 +815,7 @@ impl ArsivMotoru {
                 kg.push(k);
                 over25.push(o);
                 ht_ms.push(score_codes(&ht_score).0);
+                ht_goals.push(score_total_goals(&ht_score).unwrap_or(u32::MAX));
                 goals.push(if m > 0 { score_total_goals(&score).unwrap_or(u32::MAX) } else { u32::MAX });
             }
         }
@@ -934,6 +939,7 @@ impl ArsivMotoru {
             kg,
             over25,
             ht_ms,
+            ht_goals,
             goals,
             odds_count,
             memory_bytes,
@@ -974,6 +980,9 @@ impl ArsivMotoru {
             under35: 0,
             over35: 0,
             ht_scored: 0,
+            ht_goals_scored: 0,
+            ht_under05: 0,
+            ht_over05: 0,
             ht1: 0,
             htx: 0,
             ht2: 0,
@@ -1044,6 +1053,11 @@ impl ArsivMotoru {
                 2 => { x.htx += 1; x.ht_scored += 1; }
                 3 => { x.ht2 += 1; x.ht_scored += 1; }
                 _ => {}
+            }
+            if self.ht_goals[i] != u32::MAX {
+                x.ht_goals_scored += 1;
+                if self.ht_goals[i] == 0 { x.ht_under05 += 1; }
+                else { x.ht_over05 += 1; }
             }
         }
         x
@@ -1552,8 +1566,8 @@ fn source_query(
         kg_yes,
         kg_no,
         under15, over15, under25, over25, under35, over35,
-        ht_scored, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
+        ht_scored, ht_goals_scored, ht_under05, ht_over05, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
     {
         (
             summary.matches,
@@ -1568,8 +1582,9 @@ fn source_query(
             summary.kg_yes,
             summary.kg_no,
             summary.under15, summary.over15, summary.under25, summary.over25,
-            summary.under35, summary.over35, summary.ht_scored, summary.ht1, summary.htx,
-            summary.ht2, summary.tg01, summary.tg23, summary.tg45, summary.tg6plus,
+            summary.under35, summary.over35, summary.ht_scored, summary.ht_goals_scored,
+            summary.ht_under05, summary.ht_over05, summary.ht1, summary.htx, summary.ht2,
+            summary.tg01, summary.tg23, summary.tg45, summary.tg6plus,
         )
     } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) =
         (league_ordinal, home_ordinal, away_ordinal, date_ordinal, score_ordinal)
@@ -1634,6 +1649,8 @@ fn source_query(
                 (SELECT COUNT(*) FROM scored WHERE hg + ag <= 3),
                 (SELECT COUNT(*) FROM scored WHERE hg + ag >= 4),
                 (SELECT COUNT(*) FROM scored WHERE hth IS NOT NULL AND hta IS NOT NULL),
+                (SELECT COUNT(*) FROM scored WHERE hth IS NOT NULL AND hta IS NOT NULL AND hth + hta = 0),
+                (SELECT COUNT(*) FROM scored WHERE hth IS NOT NULL AND hta IS NOT NULL AND hth + hta >= 1),
                 (SELECT COUNT(*) FROM scored WHERE hth > hta),
                 (SELECT COUNT(*) FROM scored WHERE hth = hta),
                 (SELECT COUNT(*) FROM scored WHERE hth < hta),
@@ -1659,16 +1676,16 @@ fn source_query(
                     row.get(11)?, row.get(12)?, row.get(13)?, row.get(14)?,
                     row.get(15)?, row.get(16)?, row.get(17)?, row.get(18)?,
                     row.get(19)?, row.get(20)?, row.get(21)?, row.get(22)?,
-                    row.get(23)?, row.get(24)?,
+                    row.get(23)?, row.get(24)?, row.get(25)?, row.get(26)?,
                 ))
             })
             .map_err(|error| error.to_string())?
     } else {
-        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under15\":{under15},\"over15\":{over15},\"under25\":{under25},\"over25\":{over25},\"under35\":{under35},\"over35\":{over35},\"ht_scored\":{ht_scored},\"ht1\":{ht1},\"htx\":{htx},\"ht2\":{ht2},\"tg01\":{tg01},\"tg23\":{tg23},\"tg45\":{tg45},\"tg6plus\":{tg6plus}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under15\":{under15},\"over15\":{over15},\"under25\":{under25},\"over25\":{over25},\"under35\":{under35},\"over35\":{over35},\"ht_scored\":{ht_scored},\"ht_goals_scored\":{ht_goals_scored},\"ht_under05\":{ht_under05},\"ht_over05\":{ht_over05},\"ht1\":{ht1},\"htx\":{htx},\"ht2\":{ht2},\"tg01\":{tg01},\"tg23\":{tg23},\"tg45\":{tg45},\"tg6plus\":{tg6plus}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
