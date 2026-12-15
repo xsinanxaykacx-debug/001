@@ -844,7 +844,8 @@ fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_pat
 #[cfg(test)]
 mod tests {
     use super::{
-        import_csv, import_csv_with_normalized_odds, metadata_indices, normalize_odds_values,
+        import_csv, import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds,
+        metadata_indices, normalize_odds_values,
         remove_import_artifacts, METADATA_HEADERS, SQLITE_SCHEMA_VERSION,
     };
     use rusqlite::{params, Connection};
