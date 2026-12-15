@@ -143,3 +143,28 @@
   .rust-benchmark-table tbody tr:nth-child(even) {background:var(--surface-2)}
   .rust-benchmark-table tbody tr:hover {background:var(--primary-soft)}
 }
+
+
+@layer r985 {
+  .rust-source-head-cell {
+    font-size:12px;
+    font-weight:600;
+    padding:5px 6px;
+  }
+  .rust-source-filter-cell {
+    padding:4px 5px;
+  }
+  .rust-source-filter-cell input {
+    font-size:10px;
+    padding:3px 5px;
+  }
+  .rust-source-data-cell {
+    font-size:12px;
+    font-weight:400;
+    line-height:21px;
+    padding:5px 6px;
+  }
+  .rust-source-data-cell.is-match {
+    font-weight:400;
+  }
+}
