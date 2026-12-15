@@ -20,6 +20,7 @@ const state = {
   rowVirtualizer: null,
   columnVirtualizer: null,
   sourceGridActive: false,
+  memoryEngineReady: false,
   busy: false,
   benchmarkBusy: false,
   controller: null,
@@ -115,7 +116,21 @@ async function loadMetadata() {
       (meta.first_date && meta.last_date ? " · " + meta.first_date + " – " + meta.last_date : "") +
       (state.sourceColumns.length ? " · " + state.sourceColumns.length + " kaynak sütunu" : "")
   );
-  setStatus("Rust motoru bağlı · " + health.service, "success");
+  try {
+    const motor = await api("/api/motor-durumu");
+    state.memoryEngineReady = Boolean(motor.ready);
+    setStatus(
+      state.memoryEngineReady
+        ? "RAM motoru hazır · " + formatNumber(motor.matches) + " maç · " +
+          formatNumber(motor.odds_values) + " oran · " +
+          (Number(motor.memory_bytes || 0) / (1024 * 1024)).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " MB"
+        : "Rust API bağlı · RAM motoru henüz hazırlanmadı",
+      "success"
+    );
+  } catch {
+    state.memoryEngineReady = false;
+    setStatus("Rust motoru bağlı · " + health.service, "success");
+  }
 }
 
 function setCellPosition(node, left, top, width, height) {
@@ -513,6 +528,31 @@ function clearSourceBenchmark() {
   if (panel) panel.hidden = true;
 }
 
+async function prepareMemoryEngine() {
+  const button = byId("rustArchivePrepareMemory");
+  if (button) button.disabled = true;
+  setStatus("RAM motoru hazırlanıyor · arşiv bir kez okunuyor…");
+  try {
+    const motor = await api("/api/motoru-hazirla");
+    state.memoryEngineReady = Boolean(motor.ready);
+    setStatus(
+      "RAM motoru hazır · " + formatNumber(motor.matches) + " maç · " +
+      formatNumber(motor.odds_values) + " oran · " +
+      (Number(motor.memory_bytes || 0) / (1024 * 1024)).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " MB",
+      "success"
+    );
+    if (state.sourceGridActive) {
+      state.page = 1;
+      await runQuery();
+    }
+  } catch (error) {
+    state.memoryEngineReady = false;
+    setStatus("RAM motoru hazırlanamadı: " + (error?.message || error), "error");
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 async function runSourceBenchmark() {
   if (state.busy || state.benchmarkBusy) return;
   const button = byId("rustArchiveBenchmark");
@@ -521,7 +561,9 @@ async function runSourceBenchmark() {
   state.benchmarkBusy = true;
   if (button) button.disabled = true;
   if (panel) panel.hidden = false;
-  text("rustArchiveBenchmarkStatus", "Sütunlar ölçülüyor… 10.000 satırlık örnek taraması; indeksli alanlarda tüm arşiv.");
+  text("rustArchiveBenchmarkStatus", state.memoryEngineReady
+    ? "RAM sütun dizileri ve metin indeksleri ölçülüyor…"
+    : "Sütunlar ölçülüyor… 10.000 satırlık örnek taraması; indeksli alanlarda tüm arşiv.");
   if (body) {
     const row = document.createElement("tr");
     const cell = makeCell("Benchmark çalışıyor…");
@@ -556,7 +598,8 @@ async function runSourceBenchmark() {
       formatNumber(result.columns) + " sütun ölçüldü · toplam " +
       totalMs.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 }) +
       " ms · arşiv " + formatNumber(result.archive_matches) + " maç. Metin araması ilk " +
-      formatNumber(result.sample_rows) + " satırda; FTS alanları tüm arşivde ölçüldü. En yavaş sütunlar üstte."
+      formatNumber(result.sample_rows) + " satırda; FTS alanları tüm arşivde ölçüldü." +
+      (state.memoryEngineReady ? " Oran sütunları RAM'den tarandı." : " En yavaş sütunlar üstte.")
     );
   } catch (error) {
     text("rustArchiveBenchmarkStatus", "Benchmark başarısız: " + (error?.message || error));
@@ -617,6 +660,7 @@ export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
   byId("rustArchiveReset")?.addEventListener("click", resetFilters);
   byId("rustArchiveBenchmark")?.addEventListener("click", () => void runSourceBenchmark());
+  byId("rustArchivePrepareMemory")?.addEventListener("click", () => void prepareMemoryEngine());
   byId("rustArchiveBenchmarkClear")?.addEventListener("click", clearSourceBenchmark);
   byId("rustArchiveRefresh")?.addEventListener("click", async () => {
     try {
@@ -660,7 +704,11 @@ export async function initRustArchivePanel() {
       try {
         await activateSourceGrid();
         state.sourceGridActive = true;
-        setStatus("TanStack Virtual hazır · " + state.sourceColumns.length + " kaynak sütunu", "success");
+        setStatus(
+          "TanStack Virtual hazır · " + state.sourceColumns.length + " kaynak sütunu" +
+          (state.memoryEngineReady ? " · RAM motoru hazır" : " · RAM motoru bekliyor"),
+          "success"
+        );
       } catch (error) {
         const host = byId("rustArchiveSourceGrid");
         const table = byId("rustArchiveTable");

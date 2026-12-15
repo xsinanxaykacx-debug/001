@@ -29,7 +29,7 @@ import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
 import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
 import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261211-44";
-import { initRustArchivePanel } from "./data/rust-archive.js?v=20261215-benchmark-clear1";
+import { initRustArchivePanel } from "./data/rust-archive.js?v=20261215-ram-engine1";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations, mlModel };
