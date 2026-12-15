@@ -561,7 +561,9 @@ fn source_query(
             .prepare("SELECT source_ordinal, name FROM source_columns")
             .map_err(|error| error.to_string())?;
         let rows = statement
-            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+            .query_map([], |row| {
+                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
+            })
             .map_err(|error| error.to_string())?;
         let mut names = HashMap::new();
         for row in rows {
@@ -572,8 +574,8 @@ fn source_query(
         }
         names
     };
-    let has_matches_fts = table_exists(connection, "matches_fts")
-        .map_err(|error| error.to_string())?;
+    let has_matches_fts =
+        table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
 
     let selected = if let Some(raw) = parameters.get("columns") {
         let mut values = Vec::new();
@@ -747,10 +749,7 @@ fn source_query(
         if let (Some(home), Some(away)) = (home, away) {
             let normalized = exor_engine::tr_lower(team.trim());
             if has_matches_fts && normalized.chars().count() >= 3 {
-                let phrase = format!(
-                    "\"{}\"",
-                    normalized.replace('"', "\"\"")
-                );
+                let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
                 conditions.push(
                     "(match_id IN (SELECT rowid FROM matches_fts WHERE home_team MATCH ?) OR
                       match_id IN (SELECT rowid FROM matches_fts WHERE away_team MATCH ?))"
@@ -953,8 +952,7 @@ fn source_benchmark(
         ));
     }
 
-    exor_engine::query::register_query_functions(connection)
-        .map_err(|error| error.to_string())?;
+    exor_engine::query::register_query_functions(connection).map_err(|error| error.to_string())?;
 
     let started = std::time::Instant::now();
     let columns = {
@@ -1010,7 +1008,9 @@ fn source_benchmark(
     let has_matches_fts =
         table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
     let archive_matches: i64 = connection
-        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| row.get(0))
+        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| {
+            row.get(0)
+        })
         .map_err(|error| error.to_string())?;
 
     let mut results = Vec::with_capacity(columns.len());
@@ -1030,17 +1030,14 @@ fn source_benchmark(
             "Deplasman" => Some("away_team"),
             _ => None,
         };
-        let can_use_fts = has_matches_fts
-            && normalized.chars().count() >= 3
-            && fts_column.is_some();
+        let can_use_fts =
+            has_matches_fts && normalized.chars().count() >= 3 && fts_column.is_some();
 
         let started_column = std::time::Instant::now();
         let (matches, mode) = if can_use_fts {
             let field = fts_column.unwrap_or("home_team");
             let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
-            let sql = format!(
-                "SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1"
-            );
+            let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
             match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
                 Ok(count) => (count, "FTS · tüm arşiv"),
                 Err(_) => {
@@ -1151,12 +1148,10 @@ fn handle_request(
             Ok(response) => response,
             Err(error) => error_response(500, &error.to_string(), allowed_origin),
         },
-        "/api/source-benchmark" => {
-            match source_benchmark(connection, allowed_origin.clone()) {
-                Ok(response) => response,
-                Err(error) => error_response(500, &error, allowed_origin),
-            }
-        }
+        "/api/source-benchmark" => match source_benchmark(connection, allowed_origin.clone()) {
+            Ok(response) => response,
+            Err(error) => error_response(500, &error, allowed_origin),
+        },
         "/api/source-query" => {
             let parameters = match parse_query_parameters(target) {
                 Ok(parameters) => parameters,
