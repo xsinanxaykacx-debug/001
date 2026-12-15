@@ -668,13 +668,13 @@ fn football_season_from_date(value: &str) -> String {
     };
 
     let (year_text, month_text) = if let Some((year, month, _day)) = parsed {
-        (year, month)
+        (year.to_string(), month.to_string())
     } else {
         let digits = value.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
         if digits.len() != 8 {
             return String::new();
         }
-        (&digits[4..8], &digits[2..4])
+        (digits[4..8].to_string(), digits[2..4].to_string())
     };
 
     let (Ok(year), Ok(month)) = (year_text.parse::<i32>(), month_text.parse::<u32>()) else {
