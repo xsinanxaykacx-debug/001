@@ -933,7 +933,6 @@ fn source_query(
     ), origin))
 }
 
-
 fn source_benchmark(
     connection: &Connection,
     origin: Option<String>,
