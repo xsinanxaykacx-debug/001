@@ -423,8 +423,6 @@ function renderDistribution(containerId, items, total) {
 
 function renderSummary(summary = {}) {
   text("rustArchiveSummaryMatches", formatNumber(summary.matches ?? state.total));
-  text("rustArchiveSummaryLeagues", formatNumber(summary.leagues ?? 0));
-  text("rustArchiveSummarySeasons", formatNumber(summary.seasons ?? 0));
   text("rustArchiveSummaryTeams", formatNumber(summary.teams ?? 0));
   text("rustArchiveSummaryGoals", formatNumber(summary.total_goals ?? 0));
   const scored = Number(summary.scored_matches || 0);
@@ -438,9 +436,30 @@ function renderSummary(summary = {}) {
     { label: "KG Var", count: summary.kg_yes, color: "success" },
     { label: "KG Yok", count: summary.kg_no, color: "danger" }
   ], scored);
+  renderDistribution("rustArchiveSummary15", [
+    { label: "1,5 Alt", count: summary.under15, color: "info" },
+    { label: "1,5 Üst", count: summary.over15, color: "warning" }
+  ], scored);
   renderDistribution("rustArchiveSummary25", [
     { label: "2,5 Alt", count: summary.under25, color: "info" },
     { label: "2,5 Üst", count: summary.over25, color: "warning" }
+  ], scored);
+  renderDistribution("rustArchiveSummary35", [
+    { label: "3,5 Alt", count: summary.under35, color: "info" },
+    { label: "3,5 Üst", count: summary.over35, color: "warning" }
+  ], scored);
+  const htScored = Number(summary.ht_scored || 0);
+  text("rustArchiveSummaryHTScored", formatNumber(htScored) + " devre skorlu maç");
+  renderDistribution("rustArchiveSummaryHT", [
+    { label: "İY 1", count: summary.ht1, color: "success" },
+    { label: "İY X", count: summary.htx, color: "warning" },
+    { label: "İY 2", count: summary.ht2, color: "danger" }
+  ], htScored);
+  renderDistribution("rustArchiveSummaryTG", [
+    { label: "0–1 Gol", count: summary.tg01, color: "info" },
+    { label: "2–3 Gol", count: summary.tg23, color: "success" },
+    { label: "4–5 Gol", count: summary.tg45, color: "warning" },
+    { label: "6+ Gol", count: summary.tg6plus, color: "danger" }
   ], scored);
 }
 
