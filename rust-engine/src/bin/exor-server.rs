@@ -652,9 +652,15 @@ impl ArsivMotoru {
         let l = names.get("Lig/Sezon").copied();
         let h = names.get("Ev Sahibi").copied();
         let a = names.get("Deplasman").copied();
-        let le = l.map(|i| format!("s.c{i:03}")).unwrap_or("''".into());
-        let he = h.map(|i| format!("s.c{i:03}")).unwrap_or("''".into());
-        let ae = a.map(|i| format!("s.c{i:03}")).unwrap_or("''".into());
+        let le = l
+            .map(|i| format!("COALESCE(s.c{i:03},'')"))
+            .unwrap_or("''".into());
+        let he = h
+            .map(|i| format!("COALESCE(s.c{i:03},'')"))
+            .unwrap_or("''".into());
+        let ae = a
+            .map(|i| format!("COALESCE(s.c{i:03},'')"))
+            .unwrap_or("''".into());
         let sql=format!("SELECT s.match_id,{le},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
         let mut row_map = HashMap::new();
