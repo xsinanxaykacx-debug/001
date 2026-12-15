@@ -660,8 +660,8 @@ fn source_query(
                 if let Some(number) = value.strip_prefix(operator) {
                     if let Ok(parsed) = number.trim().replace(',', ".").parse::<f64>() {
                         if parsed.is_finite() {
-                    numeric = Some((operator, parsed));
-                }
+                            numeric = Some((operator, parsed));
+                        }
                     }
                     break;
                 }
