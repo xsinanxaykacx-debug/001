@@ -226,6 +226,12 @@ fn main() -> Result<(), Box<dyn Error>> {
         &database_path,
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
+    // The archive schema contains indexes declared with this custom collation.
+    // The audit orders its comparisons by numeric IDs/source ordinals, so a
+    // deterministic lexical implementation is sufficient to read the schema
+    // without changing the database or its indexed data.
+    connection.create_collation("EXOR_TR_V2", |left, right| left.cmp(right))?;
+
     let integrity: String = connection.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
     if integrity != "ok" {
         return Err(format!("SQLite integrity_check başarısız: {integrity}").into());
