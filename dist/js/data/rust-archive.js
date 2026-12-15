@@ -14,6 +14,7 @@ const state = {
   sourceRows: [],
   columnWidths: [],
   columnFilters: Object.create(null),
+  exactColumnFilters: new Set(),
   sortOrdinal: 0,
   sortDirection: "desc",
   virtualCore: null,
@@ -230,6 +231,7 @@ function renderVirtualGrid() {
       const value = input.value.trim();
       if (value) state.columnFilters[column.ordinal] = value;
       else delete state.columnFilters[column.ordinal];
+      state.exactColumnFilters.delete(column.ordinal);
       state.page = 1;
       clearTimeout(state.filterTimer);
       state.filterTimer = setTimeout(() => void runQuery(), 320);
@@ -250,7 +252,33 @@ function renderVirtualGrid() {
       cell.className = "rust-source-data-cell" + (rowItem.index % 2 ? " is-even" : "");
       if (column.name === "Ev Sahibi" || column.name === "Deplasman") cell.classList.add("is-match");
       cell.textContent = record.values[columnItem.index] ?? "";
-      cell.title = cell.textContent;
+      cell.title = cell.textContent ? column.name + ": " + cell.textContent + " · filtreye aktarmak için tıkla" : column.name;
+      if (cell.textContent.trim()) {
+        cell.classList.add("is-clickable");
+        cell.tabIndex = 0;
+        cell.setAttribute("role", "button");
+        cell.setAttribute("aria-label", column.name + " filtresini " + cell.textContent + " değeriyle doldur");
+        const applyCellFilter = () => {
+          const value = cell.textContent.trim();
+          if (!value) return;
+          state.columnFilters[column.ordinal] = value;
+          if (/^[-+]?\\d+(?:[.,]\\d+)?$/.test(value)) state.exactColumnFilters.add(column.ordinal);
+          else state.exactColumnFilters.delete(column.ordinal);
+          state.page = 1;
+          if (state.scrollElement) state.scrollElement.scrollTop = 0;
+          renderVirtualGrid();
+          const filterInput = state.canvas?.querySelector('.rust-source-filter-cell input[aria-label="' + CSS.escape(column.name + " filtresi") + '"]');
+          filterInput?.focus({ preventScroll: true });
+          void runQuery();
+        };
+        cell.addEventListener("click", applyCellFilter);
+        cell.addEventListener("keydown", event => {
+          if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            applyCellFilter();
+          }
+        });
+      }
       setCellPosition(
         cell,
         columnItem.start,
@@ -340,7 +368,9 @@ function buildSourceQuery() {
   };
 
   for (const [ordinal, value] of Object.entries(state.columnFilters)) {
-    if (value) params.set("filter." + ordinal, value);
+    if (!value) continue;
+    const exactNumeric = state.exactColumnFilters.has(Number(ordinal)) && /^[-+]?\\d+(?:[.,]\\d+)?$/.test(value);
+    params.set("filter." + ordinal, exactNumeric ? "=" + value.replace(",", ".") : value);
   }
   addRange("Tarih", byId("rustArchiveDateFrom")?.value, byId("rustArchiveDateTo")?.value);
   addContains("Lig", byId("rustArchiveLeague")?.value?.trim() || "");
@@ -682,6 +712,7 @@ function resetFilters() {
     if (node) node.value = "";
   }
   state.columnFilters = Object.create(null);
+  state.exactColumnFilters = new Set();
   const market = byId("rustArchiveMarket");
   if (market) market.value = "";
   state.sortOrdinal = sourceOrdinal("Tarih") ?? 0;
