@@ -835,7 +835,9 @@ fn source_query(
              )
              SELECT
                 (SELECT COUNT(*) FROM filtered),
-                (SELECT COUNT(DISTINCT NULLIF(TRIM(league),'')) FROM filtered),
+                (SELECT COUNT(DISTINCT substr(TRIM(league), -9))
+                 FROM filtered
+                 WHERE substr(TRIM(league), -9) GLOB '[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9]'),
                 (SELECT COUNT(*) FROM teams),
                 (SELECT COUNT(*) FROM scored),
                 (SELECT COUNT(*) FROM scored WHERE hg > ag),
