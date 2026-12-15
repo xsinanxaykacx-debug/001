@@ -15,6 +15,7 @@ const state = {
   columnWidths: [],
   columnFilters: Object.create(null),
   exactColumnFilters: new Set(),
+  filterHistory: [],
   sortOrdinal: 0,
   sortDirection: "desc",
   virtualCore: null,
@@ -186,6 +187,44 @@ function measureSourceColumnWidths() {
   });
 }
 
+function renderFilterHistory() {
+  const host = byId("rustArchiveFilterHistory");
+  const list = byId("rustArchiveFilterList");
+  const count = byId("rustArchiveFilterCount");
+  if (!host || !list || !count) return;
+  list.replaceChildren();
+  count.textContent = state.filterHistory.length + " filtre";
+  host.hidden = state.filterHistory.length === 0;
+  for (const item of state.filterHistory) {
+    const row = document.createElement("div");
+    row.className = "rust-archive-filter-item";
+    const content = document.createElement("div");
+    content.className = "rust-archive-filter-content";
+    const label = document.createElement("span");
+    label.className = "rust-archive-filter-label";
+    label.textContent = item.name;
+    const value = document.createElement("strong");
+    value.textContent = item.value;
+    content.append(label, value);
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "rust-archive-filter-remove";
+    remove.textContent = "×";
+    remove.setAttribute("aria-label", item.name + " filtresini kaldır");
+    remove.addEventListener("click", () => {
+      delete state.columnFilters[item.ordinal];
+      state.exactColumnFilters.delete(item.ordinal);
+      state.filterHistory = state.filterHistory.filter(entry => entry.ordinal !== item.ordinal);
+      state.page = 1;
+      renderFilterHistory();
+      renderVirtualGrid();
+      void runQuery();
+    });
+    row.append(content, remove);
+    list.appendChild(row);
+  }
+}
+
 function renderVirtualGrid() {
   const { canvas, rowVirtualizer, columnVirtualizer, sourceRows, sourceColumns } = state;
   if (!canvas || !rowVirtualizer || !columnVirtualizer) return;
@@ -231,6 +270,8 @@ function renderVirtualGrid() {
       const value = input.value.trim();
       if (value) state.columnFilters[column.ordinal] = value;
       else delete state.columnFilters[column.ordinal];
+      state.filterHistory = state.filterHistory.filter(item => item.ordinal !== column.ordinal);
+      renderFilterHistory();
       state.exactColumnFilters.delete(column.ordinal);
       state.page = 1;
       clearTimeout(state.filterTimer);
@@ -262,6 +303,11 @@ function renderVirtualGrid() {
           const value = cell.textContent.trim();
           if (!value) return;
           state.columnFilters[column.ordinal] = value;
+          const historyItem = { ordinal: column.ordinal, name: column.name, value };
+          const historyIndex = state.filterHistory.findIndex(item => item.ordinal === column.ordinal);
+          if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
+          else state.filterHistory.push(historyItem);
+          renderFilterHistory();
           if (/^[-+]?\\d+(?:[.,]\\d+)?$/.test(value)) state.exactColumnFilters.add(column.ordinal);
           else state.exactColumnFilters.delete(column.ordinal);
           state.page = 1;
@@ -713,6 +759,8 @@ function resetFilters() {
   }
   state.columnFilters = Object.create(null);
   state.exactColumnFilters = new Set();
+  state.filterHistory = [];
+  renderFilterHistory();
   const market = byId("rustArchiveMarket");
   if (market) market.value = "";
   state.sortOrdinal = sourceOrdinal("Tarih") ?? 0;
