@@ -82,10 +82,91 @@ function renderCompetitionPerformancePanel(host, performance) {
   host.style.display = "grid";
 }
 
+function renderTeamPerformancePanel(host, performance) {
+  if (!host || !performance || performance.status === "NO_TEAM_FILTER") return;
+  const panel = document.createElement("section");
+  panel.className = "analysis-extra team-performance-panel";
+  panel.style.cssText = "grid-column:1 / -1;margin:0 0 14px";
+  const heading = document.createElement("div");
+  heading.className = "analysis-extra-title";
+  heading.textContent = "Filtrelenen Takımın Lig / Sezon Performansı";
+  panel.appendChild(heading);
+  if (performance.status !== "OK") {
+    const note = document.createElement("div");
+    note.className = "analysis-extra-content";
+    note.textContent = performance.reason || "Takım ve tekil Lig/Sezon eşleşmesi doğrulanamadı.";
+    panel.appendChild(note);
+    host.appendChild(panel);
+    host.style.display = "grid";
+    return;
+  }
+  const intro = document.createElement("div");
+  intro.className = "analysis-extra-content";
+  intro.style.marginBottom = "9px";
+  intro.textContent = performance.leagueSeason + " · Takımın iç saha ve deplasman maçları birlikte değerlendirilir.";
+  panel.appendChild(intro);
+  const grid = document.createElement("div");
+  grid.style.cssText = "display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px";
+  const fmt = value => value == null ? "—" : "%" + Number(value).toLocaleString("tr-TR", { maximumFractionDigits: 1 });
+  const line = (card, label, stat) => {
+    const row = document.createElement("div");
+    row.style.cssText = "display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-top:1px solid var(--border);font-size:11px";
+    const name = document.createElement("span");
+    name.textContent = label;
+    const value = document.createElement("strong");
+    value.style.whiteSpace = "nowrap";
+    value.textContent = fmt(stat?.percent) + " (" + (stat?.count ?? 0) + "/" + (stat?.total ?? 0) + ")";
+    row.append(name, value);
+    card.appendChild(row);
+  };
+  for (const data of performance.teams) {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:10px;border:1px solid var(--border);border-radius:8px;background:var(--surface-2);min-width:0";
+    const title = document.createElement("strong");
+    title.style.cssText = "display:block;font-size:13px;margin-bottom:4px;color:var(--text)";
+    title.textContent = data.teamName;
+    card.appendChild(title);
+    const meta = document.createElement("div");
+    meta.style.cssText = "font-size:10px;color:var(--muted);margin-bottom:7px";
+    meta.textContent = data.matchCount.toLocaleString("tr-TR") + " maç · İY skorlu " + data.halfTimeScoreCount + " · MS skorlu " + data.fullTimeScoreCount + " · " + (data.sampleStatus === "SUFFICIENT" ? "Örneklem yeterli" : "Düşük örneklem");
+    card.appendChild(meta);
+    const section = (label) => {
+      const heading = document.createElement("div");
+      heading.style.cssText = "font-size:11px;font-weight:700;margin-top:7px;padding-top:5px;color:var(--text)";
+      heading.textContent = label;
+      card.appendChild(heading);
+    };
+    section("İlk Yarı 1X2");
+    for (const key of ["1","X","2"]) line(card, "İY " + key, data.halfTime.result1X2[key]);
+    section("Maç Sonucu 1X2");
+    for (const key of ["1","X","2"]) line(card, "MS " + key, data.fullTime.result1X2[key]);
+    section("Karşılıklı Gol");
+    line(card, "KG Var", data.btts.yes);
+    line(card, "KG Yok", data.btts.no);
+    section("Toplam Gol Alt / Üst");
+    for (const [key,label] of [["1_5","1,5"],["2_5","2,5"],["3_5","3,5"]]) {
+      line(card, label + " Alt", data.goalMarkets[key].under);
+      line(card, label + " Üst", data.goalMarkets[key].over);
+    }
+    section("Toplam Gol Aralığı");
+    for (const [key,label] of [["0_1","0–1"],["2_3","2–3"],["4_5","4–5"],["6_plus","6+"]]) line(card, label + " gol", data.totalGoals[key]);
+    grid.appendChild(card);
+  }
+  panel.appendChild(grid);
+  const note = document.createElement("div");
+  note.className = "analysis-extra-content";
+  note.style.marginTop = "8px";
+  note.textContent = "1X2 yüzdeleri maçın ev sahibi/deplasman yönüne göredir. Her market kendi geçerli skor sayısını payda alır; eksik İY/MS skorları ilgili yüzdeye katılmaz. Bunlar tarihsel gerçekleşme frekanslarıdır, tahmin değildir.";
+  panel.appendChild(note);
+  host.appendChild(panel);
+  host.style.display = "grid";
+}
+
 export function renderMarketResults(context) {
  const {marketSonuclari,gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi}=context;
     window.kartlariGoster(null,"",{marketSonuclari,gruplar:window.gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets});
     renderCompetitionPerformancePanel(marketCardsEl, context.competitionPerformance);
+    renderTeamPerformancePanel(marketCardsEl, context.teamPerformance);
 
     // Eşleşme kalitesi: market başına oran kapsamı, eşleşme tipi ve skor örneklemi.
     // Düşük örneklem gizlenmez; yalnızca güvenilirlik seviyesi açıkça belirtilir.
