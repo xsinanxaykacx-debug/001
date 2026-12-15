@@ -20,7 +20,7 @@ where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
 
 pub fn process_csv_full_with_delimiter<R, F>(reader: R, delimiter: u8, on_match: F) -> io::Result<CsvStats>
 where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
-    process_csv_full_internal(reader, delimiter, true, on_match)
+    process_csv_full_internal(reader, delimiter, delimiter == b';', on_match)
 }
 
 fn process_csv_full_internal<R, F>(reader: R, delimiter: u8, include_every_valid_row: bool, mut on_match: F) -> io::Result<CsvStats>
