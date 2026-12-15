@@ -1766,7 +1766,7 @@ fn source_benchmark(
     Ok(HttpResponse::json(
         200,
         format!(
-            "{{\"columns\":{},\"archive_matches\":{archive_matches},\"sample_rows\":{SAMPLE_ROWS},\"elapsed_ms\":{elapsed_ms:.3},\"results\":[{}]}}",
+            "{{\"columns\":{},\"archive_matches\":{archive_matches},\"sample_rows\":{archive_matches},\"elapsed_ms\":{elapsed_ms:.3},\"results\":[{}]}}",
             columns.len(),
             results.join(",")
         ),
