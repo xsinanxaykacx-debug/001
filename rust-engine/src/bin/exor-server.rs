@@ -2910,6 +2910,24 @@ mod tests {
     }
 
     #[test]
+    fn team_performance_endpoint_aggregates_all_matches_by_league_season_and_team() {
+        let connection = test_connection();
+        let response = handle_request(
+            "GET",
+            "/api/team-performance?team=Ev+A",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200, "{}", response.body);
+        assert!(response.body.contains("\\\"team\\\":\\\"Ev A\\\""));
+        assert!(response.body.contains("\\\"played\\\":1"));
+        assert!(response.body.contains("\\\"wins\\\":1"));
+        assert!(response.body.contains("\\\"ht_played\\\":1"));
+        assert!(response.body.contains("\\\"over15\\\":1"));
+    }
+
+    #[test]
     fn health_and_archive_metadata_endpoints_return_json() {
         let connection = test_connection();
         let health = handle_request("GET", "/health", None, &connection, "candidate.db");
