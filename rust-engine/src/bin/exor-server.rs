@@ -555,6 +555,26 @@ fn source_query(
         return Err("Kaynak sütun sayısı desteklenen aralıkta değil.".to_string());
     }
 
+    // Use the existing trigram FTS index for indexed metadata source columns.
+    let source_column_names = {
+        let mut statement = connection
+            .prepare("SELECT source_ordinal, name FROM source_columns")
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map([], |row| Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?)))
+            .map_err(|error| error.to_string())?;
+        let mut names = HashMap::new();
+        for row in rows {
+            let (ordinal, name) = row.map_err(|error| error.to_string())?;
+            if let Ok(ordinal) = usize::try_from(ordinal) {
+                names.insert(ordinal, name);
+            }
+        }
+        names
+    };
+    let has_matches_fts = table_exists(connection, "matches_fts")
+        .map_err(|error| error.to_string())?;
+
     let selected = if let Some(raw) = parameters.get("columns") {
         let mut values = Vec::new();
         for part in raw.split(',').filter(|part| !part.is_empty()) {
@@ -673,10 +693,35 @@ fn source_query(
             ));
             values.push(Value::Real(number));
         } else {
-            conditions.push(format!(
-                "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
-            ));
-            values.push(Value::Text(exor_engine::tr_lower(value)));
+            let normalized = exor_engine::tr_lower(value);
+            let indexed_field = source_column_names.get(&ordinal).map(String::as_str);
+            let fts_column = match indexed_field {
+                Some("Lig/Sezon") => Some("league"),
+                Some("Ev Sahibi") => Some("home_team"),
+                Some("Deplasman") => Some("away_team"),
+                _ => None,
+            };
+            if has_matches_fts && normalized.chars().count() >= 3 {
+                if let Some(fts_column) = fts_column {
+                    conditions.push(format!(
+                        "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
+                    ));
+                    values.push(Value::Text(format!(
+                        "\"{}\"",
+                        normalized.replace('"', "\"\"")
+                    )));
+                } else {
+                    conditions.push(format!(
+                        "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
+                    ));
+                    values.push(Value::Text(normalized));
+                }
+            } else {
+                conditions.push(format!(
+                    "instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?) > 0"
+                ));
+                values.push(Value::Text(normalized));
+            }
         }
     }
 
@@ -700,12 +745,26 @@ fn source_query(
             )
             .ok();
         if let (Some(home), Some(away)) = (home, away) {
-            conditions.push(format!(
-                "(instr(exor_tr_lower(COALESCE(\"c{home:03}\",'')), ?) > 0 OR instr(exor_tr_lower(COALESCE(\"c{away:03}\",'')), ?) > 0)"
-            ));
             let normalized = exor_engine::tr_lower(team.trim());
-            values.push(Value::Text(normalized.clone()));
-            values.push(Value::Text(normalized));
+            if has_matches_fts && normalized.chars().count() >= 3 {
+                let phrase = format!(
+                    "\"{}\"",
+                    normalized.replace('"', "\"\"")
+                );
+                conditions.push(
+                    "(match_id IN (SELECT rowid FROM matches_fts WHERE home_team MATCH ?) OR
+                      match_id IN (SELECT rowid FROM matches_fts WHERE away_team MATCH ?))"
+                        .to_string(),
+                );
+                values.push(Value::Text(phrase.clone()));
+                values.push(Value::Text(phrase));
+            } else {
+                conditions.push(format!(
+                    "(instr(exor_tr_lower(COALESCE(\"c{home:03}\",'')), ?) > 0 OR instr(exor_tr_lower(COALESCE(\"c{away:03}\",'')), ?) > 0)"
+                ));
+                values.push(Value::Text(normalized.clone()));
+                values.push(Value::Text(normalized));
+            }
         }
     }
     let where_sql = if conditions.is_empty() {
@@ -813,7 +872,7 @@ fn source_query(
         (league_ordinal, home_ordinal, away_ordinal)
     {
         let summary_sql = format!(
-            "WITH filtered AS (
+            "WITH filtered AS MATERIALIZED (
                 SELECT s.match_id, s.c{league:03} AS league,
                        s.c{home:03} AS home, s.c{away:03} AS away,
                        m.score_norm AS score
