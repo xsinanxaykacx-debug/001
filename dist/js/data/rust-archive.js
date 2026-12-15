@@ -332,10 +332,52 @@ function renderRows(matches) {
   }
 }
 
+function renderDistribution(containerId, items, total) {
+  const container = byId(containerId);
+  if (!container) return;
+  container.replaceChildren();
+  for (const item of items) {
+    const count = Number(item.count || 0);
+    const percent = total > 0 ? (count / total) * 100 : 0;
+    const row = document.createElement("div");
+    row.className = "rust-archive-dist-row";
+    const heading = document.createElement("div");
+    heading.className = "rust-archive-dist-heading";
+    const name = document.createElement("span");
+    name.textContent = item.label;
+    const value = document.createElement("strong");
+    value.textContent = formatNumber(count) + " · %" + percent.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    heading.append(name, value);
+    const track = document.createElement("div");
+    track.className = "rust-archive-dist-track";
+    const bar = document.createElement("div");
+    bar.className = "rust-archive-dist-bar";
+    bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+    track.appendChild(bar);
+    row.append(heading, track);
+    container.appendChild(row);
+  }
+}
+
 function renderSummary(summary = {}) {
   text("rustArchiveSummaryMatches", formatNumber(summary.matches ?? state.total));
   text("rustArchiveSummaryLeagues", formatNumber(summary.leagues ?? 0));
   text("rustArchiveSummaryTeams", formatNumber(summary.teams ?? 0));
+  const scored = Number(summary.scored_matches || 0);
+  text("rustArchiveSummaryScored", formatNumber(scored) + " skorlu maç");
+  renderDistribution("rustArchiveSummaryMs", [
+    { label: "MS 1", count: summary.ms1 },
+    { label: "MS X", count: summary.msx },
+    { label: "MS 2", count: summary.ms2 }
+  ], scored);
+  renderDistribution("rustArchiveSummaryKg", [
+    { label: "KG Var", count: summary.kg_yes },
+    { label: "KG Yok", count: summary.kg_no }
+  ], scored);
+  renderDistribution("rustArchiveSummary25", [
+    { label: "2,5 Alt", count: summary.under25 },
+    { label: "2,5 Üst", count: summary.over25 }
+  ], scored);
 }
 
 function updatePager() {
