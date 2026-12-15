@@ -508,7 +508,7 @@ async function runSourceQuery(controller) {
   text(
     "rustArchiveTiming",
     Number(result.elapsed_ms || 0).toLocaleString("tr-TR") +
-      (state.memoryEngineReady ? " ms · RAM filtre/özet + SQLite sayfa" : " ms SQLite sorgusu")
+      (state.memoryEngineReady ? " ms · RAM motoru aktif / SQLite sayfa" : " ms SQLite sorgusu")
   );
   setStatus(
     (state.memoryEngineReady ? "Rust RAM/SQLite" : "Rust/SQLite") + " · " +
