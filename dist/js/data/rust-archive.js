@@ -341,11 +341,11 @@ function buildSourceQuery() {
     if (value) params.set("filter." + ordinal, value);
   }
   addRange("Tarih", byId("rustArchiveDateFrom")?.value, byId("rustArchiveDateTo")?.value);
-  addContains("Lig/Sezon", byId("rustArchiveLeague")?.value?.trim() || "");
+  addContains("Lig", byId("rustArchiveLeague")?.value?.trim() || "");
   const team = byId("rustArchiveTeam")?.value?.trim();
   if (team) params.set("team", team);
-  addContains("Skor", byId("rustArchiveScore")?.value?.trim() || "");
-  addContains("İY Skor", byId("rustArchiveHtScore")?.value?.trim() || "");
+  addContains("Ms Skor", byId("rustArchiveScore")?.value?.trim() || "");
+  addContains("1y Skor", byId("rustArchiveHtScore")?.value?.trim() || "");
 
   const selectedMarket = byId("rustArchiveMarket")?.value;
   if (selectedMarket) {
