@@ -113,3 +113,33 @@
   .rust-archive-dist-bar.is-info {--dist-color:#0ea5e9}
   @media(max-width:760px){.rust-archive-outcomes{grid-template-columns:1fr}}
 }
+
+
+@layer r984 {
+  .rust-benchmark-panel {
+    margin: 10px 0 12px;
+    padding: 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  .rust-benchmark-head {
+    display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+    margin-bottom:8px;color:var(--text);font-size:11px;
+  }
+  .rust-benchmark-head span {color:var(--muted);font-size:10px;font-weight:500}
+  .rust-benchmark-table-wrap {max-height:420px;overflow:auto;border:1px solid var(--border);border-radius:6px}
+  .rust-benchmark-table {width:100%;border-collapse:collapse;font-size:10px}
+  .rust-benchmark-table th,.rust-benchmark-table td {
+    padding:6px 8px;border-bottom:1px solid var(--border);text-align:left;white-space:nowrap;
+  }
+  .rust-benchmark-table th {
+    position:sticky;top:0;z-index:1;background:var(--surface-2);color:var(--muted);font-weight:800;
+  }
+  .rust-benchmark-table td:nth-child(4),.rust-benchmark-table td:nth-child(5) {
+    text-align:right;font-variant-numeric:tabular-nums;
+  }
+  .rust-benchmark-table td:last-child {max-width:240px;overflow:hidden;text-overflow:ellipsis;color:var(--muted)}
+  .rust-benchmark-table tbody tr:nth-child(even) {background:var(--surface-2)}
+  .rust-benchmark-table tbody tr:hover {background:var(--primary-soft)}
+}
