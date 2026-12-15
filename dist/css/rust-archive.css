@@ -260,3 +260,56 @@
     }
   }
 }
+
+
+@layer r988 {
+  .rust-archive-summary {
+    gap: 8px;
+    margin: 10px 0 12px;
+  }
+  .rust-archive-stat {
+    position: relative;
+    min-height: 72px;
+    padding: 10px 12px;
+    overflow: hidden;
+    border: 1px solid color-mix(in srgb, var(--border) 78%, transparent);
+    border-top: 2px solid var(--stat-accent, #3977B8);
+    border-radius: 8px;
+    background: linear-gradient(145deg, var(--surface), color-mix(in srgb, var(--stat-accent) 7%, var(--surface)));
+    box-shadow: 0 2px 7px rgba(0,0,0,.10);
+    transition: border-color .16s ease, transform .16s ease, box-shadow .16s ease;
+  }
+  .rust-archive-stat:nth-child(1) { --stat-accent: #3985D6; }
+  .rust-archive-stat:nth-child(2) { --stat-accent: #20A477; }
+  .rust-archive-stat:nth-child(3) { --stat-accent: #8B70D6; }
+  .rust-archive-stat:nth-child(4) { --stat-accent: #D18B37; }
+  .rust-archive-stat:nth-child(5) { --stat-accent: #D15F78; }
+  .rust-archive-stat:hover {
+    transform: translateY(-1px);
+    border-color: var(--stat-accent);
+    box-shadow: 0 4px 10px rgba(0,0,0,.14);
+  }
+  .rust-archive-stat span {
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: .01em;
+  }
+  .rust-archive-stat strong {
+    margin-top: 4px;
+    font-size: 19px;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  .rust-archive-outcome {
+    border-radius: 8px;
+    box-shadow: 0 2px 7px rgba(0,0,0,.08);
+  }
+  .rust-archive-outcome-title {
+    font-size: 11px;
+    letter-spacing: .01em;
+  }
+  @media(max-width:600px) {
+    .rust-archive-stat { min-height: 66px; padding: 9px 10px; }
+    .rust-archive-stat strong { font-size: 17px; }
+  }
+}
