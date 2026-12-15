@@ -519,6 +519,8 @@ function renderTeamPerformance(groups = []) {
     sample.textContent = number(item.played) + " MS · " + number(item.home_played) + " iç saha · " + number(item.away_played) + " deplasman";
     const metrics = [
       ["MS 1X2", [["Galibiyet",item.wins],["Beraberlik",item.draws],["Mağlubiyet",item.losses]]],
+      ["İç saha 1X2", [["Galibiyet",item.home_wins],["Beraberlik",item.home_draws],["Mağlubiyet",item.home_losses]]],
+      ["Deplasman 1X2", [["Galibiyet",item.away_wins],["Beraberlik",item.away_draws],["Mağlubiyet",item.away_losses]]],
       ["İY 1X2 ("+number(item.ht_played)+" maç)", [["Galibiyet",item.ht_wins],["Beraberlik",item.ht_draws],["Mağlubiyet",item.ht_losses]]],
       ["KG", [["Var",item.btts_yes],["Yok",item.btts_no]]],
       ["1,5 Alt / Üst", [["Alt",item.under15],["Üst",item.over15]]],
