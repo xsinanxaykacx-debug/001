@@ -106,7 +106,8 @@ $meta = Invoke-RestMethod -Uri $metaUrl -Method Get -TimeoutSec 10
 if ([int64]$meta.matches -le 0) { throw "Rust aday veritabanında maç kaydı yok." }
 Write-Host ("Rust arşivi doğrulandı: {0:N0} maç / {1:N0} market / {2:N0} normalize oran" -f $meta.matches, $meta.market_columns, $meta.normalized_odds) -ForegroundColor Green
 
-if (Test-HttpEndpoint $siteUrl) {
+$webAlreadyRunning = Test-HttpEndpoint $siteUrl
+if ($webAlreadyRunning) {
     Write-Host "EXOR web sunucusu zaten çalışıyor." -ForegroundColor Green
 } else {
     $proxyCommand = "& '" + $proxyScript.Replace("'", "''") + "'"
@@ -119,4 +120,8 @@ Write-Host "=== EXOR + RUST HAZIR ===" -ForegroundColor Green
 Write-Host "Site: $siteUrl" -ForegroundColor Cyan
 Write-Host "Rust API: $healthUrl" -ForegroundColor Cyan
 Write-Host "Rust arşiv sorgu paneli oran.html içinde otomatik bağlanır." -ForegroundColor Cyan
-Start-Process $siteUrl
+# proxy.py tarayıcıyı yeni başlatıldığında kendisi açar.
+# Yalnızca web sunucusu önceden çalışıyorsa burada yeni sekme aç.
+if ($webAlreadyRunning) {
+    Start-Process $siteUrl
+}
