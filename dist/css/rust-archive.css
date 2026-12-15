@@ -106,6 +106,10 @@
   .rust-archive-dist-heading span {color:var(--muted);font-weight:700}
   .rust-archive-dist-heading strong {color:var(--text);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
   .rust-archive-dist-track {height:7px;overflow:hidden;border-radius:8px;background:var(--surface-2)}
-  .rust-archive-dist-bar {height:100%;border-radius:8px;background:var(--primary);transition:width .2s ease}
+  .rust-archive-dist-bar {height:100%;border-radius:8px;background:var(--dist-color,var(--primary));transition:width .2s ease}
+  .rust-archive-dist-bar.is-success {--dist-color:#16a34a}
+  .rust-archive-dist-bar.is-warning {--dist-color:#eab308}
+  .rust-archive-dist-bar.is-danger {--dist-color:#dc2626}
+  .rust-archive-dist-bar.is-info {--dist-color:#0ea5e9}
   @media(max-width:760px){.rust-archive-outcomes{grid-template-columns:1fr}}
 }
