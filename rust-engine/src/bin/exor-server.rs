@@ -6,7 +6,7 @@ use std::error::Error;
 use std::io::{self, BufRead, BufReader, Write};
 use std::net::{IpAddr, SocketAddr, TcpListener, TcpStream};
 use std::path::PathBuf;
-use std::sync::{mpsc, Arc, Mutex};
+use std::sync::{mpsc, Arc, Mutex, RwLock};
 use std::thread;
 use std::time::Duration;
 
@@ -528,10 +528,111 @@ fn source_columns(
     ))
 }
 
+
+#[derive(Clone, Copy)]
+enum RamOperator { Gte, Lte, Gt, Lt, Eq }
+impl RamOperator {
+    fn parse(value: &str) -> Option<Self> {
+        match value { ">=" => Some(Self::Gte), "<=" => Some(Self::Lte), ">" => Some(Self::Gt), "<" => Some(Self::Lt), "=" => Some(Self::Eq), _ => None }
+    }
+    fn matches(self, value: i64, target: i64) -> bool {
+        match self { Self::Gte => value >= target, Self::Lte => value <= target, Self::Gt => value > target, Self::Lt => value < target, Self::Eq => value == target }
+    }
+}
+struct RamNumericFilter { ordinal: usize, operator: RamOperator, value: i64 }
+struct RamSummary { matches:i64, leagues:i64, teams:i64, scored:i64, ms1:i64, msx:i64, ms2:i64, kg_yes:i64, kg_no:i64, under25:i64, over25:i64 }
+struct ArsivMotoru {
+    odds: Vec<Vec<(u32,u32)>>,
+    seasons: Vec<u16>, home: Vec<u16>, away: Vec<u16>,
+    ms: Vec<u8>, kg: Vec<u8>, over25: Vec<u8>,
+    season_count: usize, team_count: usize, row_count: usize, odds_count: usize, memory_bytes: usize,
+}
+fn dictionary_id(value:&str, map:&mut HashMap<String,u16>) -> Result<u16,String> {
+    let value=value.trim(); if value.is_empty(){return Ok(0);}
+    if let Some(id)=map.get(value){return Ok(*id);}
+    let id=u16::try_from(map.len()+1).map_err(|_|"RAM motoru sözlük sınırı aşıldı.".to_string())?;
+    map.insert(value.to_string(),id); Ok(id)
+}
+fn score_codes(score:&str)->(u8,u8,u8){
+    let Some((h,a))=score.trim().split_once('-') else{return(0,0,0)};
+    if a.contains('-'){return(0,0,0)}
+    let (Ok(h),Ok(a))=(h.parse::<u16>(),a.parse::<u16>()) else{return(0,0,0)};
+    (if h>a{1}else if h==a{2}else{3},if h>0&&a>0{1}else{2},if h+a>=3{2}else{1})
+}
+impl ArsivMotoru {
+    fn load(db:&Connection)->Result<Self,String>{
+        let cols={
+            let mut st=db.prepare("SELECT source_ordinal,name FROM source_columns ORDER BY source_ordinal").map_err(|e|e.to_string())?;
+            let rows=st.query_map([],|r|Ok((r.get::<_,usize>(0)?,r.get::<_,String>(1)?))).map_err(|e|e.to_string())?;
+            rows.collect::<rusqlite::Result<Vec<_>>>().map_err(|e|e.to_string())?
+        };
+        if cols.is_empty()||cols.len()>1999{return Err("Kaynak sütun sayısı geçersiz.".into())}
+        let names=cols.iter().map(|(i,n)|(n.as_str(),*i)).collect::<HashMap<_,_>>();
+        let l=names.get("Lig/Sezon").copied(); let h=names.get("Ev Sahibi").copied(); let a=names.get("Deplasman").copied();
+        let le=l.map(|i|format!("s.c{i:03}")).unwrap_or("''".into());
+        let he=h.map(|i|format!("s.c{i:03}")).unwrap_or("''".into());
+        let ae=a.map(|i|format!("s.c{i:03}")).unwrap_or("''".into());
+        let sql=format!("SELECT s.match_id,{le},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
+        let mut ids=Vec::new(); let mut row_map=HashMap::new();
+        let mut seasons=Vec::new(); let mut homes=Vec::new(); let mut aways=Vec::new(); let mut ms=Vec::new(); let mut kg=Vec::new(); let mut over25=Vec::new();
+        let mut season_map=HashMap::new(); let mut team_map=HashMap::new();
+        {
+            let mut st=db.prepare(&sql).map_err(|e|e.to_string())?;
+            let rows=st.query_map([],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,String>(3)?,r.get::<_,String>(4)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (id,league,home,away,score)=row.map_err(|e|e.to_string())?;
+                let ix=u32::try_from(ids.len()).map_err(|_|"Satır sayısı u32 sınırını aşıyor.".to_string())?;
+                row_map.insert(id,ix); ids.push(id);
+                let season=league.trim().get(league.trim().len().saturating_sub(9)..).filter(|v|v.len()==9&&v.as_bytes()[0..4].iter().all(u8::is_ascii_digit)&&v.as_bytes()[4]==b'/'&&v.as_bytes()[5..9].iter().all(u8::is_ascii_digit)).unwrap_or("");
+                seasons.push(dictionary_id(season,&mut season_map)?);
+                homes.push(dictionary_id(&home,&mut team_map)?); aways.push(dictionary_id(&away,&mut team_map)?);
+                let (m,k,o)=score_codes(&score); ms.push(m); kg.push(k); over25.push(o);
+            }
+        }
+        if ids.is_empty(){return Err("Arşiv boş.".into())}
+        let mut odds=(0..cols.iter().map(|(i,_)|i+1).max().unwrap_or(0)).map(|_|Vec::new()).collect::<Vec<Vec<(u32,u32)>>>();
+        {
+            let mut st=db.prepare("SELECT mc.source_ordinal,ov.match_id,ov.value FROM odds_values ov JOIN market_columns mc ON mc.ordinal=ov.ordinal WHERE mc.source_ordinal IS NOT NULL ORDER BY mc.source_ordinal,ov.match_id").map_err(|e|e.to_string())?;
+            let rows=st.query_map([],|r|Ok((r.get::<_,usize>(0)?,r.get::<_,i64>(1)?,r.get::<_,f64>(2)?))).map_err(|e|e.to_string())?;
+            for row in rows {
+                let (ordinal,id,value)=row.map_err(|e|e.to_string())?;
+                if ordinal>=odds.len()||!value.is_finite()||value<0.0{continue}
+                if let Some(ix)=row_map.get(&id){let scaled=(value*1_000_000.0).round();if scaled<=u32::MAX as f64{odds[ordinal].push((*ix,scaled as u32));}}
+            }
+        }
+        let odds_count=odds.iter().map(Vec::len).sum::<usize>();
+        let memory_bytes=odds_count*8+ids.len()*8+seasons.len()*2+homes.len()*2+aways.len()*2+ms.len()+kg.len()+over25.len();
+        Ok(Self{row_count:ids.len(),odds,season_count:season_map.len(),team_count:team_map.len(),seasons,home:homes,away:aways,ms,kg,over25,odds_count,memory_bytes})
+    }
+    fn summarize(&self,filters:&[RamNumericFilter])->RamSummary{
+        let mut mask=vec![true;self.row_count];
+        for f in filters{
+            let mut next=vec![false;self.row_count];
+            if let Some(col)=self.odds.get(f.ordinal){for &(ix,v) in col{if mask[ix as usize]&&f.operator.matches(v as i64,f.value){next[ix as usize]=true;}}}
+            mask=next;
+        }
+        let mut seen_season=vec![false;self.season_count+1];let mut seen_team=vec![false;self.team_count+1];
+        let mut x=RamSummary{matches:0,leagues:0,teams:0,scored:0,ms1:0,msx:0,ms2:0,kg_yes:0,kg_no:0,under25:0,over25:0};
+        for i in 0..self.row_count{if !mask[i]{continue} x.matches+=1;
+            let si=self.seasons[i] as usize;if si>0&&!seen_season[si]{seen_season[si]=true;x.leagues+=1;}
+            for ti in [self.home[i],self.away[i]]{let ti=ti as usize;if ti>0&&!seen_team[ti]{seen_team[ti]=true;x.teams+=1;}}
+            match self.ms[i]{1=>{x.ms1+=1;x.scored+=1},2=>{x.msx+=1;x.scored+=1},3=>{x.ms2+=1;x.scored+=1},_=>{}}
+            match self.kg[i]{1=>x.kg_yes+=1,2=>x.kg_no+=1,_=>{}}
+            match self.over25[i]{1=>x.under25+=1,2=>x.over25+=1,_=>{}}
+        } x
+    }
+    fn benchmark(&self,ordinal:usize,min:f64,max:f64)->Option<i64>{
+        let col=self.odds.get(ordinal)?;if col.is_empty(){return None}
+        let lo=(min*1_000_000.0).round() as i64;let hi=(max*1_000_000.0).round() as i64;
+        Some(col.iter().filter(|(_,v)|(*v as i64)>=lo&&(*v as i64)<=hi).count() as i64)
+    }
+}
+
 fn source_query(
     connection: &Connection,
     parameters: &HashMap<String, String>,
     origin: Option<String>,
+    memory_engine: Option<&ArsivMotoru>,
 ) -> Result<HttpResponse, String> {
     let started = std::time::Instant::now();
     let has_source_values =
@@ -646,6 +747,8 @@ fn source_query(
 
     let mut conditions = Vec::new();
     let mut values = Vec::<Value>::new();
+    let mut ram_filters = Vec::<RamNumericFilter>::new();
+    let mut ram_eligible = true;
     for (key, raw_value) in parameters {
         let (ordinal_text, forced_operator) = if let Some(value) = key.strip_prefix("filter_min.") {
             (value, Some(">="))
@@ -677,6 +780,7 @@ fn source_query(
                 }
             }
             if numeric.is_none() {
+                ram_eligible = false;
                 conditions.push(format!("COALESCE(\"{column}\",'') {operator} ?"));
                 values.push(Value::Text(value.to_string()));
                 continue;
@@ -696,10 +800,15 @@ fn source_query(
                         "match_id IN (SELECT match_id FROM odds_values WHERE ordinal = ? AND value {operator} ?)"
                     ));
                     values.push(Value::Integer(market_ordinal));
-                    values.push(Value::Real(numeric.unwrap().1));
+                    let parsed = numeric.unwrap().1;
+                    values.push(Value::Real(parsed));
+                    if let Some(op) = RamOperator::parse(operator) {
+                        ram_filters.push(RamNumericFilter { ordinal, operator: op, value: (parsed * 1_000_000.0).round() as i64 });
+                    } else { ram_eligible = false; }
                     continue;
                 }
             }
+            ram_eligible = false;
         } else {
             for operator in [">=", "<=", ">", "<", "="] {
                 if let Some(number) = value.strip_prefix(operator) {
@@ -730,13 +839,18 @@ fn source_query(
                 ));
                 values.push(Value::Integer(market_ordinal));
                 values.push(Value::Real(number));
+                if let Some(op) = RamOperator::parse(operator) {
+                    ram_filters.push(RamNumericFilter { ordinal, operator: op, value: (number * 1_000_000.0).round() as i64 });
+                } else { ram_eligible = false; }
             } else {
+                ram_eligible = false;
                 conditions.push(format!(
                     "TRIM(COALESCE(\"{column}\",'')) <> '' AND CAST(REPLACE(TRIM(\"{column}\"),',','.') AS REAL) {operator} ?"
                 ));
                 values.push(Value::Real(number));
             }
         } else {
+            ram_eligible = false;
             let normalized = exor_engine::tr_lower(value);
             let indexed_field = source_column_names.get(&ordinal).map(String::as_str);
             let metadata_fts_column = match indexed_field {
@@ -796,6 +910,7 @@ fn source_query(
         .map(String::as_str)
         .filter(|value| !value.trim().is_empty())
     {
+        ram_eligible = false;
         let home: Option<i64> = connection
             .query_row(
                 "SELECT source_ordinal FROM source_columns WHERE name = 'Ev Sahibi' LIMIT 1",
@@ -837,12 +952,11 @@ fn source_query(
     };
     exor_engine::query::register_query_functions(connection).map_err(|error| error.to_string())?;
 
-    let total_sql = format!("SELECT COUNT(*) FROM match_source_values{where_sql}");
-    let total: i64 = connection
-        .query_row(&total_sql, params_from_iter(values.iter()), |row| {
-            row.get(0)
-        })
-        .map_err(|error| error.to_string())?;
+    let ram_summary = if ram_eligible { memory_engine.map(|engine| engine.summarize(&ram_filters)) } else { None };
+    let total: i64 = if let Some(summary) = &ram_summary { summary.matches } else {
+        let total_sql = format!("SELECT COUNT(*) FROM match_source_values{where_sql}");
+        connection.query_row(&total_sql, params_from_iter(values.iter()), |row| row.get(0)).map_err(|error| error.to_string())?
+    };
 
     let selected_sql = selected
         .iter()
@@ -927,7 +1041,9 @@ fn source_query(
         kg_no,
         under25,
         over25,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let (
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary {
+        (summary.matches, summary.leagues, summary.teams, summary.scored, summary.ms1, summary.msx, summary.ms2, summary.kg_yes, summary.kg_no, summary.under25, summary.over25)
+    } else if let (
         Some(league),
         Some(home),
         Some(away),
@@ -1000,6 +1116,7 @@ fn source_query(
 fn source_benchmark(
     connection: &Connection,
     origin: Option<String>,
+    memory_engine: Option<&ArsivMotoru>,
 ) -> Result<HttpResponse, String> {
     const SAMPLE_ROWS: usize = 10_000;
 
@@ -1138,7 +1255,43 @@ fn source_benchmark(
 
         let started_column = std::time::Instant::now();
         let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
-        let (matches, mode) = if let (Some(ordinal), Some(sample_value)) =
+        let (matches, mode) = if let (Some(engine), Some(sample_value)) = (memory_engine, sample_number) {
+            if let Some(count) = engine.benchmark(*ordinal, sample_value * 0.9, sample_value * 1.1) {
+                (count, "RAM · sütun belleği")
+            } else if let (Some(ordinal), Some(sample_value)) = (indexed_ordinal, sample_number) {
+                let min_value = sample_value * 0.9;
+                let max_value = sample_value * 1.1;
+                let count = connection.query_row(
+                    "SELECT COUNT(*) FROM odds_values WHERE ordinal = ?1 AND value >= ?2 AND value <= ?3",
+                    rusqlite::params![ordinal, min_value, max_value], |row| row.get::<_, i64>(0)
+                ).map_err(|error| error.to_string())?;
+                (count, "Oran B-tree · tüm arşiv")
+            } else if can_use_metadata_fts {
+                let field = metadata_fts_column.unwrap_or("match_name");
+                let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+                let sql = format!("SELECT COUNT(*) FROM matches_metadata_fts WHERE {field} MATCH ?1");
+                let count = connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)).map_err(|error| error.to_string())?;
+                (count, "Metadata FTS · tüm arşiv")
+            } else if can_use_fts {
+                let field = legacy_fts_column.unwrap_or("home_team");
+                let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+                let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
+                match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
+                    Ok(count) => (count, "FTS · tüm arşiv"),
+                    Err(_) => {
+                        let column = format!("c{ordinal:03}");
+                        let sql = format!("SELECT COUNT(*) FROM (SELECT \"{column}\" AS value FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}) WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0");
+                        let count = connection.query_row(&sql, [&normalized], |row| row.get::<_, i64>(0)).map_err(|error| error.to_string())?;
+                        (count, "Metin · 10.000 satır")
+                    }
+                }
+            } else {
+                let column = format!("c{ordinal:03}");
+                let sql = format!("SELECT COUNT(*) FROM (SELECT \"{column}\" AS value FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}) WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0");
+                let count = connection.query_row(&sql, [&normalized], |row| row.get::<_, i64>(0)).map_err(|error| error.to_string())?;
+                (count, "Metin · 10.000 satır")
+            }
+        } else if let (Some(ordinal), Some(sample_value)) =
             (indexed_ordinal, sample_number)
         {
             let min_value = sample_value * 0.9;
@@ -1230,12 +1383,12 @@ fn source_benchmark(
     ))
 }
 
-fn handle_request(
-    method: &str,
-    target: &str,
-    origin: Option<&str>,
-    connection: &Connection,
-    database_path: &str,
+fn handle_request(method:&str,target:&str,origin:Option<&str>,connection:&Connection,database_path:&str)->HttpResponse{
+    handle_request_with_memory(method,target,origin,connection,database_path,None)
+}
+fn handle_request_with_memory(
+    method: &str, target: &str, origin: Option<&str>, connection: &Connection,
+    database_path: &str, memory_engine: Option<&RwLock<Option<Arc<ArsivMotoru>>>>,
 ) -> HttpResponse {
     let allowed_origin = origin
         .filter(|value| ALLOWED_ORIGINS.contains(value))
@@ -1271,21 +1424,38 @@ fn handle_request(
             }
         }
         "/api/source-columns" => match source_columns(connection, allowed_origin.clone()) {
-            Ok(response) => response,
-            Err(error) => error_response(500, &error.to_string(), allowed_origin),
+            Ok(response) => response, Err(error) => error_response(500, &error.to_string(), allowed_origin),
         },
-        "/api/source-benchmark" => match source_benchmark(connection, allowed_origin.clone()) {
-            Ok(response) => response,
-            Err(error) => error_response(500, &error, allowed_origin),
+        "/api/motor-durumu" => {
+            let info=memory_engine.and_then(|lock|lock.read().ok().map(|g|g.as_ref().map(|e|(e.row_count,e.odds_count,e.memory_bytes,e.odds.len())))).flatten();
+            if let Some((m,o,b,c))=info { HttpResponse::json(200,format!("{{\"ready\":true,\"matches\":{m},\"odds_values\":{o},\"memory_bytes\":{b},\"columns\":{c}}}"),allowed_origin) }
+            else { HttpResponse::json(200,"{\"ready\":false,\"matches\":0,\"odds_values\":0,\"memory_bytes\":0,\"columns\":0}".into(),allowed_origin) }
+        },
+        "/api/motoru-hazirla" => {
+            if let Some(lock)=memory_engine {
+                match lock.write() {
+                    Ok(mut guard) => if let Some(e)=guard.as_ref() {
+                        HttpResponse::json(200,format!("{{\"ready\":true,\"already_ready\":true,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len()),allowed_origin)
+                    } else { match ArsivMotoru::load(connection) {
+                        Ok(e)=>{let body=format!("{{\"ready\":true,\"already_ready\":false,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len());*guard=Some(Arc::new(e));HttpResponse::json(200,body,allowed_origin)}
+                        Err(e)=>error_response(500,&e,allowed_origin)
+                    }},
+                    Err(_)=>error_response(500,"RAM motoru kilidi kullanılamıyor.",allowed_origin)
+                }
+            } else { error_response(503,"RAM motoru kullanılamıyor.",allowed_origin) }
+        },
+        "/api/source-benchmark" => {
+            let engine=memory_engine.and_then(|l|l.read().ok()?.as_ref().cloned());
+            match source_benchmark(connection,allowed_origin.clone(),engine.as_deref()){Ok(r)=>r,Err(e)=>error_response(500,&e,allowed_origin)}
         },
         "/api/source-query" => {
             let parameters = match parse_query_parameters(target) {
                 Ok(parameters) => parameters,
                 Err(error) => return error_response(400, &error, allowed_origin),
             };
-            match source_query(connection, &parameters, allowed_origin.clone()) {
-                Ok(response) => response,
-                Err(error) => error_response(400, &error, allowed_origin),
+            let engine=memory_engine.and_then(|l|l.read().ok()?.as_ref().cloned());
+            match source_query(connection,&parameters,allowed_origin.clone(),engine.as_deref()){
+                Ok(r)=>r,Err(e)=>error_response(400,&e,allowed_origin)
             }
         }
         "/api/markets" => match market_list(connection, allowed_origin.clone()) {
@@ -1364,11 +1534,7 @@ fn write_response(stream: &mut TcpStream, response: HttpResponse) -> io::Result<
     stream.flush()
 }
 
-fn serve_connection(
-    mut stream: TcpStream,
-    connection: &Connection,
-    database_path: &str,
-) -> io::Result<()> {
+fn serve_connection(mut stream:TcpStream,connection:&Connection,database_path:&str,memory_engine:&RwLock<Option<Arc<ArsivMotoru>>>)->io::Result<()> {
     stream.set_read_timeout(Some(Duration::from_secs(5)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut request_line = String::new();
@@ -1423,8 +1589,8 @@ fn serve_connection(
     }
 
     drop(reader);
-    let response = handle_request(method, target, origin.as_deref(), connection, database_path);
-    write_response(&mut stream, response)
+    let response = handle_request_with_memory(method,target,origin.as_deref(),connection,database_path,Some(memory_engine));
+    write_response(&mut stream,response)
 }
 
 fn table_exists(connection: &Connection, table: &str) -> rusqlite::Result<bool> {
@@ -1485,11 +1651,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     let (sender, receiver) = mpsc::sync_channel::<TcpStream>(worker_count * 4);
     let receiver = Arc::new(Mutex::new(receiver));
     let database_path_text = database_path.display().to_string();
+    let memory_engine = Arc::new(RwLock::new(None::<Arc<ArsivMotoru>>));
 
     for worker_id in 0..worker_count {
         let worker_receiver = Arc::clone(&receiver);
         let worker_database_path = database_path.clone();
         let worker_database_path_text = database_path_text.clone();
+        let worker_memory_engine = Arc::clone(&memory_engine);
 
         thread::Builder::new()
             .name(format!("exor-api-worker-{worker_id}"))
@@ -1525,6 +1693,7 @@ fn main() -> Result<(), Box<dyn Error>> {
                                 stream,
                                 &worker_connection,
                                 &worker_database_path_text,
+                                &worker_memory_engine,
                             ) {
                                 eprintln!("Worker {worker_id} HTTP bağlantı hatası: {error}");
                             }
