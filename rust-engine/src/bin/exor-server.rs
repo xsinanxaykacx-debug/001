@@ -1680,7 +1680,7 @@ mod tests {
             "candidate.db",
         );
         assert_eq!(response.status, 200, "{}", response.body);
-        assert!(response.body.contains("\\"total\\":1"));
+        assert!(response.body.contains(r#""total":1"#));
         assert!(response.body.contains("Gençlerbirliği vs Başakşehir FK"));
     }
 
