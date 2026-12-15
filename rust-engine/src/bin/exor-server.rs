@@ -574,8 +574,20 @@ struct RamSummary {
     ms2: i64,
     kg_yes: i64,
     kg_no: i64,
+    under15: i64,
+    over15: i64,
     under25: i64,
     over25: i64,
+    under35: i64,
+    over35: i64,
+    ht_scored: i64,
+    ht1: i64,
+    htx: i64,
+    ht2: i64,
+    tg01: i64,
+    tg23: i64,
+    tg45: i64,
+    tg6plus: i64,
 }
 struct ArsivMotoru {
     // All imported source columns are dictionary-encoded in RAM.
@@ -593,6 +605,7 @@ struct ArsivMotoru {
     ms: Vec<u8>,
     kg: Vec<u8>,
     over25: Vec<u8>,
+    ht_ms: Vec<u8>,
     goals: Vec<u32>,
     league_count: usize,
     season_count: usize,
@@ -751,7 +764,8 @@ impl ArsivMotoru {
         let se = score_column
             .map(|i| format!("REPLACE(COALESCE(NULLIF(TRIM(s.c{i:03}),''),COALESCE(m.score_norm,'')),' ','')"))
             .unwrap_or("COALESCE(m.score_norm,'')".into());
-        let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},{se} FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
+        let ht_expr = "REPLACE(REPLACE(TRIM(COALESCE(m.ht_score,'')),'–','-'),' ','')";
+        let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},{se},{ht_expr} FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
         let mut row_map = HashMap::new();
         let mut leagues = Vec::new();
@@ -761,6 +775,7 @@ impl ArsivMotoru {
         let mut ms = Vec::new();
         let mut kg = Vec::new();
         let mut over25 = Vec::new();
+        let mut ht_ms = Vec::new();
         let mut goals = Vec::new();
         let mut league_map = HashMap::new();
         let mut season_map = HashMap::new();
@@ -776,11 +791,12 @@ impl ArsivMotoru {
                         r.get::<_, String>(3)?,
                         r.get::<_, String>(4)?,
                         r.get::<_, String>(5)?,
+                        r.get::<_, String>(6)?,
                     ))
                 })
                 .map_err(|e| e.to_string())?;
             for row in rows {
-                let (id, league, date, home, away, score) = row.map_err(|e| e.to_string())?;
+                let (id, league, date, home, away, score, ht_score) = row.map_err(|e| e.to_string())?;
                 let ix = u32::try_from(ids.len())
                     .map_err(|_| "Satır sayısı u32 sınırını aşıyor.".to_string())?;
                 row_map.insert(id, ix);
@@ -794,6 +810,7 @@ impl ArsivMotoru {
                 ms.push(m);
                 kg.push(k);
                 over25.push(o);
+                ht_ms.push(score_codes(&ht_score).0);
                 goals.push(if m > 0 { score_total_goals(&score).unwrap_or(u32::MAX) } else { u32::MAX });
             }
         }
@@ -916,6 +933,7 @@ impl ArsivMotoru {
             ms,
             kg,
             over25,
+            ht_ms,
             goals,
             odds_count,
             memory_bytes,
@@ -949,8 +967,20 @@ impl ArsivMotoru {
             ms2: 0,
             kg_yes: 0,
             kg_no: 0,
+            under15: 0,
+            over15: 0,
             under25: 0,
             over25: 0,
+            under35: 0,
+            over35: 0,
+            ht_scored: 0,
+            ht1: 0,
+            htx: 0,
+            ht2: 0,
+            tg01: 0,
+            tg23: 0,
+            tg45: 0,
+            tg6plus: 0,
         };
         for i in 0..self.row_count {
             if !mask[i] {
@@ -997,9 +1027,22 @@ impl ArsivMotoru {
                 2 => x.kg_no += 1,
                 _ => {}
             }
-            match self.over25[i] {
-                1 => x.under25 += 1,
-                2 => x.over25 += 1,
+            if self.goals[i] != u32::MAX {
+                let g = self.goals[i];
+                if g <= 1 { x.under15 += 1; x.tg01 += 1; } else { x.over15 += 1; }
+                if g <= 2 { x.under25 += 1; } else { x.over25 += 1; }
+                if g <= 3 { x.under35 += 1; } else { x.over35 += 1; }
+                match g {
+                    0..=1 => {},
+                    2..=3 => x.tg23 += 1,
+                    4..=5 => x.tg45 += 1,
+                    _ => x.tg6plus += 1,
+                }
+            }
+            match self.ht_ms[i] {
+                1 => { x.ht1 += 1; x.ht_scored += 1; }
+                2 => { x.htx += 1; x.ht_scored += 1; }
+                3 => { x.ht2 += 1; x.ht_scored += 1; }
                 _ => {}
             }
         }
@@ -1508,9 +1551,9 @@ fn source_query(
         ms2,
         kg_yes,
         kg_no,
-        under25,
-        over25,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
+        under15, over15, under25, over25, under35, over35,
+        ht_scored, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
     {
         (
             summary.matches,
@@ -1524,8 +1567,9 @@ fn source_query(
             summary.ms2,
             summary.kg_yes,
             summary.kg_no,
-            summary.under25,
-            summary.over25,
+            summary.under15, summary.over15, summary.under25, summary.over25,
+            summary.under35, summary.over35, summary.ht_scored, summary.ht1, summary.htx,
+            summary.ht2, summary.tg01, summary.tg23, summary.tg45, summary.tg6plus,
         )
     } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) =
         (league_ordinal, home_ordinal, away_ordinal, date_ordinal, score_ordinal)
@@ -1535,7 +1579,8 @@ fn source_query(
                 SELECT s.match_id, s.c{league:03} AS league,
                        s.c{home:03} AS home, s.c{away:03} AS away,
                        s.c{date:03} AS match_date,
-                       REPLACE(COALESCE(NULLIF(TRIM(s.c{score_col:03}),''),m.score_norm),' ','') AS score
+                       REPLACE(COALESCE(NULLIF(TRIM(s.c{score_col:03}),''),m.score_norm),' ','') AS score,
+                       REPLACE(REPLACE(TRIM(COALESCE(m.ht_score,'')),'–','-'),' ','') AS ht_score
                 FROM match_source_values s
                 JOIN matches m ON m.id = s.match_id{where_sql}
              ), teams AS (
@@ -1545,7 +1590,11 @@ fn source_query(
              ), scored AS (
                 SELECT
                   CAST(substr(score, 1, instr(score, '-') - 1) AS INTEGER) AS hg,
-                  CAST(substr(score, instr(score, '-') + 1) AS INTEGER) AS ag
+                  CAST(substr(score, instr(score, '-') + 1) AS INTEGER) AS ag,
+                  CASE WHEN instr(ht_score,'-')>1 AND length(ht_score)-length(replace(ht_score,'-',''))=1 AND ht_score NOT GLOB '*[^0-9-]*'
+                    THEN CAST(substr(ht_score,1,instr(ht_score,'-')-1) AS INTEGER) END AS hth,
+                  CASE WHEN instr(ht_score,'-')>1 AND length(ht_score)-length(replace(ht_score,'-',''))=1 AND ht_score NOT GLOB '*[^0-9-]*'
+                    THEN CAST(substr(ht_score,instr(ht_score,'-')+1) AS INTEGER) END AS hta
                 FROM filtered
                 WHERE instr(score, '-') > 1
                   AND length(score) - length(replace(score, '-', '')) = 1
@@ -1578,8 +1627,20 @@ fn source_query(
                 (SELECT COUNT(*) FROM scored WHERE hg < ag),
                 (SELECT COUNT(*) FROM scored WHERE hg > 0 AND ag > 0),
                 (SELECT COUNT(*) FROM scored WHERE hg = 0 OR ag = 0),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag <= 1),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 2),
                 (SELECT COUNT(*) FROM scored WHERE hg + ag <= 2),
-                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 3)"
+                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 3),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag <= 3),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 4),
+                (SELECT COUNT(*) FROM scored WHERE hth IS NOT NULL AND hta IS NOT NULL),
+                (SELECT COUNT(*) FROM scored WHERE hth > hta),
+                (SELECT COUNT(*) FROM scored WHERE hth = hta),
+                (SELECT COUNT(*) FROM scored WHERE hth < hta),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag BETWEEN 0 AND 1),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag BETWEEN 2 AND 3),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag BETWEEN 4 AND 5),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 6)"
         );
         connection
             .query_row(&summary_sql, params_from_iter(values.iter()), |row| {
@@ -1595,17 +1656,19 @@ fn source_query(
                     row.get(8)?,
                     row.get(9)?,
                     row.get(10)?,
-                    row.get(11)?,
-                    row.get(12)?,
+                    row.get(11)?, row.get(12)?, row.get(13)?, row.get(14)?,
+                    row.get(15)?, row.get(16)?, row.get(17)?, row.get(18)?,
+                    row.get(19)?, row.get(20)?, row.get(21)?, row.get(22)?,
+                    row.get(23)?, row.get(24)?,
                 ))
             })
             .map_err(|error| error.to_string())?
     } else {
-        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under25\":{under25},\"over25\":{over25}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under15\":{under15},\"over15\":{over15},\"under25\":{under25},\"over25\":{over25},\"under35\":{under35},\"over35\":{over35},\"ht_scored\":{ht_scored},\"ht1\":{ht1},\"htx\":{htx},\"ht2\":{ht2},\"tg01\":{tg01},\"tg23\":{tg23},\"tg45\":{tg45},\"tg6plus\":{tg6plus}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
