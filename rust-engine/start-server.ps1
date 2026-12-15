@@ -10,7 +10,7 @@ $repoRoot = Split-Path -Parent $rustRoot
 $manifestPath = Join-Path $rustRoot "Cargo.toml"
 
 if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
-    $DatabasePath = Join-Path $repoRoot "dist\exor-rust-import-candidate.db"
+    $DatabasePath = Join-Path $repoRoot "dist\exor-data-254.db"
 }
 elseif (-not [System.IO.Path]::IsPathRooted($DatabasePath)) {
     $DatabasePath = Join-Path $repoRoot $DatabasePath
