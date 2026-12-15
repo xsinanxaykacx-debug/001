@@ -793,57 +793,78 @@ fn source_query(
     let league_ordinal = find_source_ordinal("Lig/Sezon")?;
     let home_ordinal = find_source_ordinal("Ev Sahibi")?;
     let away_ordinal = find_source_ordinal("Deplasman")?;
-    let (summary_matches, summary_leagues, summary_teams, scored_matches, ms1, msx, ms2, kg_yes, kg_no, under25, over25):
-        (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) =
-        if let (Some(league), Some(home), Some(away)) =
-            (league_ordinal, home_ordinal, away_ordinal)
-        {
-            let summary_sql = format!(
-                "WITH filtered AS (
-                    SELECT s.match_id, s.c{league:03} AS league,
-                           s.c{home:03} AS home, s.c{away:03} AS away,
-                           m.score_norm AS score
-                    FROM match_source_values s
-                    JOIN matches m ON m.id = s.match_id{where_sql}
-                 ), teams AS (
-                    SELECT TRIM(home) AS team FROM filtered WHERE TRIM(COALESCE(home,'')) <> ''
-                    UNION
-                    SELECT TRIM(away) AS team FROM filtered WHERE TRIM(COALESCE(away,'')) <> ''
-                 ), scored AS (
-                    SELECT
-                      CAST(substr(score, 1, instr(score, '-') - 1) AS INTEGER) AS hg,
-                      CAST(substr(score, instr(score, '-') + 1) AS INTEGER) AS ag
-                    FROM filtered
-                    WHERE instr(score, '-') > 1
-                      AND length(score) - length(replace(score, '-', '')) = 1
-                      AND score NOT GLOB '*[^0-9-]*'
-                      AND substr(score, instr(score, '-') + 1) <> ''
-                 )
-                 SELECT
-                    (SELECT COUNT(*) FROM filtered),
-                    (SELECT COUNT(DISTINCT NULLIF(TRIM(league),'')) FROM filtered),
-                    (SELECT COUNT(*) FROM teams),
-                    (SELECT COUNT(*) FROM scored),
-                    (SELECT COUNT(*) FROM scored WHERE hg > ag),
-                    (SELECT COUNT(*) FROM scored WHERE hg = ag),
-                    (SELECT COUNT(*) FROM scored WHERE hg < ag),
-                    (SELECT COUNT(*) FROM scored WHERE hg > 0 AND ag > 0),
-                    (SELECT COUNT(*) FROM scored WHERE hg = 0 OR ag = 0),
-                    (SELECT COUNT(*) FROM scored WHERE hg + ag <= 2),
-                    (SELECT COUNT(*) FROM scored WHERE hg + ag >= 3)"
-            );
-            connection.query_row(
-                &summary_sql,
-                params_from_iter(values.iter()),
-                |row| Ok((
-                    row.get(0)?, row.get(1)?, row.get(2)?, row.get(3)?,
-                    row.get(4)?, row.get(5)?, row.get(6)?, row.get(7)?,
-                    row.get(8)?, row.get(9)?, row.get(10)?
-                )),
-            ).map_err(|error| error.to_string())?
-        } else {
-            (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
-        };
+    let (
+        summary_matches,
+        summary_leagues,
+        summary_teams,
+        scored_matches,
+        ms1,
+        msx,
+        ms2,
+        kg_yes,
+        kg_no,
+        under25,
+        over25,
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let (
+        Some(league),
+        Some(home),
+        Some(away),
+    ) = (league_ordinal, home_ordinal, away_ordinal)
+    {
+        let summary_sql = format!(
+            "WITH filtered AS (
+                SELECT s.match_id, s.c{league:03} AS league,
+                       s.c{home:03} AS home, s.c{away:03} AS away,
+                       m.score_norm AS score
+                FROM match_source_values s
+                JOIN matches m ON m.id = s.match_id{where_sql}
+             ), teams AS (
+                SELECT TRIM(home) AS team FROM filtered WHERE TRIM(COALESCE(home,'')) <> ''
+                UNION
+                SELECT TRIM(away) AS team FROM filtered WHERE TRIM(COALESCE(away,'')) <> ''
+             ), scored AS (
+                SELECT
+                  CAST(substr(score, 1, instr(score, '-') - 1) AS INTEGER) AS hg,
+                  CAST(substr(score, instr(score, '-') + 1) AS INTEGER) AS ag
+                FROM filtered
+                WHERE instr(score, '-') > 1
+                  AND length(score) - length(replace(score, '-', '')) = 1
+                  AND score NOT GLOB '*[^0-9-]*'
+                  AND substr(score, instr(score, '-') + 1) <> ''
+             )
+             SELECT
+                (SELECT COUNT(*) FROM filtered),
+                (SELECT COUNT(DISTINCT NULLIF(TRIM(league),'')) FROM filtered),
+                (SELECT COUNT(*) FROM teams),
+                (SELECT COUNT(*) FROM scored),
+                (SELECT COUNT(*) FROM scored WHERE hg > ag),
+                (SELECT COUNT(*) FROM scored WHERE hg = ag),
+                (SELECT COUNT(*) FROM scored WHERE hg < ag),
+                (SELECT COUNT(*) FROM scored WHERE hg > 0 AND ag > 0),
+                (SELECT COUNT(*) FROM scored WHERE hg = 0 OR ag = 0),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag <= 2),
+                (SELECT COUNT(*) FROM scored WHERE hg + ag >= 3)"
+        );
+        connection
+            .query_row(&summary_sql, params_from_iter(values.iter()), |row| {
+                Ok((
+                    row.get(0)?,
+                    row.get(1)?,
+                    row.get(2)?,
+                    row.get(3)?,
+                    row.get(4)?,
+                    row.get(5)?,
+                    row.get(6)?,
+                    row.get(7)?,
+                    row.get(8)?,
+                    row.get(9)?,
+                    row.get(10)?,
+                ))
+            })
+            .map_err(|error| error.to_string())?
+    } else {
+        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+    };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
         "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under25\":{under25},\"over25\":{over25}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
