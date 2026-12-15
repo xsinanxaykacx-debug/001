@@ -601,6 +601,21 @@ struct ArsivMotoru {
     odds_count: usize,
     memory_bytes: usize,
 }
+fn league_summary_key(value: &str) -> String {
+    let value = value.trim();
+    let bytes = value.as_bytes();
+    if bytes.len() >= 9 {
+        let suffix = &bytes[bytes.len() - 9..];
+        let is_season_suffix = suffix[0..4].iter().all(u8::is_ascii_digit)
+            && suffix[4] == b'/'
+            && suffix[5..9].iter().all(u8::is_ascii_digit);
+        if is_season_suffix {
+            return value[..value.len() - 9].trim().to_string();
+        }
+    }
+    value.to_string()
+}
+
 fn dictionary_id(value: &str, map: &mut HashMap<String, u16>) -> Result<u16, String> {
     let value = value.trim();
     if value.is_empty() {
@@ -771,7 +786,7 @@ impl ArsivMotoru {
                 row_map.insert(id, ix);
                 ids.push(id);
                 let season = football_season_from_date(&date);
-                leagues.push(dictionary_id(&league, &mut league_map)?);
+                leagues.push(dictionary_id(&league_summary_key(&league), &mut league_map)?);
                 seasons.push(dictionary_id(&season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
@@ -2251,6 +2266,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn league_summary_key_matches_sql_season_suffix_rule() {
+        assert_eq!(league_summary_key(" Premier League 2023/2024 "), "Premier League");
+        assert_eq!(league_summary_key("Premier League"), "Premier League");
+        assert_eq!(league_summary_key("League 2023/24"), "League 2023/24");
+        assert_eq!(league_summary_key(""), "");
+        assert_eq!(league_summary_key("Türkiye Süper Lig 2022/2023"), "Türkiye Süper Lig");
+    }
 
     fn test_connection() -> Connection {
         let connection = Connection::open_in_memory().unwrap();
