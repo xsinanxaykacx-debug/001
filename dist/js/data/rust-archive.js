@@ -13,6 +13,8 @@ const state = {
   sourceColumns: [],
   sourceRows: [],
   columnFilters: Object.create(null),
+  sortOrdinal: 0,
+  sortDirection: "desc",
   virtualCore: null,
   rowVirtualizer: null,
   columnVirtualizer: null,
@@ -140,8 +142,18 @@ function renderVirtualGrid() {
     if (!column) continue;
     const title = document.createElement("div");
     title.className = "rust-source-head-cell";
-    title.textContent = column.name;
-    title.title = column.name;
+    title.textContent = column.name + (state.sortOrdinal === column.ordinal ? (state.sortDirection === "asc" ? " ▲" : " ▼") : "");
+    title.title = column.name + " · sıralamak için tıkla";
+    title.tabIndex = 0;
+    title.setAttribute("role", "button");
+    const sortByColumn = () => {
+      if (state.sortOrdinal === column.ordinal) state.sortDirection = state.sortDirection === "asc" ? "desc" : "asc";
+      else { state.sortOrdinal = column.ordinal; state.sortDirection = "asc"; }
+      state.page = 1;
+      void runQuery();
+    };
+    title.addEventListener("click", sortByColumn);
+    title.addEventListener("keydown", event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); sortByColumn(); } });
     setCellPosition(title, item.start, 0, item.size, 34);
 
     const filterCell = document.createElement("div");
@@ -283,15 +295,8 @@ function buildSourceQuery() {
     }
   }
 
-  const sortMap = {
-    date: "Tarih",
-    league: "Lig/Sezon",
-    home_team: "Ev Sahibi",
-    away_team: "Deplasman"
-  };
-  const sortOrdinal = sourceOrdinal(sortMap[byId("rustArchiveSort")?.value] || "Tarih");
-  params.set("sort_ordinal", String(sortOrdinal ?? 0));
-  params.set("direction", byId("rustArchiveDirection")?.value || "desc");
+  params.set("sort_ordinal", String(state.sortOrdinal));
+  params.set("direction", state.sortDirection);
   params.set("limit", String(PAGE_SIZE));
   params.set("offset", String((state.page - 1) * PAGE_SIZE));
   return params;
@@ -325,6 +330,12 @@ function renderRows(matches) {
     row.appendChild(cell);
     body.appendChild(row);
   }
+}
+
+function renderSummary(summary = {}) {
+  text("rustArchiveSummaryMatches", formatNumber(summary.matches ?? state.total));
+  text("rustArchiveSummaryLeagues", formatNumber(summary.leagues ?? 0));
+  text("rustArchiveSummaryTeams", formatNumber(summary.teams ?? 0));
 }
 
 function updatePager() {
@@ -376,6 +387,7 @@ async function runLegacyQuery(controller) {
 async function runSourceQuery(controller) {
   const result = await api("/api/source-query?" + buildSourceQuery().toString(), { signal: controller.signal });
   state.total = Number(result.total || 0);
+  renderSummary(result.summary || { matches: state.total });
   state.sourceColumns = result.columns || state.sourceColumns;
   state.sourceRows = result.rows || [];
   if (state.rowVirtualizer && state.columnVirtualizer) {
@@ -426,10 +438,8 @@ function resetFilters() {
   state.columnFilters = Object.create(null);
   const market = byId("rustArchiveMarket");
   if (market) market.value = "";
-  const sort = byId("rustArchiveSort");
-  if (sort) sort.value = "date";
-  const direction = byId("rustArchiveDirection");
-  if (direction) direction.value = "desc";
+  state.sortOrdinal = sourceOrdinal("Tarih") ?? 0;
+  state.sortDirection = "desc";
   state.page = 1;
   if (state.scrollElement) state.scrollElement.scrollTop = 0;
   void runQuery();
@@ -437,10 +447,6 @@ function resetFilters() {
 
 export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
-  byId("rustArchiveSearch")?.addEventListener("click", () => {
-    state.page = 1;
-    void runQuery();
-  });
   byId("rustArchiveReset")?.addEventListener("click", resetFilters);
   byId("rustArchiveRefresh")?.addEventListener("click", async () => {
     try {
@@ -470,12 +476,7 @@ export async function initRustArchivePanel() {
       void runQuery();
     }
   });
-  for (const id of [
-    "rustArchiveDateFrom", "rustArchiveDateTo", "rustArchiveLeague",
-    "rustArchiveTeam", "rustArchiveScore", "rustArchiveHtScore",
-    "rustArchiveMarket", "rustArchiveOddsMin", "rustArchiveOddsMax",
-    "rustArchiveSort", "rustArchiveDirection"
-  ]) {
+  for (const id of []) {
     byId(id)?.addEventListener("keydown", event => {
       if (event.key === "Enter") {
         state.page = 1;
