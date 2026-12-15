@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::types::Value;
 use rusqlite::{params, params_from_iter, Connection};
 
-use crate::pipeline::{process_csv_full_with_delimiter, CsvStats};
+use crate::pipeline::{process_csv_full, process_csv_full_with_delimiter, CsvStats};
 
 const METADATA_HEADERS: [&str; 13] = [
     "Tarih",
@@ -439,7 +439,7 @@ fn flush_batch(
     tx.commit()
 }
 
-fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, delimiter: u8) -> Result<ImportStats, Box<dyn Error>> {
+fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, delimiter: u8, include_every_valid_row: bool) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Veritabanı zaten mevcut; üzerine yazılmadı: {}",
@@ -480,10 +480,7 @@ fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usi
 
     let mut fingerprint_reader =
         BufReader::with_capacity(1024 * 1024, FingerprintingReader::new(reader));
-    let csv_stats = process_csv_full_with_delimiter(
-        &mut fingerprint_reader,
-        delimiter,
-        |headers, market_indices, row, source_row_ordinal| {
+    let handle_row = |headers: &[String], market_indices: &[usize], row: &[String], source_row_ordinal: usize| {
             if saved_error.is_some() {
                 return;
             }
@@ -535,8 +532,13 @@ fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usi
                     }
                 }
             }
-        },
-    )?;
+        };
+
+    let csv_stats = if include_every_valid_row {
+        process_csv_full_with_delimiter(&mut fingerprint_reader, delimiter, handle_row)?
+    } else {
+        process_csv_full(&mut fingerprint_reader, handle_row)?
+    };
 
     if let Some(error) = saved_error {
         return Err(format!("SQLite aktarım hatası: {}", error).into());
@@ -804,7 +806,7 @@ fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_pat
         .into());
     }
 
-    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename, delimiter);
+    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename, delimiter, delimiter == b';');
     let result = if normalize_odds {
         result.and_then(|mut stats| {
             let mut connection = Connection::open(&temporary_path)?;
