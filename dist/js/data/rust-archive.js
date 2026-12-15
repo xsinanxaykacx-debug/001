@@ -560,6 +560,8 @@ async function loadTeamPerformance() {
   try {
     const result = await api("/api/team-performance?" + params.toString(), { signal: controller.signal });
     if (controller.signal.aborted) return;
+    const scan = byId("rustTeamPerformanceScan");
+    if (scan) scan.textContent = formatNumber(result.matches_scanned || 0) + " maçlık SQLite arşivi tarandı · yüzdeler geçerli MS skorlu maçlardan hesaplanır; sayfa/500 satır limiti uygulanmaz.";
     renderTeamPerformance(result.groups || []);
   } catch (error) {
     if (error?.name === "AbortError") return;
