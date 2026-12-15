@@ -782,9 +782,37 @@ fn source_query(
         ));
     }
 
+    let find_source_ordinal = |name: &str| -> Result<Option<usize>, String> {
+        connection.query_row(
+            "SELECT source_ordinal FROM source_columns WHERE name = ?1 LIMIT 1",
+            [name],
+            |row| row.get::<_, i64>(0),
+        ).optional().map_err(|error| error.to_string())
+         .map(|value| value.and_then(|ordinal| usize::try_from(ordinal).ok()))
+    };
+    let league_ordinal = find_source_ordinal("Lig/Sezon")?;
+    let home_ordinal = find_source_ordinal("Ev Sahibi")?;
+    let away_ordinal = find_source_ordinal("Deplasman")?;
+    let summary_sql = match (league_ordinal, home_ordinal, away_ordinal) {
+        (Some(league), Some(home), Some(away)) => format!(
+            "SELECT COUNT(*), COUNT(DISTINCT NULLIF(TRIM(c{league:03}),'')),
+             (SELECT COUNT(*) FROM (
+                SELECT TRIM(c{home:03}) AS team FROM match_source_values{where_sql}
+                  AND TRIM(COALESCE(c{home:03},'')) <> ''
+                UNION
+                SELECT TRIM(c{away:03}) AS team FROM match_source_values{where_sql}
+                  AND TRIM(COALESCE(c{away:03},'')) <> ''
+             )) FROM match_source_values{where_sql}"
+        ),
+        _ => format!("SELECT COUNT(*), 0, 0 FROM match_source_values{where_sql}"),
+    };
+    let (summary_matches, summary_leagues, summary_teams): (i64, i64, i64) =
+        connection.query_row(&summary_sql, params_from_iter(values.iter()), |row| {
+            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
+        }).map_err(|error| error.to_string())?;
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"teams\":{summary_teams}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
