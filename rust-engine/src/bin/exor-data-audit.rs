@@ -226,15 +226,17 @@ fn main() -> Result<(), Box<dyn Error>> {
         &database_path,
         OpenFlags::SQLITE_OPEN_READ_ONLY,
     )?;
-    // The archive schema contains indexes declared with this custom collation.
-    // The audit orders its comparisons by numeric IDs/source ordinals, so a
-    // deterministic lexical implementation is sufficient to read the schema
-    // without changing the database or its indexed data.
-    connection.create_collation("EXOR_TR_V2", |left, right| left.cmp(right))?;
-
-    let integrity: String = connection.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
-    if integrity != "ok" {
-        return Err(format!("SQLite integrity_check başarısız: {integrity}").into());
+    // The database contains indexes built with the application's EXOR_TR_V2
+    // Turkish collation. The audit binary intentionally does not implement or
+    // substitute that comparator; doing so would make SQLite's index-order
+    // integrity check report false corruption. Verify that the database schema
+    // is readable here, then audit every imported source cell and odds value
+    // directly below. Full index integrity must be checked by the application
+    // connection with its canonical EXOR_TR_V2 implementation.
+    let schema_version: i64 =
+        connection.query_row("PRAGMA schema_version", [], |row| row.get(0))?;
+    if schema_version <= 0 {
+        return Err("SQLite şema sürümü okunamadı.".into());
     }
 
     let source_column_count = scalar_i64(&connection, "SELECT COUNT(*) FROM source_columns")? as usize;
@@ -302,7 +304,7 @@ fn main() -> Result<(), Box<dyn Error>> {
         ).into());
     }
 
-    println!("SQLite integrity: PASS");
+    println!("SQLite şeması: PASS (özel sıralama indeksleri bu araçta denetlenmiyor)");
     println!("Kaynak sütunları: {source_column_count}");
     println!("Maç: {matches}");
     println!("Ham kaynak satırları: {source_rows}");
