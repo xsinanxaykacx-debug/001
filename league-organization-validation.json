@@ -1,0 +1,2427 @@
+{
+  "metadata": {
+    "revision": 1,
+    "generated_from": "league-organization-review-v2.json",
+    "purpose": "Structural validation of the refined organization proposal; this is not semantic approval or team-level validation.",
+    "summary": {
+      "source_titles": 4066,
+      "archive_matches": 226739,
+      "refined_organization_groups": 1339,
+      "multi_title_groups": 704,
+      "structural_checks_passed": 6,
+      "structural_checks_total": 6,
+      "potential_semantic_collision_groups": 145,
+      "approved_merges": 0,
+      "team_level_audit": "NOT_RUN: source inventory contains league titles and match counts, not team-level match rows."
+    },
+    "checks": {
+      "records_equal_inventory": true,
+      "match_counts_reconcile": true,
+      "all_have_refined_key": true,
+      "no_canonical_ids_assigned": true,
+      "no_merge_approved": true,
+      "event_type_consistent_within_proposed_key": true
+    },
+    "interpretation": "A passing structural audit confirms complete row/count coverage and internal event-type consistency only. It does not prove that all proposed groups are semantically identical. Team-level validation requires match-level rows with team names and league titles."
+  },
+  "potential_semantic_collisions": [
+    {
+      "refined_organization_key": "continental_or_national_champions_league|afc kadınlar şampiyonlar ligi",
+      "title_count": 5,
+      "match_count": 12,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "AFC Kadınlar Şampiyonlar Ligi - Final",
+            "AFC Kadınlar Şampiyonlar Ligi - Grup A",
+            "AFC Kadınlar Şampiyonlar Ligi - Grup B",
+            "AFC Kadınlar Şampiyonlar Ligi - Yarı Final",
+            "AFC Kadınlar Şampiyonlar Ligi - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|afc u23 şampiyonası 3 lük maçı",
+      "title_count": 2,
+      "match_count": 2,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "AFC U23 Şampiyonası - 3.lük Maçı",
+            "AFC U23 Şampiyonası 3.lük Maçı"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|afc u23 şampiyonası eleme turu",
+      "title_count": 11,
+      "match_count": 31,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "AFC U23 Şampiyonası - Eleme Turu Grup A",
+            "AFC U23 Şampiyonası - Eleme Turu Grup B",
+            "AFC U23 Şampiyonası - Eleme Turu Grup C",
+            "AFC U23 Şampiyonası - Eleme Turu Grup D",
+            "AFC U23 Şampiyonası - Eleme Turu Grup E",
+            "AFC U23 Şampiyonası - Eleme Turu Grup F",
+            "AFC U23 Şampiyonası - Eleme Turu Grup G",
+            "AFC U23 Şampiyonası - Eleme Turu Grup H",
+            "AFC U23 Şampiyonası - Eleme Turu Grup I",
+            "AFC U23 Şampiyonası - Eleme Turu Grup J",
+            "AFC U23 Şampiyonası - Eleme Turu Grup K"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|afc u23 şampiyonası",
+      "title_count": 14,
+      "match_count": 61,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "AFC U23 Şampiyonası - Final",
+            "AFC U23 Şampiyonası - Grup A",
+            "AFC U23 Şampiyonası - Grup B",
+            "AFC U23 Şampiyonası - Grup C",
+            "AFC U23 Şampiyonası - Grup D",
+            "AFC U23 Şampiyonası - Yarı Final",
+            "AFC U23 Şampiyonası - Çeyrek Final",
+            "AFC U23 Şampiyonası Final",
+            "AFC U23 Şampiyonası Grup A",
+            "AFC U23 Şampiyonası Grup B",
+            "AFC U23 Şampiyonası Grup C",
+            "AFC U23 Şampiyonası Grup D",
+            "AFC U23 Şampiyonası Yarı Final",
+            "AFC U23 Şampiyonası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|afrika u20 uluslar kupası 3 lük",
+      "title_count": 2,
+      "match_count": 3,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Afrika U20 Uluslar Kupası - 3.lük",
+            "Afrika U20 Uluslar Kupası 3.lük"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|afrika u20 uluslar kupası",
+      "title_count": 12,
+      "match_count": 68,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Afrika U20 Uluslar Kupası - Final",
+            "Afrika U20 Uluslar Kupası - Grup A",
+            "Afrika U20 Uluslar Kupası - Grup B",
+            "Afrika U20 Uluslar Kupası - Grup C",
+            "Afrika U20 Uluslar Kupası - Yarı Final",
+            "Afrika U20 Uluslar Kupası - Çeyrek Final",
+            "Afrika U20 Uluslar Kupası Final",
+            "Afrika U20 Uluslar Kupası Grup A",
+            "Afrika U20 Uluslar Kupası Grup B",
+            "Afrika U20 Uluslar Kupası Grup C",
+            "Afrika U20 Uluslar Kupası Yarı Final",
+            "Afrika U20 Uluslar Kupası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|afrika u23 uluslar kupası 3 lük",
+      "title_count": 2,
+      "match_count": 2,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Afrika U23 Uluslar Kupası - 3.lük",
+            "Afrika U23 Uluslar Kupası 3.lük"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|afrika u23 uluslar kupası",
+      "title_count": 8,
+      "match_count": 30,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Afrika U23 Uluslar Kupası - Final",
+            "Afrika U23 Uluslar Kupası - Grup A",
+            "Afrika U23 Uluslar Kupası - Grup B",
+            "Afrika U23 Uluslar Kupası - Yarı Final",
+            "Afrika U23 Uluslar Kupası Final",
+            "Afrika U23 Uluslar Kupası Grup A",
+            "Afrika U23 Uluslar Kupası Grup B",
+            "Afrika U23 Uluslar Kupası Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|almanya 3 lig",
+      "title_count": 2,
+      "match_count": 1647,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Almanya - 3. Lig",
+            "Almanya 3. Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|almanya u19 bundesliga",
+      "title_count": 14,
+      "match_count": 181,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Almanya - U19 Bundesliga 2. Tur Grup A Grup A",
+            "Almanya - U19 Bundesliga 2. Tur Grup A Grup B",
+            "Almanya - U19 Bundesliga 2. Tur Grup A Grup D",
+            "Almanya - U19 Bundesliga 2. Tur Grup B Grup B",
+            "Almanya - U19 Bundesliga 2. Tur Grup B Grup D",
+            "Almanya - U19 Bundesliga 2. Tur Grup B Grup F",
+            "Almanya - U19 Bundesliga Grup A",
+            "Almanya - U19 Bundesliga Grup B",
+            "Almanya - U19 Bundesliga Grup C",
+            "Almanya - U19 Bundesliga Grup D",
+            "Almanya - U19 Bundesliga Grup E",
+            "Almanya - U19 Bundesliga Grup F",
+            "Almanya - U19 Bundesliga Grup G",
+            "Almanya - U19 Bundesliga Grup H"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|almanya u19 bundesliga şampiyona",
+      "title_count": 3,
+      "match_count": 9,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Almanya - U19 Bundesliga Şampiyona Final",
+            "Almanya - U19 Bundesliga Şampiyona Yarı Final",
+            "Almanya - U19 Bundesliga Şampiyona Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|asya kupası kadınlar elemeler",
+      "title_count": 3,
+      "match_count": 3,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Asya Kupası Kadınlar Elemeler - 1. Eleme Turu Grup B",
+            "Asya Kupası Kadınlar Elemeler - 1. Eleme Turu Grup F",
+            "Asya Kupası Kadınlar Elemeler - 1. Eleme Turu Grup G"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa kadınlar şampiyonası",
+      "title_count": 4,
+      "match_count": 12,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa Kadınlar Şampiyonası - Grup A",
+            "Avrupa Kadınlar Şampiyonası - Grup B",
+            "Avrupa Kadınlar Şampiyonası - Grup C",
+            "Avrupa Kadınlar Şampiyonası - Grup D"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|avrupa kadınlar şampiyonası elemeler lig a",
+      "title_count": 4,
+      "match_count": 47,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig A Grup 1",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig A Grup 2",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig A Grup 3",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig A Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|avrupa kadınlar şampiyonası elemeler lig b",
+      "title_count": 4,
+      "match_count": 36,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig B Grup 1",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig B Grup 2",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig B Grup 3",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig B Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|avrupa kadınlar şampiyonası elemeler lig c",
+      "title_count": 5,
+      "match_count": 50,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig C Grup 1",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig C Grup 2",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig C Grup 3",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig C Grup 4",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Lig C Grup 5"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa kadınlar şampiyonası elemeler",
+      "title_count": 2,
+      "match_count": 40,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa Kadınlar Şampiyonası Elemeler - Play-off 1.Tur",
+            "Avrupa Kadınlar Şampiyonası Elemeler - Play-off 2.Tur"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u17 şampiyonası",
+      "title_count": 7,
+      "match_count": 37,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U17 Şampiyonası - Final",
+            "Avrupa U17 Şampiyonası - Grup A",
+            "Avrupa U17 Şampiyonası - Grup B",
+            "Avrupa U17 Şampiyonası - Grup C",
+            "Avrupa U17 Şampiyonası - Grup D",
+            "Avrupa U17 Şampiyonası - Yarı Final",
+            "Avrupa U17 Şampiyonası - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u17 şampiyonası eleme",
+      "title_count": 6,
+      "match_count": 17,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U17 Şampiyonası Eleme Grup 12",
+            "Avrupa U17 Şampiyonası Eleme Grup 13",
+            "Avrupa U17 Şampiyonası Eleme Grup 3",
+            "Avrupa U17 Şampiyonası Eleme Grup 6",
+            "Avrupa U17 Şampiyonası Eleme Grup 8",
+            "Avrupa U17 Şampiyonası Eleme Grup 9"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u19 şampiyonası eleme elit tur",
+      "title_count": 7,
+      "match_count": 122,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 1",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 2",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 3",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 4",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 5",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 6",
+            "Avrupa U19 Şampiyonası - Eleme Elit Tur Grup 7"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u19 şampiyonası eleme",
+      "title_count": 26,
+      "match_count": 199,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U19 Şampiyonası - Eleme Grup 1",
+            "Avrupa U19 Şampiyonası - Eleme Grup 10",
+            "Avrupa U19 Şampiyonası - Eleme Grup 11",
+            "Avrupa U19 Şampiyonası - Eleme Grup 12",
+            "Avrupa U19 Şampiyonası - Eleme Grup 13",
+            "Avrupa U19 Şampiyonası - Eleme Grup 2",
+            "Avrupa U19 Şampiyonası - Eleme Grup 3",
+            "Avrupa U19 Şampiyonası - Eleme Grup 4",
+            "Avrupa U19 Şampiyonası - Eleme Grup 5",
+            "Avrupa U19 Şampiyonası - Eleme Grup 6",
+            "Avrupa U19 Şampiyonası - Eleme Grup 7",
+            "Avrupa U19 Şampiyonası - Eleme Grup 8",
+            "Avrupa U19 Şampiyonası - Eleme Grup 9",
+            "Avrupa U19 Şampiyonası Eleme Grup 1",
+            "Avrupa U19 Şampiyonası Eleme Grup 10",
+            "Avrupa U19 Şampiyonası Eleme Grup 11",
+            "Avrupa U19 Şampiyonası Eleme Grup 12",
+            "Avrupa U19 Şampiyonası Eleme Grup 13",
+            "Avrupa U19 Şampiyonası Eleme Grup 2",
+            "Avrupa U19 Şampiyonası Eleme Grup 3",
+            "Avrupa U19 Şampiyonası Eleme Grup 4",
+            "Avrupa U19 Şampiyonası Eleme Grup 5",
+            "Avrupa U19 Şampiyonası Eleme Grup 6",
+            "Avrupa U19 Şampiyonası Eleme Grup 7",
+            "Avrupa U19 Şampiyonası Eleme Grup 8",
+            "Avrupa U19 Şampiyonası Eleme Grup 9"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u19 şampiyonası",
+      "title_count": 4,
+      "match_count": 45,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U19 Şampiyonası - Final",
+            "Avrupa U19 Şampiyonası - Grup A",
+            "Avrupa U19 Şampiyonası - Grup B",
+            "Avrupa U19 Şampiyonası - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u19 şampiyonası kadınlar",
+      "title_count": 4,
+      "match_count": 38,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U19 Şampiyonası Kadınlar - Final",
+            "Avrupa U19 Şampiyonası Kadınlar - Grup A",
+            "Avrupa U19 Şampiyonası Kadınlar - Grup B",
+            "Avrupa U19 Şampiyonası Kadınlar - Yarı Final"
+          ]
+        },
+        {
+          "dimension": "gender",
+          "titles": [
+            "Avrupa U19 Şampiyonası Kadınlar - Final",
+            "Avrupa U19 Şampiyonası Kadınlar - Grup A",
+            "Avrupa U19 Şampiyonası Kadınlar - Grup B",
+            "Avrupa U19 Şampiyonası Kadınlar - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u21 şampiyonası eleme turu",
+      "title_count": 28,
+      "match_count": 498,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 1",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 2",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 3",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 4",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 5",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 6",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 7",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 8",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup 9",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup A",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup B",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup C",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup D",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup E",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup F",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup G",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup H",
+            "Avrupa U21 Şampiyonası - Eleme Turu Grup I",
+            "Avrupa U21 Şampiyonası - Eleme Turu Play Off",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 1",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 2",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 3",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 4",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 5",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 6",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 7",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 8",
+            "Avrupa U21 Şampiyonası Eleme Turu Grup 9"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|avrupa u21 şampiyonası",
+      "title_count": 14,
+      "match_count": 92,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Avrupa U21 Şampiyonası - Final",
+            "Avrupa U21 Şampiyonası - Grup A",
+            "Avrupa U21 Şampiyonası - Grup B",
+            "Avrupa U21 Şampiyonası - Grup C",
+            "Avrupa U21 Şampiyonası - Grup D",
+            "Avrupa U21 Şampiyonası - Yarı Final",
+            "Avrupa U21 Şampiyonası - Çeyrek Final",
+            "Avrupa U21 Şampiyonası Final",
+            "Avrupa U21 Şampiyonası Grup A",
+            "Avrupa U21 Şampiyonası Grup B",
+            "Avrupa U21 Şampiyonası Grup C",
+            "Avrupa U21 Şampiyonası Grup D",
+            "Avrupa U21 Şampiyonası Yarı Final",
+            "Avrupa U21 Şampiyonası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|avusturya 1 lig",
+      "title_count": 2,
+      "match_count": 1006,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Avusturya - 1.Lig",
+            "Avusturya 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|batı asya şampiyonası u23",
+      "title_count": 6,
+      "match_count": 17,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Batı Asya Şampiyonası U23 - 1.Tur",
+            "Batı Asya Şampiyonası U23 - Final",
+            "Batı Asya Şampiyonası U23 - Grup A",
+            "Batı Asya Şampiyonası U23 - Grup B",
+            "Batı Asya Şampiyonası U23 - Grup C",
+            "Batı Asya Şampiyonası U23 - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|belarus 1 lig",
+      "title_count": 2,
+      "match_count": 575,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belarus - 1.Lig",
+            "Belarus 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|belçika 1 lig a",
+      "title_count": 2,
+      "match_count": 926,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belçika - 1.Lig A",
+            "Belçika 1.Lig A"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "continental_league|belçika 1 lig a konferans ligi play off grubu",
+      "title_count": 2,
+      "match_count": 75,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belçika - 1.Lig A Konferans Ligi Play Off Grubu",
+            "Belçika 1.Lig A Konferans Ligi Play Off Grubu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|belçika 1 lig a şampiyonluk grubu",
+      "title_count": 2,
+      "match_count": 79,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belçika - 1.Lig A Şampiyonluk Grubu",
+            "Belçika 1.Lig A Şampiyonluk Grubu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|belçika 1 lig b",
+      "title_count": 2,
+      "match_count": 377,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belçika - 1.Lig B",
+            "Belçika 1.Lig B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|belçika 1 lig b yükselme",
+      "title_count": 3,
+      "match_count": 7,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Belçika - 1.Lig B Yükselme Play Off Final",
+            "Belçika - 1.Lig B Yükselme Play Off Yarı Final",
+            "Belçika 1.Lig B Yükselme Play Off Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "unclassified|brezilya roraimense|phase:stage_1",
+      "title_count": 3,
+      "match_count": 8,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Brezilya - Roraimense 1.Aşama Grup A",
+            "Brezilya - Roraimense 1.Aşama Grup B",
+            "Brezilya Roraimense 1.Aşama"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "unclassified|brezilya roraimense|phase:stage_2",
+      "title_count": 3,
+      "match_count": 10,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Brezilya - Roraimense 2.Aşama",
+            "Brezilya - Roraimense 2.Aşama Final",
+            "Brezilya Roraimense 2.Aşama"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|cezayir 1 lig",
+      "title_count": 2,
+      "match_count": 1040,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Cezayir - 1.Lig",
+            "Cezayir 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|cezayir 2 lig batı",
+      "title_count": 2,
+      "match_count": 247,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Cezayir - 2.Lig Batı",
+            "Cezayir 2.Lig Batı"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|cezayir 2 lig doğu",
+      "title_count": 2,
+      "match_count": 262,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Cezayir - 2.Lig Doğu",
+            "Cezayir 2.Lig Doğu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|concacaf gold cup kadınlar",
+      "title_count": 6,
+      "match_count": 20,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "CONCACAF Gold Cup Kadınlar - Final",
+            "CONCACAF Gold Cup Kadınlar - Grup A",
+            "CONCACAF Gold Cup Kadınlar - Grup B",
+            "CONCACAF Gold Cup Kadınlar - Grup C",
+            "CONCACAF Gold Cup Kadınlar - Yarı Final",
+            "CONCACAF Gold Cup Kadınlar - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "unclassified|concacaf u20",
+      "title_count": 6,
+      "match_count": 18,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "CONCACAF U20 - Final",
+            "CONCACAF U20 - Grup A",
+            "CONCACAF U20 - Grup B",
+            "CONCACAF U20 - Grup C",
+            "CONCACAF U20 - Yarı Final",
+            "CONCACAF U20 - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|copa libertadores u20",
+      "title_count": 5,
+      "match_count": 54,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Copa Libertadores U20 - Final",
+            "Copa Libertadores U20 - Grup A",
+            "Copa Libertadores U20 - Grup B",
+            "Copa Libertadores U20 - Grup C",
+            "Copa Libertadores U20 - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 1 lig",
+      "title_count": 2,
+      "match_count": 610,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 1.Lig",
+            "Danimarka 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 1 lig küme düşme grubu",
+      "title_count": 2,
+      "match_count": 96,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 1.Lig Küme Düşme Grubu",
+            "Danimarka 1.Lig Küme Düşme Grubu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 1 lig yükselme grubu",
+      "title_count": 2,
+      "match_count": 94,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 1.Lig Yükselme Grubu",
+            "Danimarka 1.Lig Yükselme Grubu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 2 lig",
+      "title_count": 4,
+      "match_count": 777,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 2.Lig",
+            "Danimarka 2.Lig",
+            "Danimarka 2.Lig Grup 1",
+            "Danimarka 2.Lig Grup 2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 2 lig küme düşme turu",
+      "title_count": 2,
+      "match_count": 108,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 2.Lig Küme Düşme Turu",
+            "Danimarka 2.Lig Küme Düşme Turu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|danimarka 2 lig yükselme turu",
+      "title_count": 2,
+      "match_count": 117,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Danimarka - 2.Lig Yükselme Turu",
+            "Danimarka 2.Lig Yükselme Turu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|dünya kupası u17",
+      "title_count": 20,
+      "match_count": 80,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Dünya Kupası U17 - Final",
+            "Dünya Kupası U17 - Grup A",
+            "Dünya Kupası U17 - Grup B",
+            "Dünya Kupası U17 - Grup C",
+            "Dünya Kupası U17 - Grup D",
+            "Dünya Kupası U17 - Grup E",
+            "Dünya Kupası U17 - Grup F",
+            "Dünya Kupası U17 - Son 16 Turu",
+            "Dünya Kupası U17 - Yarı Final",
+            "Dünya Kupası U17 - Çeyrek Final",
+            "Dünya Kupası U17 Final",
+            "Dünya Kupası U17 Grup A",
+            "Dünya Kupası U17 Grup B",
+            "Dünya Kupası U17 Grup C",
+            "Dünya Kupası U17 Grup D",
+            "Dünya Kupası U17 Grup E",
+            "Dünya Kupası U17 Grup F",
+            "Dünya Kupası U17 Son 16 Turu",
+            "Dünya Kupası U17 Yarı Final",
+            "Dünya Kupası U17 Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|dünya kupası u17 üçüncülük",
+      "title_count": 2,
+      "match_count": 2,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Dünya Kupası U17 - Üçüncülük",
+            "Dünya Kupası U17 Üçüncülük"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|dünya kupası u20",
+      "title_count": 9,
+      "match_count": 29,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Dünya Kupası U20 - Grup A",
+            "Dünya Kupası U20 - Grup B",
+            "Dünya Kupası U20 - Grup C",
+            "Dünya Kupası U20 - Grup D",
+            "Dünya Kupası U20 - Grup E",
+            "Dünya Kupası U20 - Grup F",
+            "Dünya Kupası U20 - Son 16 Turu",
+            "Dünya Kupası U20 - Yarı Final",
+            "Dünya Kupası U20 - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "unclassified|fıfa kadınlar dk kıtalararası",
+      "title_count": 2,
+      "match_count": 6,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "FIFA - Kadınlar DK Kıtalararası Play-Off Final",
+            "FIFA - Kadınlar DK Kıtalararası Play-Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|finlandiya suomen kupası",
+      "title_count": 14,
+      "match_count": 190,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Finlandiya - Suomen Kupası 3.Tur",
+            "Finlandiya - Suomen Kupası 4.Tur",
+            "Finlandiya - Suomen Kupası 5.Tur",
+            "Finlandiya - Suomen Kupası 6.Tur",
+            "Finlandiya - Suomen Kupası Final",
+            "Finlandiya - Suomen Kupası Yarı Final",
+            "Finlandiya - Suomen Kupası Çeyrek Final",
+            "Finlandiya Suomen Kupası Final",
+            "Finlandiya Suomen Kupası Grup A",
+            "Finlandiya Suomen Kupası Grup B",
+            "Finlandiya Suomen Kupası Play Off",
+            "Finlandiya Suomen Kupası Son 16 Turu",
+            "Finlandiya Suomen Kupası Yarı Final",
+            "Finlandiya Suomen Kupası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|kadınlar avrupa şampiyonası eleme turu",
+      "title_count": 9,
+      "match_count": 110,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 1",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 2",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 3",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 4",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 5",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 6",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 7",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 8",
+            "Kadınlar Avrupa Şampiyonası Eleme Turu Grup 9"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|kadınlar dünya kupası",
+      "title_count": 12,
+      "match_count": 62,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Kadınlar Dünya Kupası - Final",
+            "Kadınlar Dünya Kupası - Grup A",
+            "Kadınlar Dünya Kupası - Grup B",
+            "Kadınlar Dünya Kupası - Grup C",
+            "Kadınlar Dünya Kupası - Grup D",
+            "Kadınlar Dünya Kupası - Grup E",
+            "Kadınlar Dünya Kupası - Grup F",
+            "Kadınlar Dünya Kupası - Grup G",
+            "Kadınlar Dünya Kupası - Grup H",
+            "Kadınlar Dünya Kupası - Son 16 Turu",
+            "Kadınlar Dünya Kupası - Yarı Final",
+            "Kadınlar Dünya Kupası - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|kadınlar u20 dünya kupası",
+      "title_count": 10,
+      "match_count": 45,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Kadınlar U20 Dünya Kupası - Final",
+            "Kadınlar U20 Dünya Kupası - Grup A",
+            "Kadınlar U20 Dünya Kupası - Grup B",
+            "Kadınlar U20 Dünya Kupası - Grup C",
+            "Kadınlar U20 Dünya Kupası - Grup D",
+            "Kadınlar U20 Dünya Kupası - Grup E",
+            "Kadınlar U20 Dünya Kupası - Grup F",
+            "Kadınlar U20 Dünya Kupası - Son 16 Turu",
+            "Kadınlar U20 Dünya Kupası - Yarı Final",
+            "Kadınlar U20 Dünya Kupası - Çeyrek Final"
+          ]
+        },
+        {
+          "dimension": "gender",
+          "titles": [
+            "Kadınlar U20 Dünya Kupası - Final",
+            "Kadınlar U20 Dünya Kupası - Grup A",
+            "Kadınlar U20 Dünya Kupası - Grup B",
+            "Kadınlar U20 Dünya Kupası - Grup C",
+            "Kadınlar U20 Dünya Kupası - Grup D",
+            "Kadınlar U20 Dünya Kupası - Grup E",
+            "Kadınlar U20 Dünya Kupası - Grup F",
+            "Kadınlar U20 Dünya Kupası - Son 16 Turu",
+            "Kadınlar U20 Dünya Kupası - Yarı Final",
+            "Kadınlar U20 Dünya Kupası - Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|macaristan nb ıı",
+      "title_count": 2,
+      "match_count": 1026,
+      "signals": [
+        {
+          "dimension": "reserve_team",
+          "titles": [
+            "Macaristan - NB II",
+            "Macaristan NB II"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|malezya fa kupası",
+      "title_count": 5,
+      "match_count": 26,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Malezya - FA Kupası 1.Tur",
+            "Malezya - FA Kupası 2.Tur",
+            "Malezya - FA Kupası Final",
+            "Malezya - FA Kupası Yarı Final",
+            "Malezya - FA Kupası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|malezya kupa",
+      "title_count": 4,
+      "match_count": 52,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Malezya - Kupa Final",
+            "Malezya - Kupa Son 16 Turu",
+            "Malezya - Kupa Yarı Final",
+            "Malezya - Kupa Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|malezya süper lig",
+      "title_count": 2,
+      "match_count": 476,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Malezya - Süper Lig",
+            "Malezya Süper Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|nikaragua u20 premier lig clausura",
+      "title_count": 3,
+      "match_count": 43,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Nikaragua U20 Premier Lig Clausura",
+            "Nikaragua U20 Premier Lig Clausura Final",
+            "Nikaragua U20 Premier Lig Clausura Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 1 lig",
+      "title_count": 2,
+      "match_count": 976,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 1.Lig",
+            "Norveç 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 1 lig play off 2/3",
+      "title_count": 2,
+      "match_count": 6,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 1.Lig Play Off 2/3",
+            "Norveç 1.Lig Play Off 2/3"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 1 lig yükselme",
+      "title_count": 6,
+      "match_count": 12,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 1.Lig Yükselme Play Off 1. Tur",
+            "Norveç - 1.Lig Yükselme Play Off Final",
+            "Norveç - 1.Lig Yükselme Play Off Yarı Final",
+            "Norveç 1.Lig Yükselme Play Off 1. Tur",
+            "Norveç 1.Lig Yükselme Play Off Final",
+            "Norveç 1.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 2 lig|phase:main",
+      "title_count": 4,
+      "match_count": 1281,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 2.Lig Grup 1",
+            "Norveç - 2.Lig Grup 2",
+            "Norveç 2.Lig Grup 1",
+            "Norveç 2.Lig Grup 2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 2 lig|phase:stage_2",
+      "title_count": 2,
+      "match_count": 21,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç 2.Lig 2.Aşama Grup 1",
+            "Norveç 2.Lig 2.Aşama Grup 2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 2 lig yükselme",
+      "title_count": 2,
+      "match_count": 5,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 2.Lig Yükselme Play Off",
+            "Norveç 2.Lig Yükselme Play Off"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|norveç 3 lig",
+      "title_count": 7,
+      "match_count": 1927,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Norveç - 3.Lig Grup 1",
+            "Norveç - 3.Lig Grup 2",
+            "Norveç - 3.Lig Grup 3",
+            "Norveç - 3.Lig Grup 4",
+            "Norveç - 3.Lig Grup 5",
+            "Norveç - 3.Lig Grup 6",
+            "Norveç 3.Lig Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|olimpiyatlar (kadınlar)",
+      "title_count": 12,
+      "match_count": 49,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Olimpiyatlar (Kadınlar) - Final",
+            "Olimpiyatlar (Kadınlar) - Grup A",
+            "Olimpiyatlar (Kadınlar) - Grup B",
+            "Olimpiyatlar (Kadınlar) - Grup C",
+            "Olimpiyatlar (Kadınlar) - Yarı Final",
+            "Olimpiyatlar (Kadınlar) - Çeyrek Final",
+            "Olimpiyatlar (Kadınlar) Final",
+            "Olimpiyatlar (Kadınlar) Grup A",
+            "Olimpiyatlar (Kadınlar) Grup B",
+            "Olimpiyatlar (Kadınlar) Grup C",
+            "Olimpiyatlar (Kadınlar) Yarı Final",
+            "Olimpiyatlar (Kadınlar) Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|olimpiyatlar (kadınlar) asya elemeleri final turu",
+      "title_count": 2,
+      "match_count": 5,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Olimpiyatlar (Kadınlar) Asya Elemeleri - Final Turu",
+            "Olimpiyatlar (Kadınlar) Asya Elemeleri Final Turu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|pan amerika oyunları kadınlar",
+      "title_count": 4,
+      "match_count": 10,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Pan Amerika Oyunları Kadınlar - Final",
+            "Pan Amerika Oyunları Kadınlar - Grup A",
+            "Pan Amerika Oyunları Kadınlar - Grup B",
+            "Pan Amerika Oyunları Kadınlar - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|polonya 1 lig",
+      "title_count": 2,
+      "match_count": 1295,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Polonya - 1.Lig",
+            "Polonya 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|polonya 1 lig yükselme",
+      "title_count": 4,
+      "match_count": 13,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Polonya - 1.Lig Yükselme Play Off Final",
+            "Polonya - 1.Lig Yükselme Play Off Yarı Final",
+            "Polonya 1.Lig Yükselme Play Off Final",
+            "Polonya 1.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|polonya 2 lig",
+      "title_count": 2,
+      "match_count": 1285,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Polonya - 2.Lig",
+            "Polonya 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|polonya 2 lig yükselme",
+      "title_count": 4,
+      "match_count": 13,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Polonya - 2.Lig Yükselme Play Off Final",
+            "Polonya - 2.Lig Yükselme Play Off Yarı Final",
+            "Polonya 2.Lig Yükselme Play Off Final",
+            "Polonya 2.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|polonya 3 lig",
+      "title_count": 4,
+      "match_count": 27,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Polonya - 3.Lig Grup 1",
+            "Polonya - 3.Lig Grup 2",
+            "Polonya - 3.Lig Grup 3",
+            "Polonya - 3.Lig Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|portekiz 2 lig",
+      "title_count": 2,
+      "match_count": 1253,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Portekiz - 2.Lig",
+            "Portekiz 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|portekiz 3 lig",
+      "title_count": 2,
+      "match_count": 438,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Portekiz - 3.Lig Grup A",
+            "Portekiz - 3.Lig Grup B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|portekiz 3 lig küme düşme turu",
+      "title_count": 6,
+      "match_count": 134,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 1",
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 2",
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 3",
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 4",
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 5",
+            "Portekiz - 3.Lig Küme Düşme Turu Grup 6"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|portekiz 3 lig yükselme turu",
+      "title_count": 3,
+      "match_count": 112,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Portekiz - 3.Lig Yükselme Turu",
+            "Portekiz - 3.Lig Yükselme Turu Grup 1",
+            "Portekiz - 3.Lig Yükselme Turu Grup 2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "tournament|portekiz u23 ulusal şampiyonası",
+      "title_count": 2,
+      "match_count": 102,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Portekiz - U23 Ulusal Şampiyonası Grup A",
+            "Portekiz - U23 Ulusal Şampiyonası Grup B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|romanya 1 lig",
+      "title_count": 2,
+      "match_count": 933,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Romanya - 1.Lig",
+            "Romanya 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "continental_league|romanya 1 lig konferans ligi play off",
+      "title_count": 4,
+      "match_count": 6,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Romanya - 1.Lig Konferans Ligi Play Off - 1.Tur",
+            "Romanya - 1.Lig Konferans Ligi Play Off - Final",
+            "Romanya 1.Lig Konferans Ligi Play Off - 1.Tur",
+            "Romanya 1.Lig Konferans Ligi Play Off - Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|romanya 1 lig küme düşme turu",
+      "title_count": 2,
+      "match_count": 206,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Romanya - 1.Lig Küme Düşme Turu",
+            "Romanya 1.Lig Küme Düşme Turu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|romanya 1 lig yükselme/küme düşme play off 1/2",
+      "title_count": 2,
+      "match_count": 14,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Romanya - 1.Lig Yükselme/Küme Düşme Play Off 1/2",
+            "Romanya 1.Lig Yükselme/Küme Düşme Play Off 1/2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|romanya 1 lig şampiyonluk turu",
+      "title_count": 2,
+      "match_count": 133,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Romanya - 1.Lig Şampiyonluk Turu",
+            "Romanya 1.Lig Şampiyonluk Turu"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|slovakya 2 lig",
+      "title_count": 2,
+      "match_count": 665,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Slovakya - 2.Lig",
+            "Slovakya 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "unclassified|sudamericano u20",
+      "title_count": 2,
+      "match_count": 38,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "Sudamericano U20 - Grup A",
+            "Sudamericano U20 - Grup B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|sırbistan 1 lig",
+      "title_count": 2,
+      "match_count": 2,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Sırbistan - 1.Lig",
+            "Sırbistan 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|tunus 1 lig",
+      "title_count": 4,
+      "match_count": 635,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Tunus - 1.Lig",
+            "Tunus - 1.Lig Grup A",
+            "Tunus - 1.Lig Grup B",
+            "Tunus 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|tunus 2 lig",
+      "title_count": 2,
+      "match_count": 254,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Tunus - 2.Lig Grup A",
+            "Tunus - 2.Lig Grup B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|tunus 2 lig yükselme turu",
+      "title_count": 2,
+      "match_count": 4,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Tunus 2.Lig Yükselme Turu Grup 1",
+            "Tunus 2.Lig Yükselme Turu Grup 2"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 1 lig yükselme",
+      "title_count": 3,
+      "match_count": 15,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 1.Lig Yükselme Play Off 1.Tur",
+            "Türkiye - 1.Lig Yükselme Play Off 2.Tur",
+            "Türkiye - 1.Lig Yükselme Play Off Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 2 lig beyaz grup",
+      "title_count": 2,
+      "match_count": 955,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 2.Lig Beyaz Grup",
+            "Türkiye 2.Lig Beyaz Grup"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 2 lig kırmızı grup",
+      "title_count": 2,
+      "match_count": 971,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 2.Lig Kırmızı Grup",
+            "Türkiye 2.Lig Kırmızı Grup"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 2 lig yükselme",
+      "title_count": 4,
+      "match_count": 37,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 2.Lig Yükselme Play Off 1. Tur",
+            "Türkiye - 2.Lig Yükselme Play Off 2. Tur",
+            "Türkiye - 2.Lig Yükselme Play Off 3. Tur",
+            "Türkiye - 2.Lig Yükselme Play-off Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig 1 grup",
+      "title_count": 4,
+      "match_count": 583,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig 1.Grup",
+            "Türkiye 3.Lig 1.Grup",
+            "Türkiye 3.Lig 1.Grup Final",
+            "Türkiye 3.Lig 1.Grup Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig 2 grup",
+      "title_count": 4,
+      "match_count": 589,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig 2.Grup",
+            "Türkiye 3.Lig 2.Grup",
+            "Türkiye 3.Lig 2.Grup Final",
+            "Türkiye 3.Lig 2.Grup Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig 3 grup",
+      "title_count": 4,
+      "match_count": 583,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig 3.Grup",
+            "Türkiye 3.Lig 3.Grup",
+            "Türkiye 3.Lig 3.Grup Final",
+            "Türkiye 3.Lig 3.Grup Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig 4 grup",
+      "title_count": 2,
+      "match_count": 389,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig 4.Grup",
+            "Türkiye 3.Lig 4.Grup"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig yükselme",
+      "title_count": 5,
+      "match_count": 71,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig Yükselme Play Off 1. Tur",
+            "Türkiye - 3.Lig Yükselme Play Off 2. Tur",
+            "Türkiye - 3.Lig Yükselme Play Off 3. Tur",
+            "Türkiye 3.Lig Yükselme Play Off 1. Tur",
+            "Türkiye 3.Lig Yükselme Play Off 2. Tur"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 3 lig yükselme play off finaller",
+      "title_count": 2,
+      "match_count": 9,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - 3.Lig Yükselme Play Off Finaller",
+            "Türkiye 3.Lig Yükselme Play Off Finaller"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye tff 1 lig",
+      "title_count": 4,
+      "match_count": 1052,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye - TFF 1. Lig",
+            "Türkiye TFF 1. Lig",
+            "Türkiye TFF 1. Lig Play Off Final",
+            "Türkiye TFF 1. Lig Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye 2 lig",
+      "title_count": 3,
+      "match_count": 14,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye 2.Lig Play Off Final",
+            "Türkiye 2.Lig Play Off Yarı Final",
+            "Türkiye 2.Lig Play Off Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|türkiye spor toto 1 lig",
+      "title_count": 3,
+      "match_count": 309,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Türkiye Spor Toto 1. Lig",
+            "Türkiye Spor Toto 1.Lig Play Off Final",
+            "Türkiye Spor Toto 1.Lig Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|u20 elit lig normal sezon",
+      "title_count": 2,
+      "match_count": 34,
+      "signals": [
+        {
+          "dimension": "age_category",
+          "titles": [
+            "U20 Elit Lig - Normal Sezon",
+            "U20 Elit Lig Normal Sezon"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|uefa kadınlar uluslar ligi a ligi",
+      "title_count": 4,
+      "match_count": 95,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "UEFA Kadınlar Uluslar Ligi - A Ligi Grup 1",
+            "UEFA Kadınlar Uluslar Ligi - A Ligi Grup 2",
+            "UEFA Kadınlar Uluslar Ligi - A Ligi Grup 3",
+            "UEFA Kadınlar Uluslar Ligi - A Ligi Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|uefa kadınlar uluslar ligi b ligi",
+      "title_count": 4,
+      "match_count": 96,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "UEFA Kadınlar Uluslar Ligi - B Ligi Grup 1",
+            "UEFA Kadınlar Uluslar Ligi - B Ligi Grup 2",
+            "UEFA Kadınlar Uluslar Ligi - B Ligi Grup 3",
+            "UEFA Kadınlar Uluslar Ligi - B Ligi Grup 4"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|uefa kadınlar uluslar ligi c ligi",
+      "title_count": 6,
+      "match_count": 100,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 1",
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 2",
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 3",
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 4",
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 5",
+            "UEFA Kadınlar Uluslar Ligi - C Ligi Grup 6"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|uefa kadınlar uluslar ligi",
+      "title_count": 2,
+      "match_count": 3,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "UEFA Kadınlar Uluslar Ligi - Final",
+            "UEFA Kadınlar Uluslar Ligi - Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "continental_or_national_champions_league|uefa kadınlar şampiyonlar ligi|phase:main",
+      "title_count": 12,
+      "match_count": 200,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "UEFA Kadınlar Şampiyonlar Ligi - 2.Tur",
+            "UEFA Kadınlar Şampiyonlar Ligi - Final",
+            "UEFA Kadınlar Şampiyonlar Ligi - Grup A",
+            "UEFA Kadınlar Şampiyonlar Ligi - Grup B",
+            "UEFA Kadınlar Şampiyonlar Ligi - Grup C",
+            "UEFA Kadınlar Şampiyonlar Ligi - Grup D",
+            "UEFA Kadınlar Şampiyonlar Ligi - Yarı Final",
+            "UEFA Kadınlar Şampiyonlar Ligi - Çeyrek Final",
+            "UEFA Kadınlar Şampiyonlar Ligi Final",
+            "UEFA Kadınlar Şampiyonlar Ligi Son 16 Turu",
+            "UEFA Kadınlar Şampiyonlar Ligi Yarı Final",
+            "UEFA Kadınlar Şampiyonlar Ligi Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|uluslararası kadınlar şampiyonlar kupası",
+      "title_count": 5,
+      "match_count": 14,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "Uluslararası Kadınlar Şampiyonlar Kupası - Final",
+            "Uluslararası Kadınlar Şampiyonlar Kupası - Grup A",
+            "Uluslararası Kadınlar Şampiyonlar Kupası - Grup B",
+            "Uluslararası Kadınlar Şampiyonlar Kupası - Yarı Final",
+            "Uluslararası Kadınlar Şampiyonlar Kupası Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|çin halk cumhuriyeti 1 lig|phase:main",
+      "title_count": 5,
+      "match_count": 712,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Çin Halk Cumhuriyeti - 1.Lig",
+            "Çin Halk Cumhuriyeti 1.Lig",
+            "Çin Halk Cumhuriyeti 1.Lig Grup A",
+            "Çin Halk Cumhuriyeti 1.Lig Grup B",
+            "Çin Halk Cumhuriyeti 1.Lig Grup C"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|çin halk cumhuriyeti 1 lig küme düşme turu",
+      "title_count": 2,
+      "match_count": 21,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "Çin Halk Cumhuriyeti 1.Lig Küme Düşme Turu Grup E",
+            "Çin Halk Cumhuriyeti 1.Lig Küme Düşme Turu Grup F"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ingiltere 1 lig",
+      "title_count": 2,
+      "match_count": 2222,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İngiltere - 1.Lig",
+            "İngiltere 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ingiltere 1 lig yükselme",
+      "title_count": 4,
+      "match_count": 23,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İngiltere - 1.Lig Yükselme Play Off Final",
+            "İngiltere - 1.Lig Yükselme Play Off Yarı Final",
+            "İngiltere 1.Lig Yükselme Play Off Final",
+            "İngiltere 1.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ingiltere 2 lig",
+      "title_count": 2,
+      "match_count": 2235,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İngiltere - 2.Lig",
+            "İngiltere 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ingiltere 2 lig yükselme",
+      "title_count": 4,
+      "match_count": 24,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İngiltere - 2.Lig Yükselme Play Off Final",
+            "İngiltere - 2.Lig Yükselme Play Off Yarı Final",
+            "İngiltere 2.Lig Yükselme Play Off Final",
+            "İngiltere 2.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "cup|ingiltere kadınlar fa kupası",
+      "title_count": 2,
+      "match_count": 5,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "İngiltere - Kadınlar FA Kupası Final",
+            "İngiltere - Kadınlar FA Kupası Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ingiltere professional development lig",
+      "title_count": 3,
+      "match_count": 498,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "İngiltere - Professional Development Lig",
+            "İngiltere - Professional Development Lig Final",
+            "İngiltere - Professional Development Lig Yarı Final"
+          ]
+        },
+        {
+          "dimension": "reserve_team",
+          "titles": [
+            "İngiltere - Professional Development Lig",
+            "İngiltere - Professional Development Lig Final",
+            "İngiltere - Professional Development Lig Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|irlanda 1 lig",
+      "title_count": 2,
+      "match_count": 576,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İrlanda - 1.Lig",
+            "İrlanda 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|irlanda 1 lig yükselme",
+      "title_count": 4,
+      "match_count": 15,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İrlanda - 1.Lig Yükselme Play Off Final",
+            "İrlanda - 1.Lig Yükselme Play Off Yarı Final",
+            "İrlanda 1.Lig Yükselme Play Off Final",
+            "İrlanda 1.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|iskoçya 1 lig",
+      "title_count": 2,
+      "match_count": 560,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İskoçya - 1.Lig",
+            "İskoçya 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|iskoçya 1 lig play off 2/3",
+      "title_count": 3,
+      "match_count": 19,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İskoçya - 1.Lig Play Off 2/3 Final",
+            "İskoçya - 1.Lig Play Off 2/3 Yarı Final",
+            "İskoçya 1.Lig Play Off 2/3 Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|iskoçya 2 lig",
+      "title_count": 2,
+      "match_count": 614,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İskoçya - 2.Lig",
+            "İskoçya 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|iskoçya 2 lig play off 3/4",
+      "title_count": 3,
+      "match_count": 20,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İskoçya - 2.Lig Play Off 3/4 Final",
+            "İskoçya - 2.Lig Play Off 3/4 Yarı Final",
+            "İskoçya 2.Lig Play Off 3/4 Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|iskoçya 2 lig play out 4/5",
+      "title_count": 2,
+      "match_count": 8,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İskoçya - 2.Lig Play Out 4/5 Final",
+            "İskoçya 2.Lig Play Out 4/5 Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig rfef",
+      "title_count": 5,
+      "match_count": 3174,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya - 2. Lig RFEF Grup 1",
+            "İspanya - 2. Lig RFEF Grup 2",
+            "İspanya - 2. Lig RFEF Grup 3",
+            "İspanya - 2. Lig RFEF Grup 4",
+            "İspanya - 2. Lig RFEF Grup 5"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig rfef yükselme",
+      "title_count": 2,
+      "match_count": 88,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya - 2. Lig RFEF Yükselme Play Off 1.Tur",
+            "İspanya - 2. Lig RFEF Yükselme Play Off Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig",
+      "title_count": 2,
+      "match_count": 2060,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya - 2.Lig",
+            "İspanya 2.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig yükselme",
+      "title_count": 4,
+      "match_count": 27,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya - 2.Lig Yükselme Play Off Final",
+            "İspanya - 2.Lig Yükselme Play Off Yarı Final",
+            "İspanya 2.Lig Yükselme Play Off Final",
+            "İspanya 2.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "super_cup|ispanya kadınlar süper kupa",
+      "title_count": 2,
+      "match_count": 5,
+      "signals": [
+        {
+          "dimension": "gender",
+          "titles": [
+            "İspanya - Kadınlar Süper Kupa Final",
+            "İspanya - Kadınlar Süper Kupa Yarı Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig b",
+      "title_count": 14,
+      "match_count": 1924,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya 2.Lig B Grup 1",
+            "İspanya 2.Lig B Grup 1 Grup A",
+            "İspanya 2.Lig B Grup 1 Grup B",
+            "İspanya 2.Lig B Grup 2",
+            "İspanya 2.Lig B Grup 2 Grup A",
+            "İspanya 2.Lig B Grup 2 Grup B",
+            "İspanya 2.Lig B Grup 3",
+            "İspanya 2.Lig B Grup 3 Grup A",
+            "İspanya 2.Lig B Grup 3 Grup B",
+            "İspanya 2.Lig B Grup 4",
+            "İspanya 2.Lig B Grup 4 Grup A",
+            "İspanya 2.Lig B Grup 4 Grup B",
+            "İspanya 2.Lig B Grup 5 Grup A",
+            "İspanya 2.Lig B Grup 5 Grup B"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|ispanya 2 lig b yükselme",
+      "title_count": 3,
+      "match_count": 20,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İspanya 2.Lig B Yükselme Play Off Final",
+            "İspanya 2.Lig B Yükselme Play Off Yarı Final",
+            "İspanya 2.Lig B Yükselme Play Off Çeyrek Final"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 1 lig güney",
+      "title_count": 2,
+      "match_count": 947,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 1.Lig Güney",
+            "İsveç 1.Lig Güney"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 1 lig kuzey",
+      "title_count": 2,
+      "match_count": 909,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 1.Lig Kuzey",
+            "İsveç 1.Lig Kuzey"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig norra götaland",
+      "title_count": 2,
+      "match_count": 579,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Norra Götaland",
+            "İsveç 2.Lig Norra Götaland"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig norra svealand",
+      "title_count": 2,
+      "match_count": 548,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Norra Svealand",
+            "İsveç 2.Lig Norra Svealand"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig norraland",
+      "title_count": 2,
+      "match_count": 483,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Norraland",
+            "İsveç 2.Lig Norraland"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig södra götaland",
+      "title_count": 2,
+      "match_count": 499,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Södra Götaland",
+            "İsveç 2.Lig Södra Götaland"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig södra svealand",
+      "title_count": 2,
+      "match_count": 283,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Södra Svealand",
+            "İsveç 2.Lig Södra Svealand"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig vastra götaland",
+      "title_count": 2,
+      "match_count": 585,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Vastra Götaland",
+            "İsveç 2.Lig Vastra Götaland"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isveç 2 lig yükselme",
+      "title_count": 2,
+      "match_count": 5,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsveç - 2.Lig Yükselme Play Off Grup 2",
+            "İsveç 2.Lig Yükselme Play Off Grup 1"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|isviçre 1 lig promotion",
+      "title_count": 2,
+      "match_count": 570,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İsviçre - 1.Lig Promotion",
+            "İsviçre 1.Lig Promotion"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|izlanda 1 lig",
+      "title_count": 2,
+      "match_count": 493,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İzlanda - 1.Lig",
+            "İzlanda 1.Lig"
+          ]
+        }
+      ]
+    },
+    {
+      "refined_organization_key": "league|izlanda 1 lig yükselme",
+      "title_count": 2,
+      "match_count": 9,
+      "signals": [
+        {
+          "dimension": "division",
+          "titles": [
+            "İzlanda - 1.Lig Yükselme Play Off Final",
+            "İzlanda - 1.Lig Yükselme Play Off Yarı Final"
+          ]
+        }
+      ]
+    }
+  ]
+}
