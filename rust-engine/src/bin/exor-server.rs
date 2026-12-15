@@ -1595,6 +1595,59 @@ fn source_query(
     ), origin))
 }
 
+
+fn league_inventory(
+    connection: &Connection,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let ordinal: i64 = connection
+        .query_row(
+            "SELECT source_ordinal FROM source_columns
+             WHERE name IN ('Lig', 'Lig/Sezon')
+             ORDER BY CASE name WHEN 'Lig' THEN 0 ELSE 1 END
+             LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .map_err(|error| format!("Lig sütunu bulunamadı: {error}"))?;
+
+    let column = format!("c{ordinal:03}");
+    let sql = format!(
+        "SELECT TRIM(COALESCE(\"{column}\",'')) AS league, COUNT(*) AS matches
+         FROM match_source_values
+         WHERE TRIM(COALESCE(\"{column}\",'')) <> ''
+         GROUP BY TRIM(COALESCE(\"{column}\",''))
+         ORDER BY league COLLATE NOCASE"
+    );
+
+    let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
+    let rows = statement.query_map([], |row| {
+        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+    }).map_err(|error| error.to_string())?;
+
+    let mut items = Vec::new();
+    let mut total_matches = 0i64;
+    for row in rows {
+        let (league, matches) = row.map_err(|error| error.to_string())?;
+        total_matches += matches;
+        items.push(format!(
+            "{{\"raw_title\":{},\"match_count\":{}}}",
+            json_string(&league),
+            matches
+        ));
+    }
+
+    let distinct_titles = items.len();
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"archive_rows\":{total_matches},\"distinct_league_titles\":{distinct_titles},\"items\":[{}]}}",
+            items.join(",")
+        ),
+        origin,
+    ))
+}
+
 fn source_benchmark(
     connection: &Connection,
     origin: Option<String>,
@@ -1870,6 +1923,12 @@ fn handle_request_with_memory(
                 }
             } else {
                 error_response(503, "RAM motoru kullanılamıyor.", allowed_origin)
+            }
+        }
+        "/api/league-inventory" => {
+            match league_inventory(connection, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error, allowed_origin),
             }
         }
         "/api/source-benchmark" => {
