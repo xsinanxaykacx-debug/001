@@ -32,7 +32,7 @@ test("missing half-time and full-time scores have separate denominators", () => 
 
 test("partial team filter resolves only a unique team name", () => {
   assert.deepEqual(resolveFilteredTeams(rows, "Türkiye Süper Lig 2024/25", "Beşik", "").teams, ["Beşiktaş"]);
-  assert.deepEqual(resolveFilteredTeams(rows, "Türkiye Süper Lig 2024/25", "Baş", "").teams, ["Başakşehir"]);
+  assert.equal(resolveFilteredTeams(rows, "Türkiye Süper Lig 2024/25", "Baş", "").status, "TEAM_NOT_FOUND");
 });
 
 test("does not combine seasons or competitions", () => {
