@@ -1140,62 +1140,63 @@ fn source_benchmark(
 
         let started_column = std::time::Instant::now();
         let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
-        let (matches, mode) = if let (Some(ordinal), Some(sample_value)) = (indexed_ordinal, sample_number) {
-            let min_value = sample_value * 0.9;
-            let max_value = sample_value * 1.1;
-            let count = connection
-                .query_row(
-                    "SELECT COUNT(*) FROM odds_values
-                     WHERE ordinal = ?1 AND value >= ?2 AND value <= ?3",
-                    rusqlite::params![ordinal, min_value, max_value],
-                    |row| row.get::<_, i64>(0),
-                )
-                .map_err(|error| error.to_string())?;
-            (count, "Oran B-tree · tüm arşiv")
-        } else if can_use_metadata_fts {
-            let field = metadata_fts_column.unwrap_or("match_name");
-            let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
-            let sql =
-                format!("SELECT COUNT(*) FROM matches_metadata_fts WHERE {field} MATCH ?1");
-            let count = connection
-                .query_row(&sql, [&phrase], |row| row.get::<_, i64>(0))
-                .map_err(|error| error.to_string())?;
-            (count, "Metadata FTS · tüm arşiv")
-        } else if can_use_fts {
-            let field = legacy_fts_column.unwrap_or("home_team");
-            let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
-            let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
-            match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
-                Ok(count) => (count, "FTS · tüm arşiv"),
-                Err(_) => {
-                    let column = format!("c{ordinal:03}");
-                    let sql = format!(
-                        "SELECT COUNT(*) FROM (
-                            SELECT \"{column}\" AS value
-                            FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
-                         )
-                         WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
-                    );
-                    let count = connection
-                        .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
-                        .map_err(|error| error.to_string())?;
-                    (count, "Metin · 10.000 satır")
+        let (matches, mode) =
+            if let (Some(ordinal), Some(sample_value)) = (indexed_ordinal, sample_number) {
+                let min_value = sample_value * 0.9;
+                let max_value = sample_value * 1.1;
+                let count = connection
+                    .query_row(
+                        "SELECT COUNT(*) FROM odds_values
+                         WHERE ordinal = ?1 AND value >= ?2 AND value <= ?3",
+                        rusqlite::params![ordinal, min_value, max_value],
+                        |row| row.get::<_, i64>(0),
+                    )
+                    .map_err(|error| error.to_string())?;
+                (count, "Oran B-tree · tüm arşiv")
+            } else if can_use_metadata_fts {
+                let field = metadata_fts_column.unwrap_or("match_name");
+                let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+                let sql =
+                    format!("SELECT COUNT(*) FROM matches_metadata_fts WHERE {field} MATCH ?1");
+                let count = connection
+                    .query_row(&sql, [&phrase], |row| row.get::<_, i64>(0))
+                    .map_err(|error| error.to_string())?;
+                (count, "Metadata FTS · tüm arşiv")
+            } else if can_use_fts {
+                let field = legacy_fts_column.unwrap_or("home_team");
+                let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+                let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
+                match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
+                    Ok(count) => (count, "FTS · tüm arşiv"),
+                    Err(_) => {
+                        let column = format!("c{ordinal:03}");
+                        let sql = format!(
+                            "SELECT COUNT(*) FROM (
+                                SELECT \"{column}\" AS value
+                                FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
+                             )
+                             WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
+                        );
+                        let count = connection
+                            .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
+                            .map_err(|error| error.to_string())?;
+                        (count, "Metin · 10.000 satır")
+                    }
                 }
-            }
-        } else {
-            let column = format!("c{ordinal:03}");
-            let sql = format!(
-                "SELECT COUNT(*) FROM (
-                    SELECT \"{column}\" AS value
-                    FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
-                 )
-                 WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
-            );
-            let count = connection
-                .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
-                .map_err(|error| error.to_string())?;
-            (count, "Metin · 10.000 satır")
-        };
+            } else {
+                let column = format!("c{ordinal:03}");
+                let sql = format!(
+                    "SELECT COUNT(*) FROM (
+                        SELECT \"{column}\" AS value
+                        FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}
+                     )
+                     WHERE instr(exor_tr_lower(COALESCE(value,'')), ?1) > 0"
+                );
+                let count = connection
+                    .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
+                    .map_err(|error| error.to_string())?;
+                (count, "Metin · 10.000 satır")
+            };
         let elapsed_ms = started_column.elapsed().as_secs_f64() * 1000.0;
         let sample_preview = sample.chars().take(72).collect::<String>();
         results.push(format!(
@@ -1695,7 +1696,7 @@ mod tests {
         let connection = source_connection();
         connection
             .execute_batch(
-            "UPDATE source_columns SET name = 'Kaynak' WHERE source_ordinal = 393;
+                "UPDATE source_columns SET name = 'Kaynak' WHERE source_ordinal = 393;
              UPDATE match_source_values SET c393 = 'Eski Arşiv' WHERE match_id = 1;
              CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
                 match_date, match_time, league, home_team, away_team, match_name,
@@ -1726,7 +1727,7 @@ mod tests {
         let connection = source_connection();
         connection
             .execute_batch(
-            "UPDATE match_source_values
+                "UPDATE match_source_values
              SET c005 = 'Gençlerbirliği vs Başakşehir FK'
              WHERE match_id = 1;
              CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
