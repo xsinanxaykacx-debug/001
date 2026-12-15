@@ -614,6 +614,45 @@ fn dictionary_id(value: &str, map: &mut HashMap<String, u16>) -> Result<u16, Str
     map.insert(value.to_string(), id);
     Ok(id)
 }
+fn country_from_league(value: &str) -> String {
+    let v = value.to_lowercase()
+        .replace('ı', "i").replace('İ', "i")
+        .replace('ş', "s").replace('ğ', "g")
+        .replace('ü', "u").replace('ö', "o").replace('ç', "c");
+    let checks: &[(&str, &[&str])] = &[
+        ("Türkiye", &["turkiye", "turkey", "super lig", "1. lig", "2. lig", "3. lig", "tff"]),
+        ("Almanya", &["germany", "deutschland", "bundesliga", "2. bundesliga", "3. liga"]),
+        ("İtalya", &["italy", "italia", "serie a", "serie b", "serie c"]),
+        ("İspanya", &["spain", "espana", "laliga", "la liga", "segunda", "primera division"]),
+        ("İngiltere", &["england", "premier league", "championship", "league one", "league two"]),
+        ("Fransa", &["france", "ligue 1", "ligue 2"]),
+        ("Hollanda", &["netherlands", "holland", "eredivisie", " eerste divisie"]),
+        ("Portekiz", &["portugal", "primeira liga", "liga portugal"]),
+        ("Belçika", &["belgium", "belgie", "jupiler", "pro league"]),
+        ("İskoçya", &["scotland", "premiership"]),
+        ("Rusya", &["russia", "russian premier"]),
+        ("Ukrayna", &["ukraine", "premier liha"]),
+        ("Yunanistan", &["greece", "super league greece"]),
+        ("Suudi Arabistan", &["saudi", "arabia"]),
+        ("ABD", &["usa", "united states", "mls"]),
+        ("Brezilya", &["brazil", "brasil", "serie a brazil"]),
+        ("Arjantin", &["argentina", "primera division"]),
+    ];
+    checks.iter().find(|(_, keys)| keys.iter().any(|k| v.contains(k)))
+        .map(|(country, _)| (*country).to_string())
+        .unwrap_or_else(|| "Diğer".to_string())
+}
+fn football_season_from_date(value: &str) -> String {
+    let digits = value.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
+    if digits.len() < 8 { return String::new(); }
+    let (day, month, year) = (&digits[0..2], &digits[2..4], &digits[4..8]);
+    let (Ok(_day), Ok(month), Ok(year)) = (day.parse::<u32>(), month.parse::<u32>(), year.parse::<i32>()) else {
+        return String::new();
+    };
+    if !(1..=12).contains(&month) || !(1900..=2200).contains(&year) { return String::new(); }
+    let start = if month >= 8 { year } else { year - 1 };
+    format!("{start}/{:04}", start + 1)
+}
 fn score_total_goals(score: &str) -> Option<u32> {
     let (home, away) = score.trim().split_once('-')?;
     if away.contains('-') {
@@ -671,9 +710,13 @@ impl ArsivMotoru {
             .map(|(i, n)| (n.as_str(), *i))
             .collect::<HashMap<_, _>>();
         let l = names.get("Lig/Sezon").copied();
+        let d = names.get("Tarih").copied();
         let h = names.get("Ev Sahibi").copied();
         let a = names.get("Deplasman").copied();
         let le = l
+            .map(|i| format!("COALESCE(s.c{i:03},'')"))
+            .unwrap_or("''".into());
+        let de = d
             .map(|i| format!("COALESCE(s.c{i:03},'')"))
             .unwrap_or("''".into());
         let he = h
@@ -682,7 +725,7 @@ impl ArsivMotoru {
         let ae = a
             .map(|i| format!("COALESCE(s.c{i:03},'')"))
             .unwrap_or("''".into());
-        let sql=format!("SELECT s.match_id,{le},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
+        let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
         let mut row_map = HashMap::new();
         let mut leagues = Vec::new();
@@ -706,32 +749,20 @@ impl ArsivMotoru {
                         r.get::<_, String>(2)?,
                         r.get::<_, String>(3)?,
                         r.get::<_, String>(4)?,
+                        r.get::<_, String>(5)?,
                     ))
                 })
                 .map_err(|e| e.to_string())?;
             for row in rows {
-                let (id, league, home, away, score) = row.map_err(|e| e.to_string())?;
+                let (id, league, date, home, away, score) = row.map_err(|e| e.to_string())?;
                 let ix = u32::try_from(ids.len())
                     .map_err(|_| "Satır sayısı u32 sınırını aşıyor.".to_string())?;
                 row_map.insert(id, ix);
                 ids.push(id);
-                let season = league
-                    .trim()
-                    .get(league.trim().len().saturating_sub(9)..)
-                    .filter(|v| {
-                        v.len() == 9
-                            && v.as_bytes()[0..4].iter().all(u8::is_ascii_digit)
-                            && v.as_bytes()[4] == b'/'
-                            && v.as_bytes()[5..9].iter().all(u8::is_ascii_digit)
-                    })
-                    .unwrap_or("");
-                let league_name = if season.is_empty() {
-                    league.trim()
-                } else {
-                    league.trim().get(..league.trim().len() - 9).unwrap_or("").trim()
-                };
-                leagues.push(dictionary_id(league_name, &mut league_map)?);
-                seasons.push(dictionary_id(season, &mut season_map)?);
+                let country = country_from_league(&league);
+                let season = football_season_from_date(&date);
+                leagues.push(dictionary_id(&country, &mut league_map)?);
+                seasons.push(dictionary_id(&season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
                 let (m, k, o) = score_codes(&score);
