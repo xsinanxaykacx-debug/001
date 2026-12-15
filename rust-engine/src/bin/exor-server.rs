@@ -1622,6 +1622,8 @@ fn team_performance(
         return Ok(HttpResponse::json(200, "{\"groups\":[]}".to_string(), origin));
     }
     let league_filter = parameters.get("league").map(|v| v.trim()).unwrap_or("");
+    exor_engine::query::register_query_functions(connection).map_err(|e| e.to_string())?;
+    let scanned_matches: i64 = connection.query_row("SELECT COUNT(*) FROM matches", [], |row| row.get(0)).map_err(|e| e.to_string())?;
     let sql = r#"
       WITH parsed AS (
         SELECT league, match_date, home_team, away_team,
@@ -1699,7 +1701,7 @@ fn team_performance(
           json_string(&league),json_string(&season),json_string(&team)
         ));
     }
-    Ok(HttpResponse::json(200, format!("{{\"groups\":[{}]}}", groups.join(",")), origin))
+    Ok(HttpResponse::json(200, format!("{{\"matches_scanned\":{scanned_matches},\"groups\":[{}]}}", groups.join(",")), origin))
 }
 
 
