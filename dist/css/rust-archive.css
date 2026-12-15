@@ -313,19 +313,3 @@
     .rust-archive-stat strong { font-size: 17px; }
   }
 }
-
-@layer r989 {
-  .rust-team-performance-panel { margin:12px 0 14px; padding:12px; border:1px solid var(--border); border-radius:9px; background:var(--surface-2); }
-  .rust-team-performance-panel h3 { margin:0 0 9px; color:var(--text); font-size:12px; font-weight:800; }
-  .rust-team-performance-card { padding:11px; border:1px solid var(--border); border-radius:8px; background:var(--surface); }
-  .rust-team-performance-heading { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:9px; }
-  .rust-team-performance-heading strong { color:var(--text); font-size:12px; }
-  .rust-team-performance-heading span,.rust-team-performance-note { color:var(--muted); font-size:10px; }
-  .rust-team-performance-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:7px; }
-  .rust-team-performance-metric { min-width:0; padding:8px; border-radius:6px; background:var(--surface-2); }
-  .rust-team-performance-metric span { display:block; color:var(--muted); font-size:9px; }
-  .rust-team-performance-metric strong { display:block; margin-top:4px; color:var(--text); font-size:11px; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-  .rust-team-performance-note { margin:8px 0 0; }
-  @media(max-width:800px){.rust-team-performance-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-  @media(max-width:480px){.rust-team-performance-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-}
