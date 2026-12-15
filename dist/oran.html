@@ -209,9 +209,6 @@ body.dark-mode a:focus-visible {
           <span class="archive-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
         </button>
         <div class="archive-actions-menu" id="archiveActionsMenu" role="menu" hidden>
-          <button type="button" class="archive-menu-item archive-menu-primary" role="menuitem" id="arsivYukleBtn" onclick="arsivTablosunuYukle()">Arşivi Aç</button>
-          <button type="button" class="archive-menu-item" role="menuitem" onclick="arsivFiltreleriniTemizle()">Filtreleri Temizle</button>
-          <button type="button" class="archive-menu-item" role="menuitem" onclick="arsivCSVIndir()">Filtrelenenleri Excel'e Aktar</button>
           <button type="button" class="archive-menu-item" role="menuitem" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
           <button type="button" class="archive-menu-item" role="menuitem" id="archiveExportButton">Birleşik Arşivi İndir</button>
           <button type="button" class="archive-menu-item" role="menuitem" id="archiveSqliteBuild">SQLite Motorunu Hazırla</button>
@@ -220,7 +217,6 @@ body.dark-mode a:focus-visible {
       </div>
     </div>
     <div class="archive-section-content" id="archiveSectionContent">
-      <div class="archive-summary" id="arsivBilgi">Arşiv henüz yüklenmedi. “Arşivi Aç” düğmesine bas.</div>
       <section id="rustArchivePanel" aria-labelledby="rustArchiveTitle">
         <div class="rust-archive-head">
           <h3 class="rust-archive-title" id="rustArchiveTitle">RUST MOTORU · ARŞİV SORGUSU</h3>
@@ -259,17 +255,8 @@ body.dark-mode a:focus-visible {
             <button type="button" class="btn-secondary btn-sm" id="rustArchiveNext" disabled>Sonraki</button>
           </div>
         </div>
-        <div class="rust-archive-foot"><span id="rustArchiveTiming"></span><span>Salt okunur Rust sorgusu · Eski arşiv ve analiz akışı korunur.</span></div>
+        <div class="rust-archive-foot"><span id="rustArchiveTiming"></span><span>Tek arşiv tablosu · Salt okunur Rust/SQLite sorgusu.</span></div>
       </section>
-      <div id="archiveAudit" class="archive-audit"></div>
-      <div class="archive-table-wrap" id="arsivTabloAlani">
-        <div class="analysis-empty">Tarihsel arşiv tablosunu görüntülemek için arşivi aç.</div>
-      </div>
-      <div class="archive-pagination" id="arsivSayfalama" hidden>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(-1)">Önceki</button>
-        <span id="arsivSayfaBilgi">Sayfa 1 / 1</span>
-        <button type="button" class="btn-secondary btn-sm" onclick="arsivSayfaDegistir(1)">Sonraki</button>
-      </div>
     </div>
   </section>
 
