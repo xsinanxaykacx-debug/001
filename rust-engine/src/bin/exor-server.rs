@@ -578,6 +578,13 @@ struct RamSummary {
     over25: i64,
 }
 struct ArsivMotoru {
+    // All imported source columns are dictionary-encoded in RAM.
+    // Each cell stores a u32 dictionary ID; 0 represents NULL/empty.
+    source_names: Vec<String>,
+    source_values: Vec<Vec<u32>>,
+    source_dictionaries: Vec<Vec<String>>,
+    source_value_count: usize,
+    source_memory_bytes: usize,
     odds: Vec<Vec<(u32, u32)>>,
     leagues: Vec<u16>,
     seasons: Vec<u16>,
@@ -737,6 +744,63 @@ impl ArsivMotoru {
         if ids.is_empty() {
             return Err("Arşiv boş.".into());
         }
+        // Load every source column, not only odds and the handful of metadata
+        // fields used by the summary. Dictionary encoding keeps repeated values
+        // compact while retaining the exact original text for display/filtering.
+        let source_names = cols.iter().map(|(_, name)| name.clone()).collect::<Vec<_>>();
+        let mut source_values = (0..cols.len())
+            .map(|_| Vec::<u32>::with_capacity(ids.len()))
+            .collect::<Vec<_>>();
+        let mut source_dictionaries = (0..cols.len())
+            .map(|_| vec![String::new()])
+            .collect::<Vec<_>>();
+        let mut source_maps = (0..cols.len())
+            .map(|_| HashMap::<String, u32>::new())
+            .collect::<Vec<_>>();
+        let projection = cols
+            .iter()
+            .map(|(ordinal, _)| format!("COALESCE(c{ordinal:03},'')"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let source_sql = format!(
+            "SELECT match_id, {projection} FROM match_source_values ORDER BY match_id"
+        );
+        let mut source_value_count = 0usize;
+        {
+            let mut statement = db.prepare(&source_sql).map_err(|e| e.to_string())?;
+            let mut rows = statement.query([]).map_err(|e| e.to_string())?;
+            while let Some(row) = rows.next().map_err(|e| e.to_string())? {
+                let match_id = row.get::<_, i64>(0).map_err(|e| e.to_string())?;
+                if !row_map.contains_key(&match_id) {
+                    continue;
+                }
+                for column_index in 0..cols.len() {
+                    let value = row
+                        .get::<_, Option<String>>(column_index + 1)
+                        .map_err(|e| e.to_string())?
+                        .unwrap_or_default();
+                    let id = if value.is_empty() {
+                        0
+                    } else if let Some(existing) = source_maps[column_index].get(&value) {
+                        *existing
+                    } else {
+                        let next = u32::try_from(source_dictionaries[column_index].len())
+                            .map_err(|_| format!("{} sözlüğü u32 sınırını aştı.", source_names[column_index]))?;
+                        source_dictionaries[column_index].push(value.clone());
+                        source_maps[column_index].insert(value, next);
+                        next
+                    };
+                    source_values[column_index].push(id);
+                    source_value_count += 1;
+                }
+            }
+        }
+        if source_values.iter().any(|column| column.len() != ids.len()) {
+            return Err("RAM kaynak sütunlarının satır sayısı arşivle eşleşmiyor.".into());
+        }
+        drop(source_maps);
+        let source_memory_bytes = source_values.iter().map(|column| column.capacity() * std::mem::size_of::<u32>()).sum::<usize>()
+            + source_dictionaries.iter().flat_map(|dictionary| dictionary.iter()).map(|value| value.capacity()).sum::<usize>();
         let mut odds = (0..cols.iter().map(|(i, _)| i + 1).max().unwrap_or(0))
             .map(|_| Vec::new())
             .collect::<Vec<Vec<(u32, u32)>>>();
@@ -768,7 +832,7 @@ impl ArsivMotoru {
             }
         }
         let odds_count = odds.iter().map(Vec::len).sum::<usize>();
-        let memory_bytes = odds_count * 8
+        let memory_bytes = source_memory_bytes + odds_count * 8
             + ids.len() * 8
             + seasons.len() * 2
             + homes.len() * 2
@@ -780,6 +844,11 @@ impl ArsivMotoru {
             + over25.len();
         Ok(Self {
             row_count: ids.len(),
+            source_names,
+            source_values,
+            source_dictionaries,
+            source_value_count,
+            source_memory_bytes,
             odds,
             leagues,
             league_count: league_map.len(),
@@ -1767,12 +1836,12 @@ fn handle_request_with_memory(
                 .and_then(|lock| {
                     lock.read().ok().map(|g| {
                         g.as_ref()
-                            .map(|e| (e.row_count, e.odds_count, e.memory_bytes, e.odds.len()))
+                            .map(|e| (e.row_count, e.odds_count, e.memory_bytes, e.odds.len(), e.source_names.len(), e.source_value_count, e.source_memory_bytes))
                     })
                 })
                 .flatten();
-            if let Some((m, o, b, c)) = info {
-                HttpResponse::json(200,format!("{{\"ready\":true,\"matches\":{m},\"odds_values\":{o},\"memory_bytes\":{b},\"columns\":{c}}}"),allowed_origin)
+            if let Some((m, o, b, c, sc, sv, sm)) = info {
+                HttpResponse::json(200,format!("{{\"ready\":true,\"matches\":{m},\"odds_values\":{o},\"memory_bytes\":{b},\"columns\":{c},\"source_columns\":{sc},\"source_values\":{sv},\"source_memory_bytes\":{sm}}}"),allowed_origin)
             } else {
                 HttpResponse::json(200,"{\"ready\":false,\"matches\":0,\"odds_values\":0,\"memory_bytes\":0,\"columns\":0}".into(),allowed_origin)
             }
@@ -1782,11 +1851,11 @@ fn handle_request_with_memory(
                 match lock.write() {
                     Ok(mut guard) => {
                         if let Some(e) = guard.as_ref() {
-                            HttpResponse::json(200,format!("{{\"ready\":true,\"already_ready\":true,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len()),allowed_origin)
+                            HttpResponse::json(200,format!("{{\"ready\":true,\"already_ready\":true,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{},\"source_columns\":{},\"source_values\":{},\"source_memory_bytes\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len(),e.source_names.len(),e.source_value_count,e.source_memory_bytes),allowed_origin)
                         } else {
                             match ArsivMotoru::load(connection) {
                                 Ok(e) => {
-                                    let body=format!("{{\"ready\":true,\"already_ready\":false,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len());
+                                    let body=format!("{{\"ready\":true,\"already_ready\":false,\"matches\":{},\"odds_values\":{},\"memory_bytes\":{},\"columns\":{},\"source_columns\":{},\"source_values\":{},\"source_memory_bytes\":{}}}",e.row_count,e.odds_count,e.memory_bytes,e.odds.len(),e.source_names.len(),e.source_value_count,e.source_memory_bytes);
                                     *guard = Some(Arc::new(e));
                                     HttpResponse::json(200, body, allowed_origin)
                                 }
