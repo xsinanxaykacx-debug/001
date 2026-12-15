@@ -27,7 +27,9 @@ const state = {
   filterTimer: null,
   gridHost: null,
   scrollElement: null,
-  canvas: null
+  canvas: null,
+  teamPerformanceTimer: null,
+  teamPerformanceController: null
 };
 
 const byId = id => document.getElementById(id);
@@ -488,6 +490,81 @@ async function runLegacyQuery(controller) {
   setStatus("Sorgu tamamlandı · " + formatNumber(result.matches?.length || 0) + " satır döndü.", "success");
 }
 
+
+function renderTeamPerformance(groups = []) {
+  const host = byId("rustTeamPerformanceCards");
+  if (!host) return;
+  host.replaceChildren();
+  if (!groups.length) {
+    const note = document.createElement("p");
+    note.className = "rust-team-performance-note";
+    note.textContent = "Bu takım için geçerli MS skoru bulunan lig/sezon kaydı bulunamadı.";
+    host.appendChild(note);
+    return;
+  }
+  const number = value => formatNumber(Number(value || 0));
+  const pct = (value, total) => total ? "%" + (100 * value / total).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) : "—";
+  for (const item of groups) {
+    const card = document.createElement("article");
+    card.className = "rust-team-performance-card";
+    const heading = document.createElement("div");
+    heading.className = "rust-team-performance-card-head";
+    const title = document.createElement("strong");
+    title.textContent = item.team;
+    const meta = document.createElement("span");
+    meta.textContent = item.league + " · " + item.season;
+    heading.append(title, meta);
+    const sample = document.createElement("div");
+    sample.className = "rust-team-performance-sample";
+    sample.textContent = number(item.played) + " MS · " + number(item.home_played) + " iç saha · " + number(item.away_played) + " deplasman";
+    const metrics = [
+      ["MS 1X2", [["Galibiyet",item.wins],["Beraberlik",item.draws],["Mağlubiyet",item.losses]]],
+      ["İY 1X2 ("+number(item.ht_played)+" maç)", [["Galibiyet",item.ht_wins],["Beraberlik",item.ht_draws],["Mağlubiyet",item.ht_losses]]],
+      ["KG", [["Var",item.btts_yes],["Yok",item.btts_no]]],
+      ["1,5 Alt / Üst", [["Alt",item.under15],["Üst",item.over15]]],
+      ["2,5 Alt / Üst", [["Alt",item.under25],["Üst",item.over25]]],
+      ["3,5 Alt / Üst", [["Alt",item.under35],["Üst",item.over35]]]
+    ];
+    card.append(heading, sample);
+    for (const [label, values] of metrics) {
+      const row = document.createElement("div");
+      row.className = "rust-team-performance-metric";
+      const name = document.createElement("b");
+      name.textContent = label;
+      const detail = document.createElement("span");
+      detail.textContent = values.map(([key,value]) => key + " " + number(value) + " (" + pct(Number(value), label.startsWith("İY") ? Number(item.ht_played) : Number(item.played)) + ")").join(" · ");
+      row.append(name, detail);
+      card.appendChild(row);
+    }
+    host.appendChild(card);
+  }
+}
+
+async function loadTeamPerformance() {
+  const host = byId("rustTeamPerformanceCards");
+  const input = byId("rustTeamPerformanceFilter");
+  if (!host || !input) return;
+  const team = input.value.trim();
+  if (team.length < 2) {
+    renderTeamPerformance([]);
+    const note = host.querySelector(".rust-team-performance-note");
+    if (note) note.textContent = "Performans kartlarını görmek için takım adını yaz.";
+    return;
+  }
+  if (state.teamPerformanceController) state.teamPerformanceController.abort();
+  const controller = new AbortController();
+  state.teamPerformanceController = controller;
+  const params = new URLSearchParams({ team });
+  try {
+    const result = await api("/api/team-performance?" + params.toString(), { signal: controller.signal });
+    if (controller.signal.aborted) return;
+    renderTeamPerformance(result.groups || []);
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    host.textContent = "Takım performansı alınamadı: " + (error?.message || error);
+  }
+}
+
 async function runSourceQuery(controller) {
   const result = await api("/api/source-query?" + buildSourceQuery().toString(), { signal: controller.signal });
   state.total = Number(result.total || 0);
@@ -666,6 +743,16 @@ function resetFilters() {
 export async function initRustArchivePanel() {
   if (!byId("rustArchivePanel")) return;
   byId("rustArchiveReset")?.addEventListener("click", resetFilters);
+  byId("rustTeamPerformanceFilter")?.addEventListener("input", () => {
+    clearTimeout(state.teamPerformanceTimer);
+    state.teamPerformanceTimer = setTimeout(() => void loadTeamPerformance(), 350);
+  });
+  byId("rustTeamPerformanceFilter")?.addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+      clearTimeout(state.teamPerformanceTimer);
+      void loadTeamPerformance();
+    }
+  });
   byId("rustArchiveBenchmark")?.addEventListener("click", () => void runSourceBenchmark());
   byId("rustArchivePrepareMemory")?.addEventListener("click", () => void prepareMemoryEngine());
   byId("rustArchiveBenchmarkClear")?.addEventListener("click", clearSourceBenchmark);
