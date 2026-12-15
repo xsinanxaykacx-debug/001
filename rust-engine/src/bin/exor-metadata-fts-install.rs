@@ -39,34 +39,47 @@ fn main() -> Result<(), Box<dyn Error>> {
          CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
             match_date, match_time, league, home_team, away_team, match_name,
             ht_score, score, match_status, external_match_id, iddaa_code,
-            source_url, archive_status,
+            source_url, archive_status, source_label,
             content='',
             tokenize='trigram case_sensitive 1'
          );",
     )?;
-    transaction.execute(
+    let source_label_ordinal: Option<i64> = transaction
+        .query_row(
+            "SELECT source_ordinal FROM source_columns
+             WHERE name = 'Kaynak' ORDER BY source_ordinal DESC LIMIT 1",
+            [],
+            |row| row.get(0),
+        )
+        .ok();
+    let source_label_expression = source_label_ordinal
+        .map(|ordinal| format!("exor_tr_lower(COALESCE(msv.\"c{ordinal:03}\", ''))"))
+        .unwrap_or_else(|| "''".to_string());
+    let metadata_fts_sql = format!(
         "INSERT INTO matches_metadata_fts (
             rowid, match_date, match_time, league, home_team, away_team,
             match_name, ht_score, score, match_status, external_match_id,
-            iddaa_code, source_url, archive_status
+            iddaa_code, source_url, archive_status, source_label
          )
-         SELECT id,
-                exor_tr_lower(COALESCE(match_date, '')),
-                exor_tr_lower(COALESCE(match_time, '')),
-                exor_tr_lower(COALESCE(league, '')),
-                exor_tr_lower(COALESCE(home_team, '')),
-                exor_tr_lower(COALESCE(away_team, '')),
-                exor_tr_lower(COALESCE(match_name, '')),
-                exor_tr_lower(COALESCE(ht_score, '')),
-                exor_tr_lower(COALESCE(score, '')),
-                exor_tr_lower(COALESCE(match_status, '')),
-                exor_tr_lower(COALESCE(external_match_id, '')),
-                exor_tr_lower(COALESCE(iddaa_code, '')),
-                exor_tr_lower(COALESCE(source_url, '')),
-                exor_tr_lower(COALESCE(archive_status, ''))
-         FROM matches",
-        [],
-    )?;
+         SELECT m.id,
+                exor_tr_lower(COALESCE(m.match_date, '')),
+                exor_tr_lower(COALESCE(m.match_time, '')),
+                exor_tr_lower(COALESCE(m.league, '')),
+                exor_tr_lower(COALESCE(m.home_team, '')),
+                exor_tr_lower(COALESCE(m.away_team, '')),
+                exor_tr_lower(COALESCE(m.match_name, '')),
+                exor_tr_lower(COALESCE(m.ht_score, '')),
+                exor_tr_lower(COALESCE(m.score, '')),
+                exor_tr_lower(COALESCE(m.match_status, '')),
+                exor_tr_lower(COALESCE(m.external_match_id, '')),
+                exor_tr_lower(COALESCE(m.iddaa_code, '')),
+                exor_tr_lower(COALESCE(m.source_url, '')),
+                exor_tr_lower(COALESCE(m.archive_status, '')),
+                {source_label_expression}
+         FROM matches m
+         LEFT JOIN match_source_values msv ON msv.match_id = m.id"
+    );
+    transaction.execute(&metadata_fts_sql, [])?;
     transaction.commit()?;
 
     connection.execute_batch("PRAGMA optimize;")?;

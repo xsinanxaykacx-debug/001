@@ -751,6 +751,7 @@ fn source_query(
                 Some("İddaa Kodu") => Some("iddaa_code"),
                 Some("Kaynak URL") => Some("source_url"),
                 Some("Arşiv Sayfa Durumu") => Some("archive_status"),
+                Some("Kaynak") => Some("source_label"),
                 _ => None,
             };
             let legacy_fts_column = match indexed_field {
@@ -1651,6 +1652,36 @@ mod tests {
         assert!(result.body.contains(r#""total":1"#));
         assert!(result.body.contains("tail-value"));
         assert!(result.body.contains(r#""name":"Metadata 393""#));
+    }
+
+    #[test]
+    fn source_query_uses_metadata_fts_for_source_label_substrings() {
+        let connection = source_connection();
+        connection.execute_batch(
+            "UPDATE source_columns SET name = 'Kaynak' WHERE source_ordinal = 393;
+             UPDATE match_source_values SET c393 = 'Eski Arşiv' WHERE match_id = 1;
+             CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
+                match_date, match_time, league, home_team, away_team, match_name,
+                ht_score, score, match_status, external_match_id, iddaa_code,
+                source_url, archive_status, source_label,
+                content='',
+                tokenize='trigram case_sensitive 1'
+             );
+             INSERT INTO matches_metadata_fts (rowid, source_label)
+             VALUES (1, 'eski arşiv');",
+        )
+        .unwrap();
+
+        let response = handle_request(
+            "GET",
+            "/api/source-query?filter.393=Eski+Ar%C5%9Fiv",
+            None,
+            &connection,
+            "candidate.db",
+        );
+        assert_eq!(response.status, 200, "{}", response.body);
+        assert!(response.body.contains(r#""total":1"#));
+        assert!(response.body.contains("Eski Arşiv"));
     }
 
     #[test]
