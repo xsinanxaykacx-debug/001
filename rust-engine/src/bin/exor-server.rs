@@ -744,7 +744,7 @@ impl ArsivMotoru {
             .iter()
             .map(|(i, n)| (n.as_str(), *i))
             .collect::<HashMap<_, _>>();
-        let l = names.get("Lig/Sezon").copied();
+        let l = names.get("Lig").or_else(|| names.get("Lig/Sezon")).copied();
         let d = names.get("Tarih").copied();
         let h = names.get("Ev Sahibi").copied();
         let a = names.get("Deplasman").copied();
