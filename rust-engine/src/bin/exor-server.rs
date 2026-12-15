@@ -1004,6 +1004,12 @@ impl ArsivMotoru {
                 .count() as i64,
         )
     }
+    fn benchmark_sample(&self, ordinal: usize) -> Option<&str> {
+        self.source_dictionaries.get(ordinal)?
+            .iter()
+            .find(|value| !value.trim().is_empty())
+            .map(String::as_str)
+    }
     fn benchmark_text(&self, ordinal: i64, needle: &str) -> Option<i64> {
         let ordinal = usize::try_from(ordinal).ok()?;
         let values = self.source_values.get(ordinal)?;
@@ -1571,70 +1577,30 @@ fn source_benchmark(
     origin: Option<String>,
     memory_engine: Option<&ArsivMotoru>,
 ) -> Result<HttpResponse, String> {
-    const SAMPLE_ROWS: usize = 10_000;
-
-    let has_source_values =
-        table_exists(connection, "match_source_values").map_err(|error| error.to_string())?;
-    let has_source_columns =
-        table_exists(connection, "source_columns").map_err(|error| error.to_string())?;
-    if !has_source_values || !has_source_columns {
-        return Ok(error_response(
-            409,
-            "Kaynak sütun tabloları bulunamadı. Şema 6 arşivi gerekli.",
-            origin,
-        ));
-    }
-
-    exor_engine::query::register_query_functions(connection).map_err(|error| error.to_string())?;
-
-    let started = std::time::Instant::now();
-    let columns = {
-        let mut statement = connection
-            .prepare("SELECT source_ordinal, name FROM source_columns ORDER BY source_ordinal")
-            .map_err(|error| error.to_string())?;
-        let rows = statement
-            .query_map([], |row| {
-                Ok((row.get::<_, i64>(0)?, row.get::<_, String>(1)?))
-            })
-            .map_err(|error| error.to_string())?;
-        rows.collect::<rusqlite::Result<Vec<_>>>()
-            .map_err(|error| error.to_string())?
-    };
-    if columns.is_empty() || columns.len() > 1999 {
-        return Err("Benchmark için kaynak sütun sayısı geçersiz.".to_string());
-    }
-
-    // Read one representative non-empty value per column from the same
-    // deterministic 10,000-row sample used by the scan benchmarks.
-    let selected_sql = columns
-        .iter()
-        .map(|(ordinal, _)| format!("c{ordinal:03}"))
-        .collect::<Vec<_>>()
-        .join(", ");
-    let sample_sql = format!(
-        "SELECT {selected_sql} FROM match_source_values ORDER BY match_id LIMIT {SAMPLE_ROWS}"
-    );
+    // Select one representative value from the full in-memory dictionary.
+    // The non-RAM fallback scans the full source table without a row cap.
     let mut samples = vec![None::<String>; columns.len()];
-    {
-        let mut statement = connection
-            .prepare(&sample_sql)
-            .map_err(|error| error.to_string())?;
+    if let Some(engine) = memory_engine {
+        for (index, (ordinal, _)) in columns.iter().enumerate() {
+            samples[index] = engine.benchmark_sample(*ordinal as usize).map(str::to_string);
+        }
+    } else {
+        let selected_sql = columns.iter()
+            .map(|(ordinal, _)| format!("c{ordinal:03}"))
+            .collect::<Vec<_>>()
+            .join(", ");
+        let sample_sql = format!("SELECT {selected_sql} FROM match_source_values ORDER BY match_id");
+        let mut statement = connection.prepare(&sample_sql).map_err(|error| error.to_string())?;
         let mut rows = statement.query([]).map_err(|error| error.to_string())?;
         while let Some(row) = rows.next().map_err(|error| error.to_string())? {
             for (index, sample) in samples.iter_mut().enumerate() {
-                if sample.is_some() {
-                    continue;
-                }
-                let value = row
-                    .get::<_, Option<String>>(index)
-                    .map_err(|error| error.to_string())?;
+                if sample.is_some() { continue; }
+                let value = row.get::<_, Option<String>>(index).map_err(|error| error.to_string())?;
                 if let Some(value) = value.filter(|value| !value.trim().is_empty()) {
                     *sample = Some(value);
                 }
             }
-            if samples.iter().all(Option::is_some) {
-                break;
-            }
+            if samples.iter().all(Option::is_some) { break; }
         }
     }
 
