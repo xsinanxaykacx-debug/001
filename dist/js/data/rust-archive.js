@@ -502,6 +502,8 @@ function renderDistribution(containerId, items, total) {
 
 function renderSummary(summary = {}) {
   text("rustArchiveSummaryMatches", formatNumber(summary.matches ?? state.total));
+  text("rustArchiveSummaryLeagues", formatNumber(summary.leagues ?? 0));
+  text("rustArchiveSummarySeasons", formatNumber(summary.seasons ?? 0));
   text("rustArchiveSummaryTeams", formatNumber(summary.teams ?? 0));
   text("rustArchiveSummaryGoals", formatNumber(summary.total_goals ?? 0));
   const scored = Number(summary.scored_matches || 0);
