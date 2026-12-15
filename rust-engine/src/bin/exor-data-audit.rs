@@ -49,6 +49,7 @@ fn audit_all_source_cells(
     connection: &Connection,
     csv_path: &std::path::Path,
     source_column_count: usize,
+    source_headers: &[String],
 ) -> Result<(u64, u64), Box<dyn Error>> {
     let select_columns = (0..source_column_count)
         .map(|i| format!("source.c{i:03}"))
@@ -63,6 +64,7 @@ fn audit_all_source_cells(
     let mut statement = connection.prepare(&sql)?;
     let mut database_rows = statement.query([])?;
     let mut mismatch: Option<String> = None;
+    let mut header_checked = false;
     let mut checked_rows = 0u64;
     let mut checked_cells = 0u64;
 
@@ -73,6 +75,13 @@ fn audit_all_source_cells(
         |headers, _market_indices, source_row, source_ordinal| {
             if mismatch.is_some() {
                 return;
+            }
+            if !header_checked {
+                if headers != source_headers {
+                    mismatch = Some("CSV başlıkları SQLite source_columns ile bire bir aynı değil.".to_string());
+                    return;
+                }
+                header_checked = true;
             }
             let database_row = match database_rows.next() {
                 Ok(Some(row)) => row,
@@ -287,7 +296,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     }
 
     let (verified_rows, verified_cells) =
-        audit_all_source_cells(&connection, &csv_path, source_column_count)?;
+        audit_all_source_cells(&connection, &csv_path, source_column_count, &source_headers)?;
     println!("Hücre bazında kaynak eşdeğerliği: PASS");
     println!("Doğrulanan maç: {verified_rows}");
     println!("Doğrulanan hücre: {verified_cells}");
