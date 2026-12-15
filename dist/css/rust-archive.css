@@ -481,3 +481,16 @@
   .rust-archive-dist-row.is-danger .rust-archive-dist-percent { color: #dc2626; }
   .rust-archive-dist-row.is-info .rust-archive-dist-percent { color: #0ea5e9; }
 }
+
+
+@layer r993 {
+  .rust-archive-actions {
+    justify-content: center;
+    text-align: center;
+  }
+  .rust-archive-actions .rust-archive-hint {
+    flex: 1 1 100%;
+    width: 100%;
+    text-align: center;
+  }
+}
