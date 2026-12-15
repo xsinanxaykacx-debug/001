@@ -209,6 +209,8 @@ if (resultTableSwipeTarget) enableSwipe(
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initBacktestPanel();
 initArchiveTools();
+// Diğer EXOR modülleri için ortak veri/index yüklemesi sürer; eski arşiv tablosu oluşturulmaz.
+void csvLoader.csvYukle().catch(error => console.error("[EXOR] Veri yüklemesi başarısız:", error));
 
 const dashboardSectionMap = [
   ["arsivTablosu", "Tüm Arşiv"],
