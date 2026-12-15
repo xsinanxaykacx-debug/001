@@ -46,7 +46,7 @@ if (-not (Get-Command python -ErrorAction SilentlyContinue)) { throw "Python bul
 if (-not (Test-Path -LiteralPath $proxyScript -PathType Leaf)) { throw "EXOR proxy başlatıcısı bulunamadı: $proxyScript" }
 
 if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
-    $DatabasePath = Join-Path $dist "exor-rust-import-candidate.db"
+    $DatabasePath = Join-Path $dist "exor-data-254.db"
 } elseif (-not [System.IO.Path]::IsPathRooted($DatabasePath)) {
     $DatabasePath = Join-Path $root $DatabasePath
 }
