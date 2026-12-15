@@ -1,0 +1,38 @@
+name: Rust tests
+
+on:
+  push:
+    branches:
+      - feat/rust-unified-query-virtual
+    paths:
+      - "rust-engine/**"
+      - "dist/js/data/rust-archive.js"
+      - "dist/oran.html"
+      - "dist/css/rust-archive.css"
+      - ".github/workflows/rust-tests.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: cargo test
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: rust-engine
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install stable Rust
+        uses: dtolnay/rust-toolchain@stable
+      - name: Cache Cargo
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust-engine
+      - name: Run Rust tests
+        run: cargo test --locked --all-targets
+      - name: Check archive UI JavaScript syntax
+        working-directory: .
+        run: node --check dist/js/data/rust-archive.js

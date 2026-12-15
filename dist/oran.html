@@ -16,13 +16,157 @@
 <link rel="stylesheet" href="css/backtest.css?v=20261211-32">
 <link rel="stylesheet" href="css/market-cards.css?v=20261211-30">
 <link rel="stylesheet" href="css/archive.css?v=20261211-48">
-<link rel="stylesheet" href="css/rust-archive.css?v=20261215-1">
+<link rel="stylesheet" href="css/rust-archive.css?v=20261215-rustvirtual1">
 <link rel="stylesheet" href="css/bulletin.css?v=20261211-37">
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
+
+<style id="exor-komodo-palette">
+/* EXOR KOMODO DARK PALETTE */
+body.dark-mode {
+  --bg: #000000;
+  --surface: #11151C;
+  --surface-2: #161B22;
+  --border: #21262D;
+  --border-strong: #30363D;
+  --text: #E6EDF3;
+  --muted: #8B949E;
+  --primary: #2EA043;
+  --primary-hover: #22C55E;
+  --primary-soft: rgba(46,160,67,.16);
+  --success: #2EA043;
+  --success-hover: #22C55E;
+  --danger: #F85149;
+  --warn: #D29922;
+  --accent: #58A6FF;
+  --shadow: 0 8px 24px rgba(0,0,0,.32);
+  color-scheme: dark;
+}
+body.dark-mode {
+  background: #000000;
+  color: #E6EDF3;
+}
+body.dark-mode .app-shell,
+body.dark-mode .topbar,
+body.dark-mode .main-nav,
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode .analysis-detail-card,
+body.dark-mode .overview-card,
+body.dark-mode .analysis-card,
+body.dark-mode .archive-table-wrap,
+body.dark-mode .odds-section,
+body.dark-mode .acc-item,
+body.dark-mode .fcell {
+  border-color: #21262D;
+}
+body.dark-mode .topbar,
+body.dark-mode .main-nav,
+body.dark-mode .card,
+body.dark-mode .panel,
+body.dark-mode .analysis-detail-card,
+body.dark-mode .overview-card,
+body.dark-mode .analysis-card,
+body.dark-mode .odds-section,
+body.dark-mode .acc-item,
+body.dark-mode .fcell {
+  background-color: #11151C;
+}
+body.dark-mode input,
+body.dark-mode select,
+body.dark-mode textarea,
+body.dark-mode .acc-header,
+body.dark-mode .acc-body {
+  background-color: #161B22;
+  color: #E6EDF3;
+  border-color: #30363D;
+}
+body.dark-mode h1,
+body.dark-mode h2,
+body.dark-mode h3,
+body.dark-mode h4,
+body.dark-mode .brand-title,
+body.dark-mode .card-title {
+  color: #F0F6FC;
+}
+body.dark-mode small,
+body.dark-mode .muted,
+body.dark-mode .brand-sub,
+body.dark-mode .analysis-detail-note,
+body.dark-mode .analysis-empty,
+body.dark-mode .acc-meta,
+body.dark-mode .pct,
+body.dark-mode .fcell label {
+  color: #8B949E;
+}
+body.dark-mode a:not(.main-nav a) { color: #58A6FF; }
+body.dark-mode .main-nav a.active,
+body.dark-mode .main-nav a[aria-current="page"] {
+  color: #F0F6FC;
+  border-bottom-color: #F97316;
+}
+body.dark-mode .main-nav a.active::after,
+body.dark-mode .main-nav a[aria-current="page"]::after {
+  background: #F97316;
+}
+body.dark-mode .btn-primary,
+body.dark-mode .stat-chip.active {
+  background: #2EA043;
+  border-color: #2EA043;
+  color: #F0F6FC;
+}
+body.dark-mode .btn-primary:hover { background: #22C55E; border-color: #22C55E; }
+body.dark-mode .btn-success,
+body.dark-mode .status-ok,
+body.dark-mode .chip-yesil,
+body.dark-mode .oran-yesil {
+  --success: #2EA043;
+  color: #22C55E;
+}
+body.dark-mode .status-err,
+body.dark-mode .chip-kirmizi,
+body.dark-mode .oran-kirmizi { color: #F85149; }
+body.dark-mode .status-warn,
+body.dark-mode .chip-turuncu,
+body.dark-mode .oran-turuncu { color: #D29922; }
+body.dark-mode .oran-mavi { color: #58A6FF; }
+body.dark-mode .brand-mark { background: linear-gradient(135deg,#2EA043,#22C55E); }
+body.dark-mode .stat-chip.chip-yesil,
+body.dark-mode .oran-yesil { background: rgba(46,160,67,.18); }
+body.dark-mode .stat-chip.chip-turuncu,
+body.dark-mode .oran-turuncu { background: rgba(249,115,22,.16); }
+body.dark-mode .stat-chip.chip-kirmizi,
+body.dark-mode .oran-kirmizi { background: rgba(248,81,73,.16); }
+body.dark-mode .tag-demo,
+body.dark-mode .demo { color:#F85149; background:rgba(218,54,51,.16); }
+body.dark-mode .tag-logging,
+body.dark-mode .logging { color:#D29922; background:rgba(210,153,34,.16); }
+body.dark-mode .tag-jellyfin,
+body.dark-mode .jellyfin,
+body.dark-mode .tag-world,
+body.dark-mode .world { color:#A371F7; background:rgba(137,87,229,.18); }
+body.dark-mode .tag-ui,
+body.dark-mode .ui { color:#58A6FF; background:rgba(88,166,255,.14); }
+body.dark-mode .tag-komodo,
+body.dark-mode .komodo,
+body.dark-mode .immich { color:#22C55E; background:rgba(46,160,67,.15); }
+body.dark-mode #arsivTablosu thead th { background:#161B22; color:#F0F6FC; }
+body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#11151C; }
+body.dark-mode #arsivTablosu .archive-table-wrap { background:#11151C; border-color:#21262D; }
+body.dark-mode table th,
+body.dark-mode table td { border-color:#21262D; }
+body.dark-mode button:focus-visible,
+body.dark-mode input:focus-visible,
+body.dark-mode select:focus-visible,
+body.dark-mode a:focus-visible {
+  outline: 2px solid #58A6FF;
+  outline-offset: 2px;
+}
+</style>
+
 </head>
 <body>
 <div class="app-shell">
@@ -101,6 +245,7 @@
           <button type="button" class="btn-secondary btn-sm" id="rustArchiveRefresh">API Bağlantısını Yenile</button>
         </div>
         <div class="rust-archive-results">
+          <div id="rustArchiveSourceGrid" class="rust-source-grid" hidden aria-label="394 sütunlu Rust arşiv sorgu tablosu"></div>
           <table id="rustArchiveTable">
             <thead><tr><th>Tarih</th><th>Saat</th><th>Lig / Sezon</th><th>Maç</th><th>İY</th><th>MS</th><th>Seçili oran</th></tr></thead>
             <tbody id="rustArchiveRows"><tr><td colspan="7">Rust API bağlantısı bekleniyor.</td></tr></tbody>
@@ -454,7 +599,7 @@
 ;
 
 (function temaBaslat() {
-  let tercih = "light";
+  let tercih = "dark";
   try { tercih = localStorage.getItem("exor-theme") || localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (e) {}
   document.addEventListener("DOMContentLoaded", function () {
     temaUygula(tercih === "dark");
