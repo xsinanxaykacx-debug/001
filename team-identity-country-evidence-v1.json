@@ -1,0 +1,1618 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "team-identity-country-evidence-v1",
+  "status": "EVIDENCE_ONLY_NOT_APPROVED",
+  "applied": false,
+  "source": {
+    "team_league_audit": "team-league-audit.json",
+    "league_classification": "league-competition-classification.json",
+    "proposal_file": "team-identity-proposals-v1.json",
+    "archive_rows": 49410,
+    "distinct_league_titles": 4066,
+    "classified_titles": 4066,
+    "titles_without_geography_or_organizer": 1502,
+    "team_league_pairs_for_candidates": 307
+  },
+  "policy": {
+    "geography_or_organizer_is_not_verified_team_country": true,
+    "only_exact_country_label_matches_are_listed_as_evidence": true,
+    "international_confederation_and_friendly_contexts_are_not_country_evidence": true,
+    "no_country_is_auto_assigned": true,
+    "no_team_merge_or_rename": true,
+    "no_database_write": true,
+    "organization_mapping_modified": false,
+    "manual_review_required": true
+  },
+  "candidates": [
+    {
+      "team_name": "Al Arabi",
+      "total_team_league_pairs": 41,
+      "identities": [
+        {
+          "proposed_team_id": "Katar::Al Arabi",
+          "country": "Katar",
+          "proposed_match_appearances": 130,
+          "observed_domestic_context_appearances": 76,
+          "evidence_title_count": 8,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Katar - Yıldızlar Ligi",
+              "match_appearances": 57,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Grup A",
+              "match_appearances": 9,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Emir Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Emir Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Kuveyt::Al Arabi",
+          "country": "Kuveyt",
+          "proposed_match_appearances": 111,
+          "observed_domestic_context_appearances": 80,
+          "evidence_title_count": 13,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Kuveyt - Premier Lig",
+              "match_appearances": 40,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Premier Lig Şampiyonluk Turu",
+              "match_appearances": 20,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Premier Lig Şampiyonluk Grubu",
+              "match_appearances": 4,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Yarı Final",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Ön Eleme Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Veliaht Prens Kupası Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Federasyon Kupası Grup B",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Federasyon Kupası Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Süper Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "super_cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Veliaht Prens Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Veliaht Prens Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Arabi",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 77,
+          "observed_domestic_context_appearances": 76,
+          "evidence_title_count": 3,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - 1.Lig",
+              "match_appearances": 73,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Arabi",
+          "country": "Birleşik Arap Emirlikleri",
+          "proposed_match_appearances": 64,
+          "observed_domestic_context_appearances": 64,
+          "evidence_title_count": 4,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - 1.Lig",
+              "match_appearances": 60,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 32 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 87
+        },
+        {
+          "context": "AFC",
+          "match_appearances": 7
+        },
+        {
+          "context": "Hazırlık",
+          "match_appearances": 2
+        },
+        {
+          "context": "Ürdün",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Libertad",
+      "total_team_league_pairs": 33,
+      "identities": [
+        {
+          "proposed_team_id": "Paraguay::Libertad",
+          "country": "Paraguay",
+          "proposed_match_appearances": 183,
+          "observed_domestic_context_appearances": 109,
+          "evidence_title_count": 7,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Paraguay - Profesyonel Lig Apertura",
+              "match_appearances": 59,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Profesyonel Lig Clausura",
+              "match_appearances": 43,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Kupa Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Kupa Yarı Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Kupa 3.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Kupa Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Paraguay - Süper Kupa",
+              "match_appearances": 1,
+              "event_type": "super_cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Ekvador::Libertad",
+          "country": "Ekvador",
+          "proposed_match_appearances": 69,
+          "observed_domestic_context_appearances": 69,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Ekvador - Pro Lig",
+              "match_appearances": 44,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Pro Lig 2. Tur",
+              "match_appearances": 22,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Bolivya::Libertad",
+          "country": "Bolivya",
+          "proposed_match_appearances": 33,
+          "observed_domestic_context_appearances": 33,
+          "evidence_title_count": 2,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Bolivya - Premier Lig",
+              "match_appearances": 31,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bolivya - Premier Lig Play-Off 1/2",
+              "match_appearances": 2,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 98
+        },
+        {
+          "context": "Copa Libertadores",
+          "match_appearances": 18
+        },
+        {
+          "context": "Copa Sudamericana",
+          "match_appearances": 8
+        }
+      ]
+    },
+    {
+      "team_name": "Platense",
+      "total_team_league_pairs": 22,
+      "identities": [
+        {
+          "proposed_team_id": "Arjantin::Platense",
+          "country": "Arjantin",
+          "proposed_match_appearances": 147,
+          "observed_domestic_context_appearances": 106,
+          "evidence_title_count": 11,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Arjantin - Premier Lig 1. Aşama",
+              "match_appearances": 54,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 2. Aşama",
+              "match_appearances": 39,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Kupa 1.Tur",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Kupa Son 32 Turu",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 1. Aşama Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 1. Aşama Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 1. Aşama Yarı Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 1. Aşama Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 2. Aşama Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 2. Aşama Yarı Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Arjantin - Premier Lig 2. Aşama Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "El Salvador::Platense",
+          "country": "El Salvador",
+          "proposed_match_appearances": 99,
+          "observed_domestic_context_appearances": 95,
+          "evidence_title_count": 3,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "El Salvador - Primera Lig Clausura",
+              "match_appearances": 57,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "El Salvador - Primera Lig Apertura",
+              "match_appearances": 36,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "El Salvador - Primera Lig Clausura Çeyrek Final",
+              "match_appearances": 2,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Honduras::Platense",
+          "country": "Honduras",
+          "proposed_match_appearances": 32,
+          "observed_domestic_context_appearances": 0,
+          "evidence_title_count": 0,
+          "evidence_status": "NO_EXPLICIT_DOMESTIC_COUNTRY_LABEL_FOUND",
+          "evidence": []
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 77
+        }
+      ]
+    },
+    {
+      "team_name": "Al Wahda",
+      "total_team_league_pairs": 24,
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Wahda",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 146,
+          "observed_domestic_context_appearances": 92,
+          "evidence_title_count": 7,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - Pro Lig",
+              "match_appearances": 85,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Süper Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "super_cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Wahda",
+          "country": "Birleşik Arap Emirlikleri",
+          "proposed_match_appearances": 123,
+          "observed_domestic_context_appearances": 72,
+          "evidence_title_count": 6,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Arap Körfez Ligi",
+              "match_appearances": 61,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Çeyrek Final",
+              "match_appearances": 4,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası 1. Tur",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Yarı Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 105
+        },
+        {
+          "context": "AFC",
+          "match_appearances": 9
+        },
+        {
+          "context": "Arap Kulüpler Şampiyonası",
+          "match_appearances": 3
+        },
+        {
+          "context": "Hazırlık",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Universidad Catolica",
+      "total_team_league_pairs": 33,
+      "identities": [
+        {
+          "proposed_team_id": "Şili::Universidad Catolica",
+          "country": "Şili",
+          "proposed_match_appearances": 146,
+          "observed_domestic_context_appearances": 83,
+          "evidence_title_count": 6,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Şili - Premier Lig",
+              "match_appearances": 73,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Şili - Kupa Grup D",
+              "match_appearances": 5,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Şili - Kupa Bölgesel Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Şili - Kupa Bölgesel Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Şili - Kupa Bölgesel Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Şili - Kupa Bölgesel Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Ekvador::Universidad Catolica",
+          "country": "Ekvador",
+          "proposed_match_appearances": 126,
+          "observed_domestic_context_appearances": 69,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Ekvador - Pro Lig",
+              "match_appearances": 39,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Pro Lig 2. Tur",
+              "match_appearances": 26,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa Yarı Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ekvador - Kupa Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 146
+        },
+        {
+          "context": "Copa Sudamericana",
+          "match_appearances": 18
+        },
+        {
+          "context": "Copa Libertadores",
+          "match_appearances": 2
+        },
+        {
+          "context": "Hazırlık",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Al Taawon",
+      "total_team_league_pairs": 20,
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Taawon",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 150,
+          "observed_domestic_context_appearances": 91,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - Pro Lig",
+              "match_appearances": 85,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Süper Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "super_cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Taawon",
+          "country": "Birleşik Arap Emirlikleri",
+          "proposed_match_appearances": 48,
+          "observed_domestic_context_appearances": 48,
+          "evidence_title_count": 2,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - 1.Lig",
+              "match_appearances": 47,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 59
+        },
+        {
+          "context": "AFC",
+          "match_appearances": 17
+        }
+      ]
+    },
+    {
+      "team_name": "Sabah",
+      "total_team_league_pairs": 21,
+      "identities": [
+        {
+          "proposed_team_id": "Azerbaycan::Sabah",
+          "country": "Azerbaycan",
+          "proposed_match_appearances": 128,
+          "observed_domestic_context_appearances": 79,
+          "evidence_title_count": 6,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Azerbaycan - Premier Lig",
+              "match_appearances": 49,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Azerbaycan - Misli Premier Lig",
+              "match_appearances": 23,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Azerbaycan - Kupa Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Azerbaycan - Kupa Yarı Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Azerbaycan - Kupa Çeyrek Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Azerbaycan - Kupa Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Malezya::Sabah",
+          "country": "Malezya",
+          "proposed_match_appearances": 87,
+          "observed_domestic_context_appearances": 58,
+          "evidence_title_count": 6,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Malezya - Süper Lig",
+              "match_appearances": 46,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malezya - Kupa Çeyrek Final",
+              "match_appearances": 6,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malezya - Kupa Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malezya - Kupa Yarı Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malezya - FA Kupası 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malezya - FA Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 78
+        },
+        {
+          "context": "UEFA",
+          "match_appearances": 8
+        },
+        {
+          "context": "AFC",
+          "match_appearances": 6
+        },
+        {
+          "context": "Hazırlık",
+          "match_appearances": 2
+        }
+      ]
+    },
+    {
+      "team_name": "Al Faisaly",
+      "total_team_league_pairs": 20,
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Faisaly",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 147,
+          "observed_domestic_context_appearances": 86,
+          "evidence_title_count": 4,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - 1.Lig",
+              "match_appearances": 82,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Ürdün::Al Faisaly",
+          "country": "Ürdün",
+          "proposed_match_appearances": 79,
+          "observed_domestic_context_appearances": 42,
+          "evidence_title_count": 3,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Ürdün - Premier Lig",
+              "match_appearances": 40,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ürdün - Kupa Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ürdün - Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 98
+        },
+        {
+          "context": "AFC",
+          "match_appearances": 12
+        }
+      ]
+    },
+    {
+      "team_name": "Al Ahli",
+      "total_team_league_pairs": 26,
+      "identities": [
+        {
+          "proposed_team_id": "Katar::Al Ahli",
+          "country": "Katar",
+          "proposed_match_appearances": 124,
+          "observed_domestic_context_appearances": 71,
+          "evidence_title_count": 7,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Katar - Yıldızlar Ligi",
+              "match_appearances": 55,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Grup A",
+              "match_appearances": 9,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Emir Kupası Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Emir Kupası Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Ürdün::Al Ahli",
+          "country": "Ürdün",
+          "proposed_match_appearances": 62,
+          "observed_domestic_context_appearances": 41,
+          "evidence_title_count": 4,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Ürdün - Premier Lig",
+              "match_appearances": 38,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ürdün - Kupa Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ürdün - Kupa Son 32 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Ürdün - Kupa Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Bahreyn::Al Ahli",
+          "country": "Bahreyn",
+          "proposed_match_appearances": 32,
+          "observed_domestic_context_appearances": 0,
+          "evidence_title_count": 0,
+          "evidence_status": "NO_EXPLICIT_DOMESTIC_COUNTRY_LABEL_FOUND",
+          "evidence": []
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 106
+        },
+        {
+          "context": "Hazırlık",
+          "match_appearances": 1
+        },
+        {
+          "context": "Kuveyt",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Al Najma",
+      "total_team_league_pairs": 13,
+      "identities": [
+        {
+          "proposed_team_id": "Bahreyn::Al Najma",
+          "country": "Bahreyn",
+          "proposed_match_appearances": 78,
+          "observed_domestic_context_appearances": 47,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Bahreyn - Premier Lig",
+              "match_appearances": 40,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bahreyn - FA Kupası Grup C",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bahreyn - FA Kupası Grup B",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bahreyn - Kral Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bahreyn - Kral Kupası Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Najma",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 62,
+          "observed_domestic_context_appearances": 62,
+          "evidence_title_count": 3,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - 1.Lig",
+              "match_appearances": 58,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 31
+        }
+      ]
+    },
+    {
+      "team_name": "Santa Cruz",
+      "total_team_league_pairs": 18,
+      "identities": [
+        {
+          "proposed_team_id": "Bolivya::Santa Cruz",
+          "country": "Bolivya",
+          "proposed_match_appearances": 102,
+          "observed_domestic_context_appearances": 66,
+          "evidence_title_count": 3,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Bolivya - Premier Lig",
+              "match_appearances": 32,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bolivya - Premier Lig Clausura",
+              "match_appearances": 26,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Bolivya - Premier Lig Apertura",
+              "match_appearances": 8,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Brezilya::Santa Cruz",
+          "country": "Brezilya",
+          "proposed_match_appearances": 70,
+          "observed_domestic_context_appearances": 22,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Brezilya - Pernambucano 1-1.Aşama",
+              "match_appearances": 12,
+              "event_type": "regional_state_championship",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Brezilya - Copa Do Nordeste Grup Aşaması",
+              "match_appearances": 7,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Brezilya - Kupa 1.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Brezilya - Kupa 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Brezilya - Pernambucano 1 Çeyrek Final",
+              "match_appearances": 1,
+              "event_type": "regional_state_championship",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 84
+        }
+      ]
+    },
+    {
+      "team_name": "Alta",
+      "total_team_league_pairs": 12,
+      "identities": [
+        {
+          "proposed_team_id": "Norveç::Alta",
+          "country": "Norveç",
+          "proposed_match_appearances": 100,
+          "observed_domestic_context_appearances": 62,
+          "evidence_title_count": 4,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Norveç - 2.Lig Grup 2",
+              "match_appearances": 56,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Norveç - NM Kupası 3.Tur",
+              "match_appearances": 3,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Norveç - NM Kupası 2.Tur",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Norveç - NM Kupası 1.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "ABD::Alta",
+          "country": "ABD",
+          "proposed_match_appearances": 15,
+          "observed_domestic_context_appearances": 15,
+          "evidence_title_count": 5,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "ABD - USL Lig 1",
+              "match_appearances": 11,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "ABD - Açık Kupası 1.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "ABD - Açık Kupası 2.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "ABD - Açık Kupası 4.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "ABD - USL Kupası Grup 1",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 38
+        }
+      ]
+    },
+    {
+      "team_name": "Ariana",
+      "total_team_league_pairs": 4,
+      "identities": [
+        {
+          "proposed_team_id": "İsveç::Ariana",
+          "country": "İsveç",
+          "proposed_match_appearances": 64,
+          "observed_domestic_context_appearances": 64,
+          "evidence_title_count": 2,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "İsveç - 1.Lig Güney",
+              "match_appearances": 63,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "İsveç - 1.Lig Play-Off 3/4",
+              "match_appearances": 1,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Tunus::Ariana",
+          "country": "Tunus",
+          "proposed_match_appearances": 14,
+          "observed_domestic_context_appearances": 13,
+          "evidence_title_count": 1,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Tunus - 2.Lig Grup A",
+              "match_appearances": 13,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Santa Lucia",
+      "total_team_league_pairs": 7,
+      "identities": [
+        {
+          "proposed_team_id": "Malta::Santa Lucia",
+          "country": "Malta",
+          "proposed_match_appearances": 37,
+          "observed_domestic_context_appearances": 37,
+          "evidence_title_count": 4,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Malta - Premier Lig",
+              "match_appearances": 33,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malta - FA Kupa Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malta - FA Kupa 1.Tur",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Malta - FA Kupa Ön Eleme Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Guatemala::Santa Lucia",
+          "country": "Guatemala",
+          "proposed_match_appearances": 28,
+          "observed_domestic_context_appearances": 21,
+          "evidence_title_count": 1,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Guatemala - Ulusal Lig Clausura",
+              "match_appearances": 21,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 7
+        },
+        {
+          "context": "CONCACAF",
+          "match_appearances": 1
+        }
+      ]
+    },
+    {
+      "team_name": "Police",
+      "total_team_league_pairs": 4,
+      "identities": [
+        {
+          "proposed_team_id": "Kenya::Police",
+          "country": "Kenya",
+          "proposed_match_appearances": 24,
+          "observed_domestic_context_appearances": 24,
+          "evidence_title_count": 1,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Kenya - Premier Lig",
+              "match_appearances": 24,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Uganda::Police",
+          "country": "Uganda",
+          "proposed_match_appearances": 20,
+          "observed_domestic_context_appearances": 20,
+          "evidence_title_count": 1,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Uganda - Premier Lig",
+              "match_appearances": 20,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "CAF",
+          "match_appearances": 4
+        }
+      ]
+    },
+    {
+      "team_name": "Al Sahel",
+      "total_team_league_pairs": 9,
+      "identities": [
+        {
+          "proposed_team_id": "Kuveyt::Al Sahel",
+          "country": "Kuveyt",
+          "proposed_match_appearances": 46,
+          "observed_domestic_context_appearances": 18,
+          "evidence_title_count": 6,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Kuveyt - Premier Lig",
+              "match_appearances": 7,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Premier Lig Küme Düşme Turu",
+              "match_appearances": 5,
+              "event_type": "league",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Ön Eleme Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Veliaht Prens Kupası Son 16 Turu",
+              "match_appearances": 2,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Emir Kupası Son 16 Turu",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            },
+            {
+              "raw_title": "Kuveyt - Federasyon Kupası Yarı Final",
+              "match_appearances": 1,
+              "event_type": "cup",
+              "confidence": "LOW"
+            }
+          ]
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Sahel",
+          "country": "Suudi Arabistan",
+          "proposed_match_appearances": 17,
+          "observed_domestic_context_appearances": 17,
+          "evidence_title_count": 1,
+          "evidence_status": "DOMESTIC_COUNTRY_LABEL_CONTEXT_FOUND",
+          "evidence": [
+            {
+              "raw_title": "Suudi Arabistan - 1.Lig",
+              "match_appearances": 17,
+              "event_type": "league",
+              "confidence": "LOW"
+            }
+          ]
+        }
+      ],
+      "non_candidate_or_unresolved_contexts": [
+        {
+          "context": "(boş)",
+          "match_appearances": 28
+        }
+      ]
+    }
+  ]
+}
