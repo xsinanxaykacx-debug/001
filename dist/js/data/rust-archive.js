@@ -442,120 +442,6 @@ function renderSummary(summary = {}) {
   ], scored);
 }
 
-
-function renderFilteredTeamCards() {
-  const host = byId("rustArchiveTeamPerformance");
-  if (!host) return;
-  host.replaceChildren();
-  const names = state.sourceColumns.map(column => String(column.name || ""));
-  const indexOf = (...patterns) => names.findIndex(name => patterns.some(pattern => pattern.test(name)));
-  const idx = {
-    leagueSeason: indexOf(/^lig\\s*\\/\\s*sezon$/i, /^lig-sezon$/i),
-    league: indexOf(/^lig$/i, /^league$/i),
-    season: indexOf(/^sezon$/i, /^season$/i),
-    home: indexOf(/^ev sahibi$/i, /^home team$/i),
-    away: indexOf(/^deplasman$/i, /^away team$/i),
-    ht: indexOf(/^1y skor$/i, /^iy skor$/i, /^ilk yarı skor$/i, /^ht score$/i),
-    ft: indexOf(/^ms skor$/i, /^skor$/i, /^ft score$/i)
-  };
-  const teamInput = byId("rustArchiveTeam")?.value?.trim() || "";
-  const homeFilter = idx.home >= 0 ? String(state.columnFilters[state.sourceColumns[idx.home].ordinal] || "").trim() : "";
-  const awayFilter = idx.away >= 0 ? String(state.columnFilters[state.sourceColumns[idx.away].ordinal] || "").trim() : "";
-  const teamFilter = teamInput || homeFilter || awayFilter;
-  const note = document.createElement("p");
-  note.className = "rust-team-performance-note";
-  if (!teamFilter) {
-    note.textContent = "Takım performans kartlarını görmek için Takım filtresine veya Ev Sahibi / Deplasman sütun filtresine takım adı yaz.";
-    host.appendChild(note);
-    return;
-  }
-  if (idx.home < 0 || idx.away < 0 || idx.ft < 0) {
-    note.textContent = "Takım performansı için Ev Sahibi, Deplasman ve Skor sütunları bulunamadı.";
-    host.appendChild(note);
-    return;
-  }
-  const valueAt = (row, index) => index < 0 ? "" : String(row.values?.[index] ?? "").trim();
-  const rawRows = state.sourceRows.map(row => ({
-    leagueSeason: idx.leagueSeason >= 0 ? valueAt(row, idx.leagueSeason) :
-      [valueAt(row, idx.league), valueAt(row, idx.season)].filter(Boolean).join(" · "),
-    home: valueAt(row, idx.home), away: valueAt(row, idx.away),
-    ht: valueAt(row, idx.ht), ft: valueAt(row, idx.ft)
-  })).filter(row => row.home && row.away);
-  const norm = value => String(value || "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/\\s+/g, " ").trim();
-  const candidates = new Set();
-  for (const row of rawRows) for (const name of [row.home, row.away]) if (norm(name).includes(norm(teamFilter))) candidates.add(name);
-  if (candidates.size !== 1) {
-    note.textContent = candidates.size ? "Takım filtresi birden fazla takımla eşleşiyor. Daha belirgin takım adı yaz." : "Filtrelenen sonuçlarda bu takıma ait maç bulunamadı.";
-    host.appendChild(note);
-    return;
-  }
-  const team = [...candidates][0];
-  const selectedRows = rawRows.filter(row => norm(row.home) === norm(team) || norm(row.away) === norm(team));
-  const scopes = [...new Set(selectedRows.map(row => row.leagueSeason).filter(Boolean))];
-  if (scopes.length !== 1) {
-    note.textContent = scopes.length
-      ? "Bu takım filtre sonucunda " + scopes.length + " farklı lig/sezonda görünüyor. Tek bir Lig/Sezon filtresi uygula; sezonlar birleştirilmiyor."
-      : "Lig/Sezon bilgisi bulunamadı. Lig ve sezon sütunlarını kontrol et.";
-    host.appendChild(note);
-    return;
-  }
-  if (state.total > state.sourceRows.length) {
-    note.textContent = "Kart hesaplaması eksik kalır: " + formatNumber(state.sourceRows.length) + " / " + formatNumber(state.total) + " satır yüklendi. Önce sonuç kümesini 500 maçın altına filtrele.";
-    host.appendChild(note);
-    return;
-  }
-  const rows = selectedRows.filter(row => row.leagueSeason === scopes[0]);
-  const parse = value => {
-    const match = String(value || "").match(/^(\\d+)\\s*[-:–—]\\s*(\\d+)$/);
-    return match ? { h: Number(match[1]), a: Number(match[2]), total: Number(match[1]) + Number(match[2]) } : null;
-  };
-  const ft = rows.map(row => ({ row, score: parse(row.ft) })).filter(item => item.score);
-  const ht = rows.map(row => ({ row, score: parse(row.ht) })).filter(item => item.score);
-  const pct = (count, total) => total ? "%" + (count * 100 / total).toLocaleString("tr-TR", { maximumFractionDigits: 1 }) + " (" + count + "/" + total + ")" : "—";
-  const resultCounts = items => {
-    const counts = [0,0,0];
-    for (const item of items) counts[item.score.h > item.score.a ? 0 : item.score.h === item.score.a ? 1 : 2]++;
-    return counts.map(count => pct(count, items.length));
-  };
-  const card = document.createElement("article");
-  card.className = "rust-team-performance-card";
-  const heading = document.createElement("div");
-  heading.className = "rust-team-performance-heading";
-  const title = document.createElement("strong");
-  title.textContent = team + " · " + scopes[0];
-  const count = document.createElement("span");
-  count.textContent = rows.length + " maç · İY " + ht.length + " skorlu · MS " + ft.length + " skorlu";
-  heading.append(title, count);
-  card.appendChild(heading);
-  const metrics = document.createElement("div");
-  metrics.className = "rust-team-performance-grid";
-  const addMetric = (label, value) => {
-    const item = document.createElement("div");
-    item.className = "rust-team-performance-metric";
-    const name = document.createElement("span"); name.textContent = label;
-    const val = document.createElement("strong"); val.textContent = value;
-    item.append(name, val); metrics.appendChild(item);
-  };
-  ["1","X","2"].forEach((label,i)=>addMetric("İY "+label,resultCounts(ht)[i]));
-  ["1","X","2"].forEach((label,i)=>addMetric("MS "+label,resultCounts(ft)[i]));
-  const yes = ft.filter(item => item.score.h > 0 && item.score.a > 0).length;
-  addMetric("KG Var",pct(yes,ft.length)); addMetric("KG Yok",pct(ft.length-yes,ft.length));
-  for (const line of [1.5,2.5,3.5]) {
-    const under = ft.filter(item=>item.score.total<line).length;
-    addMetric(String(line).replace(".",",")+" Alt",pct(under,ft.length));
-    addMetric(String(line).replace(".",",")+" Üst",pct(ft.length-under,ft.length));
-  }
-  for (const [label,test] of [["0–1",n=>n<=1],["2–3",n=>n>=2&&n<=3],["4–5",n=>n>=4&&n<=5],["6+",n=>n>=6]]) {
-    addMetric(label+" gol",pct(ft.filter(item=>test(item.score.total)).length,ft.length));
-  }
-  card.appendChild(metrics);
-  const foot = document.createElement("p");
-  foot.className = "rust-team-performance-note";
-  foot.textContent = "Yalnızca ekrandaki filtrelenmiş sonuçlar kullanıldı. Skoru eksik maçlar yüzdelerin paydasına alınmadı; bu değerler tahmin değildir.";
-  card.appendChild(foot);
-  host.appendChild(card);
-}
-
 function updatePager() {
   const pages = Math.max(1, Math.ceil(state.total / PAGE_SIZE));
   const previous = byId("rustArchivePrev");
@@ -608,7 +494,6 @@ async function runSourceQuery(controller) {
   renderSummary(result.summary || { matches: state.total });
   state.sourceColumns = result.columns || state.sourceColumns;
   state.sourceRows = result.rows || [];
-  renderFilteredTeamCards();
   measureSourceColumnWidths();
   if (state.rowVirtualizer && state.columnVirtualizer) {
     state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
