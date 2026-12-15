@@ -133,6 +133,145 @@ export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLU
   return result;
 }
 
+
+function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
+  const separator = String(column || "").indexOf(" | ");
+  if (separator < 1) return { supported: false, reason: "Market adı çözümlenemedi." };
+  const marketName = String(column).slice(0, separator).trim();
+  const normalized = normalizeMarketText(marketName);
+  const isHalf = /(^|[^a-z])(iy|ilk yari|first half|ht)([^a-z]|$)/.test(normalized) || normalized.startsWith("iy ");
+  const scoreColumn = isHalf && availableColumns.includes("İY Skor") ? "İY Skor" : SCORE_COLUMN;
+  const isHalfMatch = /iy\\/ms|ilk yari\\/mac sonucu|first half.*full time/.test(normalized);
+  const isTotalGoals = /(^|[^a-z])tg([^a-z]|$)|toplam gol|total goals|total goal/.test(normalized);
+  const isBothTeams = /karsilikli gol|(^|[^a-z])kg([^a-z]|$)/.test(normalized);
+  const isDoubleChance = /cifte sans|double chance/.test(normalized);
+  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\\s|$)/.test(normalized);
+  const isOverUnder = /alt.?ust|over.?under|\\bau\\b/.test(normalized);
+  const isCorrectScore = /dogru skor|exact score|correct score/.test(normalized);
+  let labels = [];
+  let classify = null;
+
+  if (isHalfMatch && availableColumns.includes("İY Skor")) {
+    labels = ["1/1", "1/X", "1/2", "X/1", "X/X", "X/2", "2/1", "2/X", "2/2"];
+    classify = row => {
+      const ht = validScore(row["İY Skor"]), ft = validScore(row[SCORE_COLUMN]);
+      if (!ht || !ft) return null;
+      return skorSonucKodu(ht) + "/" + skorSonucKodu(ft);
+    };
+  } else if (isTotalGoals) {
+    labels = ["0–1 gol", "2–3 gol", "4–5 gol", "6+ gol"];
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      if (!score) return null;
+      const total = score[0] + score[1];
+      return total <= 1 ? labels[0] : total <= 3 ? labels[1] : total <= 5 ? labels[2] : labels[3];
+    };
+  } else if (isBothTeams) {
+    labels = ["Var", "Yok"];
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      return score ? (score[0] > 0 && score[1] > 0 ? "Var" : "Yok") : null;
+    };
+  } else if (isDoubleChance) {
+    labels = ["1X", "12", "X2"];
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      if (!score) return null;
+      const result = skorSonucKodu(score);
+      return result === "1" ? "1X" : result === "X" ? "1X" : "X2";
+    };
+    // The 12 outcome wins only when the match is not a draw; keep all three
+    // double-chance selections visible as separate market outcomes.
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      if (!score) return null;
+      const result = skorSonucKodu(score);
+      return result === "X" ? "1X" : result === "1" ? "12" : "X2";
+    };
+  } else if (isMatchResult) {
+    labels = ["1", "X", "2"];
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      return score ? skorSonucKodu(score) : null;
+    };
+  } else if (isOverUnder) {
+    const lineMatch = normalized.match(/(\\d+(?:[.,]\\d+)?)/);
+    const line = lineMatch ? Number(lineMatch[1].replace(",", ".")) : NaN;
+    if (Number.isFinite(line)) {
+      labels = ["Alt", "Üst"];
+      classify = row => {
+        const score = validScore(row[scoreColumn]);
+        if (!score) return null;
+        const total = score[0] + score[1];
+        return total < line ? "Alt" : total > line ? "Üst" : "İade";
+      };
+      if (rows.some(row => {
+        const score = validScore(row[scoreColumn]);
+        return score && score[0] + score[1] === line;
+      })) labels.push("İade");
+    }
+  } else if (isCorrectScore) {
+    const counts = new Map();
+    for (const row of rows || []) {
+      const score = validScore(row[scoreColumn]);
+      if (score) {
+        const label = score[0] + "-" + score[1];
+        counts.set(label, (counts.get(label) || 0) + 1);
+      }
+    }
+    labels = [...counts.entries()].sort((a,b) => b[1]-a[1] || collator.compare(a[0],b[0])).slice(0,8).map(item => item[0]);
+    classify = row => {
+      const score = validScore(row[scoreColumn]);
+      const label = score ? score[0] + "-" + score[1] : null;
+      return labels.includes(label) ? label : null;
+    };
+  }
+
+  if (!classify) {
+    return {
+      supported: false,
+      market: marketName,
+      scoreColumn,
+      reason: availableColumns.includes("İY Skor") || !isHalf
+        ? "Bu marketin gerçekleşen sonucunu hesaplayacak kaynak veri kolonu arşivde bulunamadı."
+        : "İlk yarı marketi için arşivde İY Skor kolonu bulunamadı."
+    };
+  }
+
+  const counts = new Map(labels.map(label => [label, 0]));
+  let scored = 0;
+  let excluded = 0;
+  for (const row of rows || []) {
+    const label = classify(row);
+    if (label == null) {
+      excluded++;
+      continue;
+    }
+    scored++;
+    if (!counts.has(label)) counts.set(label, 0);
+    counts.set(label, counts.get(label) + 1);
+  }
+  const items = [...counts.entries()].map(([label, count]) => ({
+    label, count, percentage: scored ? count / scored * 100 : 0
+  }));
+  return { supported: true, market: marketName, scoreColumn, scored, excluded, items };
+}
+
+function renderMarketOutcomeBreakdown(breakdown) {
+  if (!breakdown?.supported) {
+    return '<section class="market-outcome-block unavailable"><div class="result-heading"><strong>Seçilen marketin sonuç dağılımı</strong><span>Kaynak veriye bağlı</span></div><p>' +
+      escapeHtml(breakdown?.reason || "Bu market için sonuç dağılımı hesaplanamadı.") + '</p></section>';
+  }
+  const items = breakdown.items.map(item =>
+    '<div class="market-outcome-item"><div class="market-outcome-label"><span>' + escapeHtml(item.label) +
+    '</span><strong>' + formatNumber(item.count) + ' · %' + item.percentage.toFixed(1).replace(".", ",") +
+    '</strong></div><div class="market-outcome-track"><span style="width:' + item.percentage + '%"></span></div></div>'
+  ).join("");
+  return '<section class="market-outcome-block"><div class="result-heading"><strong>Seçilen marketin sonuç dağılımı</strong><span>' +
+    escapeHtml(breakdown.scoreColumn) + ' · ' + formatNumber(breakdown.scored) + ' geçerli sonuç</span></div>' +
+    '<div class="market-outcome-grid">' + items + '</div></section>';
+}
+
 export function buildSampleAnalysis(rows, columns, scoreColumn = SCORE_COLUMN) {
   const result = { total: (rows || []).length, scored: 0, ms1: 0, msx: 0, ms2: 0, markets: new Map() };
   for (const column of columns || []) result.markets.set(column, new Map());
@@ -237,7 +376,7 @@ function renderOddsList() {
   setText("listFoot", "Ondalık oranlar standart olarak nokta ile gösterilir; virgül/nokta biçimleri aynı oran altında birleştirilir.");
 }
 
-function renderSelection(analysis, selectedResult) {
+function renderSelection(analysis, selectedResult, marketBreakdown) {
   const scored = analysis.scored;
   const percentages = {
     ms1: scored ? analysis.ms1 / scored * 100 : 0,
@@ -259,6 +398,7 @@ function renderSelection(analysis, selectedResult) {
       (selectedResult.fairOdds ? '<span>Geçmiş frekans adil oranı <b>' + selectedResult.fairOdds.toFixed(2) + '</b></span>' : '') +
       '</div></div>'
     ) : '<div class="selected-market-result unavailable"><span class="selected-market-kicker">SEÇİLEN MARKETİN GERÇEKLEŞME ORANI</span><p>Bu marketin sonuç kuralı skor verisinden güvenilir biçimde çözümlenemedi. Aşağıdaki MS 1/X/2 dağılımı ayrı bir istatistiktir.</p></div>') +
+    renderMarketOutcomeBreakdown(marketBreakdown) +
     '<div class="sample-metrics">' +
       '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
       '<div class="sample-metric"><span>Geçerli skor</span><strong>' + formatNumber(scored) + '</strong></div>' +
@@ -297,7 +437,7 @@ function selectOdds(odds) {
   selectedOdds = String(odds || "").trim();
   if (!selectedOdds) return;
   renderOddsList();
-  const projection = [SCORE_COLUMN, ...oddsColumns].filter((column, index, all) => archiveColumns.includes(column) && all.indexOf(column) === index);
+  const projection = [SCORE_COLUMN, "İY Skor", ...oddsColumns].filter((column, index, all) => archiveColumns.includes(column) && all.indexOf(column) === index);
   const sql = "SELECT " + projection.map(quoteIdentifier).join(", ") + " FROM archive WHERE CAST(REPLACE(TRIM(COALESCE(" +
     quoteIdentifier(selectedMarket) + ", '')), ',', '.') AS REAL) = CAST(? AS REAL)";
   setStatus("Seçilen oranla eşleşen maçlar analiz ediliyor…");
@@ -307,7 +447,8 @@ function selectOdds(odds) {
       selectedSampleCount = rows.length;
       const analysis = buildSampleAnalysis(rows, oddsColumns);
       const selectedResult = buildSelectedMarketResult(rows, selectedMarket);
-      renderSelection(analysis, selectedResult);
+      const marketBreakdown = buildMarketOutcomeBreakdown(rows, selectedMarket, archiveColumns);
+      renderSelection(analysis, selectedResult, marketBreakdown);
       renderMarketDistributions(analysis);
       setStatus(formatNumber(rows.length) + " maç analiz edildi.");
     } catch (error) {
