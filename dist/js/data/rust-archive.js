@@ -534,7 +534,8 @@ function renderTeamPerformance(groups = []) {
       const name = document.createElement("b");
       name.textContent = label;
       const detail = document.createElement("span");
-      detail.textContent = values.map(([key,value]) => key + " " + number(value) + " (" + pct(Number(value), label.startsWith("İY") ? Number(item.ht_played) : Number(item.played)) + ")").join(" · ");
+      const denominator = label.startsWith("İY") ? Number(item.ht_played) : label.startsWith("İç saha") ? Number(item.home_played) : label.startsWith("Deplasman") ? Number(item.away_played) : Number(item.played);
+      detail.textContent = values.map(([key,value]) => key + " " + number(value) + " (" + pct(Number(value), denominator) + ")").join(" · ");
       row.append(name, detail);
       card.appendChild(row);
     }
