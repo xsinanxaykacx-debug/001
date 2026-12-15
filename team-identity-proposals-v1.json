@@ -1,0 +1,587 @@
+{
+  "schema_version": "1.0.0",
+  "artifact": "team-identity-proposals-v1",
+  "generated_from": "team-identity-collisions-v5 summary and team-identity-split-proposals-v6 results discussed in the project workflow",
+  "status": "PROPOSED_NOT_APPLIED",
+  "applied": false,
+  "policy": {
+    "identity_key": "country::team_name",
+    "country_is_part_of_team_identity": true,
+    "automatic_merge": false,
+    "automatic_rename": false,
+    "database_write": false,
+    "organization_mapping_modified": false,
+    "season_inference": false,
+    "approval_required": true,
+    "note": "These are provisional country-scoped identity proposals. They must not be treated as approved canonical team records until manually reviewed."
+  },
+  "summary": {
+    "candidate_team_names": 16,
+    "proposed_identities": 37,
+    "approved": 0,
+    "applied": false
+  },
+  "candidates": [
+    {
+      "team_name": "Al Arabi",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Katar::Al Arabi",
+          "identity_key": "Katar::Al Arabi",
+          "team_name": "Al Arabi",
+          "country": "Katar",
+          "match_appearances": 130,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Kuveyt::Al Arabi",
+          "identity_key": "Kuveyt::Al Arabi",
+          "team_name": "Al Arabi",
+          "country": "Kuveyt",
+          "match_appearances": 111,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Arabi",
+          "identity_key": "Suudi Arabistan::Al Arabi",
+          "team_name": "Al Arabi",
+          "country": "Suudi Arabistan",
+          "match_appearances": 77,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Arabi",
+          "identity_key": "Birleşik Arap Emirlikleri::Al Arabi",
+          "team_name": "Al Arabi",
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 64,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Libertad",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Paraguay::Libertad",
+          "identity_key": "Paraguay::Libertad",
+          "team_name": "Libertad",
+          "country": "Paraguay",
+          "match_appearances": 183,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Ekvador::Libertad",
+          "identity_key": "Ekvador::Libertad",
+          "team_name": "Libertad",
+          "country": "Ekvador",
+          "match_appearances": 69,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Bolivya::Libertad",
+          "identity_key": "Bolivya::Libertad",
+          "team_name": "Libertad",
+          "country": "Bolivya",
+          "match_appearances": 33,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Platense",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Arjantin::Platense",
+          "identity_key": "Arjantin::Platense",
+          "team_name": "Platense",
+          "country": "Arjantin",
+          "match_appearances": 147,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "El Salvador::Platense",
+          "identity_key": "El Salvador::Platense",
+          "team_name": "Platense",
+          "country": "El Salvador",
+          "match_appearances": 99,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Honduras::Platense",
+          "identity_key": "Honduras::Platense",
+          "team_name": "Platense",
+          "country": "Honduras",
+          "match_appearances": 32,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Wahda",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Wahda",
+          "identity_key": "Suudi Arabistan::Al Wahda",
+          "team_name": "Al Wahda",
+          "country": "Suudi Arabistan",
+          "match_appearances": 146,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Wahda",
+          "identity_key": "Birleşik Arap Emirlikleri::Al Wahda",
+          "team_name": "Al Wahda",
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 123,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Universidad Catolica",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Şili::Universidad Catolica",
+          "identity_key": "Şili::Universidad Catolica",
+          "team_name": "Universidad Catolica",
+          "country": "Şili",
+          "match_appearances": 146,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Ekvador::Universidad Catolica",
+          "identity_key": "Ekvador::Universidad Catolica",
+          "team_name": "Universidad Catolica",
+          "country": "Ekvador",
+          "match_appearances": 126,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Taawon",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Taawon",
+          "identity_key": "Suudi Arabistan::Al Taawon",
+          "team_name": "Al Taawon",
+          "country": "Suudi Arabistan",
+          "match_appearances": 150,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Birleşik Arap Emirlikleri::Al Taawon",
+          "identity_key": "Birleşik Arap Emirlikleri::Al Taawon",
+          "team_name": "Al Taawon",
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 48,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Sabah",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Azerbaycan::Sabah",
+          "identity_key": "Azerbaycan::Sabah",
+          "team_name": "Sabah",
+          "country": "Azerbaycan",
+          "match_appearances": 128,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Malezya::Sabah",
+          "identity_key": "Malezya::Sabah",
+          "team_name": "Sabah",
+          "country": "Malezya",
+          "match_appearances": 87,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Faisaly",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Faisaly",
+          "identity_key": "Suudi Arabistan::Al Faisaly",
+          "team_name": "Al Faisaly",
+          "country": "Suudi Arabistan",
+          "match_appearances": 147,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Ürdün::Al Faisaly",
+          "identity_key": "Ürdün::Al Faisaly",
+          "team_name": "Al Faisaly",
+          "country": "Ürdün",
+          "match_appearances": 79,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Ahli",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Katar::Al Ahli",
+          "identity_key": "Katar::Al Ahli",
+          "team_name": "Al Ahli",
+          "country": "Katar",
+          "match_appearances": 124,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Ürdün::Al Ahli",
+          "identity_key": "Ürdün::Al Ahli",
+          "team_name": "Al Ahli",
+          "country": "Ürdün",
+          "match_appearances": 62,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Bahreyn::Al Ahli",
+          "identity_key": "Bahreyn::Al Ahli",
+          "team_name": "Al Ahli",
+          "country": "Bahreyn",
+          "match_appearances": 32,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Najma",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Bahreyn::Al Najma",
+          "identity_key": "Bahreyn::Al Najma",
+          "team_name": "Al Najma",
+          "country": "Bahreyn",
+          "match_appearances": 78,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Najma",
+          "identity_key": "Suudi Arabistan::Al Najma",
+          "team_name": "Al Najma",
+          "country": "Suudi Arabistan",
+          "match_appearances": 62,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Santa Cruz",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Bolivya::Santa Cruz",
+          "identity_key": "Bolivya::Santa Cruz",
+          "team_name": "Santa Cruz",
+          "country": "Bolivya",
+          "match_appearances": 102,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Brezilya::Santa Cruz",
+          "identity_key": "Brezilya::Santa Cruz",
+          "team_name": "Santa Cruz",
+          "country": "Brezilya",
+          "match_appearances": 70,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Alta",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Norveç::Alta",
+          "identity_key": "Norveç::Alta",
+          "team_name": "Alta",
+          "country": "Norveç",
+          "match_appearances": 100,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "ABD::Alta",
+          "identity_key": "ABD::Alta",
+          "team_name": "Alta",
+          "country": "ABD",
+          "match_appearances": 15,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Ariana",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "İsveç::Ariana",
+          "identity_key": "İsveç::Ariana",
+          "team_name": "Ariana",
+          "country": "İsveç",
+          "match_appearances": 64,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Tunus::Ariana",
+          "identity_key": "Tunus::Ariana",
+          "team_name": "Ariana",
+          "country": "Tunus",
+          "match_appearances": 14,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Santa Lucia",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Malta::Santa Lucia",
+          "identity_key": "Malta::Santa Lucia",
+          "team_name": "Santa Lucia",
+          "country": "Malta",
+          "match_appearances": 37,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Guatemala::Santa Lucia",
+          "identity_key": "Guatemala::Santa Lucia",
+          "team_name": "Santa Lucia",
+          "country": "Guatemala",
+          "match_appearances": 28,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Police",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Kenya::Police",
+          "identity_key": "Kenya::Police",
+          "team_name": "Police",
+          "country": "Kenya",
+          "match_appearances": 24,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Uganda::Police",
+          "identity_key": "Uganda::Police",
+          "team_name": "Police",
+          "country": "Uganda",
+          "match_appearances": 20,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    },
+    {
+      "team_name": "Al Sahel",
+      "candidate_status": "PROPOSED",
+      "risk_level": "REVIEW_REQUIRED",
+      "identities": [
+        {
+          "proposed_team_id": "Kuveyt::Al Sahel",
+          "identity_key": "Kuveyt::Al Sahel",
+          "team_name": "Al Sahel",
+          "country": "Kuveyt",
+          "match_appearances": 46,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        },
+        {
+          "proposed_team_id": "Suudi Arabistan::Al Sahel",
+          "identity_key": "Suudi Arabistan::Al Sahel",
+          "team_name": "Al Sahel",
+          "country": "Suudi Arabistan",
+          "match_appearances": 17,
+          "status": "PROPOSED",
+          "approval_status": "PENDING_MANUAL_REVIEW",
+          "merge_decision": "NOT_APPROVED",
+          "season": null,
+          "evidence_note": "Appearance count is the country-context count from the v4/v5 evidence summary. It is not an approval decision."
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "The v6 source JSON was not present on the GitHub main branch when checked; this artifact uses the 16 candidate names and 37 country contexts, with counts, established in the project review.",
+    "The v5/v6 dominant-country league-example fields contained a known evidence-coverage defect; no league-level validation is asserted by this artifact.",
+    "No team records, organization mappings, match records, or database rows are modified."
+  ]
+}
