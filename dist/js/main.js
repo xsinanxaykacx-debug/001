@@ -300,6 +300,5 @@ sqliteBuildButton?.addEventListener("click", async () => {
     sqliteBuildButton.disabled = false;
   }
 });
-void archive.arsivTablosunuYukle();
 void initRustArchivePanel();
 void initExorAnimations();
