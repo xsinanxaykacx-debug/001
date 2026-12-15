@@ -236,8 +236,21 @@ body.dark-mode a:focus-visible {
         <div class="rust-archive-actions">
           <button type="button" class="btn-secondary btn-sm" id="rustArchiveReset">Filtreleri Temizle</button>
           <button type="button" class="btn-secondary btn-sm" id="rustArchiveRefresh">API Bağlantısını Yenile</button>
+          <button type="button" class="btn-secondary btn-sm" id="rustArchiveBenchmark">394 Sütunu Ölç</button>
           <span class="rust-archive-hint">Filtre için sütun altındaki kutuyu, sıralama için sütun başlığını kullan.</span>
         </div>
+        <section class="rust-benchmark-panel" id="rustArchiveBenchmarkPanel" hidden aria-live="polite">
+          <div class="rust-benchmark-head">
+            <strong>Sütun arama benchmarkı</strong>
+            <span id="rustArchiveBenchmarkStatus">Henüz ölçüm yapılmadı.</span>
+          </div>
+          <div class="rust-benchmark-table-wrap">
+            <table class="rust-benchmark-table">
+              <thead><tr><th>#</th><th>Sütun</th><th>Ölçüm yolu</th><th>Eşleşme</th><th>Süre</th><th>Test değeri</th></tr></thead>
+              <tbody id="rustArchiveBenchmarkRows"><tr><td colspan="6">Ölçüm başlatılmadı.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
         <div class="rust-archive-results">
           <div id="rustArchiveSourceGrid" class="rust-source-grid" hidden aria-label="394 sütunlu Rust arşiv sorgu tablosu"></div>
           <table id="rustArchiveTable">
