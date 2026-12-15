@@ -9,7 +9,7 @@
     "test:coverage": "c8 node --test"
   },
   "devDependencies": {
-    "c8": "^10.1.3",
+    "c8": "^12.0.0",
     "jsdom": "^26.1.0"
   }
 }
