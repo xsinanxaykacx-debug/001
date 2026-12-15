@@ -606,9 +606,9 @@ async function runSourceQuery(controller) {
   const result = await api("/api/source-query?" + buildSourceQuery().toString(), { signal: controller.signal });
   state.total = Number(result.total || 0);
   renderSummary(result.summary || { matches: state.total });
-  renderFilteredTeamCards();
   state.sourceColumns = result.columns || state.sourceColumns;
   state.sourceRows = result.rows || [];
+  renderFilteredTeamCards();
   measureSourceColumnWidths();
   if (state.rowVirtualizer && state.columnVirtualizer) {
     state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
