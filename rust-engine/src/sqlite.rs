@@ -831,7 +831,7 @@ mod tests {
     use super::{
         import_csv, import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds,
         metadata_indices, normalize_odds_values,
-        remove_import_artifacts, METADATA_HEADERS, SQLITE_SCHEMA_VERSION,
+        remove_import_artifacts, SQLITE_SCHEMA_VERSION,
     };
     use rusqlite::{params, Connection};
     use std::io::{BufReader, Cursor, Read, Write};
@@ -1030,7 +1030,7 @@ mod tests {
 
         assert_eq!(
             metadata_indices(&headers),
-            (0..METADATA_HEADERS.len()).map(Some).collect::<Vec<_>>()
+            (0..13).map(Some).collect::<Vec<_>>()
         );
     }
 

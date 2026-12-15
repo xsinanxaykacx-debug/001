@@ -84,7 +84,9 @@ test("archive league count merges qualifying and cup rounds into base competitio
 test("page startup restores cache or starts the full archive load", async () => {
   const { readFile } = await import("node:fs/promises");
   const main = await readFile(new URL("../dist/js/main.js", import.meta.url), "utf8");
-  assert.match(main, /void archive\.arsivTablosunuYukle\(\)/);
+  assert.match(main, /void csvLoader\.csvYukle\(\)/);
+  assert.match(main, /void initRustArchivePanel\(\)/);
+  assert.doesNotMatch(main, /void archive\.arsivTablosunuYukle\(\)/);
   assert.doesNotMatch(main, /if \(!restored\)/);
 });
 
