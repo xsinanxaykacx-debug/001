@@ -1611,6 +1611,141 @@ fn source_query(
 }
 
 
+fn team_organization_audit(
+    connection: &Connection,
+    parameters: &HashMap<String, String>,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let started = std::time::Instant::now();
+    let ordinal = |names: &[&str]| -> Result<i64, String> {
+        connection
+            .query_row(
+                &format!(
+                    "SELECT source_ordinal FROM source_columns
+                     WHERE name IN ({})
+                     ORDER BY CASE name WHEN '{}' THEN 0 ELSE 1 END
+                     LIMIT 1",
+                    names.iter().map(|_| "?").collect::<Vec<_>>().join(","),
+                    names[0]
+                ),
+                params_from_iter(names.iter()),
+                |row| row.get(0),
+            )
+            .map_err(|error| format!("Kaynak sütunu bulunamadı ({}): {error}", names.join("/")))
+    };
+
+    let league = ordinal(&["Lig", "Lig/Sezon"])?;
+    let home = ordinal(&["Ev Sahibi"])?;
+    let away = ordinal(&["Deplasman"])?;
+    let league_col = format!("c{league:03}");
+    let home_col = format!("c{home:03}");
+    let away_col = format!("c{away:03}");
+    let team_filter = parameters.get("team").map(|value| value.trim()).filter(|value| !value.is_empty());
+
+    if let Some(team) = team_filter {
+        let sql = format!(
+            "SELECT league, COUNT(*) AS matches
+             FROM (
+                 SELECT TRIM(COALESCE(\"{league_col}\",'')) AS league
+                 FROM match_source_values
+                 WHERE TRIM(COALESCE(\"{home_col}\",'')) = ?1
+                   AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+                 UNION ALL
+                 SELECT TRIM(COALESCE(\"{league_col}\",'')) AS league
+                 FROM match_source_values
+                 WHERE TRIM(COALESCE(\"{away_col}\",'')) = ?1
+                   AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+             )
+             GROUP BY league
+             ORDER BY matches DESC, league COLLATE NOCASE"
+        );
+        let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
+        let rows = statement.query_map([team], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        }).map_err(|error| error.to_string())?;
+        let mut items = Vec::new();
+        let mut appearances = 0i64;
+        for row in rows {
+            let (title, count) = row.map_err(|error| error.to_string())?;
+            appearances += count;
+            items.push(format!(
+                "{{\"raw_title\":{},\"match_count\":{count}}}",
+                json_string(&title)
+            ));
+        }
+        let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+        return Ok(HttpResponse::json(
+            200,
+            format!(
+                "{{\"mode\":\"team_leagues\",\"team\":{},\"match_appearances\":{appearances},\"raw_league_titles\":{},\"elapsed_ms\":{elapsed_ms:.3},\"items\":[{}]}}",
+                json_string(team),
+                items.len(),
+                items.join(",")
+            ),
+            origin,
+        ));
+    }
+
+    let limit = parse_optional_number::<usize>(parameters, "limit")?.unwrap_or(250).clamp(1, 1000);
+    let offset = parse_optional_number::<usize>(parameters, "offset")?.unwrap_or(0);
+    let cte = format!(
+        "WITH team_rows AS (
+            SELECT TRIM(COALESCE(\"{home_col}\",'')) AS team,
+                   TRIM(COALESCE(\"{league_col}\",'')) AS league
+            FROM match_source_values
+            WHERE TRIM(COALESCE(\"{home_col}\",'')) <> ''
+              AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+            UNION ALL
+            SELECT TRIM(COALESCE(\"{away_col}\",'')) AS team,
+                   TRIM(COALESCE(\"{league_col}\",'')) AS league
+            FROM match_source_values
+            WHERE TRIM(COALESCE(\"{away_col}\",'')) <> ''
+              AND TRIM(COALESCE(\"{league_col}\",'')) <> ''
+        ), team_summary AS (
+            SELECT team, COUNT(*) AS match_appearances,
+                   COUNT(DISTINCT league) AS raw_league_titles
+            FROM team_rows
+            GROUP BY team
+        )"
+    );
+    let total_teams: i64 = connection
+        .query_row(&format!("{cte} SELECT COUNT(*) FROM team_summary"), [], |row| row.get(0))
+        .map_err(|error| error.to_string())?;
+    let sql = format!(
+        "{cte}
+         SELECT team, match_appearances, raw_league_titles
+         FROM team_summary
+         ORDER BY team COLLATE NOCASE
+         LIMIT ?1 OFFSET ?2"
+    );
+    let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
+    let rows = statement.query_map((limit as i64, offset as i64), |row| {
+        Ok((
+            row.get::<_, String>(0)?,
+            row.get::<_, i64>(1)?,
+            row.get::<_, i64>(2)?,
+        ))
+    }).map_err(|error| error.to_string())?;
+    let mut items = Vec::new();
+    for row in rows {
+        let (team, appearances, titles) = row.map_err(|error| error.to_string())?;
+        items.push(format!(
+            "{{\"team\":{},\"match_appearances\":{appearances},\"raw_league_titles\":{titles}}}",
+            json_string(&team)
+        ));
+    }
+    let elapsed_ms = started.elapsed().as_secs_f64() * 1000.0;
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"mode\":\"teams\",\"total_teams\":{total_teams},\"limit\":{limit},\"offset\":{offset},\"returned\":{},\"elapsed_ms\":{elapsed_ms:.3},\"items\":[{}]}}",
+            items.len(),
+            items.join(",")
+        ),
+        origin,
+    ))
+}
+
 fn league_inventory(
     connection: &Connection,
     origin: Option<String>,
@@ -1938,6 +2073,16 @@ fn handle_request_with_memory(
                 }
             } else {
                 error_response(503, "RAM motoru kullanılamıyor.", allowed_origin)
+            }
+        }
+        "/api/team-organization-audit" => {
+            let parameters = match parse_query_parameters(target) {
+                Ok(parameters) => parameters,
+                Err(error) => return error_response(400, &error, allowed_origin),
+            };
+            match team_organization_audit(connection, &parameters, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error, allowed_origin),
             }
         }
         "/api/league-inventory" => {
@@ -2268,6 +2413,34 @@ mod tests {
     use super::*;
 
     #[test]
+    #[test]
+    fn team_organization_audit_returns_all_teams_and_exact_team_leagues() {
+        let connection = source_connection();
+        let all = handle_request(
+            "GET",
+            "/api/team-organization-audit?limit=10",
+            None,
+            &connection,
+            "memory.db",
+        );
+        assert_eq!(all.status, 200, "{}", all.body);
+        assert!(all.body.contains("\"mode\":\"teams\""));
+        assert!(all.body.contains("\"team\":\"Ev A\""));
+        assert!(all.body.contains("\"team\":\"Dep A\""));
+
+        let detail = handle_request(
+            "GET",
+            "/api/team-organization-audit?team=Ev%20A",
+            None,
+            &connection,
+            "memory.db",
+        );
+        assert_eq!(detail.status, 200, "{}", detail.body);
+        assert!(detail.body.contains("\"mode\":\"team_leagues\""));
+        assert!(detail.body.contains("\"raw_title\":\"Lig A\""));
+        assert!(detail.body.contains("\"match_count\":1"));
+    }
+
     fn league_summary_key_matches_sql_season_suffix_rule() {
         assert_eq!(league_summary_key(" Premier League 2023/2024 "), "Premier League");
         assert_eq!(league_summary_key("Premier League"), "Premier League");
