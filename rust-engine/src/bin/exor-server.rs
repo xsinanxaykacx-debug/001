@@ -809,7 +809,8 @@ fn source_query(
         Some(league),
         Some(home),
         Some(away),
-    ) = (league_ordinal, home_ordinal, away_ordinal)
+    ) =
+        (league_ordinal, home_ordinal, away_ordinal)
     {
         let summary_sql = format!(
             "WITH filtered AS (
