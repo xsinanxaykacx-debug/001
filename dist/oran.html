@@ -223,22 +223,15 @@ body.dark-mode a:focus-visible {
           <span id="rustArchiveStatus" role="status" aria-live="polite">Rust API bağlantısı kontrol ediliyor…</span>
         </div>
         <p class="rust-archive-meta" id="rustArchiveMeta">Aday SQLite veritabanı bilgisi bekleniyor.</p>
-        <div class="rust-archive-filters">
-          <div class="rust-archive-field"><label for="rustArchiveDateFrom">Başlangıç tarihi</label><input id="rustArchiveDateFrom" type="date"></div>
-          <div class="rust-archive-field"><label for="rustArchiveDateTo">Bitiş tarihi</label><input id="rustArchiveDateTo" type="date"></div>
-          <div class="rust-archive-field"><label for="rustArchiveLeague">Lig / Sezon</label><input id="rustArchiveLeague" type="search" placeholder="Lig adı"></div>
-          <div class="rust-archive-field"><label for="rustArchiveTeam">Takım (ev veya deplasman)</label><input id="rustArchiveTeam" type="search" placeholder="Takım adı"></div>
-          <div class="rust-archive-field"><label for="rustArchiveScore">Maç skoru</label><input id="rustArchiveScore" type="search" placeholder="2-1"></div>
-          <div class="rust-archive-field"><label for="rustArchiveHtScore">İlk yarı skoru</label><input id="rustArchiveHtScore" type="search" placeholder="1-0"></div>
-          <div class="rust-archive-field"><label for="rustArchiveMarket">Oran marketi</label><select id="rustArchiveMarket"><option value="">Market seçme (tüm maçlar)</option></select></div>
-          <div class="rust-archive-field"><label for="rustArchiveOddsMin">Minimum / maksimum oran</label><div class="rust-archive-odds-range"><input id="rustArchiveOddsMin" type="text" inputmode="decimal" placeholder="Min"><input id="rustArchiveOddsMax" type="text" inputmode="decimal" placeholder="Maks"></div></div>
-          <div class="rust-archive-field"><label for="rustArchiveSort">Sıralama</label><select id="rustArchiveSort"><option value="date">Tarih</option><option value="league">Lig</option><option value="home_team">Ev sahibi</option><option value="away_team">Deplasman</option></select></div>
-          <div class="rust-archive-field"><label for="rustArchiveDirection">Yön</label><select id="rustArchiveDirection"><option value="desc">Azalan</option><option value="asc">Artan</option></select></div>
+        <div class="rust-archive-summary" aria-live="polite">
+          <div class="rust-archive-stat"><span>Filtrelenen maç</span><strong id="rustArchiveSummaryMatches">0</strong></div>
+          <div class="rust-archive-stat"><span>Lig / sezon</span><strong id="rustArchiveSummaryLeagues">0</strong></div>
+          <div class="rust-archive-stat"><span>Farklı takım</span><strong id="rustArchiveSummaryTeams">0</strong></div>
         </div>
         <div class="rust-archive-actions">
-          <button type="button" class="btn-primary btn-sm" id="rustArchiveSearch">Rust ile Sorgula</button>
           <button type="button" class="btn-secondary btn-sm" id="rustArchiveReset">Filtreleri Temizle</button>
           <button type="button" class="btn-secondary btn-sm" id="rustArchiveRefresh">API Bağlantısını Yenile</button>
+          <span class="rust-archive-hint">Filtre için sütun altındaki kutuyu, sıralama için sütun başlığını kullan.</span>
         </div>
         <div class="rust-archive-results">
           <div id="rustArchiveSourceGrid" class="rust-source-grid" hidden aria-label="394 sütunlu Rust arşiv sorgu tablosu"></div>
