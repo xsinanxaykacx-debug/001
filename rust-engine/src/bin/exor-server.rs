@@ -1649,6 +1649,7 @@ fn source_benchmark(
     ))
 }
 
+#[cfg(test)]
 fn handle_request(
     method: &str,
     target: &str,
@@ -2513,4 +2514,54 @@ mod tests {
         let (filter, _, _, _, _) = parse_match_query(&parameters).unwrap();
         assert_eq!(filter.team.as_deref(), Some("Galatasaray"));
     }
+    #[test]
+    fn ram_engine_filters_odds_and_calculates_summary_in_memory() {
+        let connection = source_connection();
+        connection
+            .execute_batch(
+                "CREATE TABLE market_columns (
+                    ordinal INTEGER PRIMARY KEY,
+                    source_ordinal INTEGER NOT NULL
+                );
+                CREATE TABLE odds_values (
+                    match_id INTEGER NOT NULL,
+                    ordinal INTEGER NOT NULL,
+                    value REAL NOT NULL
+                );
+                INSERT INTO market_columns VALUES (0, 13);
+                INSERT INTO odds_values VALUES (1, 0, 1.85);",
+            )
+            .unwrap();
+
+        let engine = ArsivMotoru::load(&connection).unwrap();
+        assert_eq!(engine.row_count, 1);
+        assert_eq!(engine.odds_count, 1);
+        assert_eq!(engine.benchmark(13, 1.8, 1.9), Some(1));
+
+        let summary = engine.summarize(&[RamNumericFilter {
+            ordinal: 13,
+            operator: RamOperator::Gte,
+            value: 1_800_000,
+        }]);
+        assert_eq!(summary.matches, 1);
+        assert_eq!(summary.ms1, 1);
+        assert_eq!(summary.kg_no, 1);
+        assert_eq!(summary.under25, 1);
+
+        let memory = RwLock::new(Some(Arc::new(engine)));
+        let response = handle_request_with_memory(
+            "GET",
+            "/api/source-query?filter_min.13=1.8&filter_max.13=1.9&limit=20",
+            None,
+            &connection,
+            "memory.db",
+            Some(&memory),
+        );
+        assert_eq!(response.status, 200, "{}", response.body);
+        assert!(response.body.contains("\"total\":1"));
+        assert!(response.body.contains("\"ms1\":1"));
+        assert!(response.body.contains("1.85"));
+    }
+
+
 }
