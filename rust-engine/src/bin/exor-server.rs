@@ -576,6 +576,8 @@ fn source_query(
     };
     let has_matches_fts =
         table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let has_odds_values =
+        table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
 
     let selected = if let Some(raw) = parameters.get("columns") {
         let mut values = Vec::new();
@@ -677,6 +679,23 @@ fn source_query(
                 values.push(Value::Text(value.to_string()));
                 continue;
             }
+            if has_odds_values {
+                let market_ordinal: Option<i64> = connection
+                    .query_row(
+                        "SELECT ordinal FROM market_columns WHERE source_ordinal = ?1 LIMIT 1",
+                        [ordinal as i64],
+                        |row| row.get(0),
+                    )
+                    .ok();
+                if let Some(market_ordinal) = market_ordinal.filter(|value| (0..256).contains(value)) {
+                    conditions.push(format!(
+                        "match_id IN (SELECT match_id FROM odds_values WHERE ordinal = ? AND value {operator} ?)"
+                    ));
+                    values.push(Value::Integer(market_ordinal));
+                    values.push(Value::Real(numeric.unwrap().1));
+                    continue;
+                }
+            }
         } else {
             for operator in [">=", "<=", ">", "<", "="] {
                 if let Some(number) = value.strip_prefix(operator) {
@@ -690,10 +709,29 @@ fn source_query(
             }
         }
         if let Some((operator, number)) = numeric {
-            conditions.push(format!(
-                "TRIM(COALESCE(\"{column}\",'')) <> '' AND CAST(REPLACE(TRIM(\"{column}\"),',','.') AS REAL) {operator} ?"
-            ));
-            values.push(Value::Real(number));
+            let market_ordinal: Option<i64> = if has_odds_values {
+                connection
+                    .query_row(
+                        "SELECT ordinal FROM market_columns WHERE source_ordinal = ?1 LIMIT 1",
+                        [ordinal as i64],
+                        |row| row.get(0),
+                    )
+                    .ok()
+            } else {
+                None
+            };
+            if let Some(market_ordinal) = market_ordinal.filter(|value| (0..256).contains(value)) {
+                conditions.push(format!(
+                    "match_id IN (SELECT match_id FROM odds_values WHERE ordinal = ? AND value {operator} ?)"
+                ));
+                values.push(Value::Integer(market_ordinal));
+                values.push(Value::Real(number));
+            } else {
+                conditions.push(format!(
+                    "TRIM(COALESCE(\"{column}\",'')) <> '' AND CAST(REPLACE(TRIM(\"{column}\"),',','.') AS REAL) {operator} ?"
+                ));
+                values.push(Value::Real(number));
+            }
         } else {
             let normalized = exor_engine::tr_lower(value);
             let indexed_field = source_column_names.get(&ordinal).map(String::as_str);
@@ -1006,6 +1044,8 @@ fn source_benchmark(
 
     let has_matches_fts =
         table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let has_odds_values =
+        table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
     let archive_matches: i64 = connection
         .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| {
             row.get(0)
@@ -1023,6 +1063,19 @@ fn source_benchmark(
         };
 
         let normalized = exor_engine::tr_lower(sample);
+        let market_ordinal: Option<i64> = if has_odds_values {
+            connection
+                .query_row(
+                    "SELECT ordinal FROM market_columns WHERE source_ordinal = ?1 LIMIT 1",
+                    [*ordinal],
+                    |row| row.get(0),
+                )
+                .ok()
+        } else {
+            None
+        };
+        let sample_number = sample.trim().replace(',', ".").parse::<f64>().ok()
+            .filter(|value| value.is_finite() && *value > 0.0);
         let fts_column = match name.as_str() {
             "Lig/Sezon" => Some("league"),
             "Ev Sahibi" => Some("home_team"),
@@ -1033,7 +1086,20 @@ fn source_benchmark(
             has_matches_fts && normalized.chars().count() >= 3 && fts_column.is_some();
 
         let started_column = std::time::Instant::now();
-        let (matches, mode) = if can_use_fts {
+        let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
+        let (matches, mode) = if let (Some(ordinal), Some(sample_value)) = (indexed_ordinal, sample_number) {
+            let min_value = sample_value * 0.9;
+            let max_value = sample_value * 1.1;
+            let count = connection
+                .query_row(
+                    "SELECT COUNT(*) FROM odds_values
+                     WHERE ordinal = ?1 AND value >= ?2 AND value <= ?3",
+                    rusqlite::params![ordinal, min_value, max_value],
+                    |row| row.get::<_, i64>(0),
+                )
+                .map_err(|error| error.to_string())?;
+            (count, "Oran B-tree · tüm arşiv")
+        } else if can_use_fts {
             let field = fts_column.unwrap_or("home_team");
             let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
             let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
