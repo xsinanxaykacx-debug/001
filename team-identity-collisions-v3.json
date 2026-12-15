@@ -1,0 +1,728 @@
+{
+  "report": "team-identity-collisions-v3",
+  "version": 3,
+  "source_file": "team-league-audit.json",
+  "source_blob_sha": "902218f7528f2c8ffccc7783eb50f789dde6acbb",
+  "generated_at": "2026-12-15",
+  "method": "Country-prefix extraction from raw competition headings. A team name appearing in multiple extracted country contexts is flagged for review, not declared a duplicate.",
+  "candidate_count": 41,
+  "candidates": [
+    {
+      "team_name": "Al Arabi",
+      "candidate_countries": [
+        {
+          "country": "Kuveyt",
+          "match_appearances": 80
+        },
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 76
+        },
+        {
+          "country": "Katar",
+          "match_appearances": 76
+        },
+        {
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 64
+        },
+        {
+          "country": "Ürdün",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 41,
+      "total_match_appearances": 297,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Libertad",
+      "candidate_countries": [
+        {
+          "country": "Paraguay",
+          "match_appearances": 109
+        },
+        {
+          "country": "Ekvador",
+          "match_appearances": 69
+        },
+        {
+          "country": "Bolivya",
+          "match_appearances": 33
+        }
+      ],
+      "raw_title_count": 33,
+      "total_match_appearances": 211,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Platense",
+      "candidate_countries": [
+        {
+          "country": "Arjantin",
+          "match_appearances": 106
+        },
+        {
+          "country": "El Salvador",
+          "match_appearances": 95
+        }
+      ],
+      "raw_title_count": 22,
+      "total_match_appearances": 201,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Wahda",
+      "candidate_countries": [
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 92
+        },
+        {
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 72
+        }
+      ],
+      "raw_title_count": 24,
+      "total_match_appearances": 164,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Universidad Catolica",
+      "candidate_countries": [
+        {
+          "country": "Şili",
+          "match_appearances": 83
+        },
+        {
+          "country": "Ekvador",
+          "match_appearances": 69
+        }
+      ],
+      "raw_title_count": 33,
+      "total_match_appearances": 152,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Taawon",
+      "candidate_countries": [
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 91
+        },
+        {
+          "country": "Birleşik Arap Emirlikleri",
+          "match_appearances": 48
+        }
+      ],
+      "raw_title_count": 20,
+      "total_match_appearances": 139,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Sabah",
+      "candidate_countries": [
+        {
+          "country": "Azerbaycan",
+          "match_appearances": 79
+        },
+        {
+          "country": "Malezya",
+          "match_appearances": 58
+        }
+      ],
+      "raw_title_count": 21,
+      "total_match_appearances": 137,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Faisaly",
+      "candidate_countries": [
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 86
+        },
+        {
+          "country": "Ürdün",
+          "match_appearances": 42
+        }
+      ],
+      "raw_title_count": 20,
+      "total_match_appearances": 128,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Newport County",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 119
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 29,
+      "total_match_appearances": 120,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Cardiff City",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 113
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 18,
+      "total_match_appearances": 114,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Ahli",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 71
+        },
+        {
+          "country": "Ürdün",
+          "match_appearances": 41
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 26,
+      "total_match_appearances": 113,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Swansea City",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 112
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 17,
+      "total_match_appearances": 113,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Najma",
+      "candidate_countries": [
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 62
+        },
+        {
+          "country": "Bahreyn",
+          "match_appearances": 47
+        }
+      ],
+      "raw_title_count": 13,
+      "total_match_appearances": 109,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Vasco da Gama",
+      "candidate_countries": [
+        {
+          "country": "Brezilya",
+          "match_appearances": 108
+        },
+        {
+          "country": "Güney Afrika",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 25,
+      "total_match_appearances": 109,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Colon",
+      "candidate_countries": [
+        {
+          "country": "Arjantin",
+          "match_appearances": 100
+        },
+        {
+          "country": "Uruguay",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 24,
+      "total_match_appearances": 101,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Merthyr Town",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 99
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 2
+        }
+      ],
+      "raw_title_count": 9,
+      "total_match_appearances": 101,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "The New Saints",
+      "candidate_countries": [
+        {
+          "country": "Galler",
+          "match_appearances": 95
+        },
+        {
+          "country": "İskoçya",
+          "match_appearances": 5
+        }
+      ],
+      "raw_title_count": 34,
+      "total_match_appearances": 100,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Coleraine FC",
+      "candidate_countries": [
+        {
+          "country": "Kuzey İrlanda",
+          "match_appearances": 96
+        },
+        {
+          "country": "İskoçya",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 24,
+      "total_match_appearances": 97,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Bala Town",
+      "candidate_countries": [
+        {
+          "country": "Galler",
+          "match_appearances": 94
+        },
+        {
+          "country": "İskoçya",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 24,
+      "total_match_appearances": 95,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Santa Cruz",
+      "candidate_countries": [
+        {
+          "country": "Bolivya",
+          "match_appearances": 66
+        },
+        {
+          "country": "Brezilya",
+          "match_appearances": 22
+        }
+      ],
+      "raw_title_count": 18,
+      "total_match_appearances": 88,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Aurora",
+      "candidate_countries": [
+        {
+          "country": "Bolivya",
+          "match_appearances": 83
+        },
+        {
+          "country": "Guatemala",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 14,
+      "total_match_appearances": 84,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Academica",
+      "candidate_countries": [
+        {
+          "country": "Portekiz",
+          "match_appearances": 72
+        },
+        {
+          "country": "ABD",
+          "match_appearances": 7
+        }
+      ],
+      "raw_title_count": 15,
+      "total_match_appearances": 79,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Duhail SC",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 76
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 26,
+      "total_match_appearances": 77,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Alta",
+      "candidate_countries": [
+        {
+          "country": "Norveç",
+          "match_appearances": 62
+        },
+        {
+          "country": "ABD",
+          "match_appearances": 15
+        }
+      ],
+      "raw_title_count": 12,
+      "total_match_appearances": 77,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Altay",
+      "candidate_countries": [
+        {
+          "country": "Türkiye",
+          "match_appearances": 75
+        },
+        {
+          "country": "Kazakistan",
+          "match_appearances": 2
+        }
+      ],
+      "raw_title_count": 14,
+      "total_match_appearances": 77,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Ariana",
+      "candidate_countries": [
+        {
+          "country": "İsveç",
+          "match_appearances": 64
+        },
+        {
+          "country": "Tunus",
+          "match_appearances": 13
+        }
+      ],
+      "raw_title_count": 4,
+      "total_match_appearances": 77,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Gharafa",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 73
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 16,
+      "total_match_appearances": 74,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Umm Salal",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 73
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 13,
+      "total_match_appearances": 74,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Rayyan",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 71
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 24,
+      "total_match_appearances": 72,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Sadd",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 67
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 28,
+      "total_match_appearances": 68,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Shamal",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 66
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 7,
+      "total_match_appearances": 67,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Santa Lucia",
+      "candidate_countries": [
+        {
+          "country": "Malta",
+          "match_appearances": 37
+        },
+        {
+          "country": "Guatemala",
+          "match_appearances": 21
+        }
+      ],
+      "raw_title_count": 7,
+      "total_match_appearances": 58,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Swansea City U21",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 54
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 4
+        }
+      ],
+      "raw_title_count": 8,
+      "total_match_appearances": 58,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Cardiff City U21",
+      "candidate_countries": [
+        {
+          "country": "İngiltere",
+          "match_appearances": 52
+        },
+        {
+          "country": "Galler",
+          "match_appearances": 5
+        }
+      ],
+      "raw_title_count": 7,
+      "total_match_appearances": 57,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "BG Pathum United",
+      "candidate_countries": [
+        {
+          "country": "Tayland",
+          "match_appearances": 41
+        },
+        {
+          "country": "Singapur",
+          "match_appearances": 5
+        }
+      ],
+      "raw_title_count": 6,
+      "total_match_appearances": 46,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Police",
+      "candidate_countries": [
+        {
+          "country": "Kenya",
+          "match_appearances": 24
+        },
+        {
+          "country": "Uganda",
+          "match_appearances": 20
+        }
+      ],
+      "raw_title_count": 4,
+      "total_match_appearances": 44,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Sahel",
+      "candidate_countries": [
+        {
+          "country": "Kuveyt",
+          "match_appearances": 18
+        },
+        {
+          "country": "Suudi Arabistan",
+          "match_appearances": 17
+        }
+      ],
+      "raw_title_count": 9,
+      "total_match_appearances": 35,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Figueirense",
+      "candidate_countries": [
+        {
+          "country": "Brezilya",
+          "match_appearances": 30
+        },
+        {
+          "country": "Portekiz",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 11,
+      "total_match_appearances": 31,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Shahaniya",
+      "candidate_countries": [
+        {
+          "country": "Katar",
+          "match_appearances": 28
+        },
+        {
+          "country": "Kuveyt",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 11,
+      "total_match_appearances": 29,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Al Yarmouk",
+      "candidate_countries": [
+        {
+          "country": "Kuveyt",
+          "match_appearances": 23
+        },
+        {
+          "country": "Ürdün",
+          "match_appearances": 2
+        }
+      ],
+      "raw_title_count": 9,
+      "total_match_appearances": 25,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    },
+    {
+      "team_name": "Resende",
+      "candidate_countries": [
+        {
+          "country": "Brezilya",
+          "match_appearances": 18
+        },
+        {
+          "country": "Portekiz",
+          "match_appearances": 1
+        }
+      ],
+      "raw_title_count": 6,
+      "total_match_appearances": 19,
+      "identity_status": "unverified_collision_candidate",
+      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+    }
+  ]
+}
