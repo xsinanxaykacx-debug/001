@@ -121,8 +121,10 @@ fn audit_all_source_cells(
                         return;
                     }
                 };
-                let expected = &source_row[column];
-                if actual != *expected {
+                let expected = source_row[column]
+                    .replace("\r\n", "\n")
+                    .replace('\r', "\n");
+                if actual != expected {
                     mismatch = Some(format!(
                         "Hücre farkı: kaynak satır {source_ordinal}, sütun {} ('{}'), CSV={:?}, SQLite={:?}",
                         column + 1,
