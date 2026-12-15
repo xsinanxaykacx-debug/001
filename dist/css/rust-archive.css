@@ -466,3 +466,18 @@
     .rust-archive-filter-item { padding: 8px; }
   }
 }
+
+
+/* Archive outcome percentages: 16px and matched to their distribution bars */
+@layer r992 {
+  .rust-archive-dist-percent {
+    font-size: 16px;
+    font-weight: 400;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+  }
+  .rust-archive-dist-row.is-success .rust-archive-dist-percent { color: #16a34a; }
+  .rust-archive-dist-row.is-warning .rust-archive-dist-percent { color: #eab308; }
+  .rust-archive-dist-row.is-danger .rust-archive-dist-percent { color: #dc2626; }
+  .rust-archive-dist-row.is-info .rust-archive-dist-percent { color: #0ea5e9; }
+}
