@@ -1611,6 +1611,98 @@ fn source_query(
 }
 
 
+
+fn team_performance(
+    connection: &Connection,
+    parameters: &HashMap<String, String>,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let team = parameters.get("team").map(|v| v.trim()).unwrap_or("");
+    if team.chars().count() < 2 {
+        return Ok(HttpResponse::json(200, "{\"groups\":[]}".to_string(), origin));
+    }
+    let league_filter = parameters.get("league").map(|v| v.trim()).unwrap_or("");
+    let sql = r#"
+      WITH parsed AS (
+        SELECT league, match_date, home_team, away_team,
+          CASE WHEN match_date GLOB '????-??-??' THEN
+            CASE WHEN CAST(substr(match_date,6,2) AS INTEGER)>=8
+              THEN substr(match_date,1,4)||'/'||printf('%04d',CAST(substr(match_date,1,4) AS INTEGER)+1)
+              ELSE printf('%04d',CAST(substr(match_date,1,4) AS INTEGER)-1)||'/'||substr(match_date,1,4) END
+            WHEN match_date GLOB '??/??/????' THEN
+            CASE WHEN CAST(substr(match_date,4,2) AS INTEGER)>=8
+              THEN substr(match_date,7,4)||'/'||printf('%04d',CAST(substr(match_date,7,4) AS INTEGER)+1)
+              ELSE printf('%04d',CAST(substr(match_date,7,4) AS INTEGER)-1)||'/'||substr(match_date,7,4) END
+            ELSE 'Sezon bilinmiyor' END AS season,
+          REPLACE(REPLACE(TRIM(COALESCE(score,'')),'–','-'),' ','') AS ft,
+          REPLACE(REPLACE(TRIM(COALESCE(ht_score,'')),'–','-'),' ','') AS ht
+        FROM matches
+        WHERE TRIM(COALESCE(home_team,''))<>'' AND TRIM(COALESCE(away_team,''))<>''
+          AND instr(exor_tr_lower(COALESCE(home_team,'')||' '||COALESCE(away_team,'')), exor_tr_lower(?1))>0
+          AND (?2='' OR instr(exor_tr_lower(COALESCE(league,'')),exor_tr_lower(?2))>0)
+      ), valid AS (
+        SELECT *,
+          CAST(substr(ft,1,instr(ft,'-')-1) AS INTEGER) AS fth,
+          CAST(substr(ft,instr(ft,'-')+1) AS INTEGER) AS fta,
+          CASE WHEN instr(ht,'-')>1 AND length(ht)-length(replace(ht,'-',''))=1 AND ht NOT GLOB '*[^0-9-]*'
+            THEN CAST(substr(ht,1,instr(ht,'-')-1) AS INTEGER) END AS hth,
+          CASE WHEN instr(ht,'-')>1 AND length(ht)-length(replace(ht,'-',''))=1 AND ht NOT GLOB '*[^0-9-]*'
+            THEN CAST(substr(ht,instr(ht,'-')+1) AS INTEGER) END AS hta
+        FROM parsed
+        WHERE instr(ft,'-')>1 AND length(ft)-length(replace(ft,'-',''))=1
+          AND ft NOT GLOB '*[^0-9-]*' AND substr(ft,instr(ft,'-')+1)<>''
+      ), perspectives AS (
+        SELECT league,season,home_team AS team,1 AS is_home,fth AS gf,fta AS ga,
+          hth AS hgf,hta AS hga FROM valid
+        UNION ALL
+        SELECT league,season,away_team AS team,0 AS is_home,fta AS gf,fth AS ga,
+          hta AS hgf,hth AS hga FROM valid
+      )
+      SELECT league,season,team,COUNT(*) AS played,
+        SUM(is_home) AS home_played,COUNT(*)-SUM(is_home) AS away_played,
+        SUM(CASE WHEN gf>ga THEN 1 ELSE 0 END) AS wins,
+        SUM(CASE WHEN gf=ga THEN 1 ELSE 0 END) AS draws,
+        SUM(CASE WHEN gf<ga THEN 1 ELSE 0 END) AS losses,
+        SUM(CASE WHEN gf>0 AND ga>0 THEN 1 ELSE 0 END) AS btts_yes,
+        SUM(CASE WHEN gf=0 OR ga=0 THEN 1 ELSE 0 END) AS btts_no,
+        SUM(CASE WHEN gf+ga<2 THEN 1 ELSE 0 END) AS under15,
+        SUM(CASE WHEN gf+ga>=2 THEN 1 ELSE 0 END) AS over15,
+        SUM(CASE WHEN gf+ga<3 THEN 1 ELSE 0 END) AS under25,
+        SUM(CASE WHEN gf+ga>=3 THEN 1 ELSE 0 END) AS over25,
+        SUM(CASE WHEN gf+ga<4 THEN 1 ELSE 0 END) AS under35,
+        SUM(CASE WHEN gf+ga>=4 THEN 1 ELSE 0 END) AS over35,
+        SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL AND hgf>hga THEN 1 ELSE 0 END) AS ht_wins,
+        SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL AND hgf=hga THEN 1 ELSE 0 END) AS ht_draws,
+        SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL AND hgf<hga THEN 1 ELSE 0 END) AS ht_losses,
+        SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL THEN 1 ELSE 0 END) AS ht_played
+      FROM perspectives GROUP BY league,season,team
+      ORDER BY league COLLATE NOCASE,season DESC,team COLLATE NOCASE
+    "#;
+    let mut statement = connection.prepare(sql).map_err(|e| e.to_string())?;
+    let rows = statement.query_map((team, league_filter), |row| {
+        Ok((
+            row.get::<_,String>(0)?, row.get::<_,String>(1)?, row.get::<_,String>(2)?,
+            row.get::<_,i64>(3)?, row.get::<_,i64>(4)?, row.get::<_,i64>(5)?,
+            row.get::<_,i64>(6)?, row.get::<_,i64>(7)?, row.get::<_,i64>(8)?,
+            row.get::<_,i64>(9)?, row.get::<_,i64>(10)?, row.get::<_,i64>(11)?,
+            row.get::<_,i64>(12)?, row.get::<_,i64>(13)?, row.get::<_,i64>(14)?,
+            row.get::<_,i64>(15)?, row.get::<_,i64>(16)?, row.get::<_,i64>(17)?,
+            row.get::<_,i64>(18)?, row.get::<_,i64>(19)?, row.get::<_,i64>(20)?,
+        ))
+    }).map_err(|e| e.to_string())?;
+    let mut groups = Vec::new();
+    for row in rows {
+        let (league,season,team,played,home,away,w,d,l,by,bn,u15,o15,u25,o25,u35,o35,hw,hd,hl,hp) =
+            row.map_err(|e| e.to_string())?;
+        groups.push(format!(
+          "{{\"league\":{},\"season\":{},\"team\":{},\"played\":{played},\"home_played\":{home},\"away_played\":{away},\"wins\":{w},\"draws\":{d},\"losses\":{l},\"btts_yes\":{by},\"btts_no\":{bn},\"under15\":{u15},\"over15\":{o15},\"under25\":{u25},\"over25\":{o25},\"under35\":{u35},\"over35\":{o35},\"ht_wins\":{hw},\"ht_draws\":{hd},\"ht_losses\":{hl},\"ht_played\":{hp}}}",
+          json_string(&league),json_string(&season),json_string(&team)
+        ));
+    }
+    Ok(HttpResponse::json(200, format!("{{\"groups\":[{}]}}", groups.join(",")), origin))
+}
+
+
 fn team_organization_audit(
     connection: &Connection,
     parameters: &HashMap<String, String>,
@@ -2156,6 +2248,16 @@ fn handle_request_with_memory(
             match source_benchmark(connection, allowed_origin.clone(), engine.as_deref()) {
                 Ok(r) => r,
                 Err(e) => error_response(500, &e, allowed_origin),
+            }
+        }
+        "/api/team-performance" => {
+            let parameters = match parse_query_parameters(target) {
+                Ok(parameters) => parameters,
+                Err(error) => return error_response(400, &error, allowed_origin),
+            };
+            match team_performance(connection, &parameters, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(500, &error, allowed_origin),
             }
         }
         "/api/source-query" => {
