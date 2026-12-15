@@ -704,7 +704,7 @@ fn score_codes(score: &str) -> (u8, u8, u8) {
     if a.contains('-') {
         return (0, 0, 0);
     }
-    let (Ok(h), Ok(a)) = (h.parse::<u16>(), a.parse::<u16>()) else {
+    let (Ok(h), Ok(a)) = (h.trim().parse::<u16>(), a.trim().parse::<u16>()) else {
         return (0, 0, 0);
     };
     (
@@ -748,6 +748,7 @@ impl ArsivMotoru {
         let d = names.get("Tarih").copied();
         let h = names.get("Ev Sahibi").copied();
         let a = names.get("Deplasman").copied();
+        let score_column = names.get("Ms Skor").or_else(|| names.get("Skor")).copied();
         let le = l
             .map(|i| format!("COALESCE(s.c{i:03},'')"))
             .unwrap_or("''".into());
@@ -760,7 +761,10 @@ impl ArsivMotoru {
         let ae = a
             .map(|i| format!("COALESCE(s.c{i:03},'')"))
             .unwrap_or("''".into());
-        let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
+        let se = score_column
+            .map(|i| format!("COALESCE(NULLIF(TRIM(s.c{i:03}),''),COALESCE(m.score_norm,''))"))
+            .unwrap_or("COALESCE(m.score_norm,'')".into());
+        let sql=format!("SELECT s.match_id,{le},{de},{he},{ae},{se} FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
         let mut row_map = HashMap::new();
         let mut leagues = Vec::new();
@@ -1276,12 +1280,12 @@ fn source_query(
             let metadata_fts_column = match indexed_field {
                 Some("Tarih") => Some("match_date"),
                 Some("Saat") => Some("match_time"),
-                Some("Lig/Sezon") => Some("league"),
+                Some("Lig") | Some("Lig") | Some("Lig/Sezon") => Some("league"),
                 Some("Ev Sahibi") => Some("home_team"),
                 Some("Deplasman") => Some("away_team"),
                 Some("Maç") => Some("match_name"),
-                Some("İY Skor") => Some("ht_score"),
-                Some("Skor") => Some("score"),
+                Some("1y Skor") | Some("İY Skor") => Some("ht_score"),
+                Some("Ms Skor") | Some("Skor") => Some("score"),
                 Some("Maç Durumu") => Some("match_status"),
                 Some("Maç ID") => Some("external_match_id"),
                 Some("İddaa Kodu") => Some("iddaa_code"),
@@ -1456,9 +1460,11 @@ fn source_query(
         );
         Ok(ordinal.ok().and_then(|value| usize::try_from(value).ok()))
     };
-    let league_ordinal = find_source_ordinal("Lig/Sezon")?;
+    let league_ordinal = find_source_ordinal("Lig")?.or(find_source_ordinal("Lig/Sezon")?);
     let home_ordinal = find_source_ordinal("Ev Sahibi")?;
     let away_ordinal = find_source_ordinal("Deplasman")?;
+    let date_ordinal = find_source_ordinal("Tarih")?;
+    let score_ordinal = find_source_ordinal("Ms Skor")?.or(find_source_ordinal("Skor")?);
     let (
         summary_matches,
         summary_leagues,
@@ -1490,14 +1496,15 @@ fn source_query(
             summary.under25,
             summary.over25,
         )
-    } else if let (Some(league), Some(home), Some(away)) =
-        (league_ordinal, home_ordinal, away_ordinal)
+    } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) =
+        (league_ordinal, home_ordinal, away_ordinal, date_ordinal, score_ordinal)
     {
         let summary_sql = format!(
             "WITH filtered AS MATERIALIZED (
                 SELECT s.match_id, s.c{league:03} AS league,
                        s.c{home:03} AS home, s.c{away:03} AS away,
-                       m.score_norm AS score
+                       s.c{date:03} AS match_date,
+                       COALESCE(NULLIF(TRIM(s.c{score_col:03}),''),m.score_norm) AS score
                 FROM match_source_values s
                 JOIN matches m ON m.id = s.match_id{where_sql}
              ), teams AS (
@@ -1521,9 +1528,17 @@ fn source_query(
                     THEN TRIM(substr(TRIM(league), 1, length(TRIM(league)) - 9))
                     ELSE TRIM(league) END)
                  FROM filtered WHERE TRIM(COALESCE(league,'')) <> ''),
-                (SELECT COUNT(DISTINCT substr(TRIM(league), -9))
-                 FROM filtered
-                 WHERE substr(TRIM(league), -9) GLOB '[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9]'),
+                (SELECT COUNT(DISTINCT CASE
+                    WHEN TRIM(match_date) GLOB '??/??/????' THEN
+                      CASE WHEN CAST(substr(TRIM(match_date),4,2) AS INTEGER) >= 8
+                        THEN substr(TRIM(match_date),7,4) || '/' || printf('%04d',CAST(substr(TRIM(match_date),7,4) AS INTEGER)+1)
+                        ELSE printf('%04d',CAST(substr(TRIM(match_date),7,4) AS INTEGER)-1) || '/' || substr(TRIM(match_date),7,4) END
+                    WHEN TRIM(match_date) GLOB '????-??-??' THEN
+                      CASE WHEN CAST(substr(TRIM(match_date),6,2) AS INTEGER) >= 8
+                        THEN substr(TRIM(match_date),1,4) || '/' || printf('%04d',CAST(substr(TRIM(match_date),1,4) AS INTEGER)+1)
+                        ELSE printf('%04d',CAST(substr(TRIM(match_date),1,4) AS INTEGER)-1) || '/' || substr(TRIM(match_date),1,4) END
+                    ELSE NULL END)
+                 FROM filtered),
                 (SELECT COUNT(*) FROM teams),
                 (SELECT COUNT(*) FROM scored),
                 (SELECT COALESCE(SUM(hg + ag), 0) FROM scored),
@@ -1679,12 +1694,12 @@ fn source_benchmark(
         let metadata_fts_column = match name.as_str() {
             "Tarih" => Some("match_date"),
             "Saat" => Some("match_time"),
-            "Lig/Sezon" => Some("league"),
+            "Lig" | "Lig" | "Lig/Sezon" => Some("league"),
             "Ev Sahibi" => Some("home_team"),
             "Deplasman" => Some("away_team"),
             "Maç" => Some("match_name"),
-            "İY Skor" => Some("ht_score"),
-            "Skor" => Some("score"),
+            "1y Skor" | "İY Skor" => Some("ht_score"),
+            "Ms Skor" | "Skor" => Some("score"),
             "Maç Durumu" => Some("match_status"),
             "Maç ID" => Some("external_match_id"),
             "İddaa Kodu" => Some("iddaa_code"),
