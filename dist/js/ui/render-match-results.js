@@ -138,8 +138,16 @@ function renderTeamPerformancePanel(host, performance) {
     };
     section("İlk Yarı 1X2");
     for (const key of ["1","X","2"]) line(card, "İY " + key, data.halfTime.result1X2[key]);
+    section("İY · Takım açısından");
+    line(card, "Galibiyet", data.halfTime.teamResult.win);
+    line(card, "Beraberlik", data.halfTime.teamResult.draw);
+    line(card, "Mağlubiyet", data.halfTime.teamResult.loss);
     section("Maç Sonucu 1X2");
     for (const key of ["1","X","2"]) line(card, "MS " + key, data.fullTime.result1X2[key]);
+    section("MS · Takım açısından");
+    line(card, "Galibiyet", data.fullTime.teamResult.win);
+    line(card, "Beraberlik", data.fullTime.teamResult.draw);
+    line(card, "Mağlubiyet", data.fullTime.teamResult.loss);
     section("Karşılıklı Gol");
     line(card, "KG Var", data.btts.yes);
     line(card, "KG Yok", data.btts.no);
