@@ -1097,6 +1097,154 @@ mod tests {
     }
 
     #[test]
+    fn semicolon_import_preserves_254_bom_turkish_columns_and_normalizes_decimal_comma() {
+        let path = unique_temp_path("semicolon-254-source");
+        let mut headers = vec![
+            "Tarih", "Saat", "Lig", "Ev Sahibi", "Deplasman",
+            "1y Skor", "2y Skor", "Ms Skor",
+            "1y EvGol", "1y DepGol", "2y EvGol", "2y DepGol",
+            "Ms EvGol", "Ms DepGol",
+        ]
+        .into_iter()
+        .map(str::to_string)
+        .collect::<Vec<_>>();
+        headers.extend((0..240).map(|index| format!("Pazar {index}")));
+        assert_eq!(headers.len(), 254);
+
+        let mut first = vec![String::new(); 254];
+        first[0] = "2025-01-01".into();
+        first[1] = "12:30".into();
+        first[2] = "Türkiye Lig".into();
+        first[3] = "Ev Sahibi FC".into();
+        first[4] = "Deplasman FC".into();
+        first[5] = "1-0".into();
+        first[6] = "2-1".into();
+        first[7] = "3-1".into();
+        first[8] = "1".into();
+        first[9] = "0".into();
+        first[10] = "1".into();
+        first[11] = "1".into();
+        first[12] = "1".into();
+        first[13] = "0".into();
+        first[14] = "2,70".into();
+        first[15] = "1,85".into();
+        first[253] = "tail-preserved".into();
+
+        let mut second = vec![String::new(); 254];
+        second[0] = "2025-01-02".into();
+        second[1] = "15:00".into();
+        second[2] = "Türkiye Lig".into();
+        second[3] = "Başka Ev".into();
+        second[4] = "Başka Dep".into();
+        second[5] = "0-0".into();
+        second[6] = "0-1".into();
+        second[7] = "1-1".into();
+
+        let csv = format!(
+            "\u{feff}{}\n{}\nmalformed;row\n{}\n",
+            headers.join(";"),
+            first.join(";"),
+            second.join(";")
+        );
+        let stats = import_csv_with_semicolon_normalized_odds(
+            Cursor::new(csv.as_bytes()),
+            &path,
+            1,
+            Some("DATA.csv"),
+        )
+        .unwrap();
+
+        assert_eq!(stats.csv.total_rows, 3);
+        assert_eq!(stats.csv.valid_rows, 2);
+        assert_eq!(stats.csv.football_rows, 2);
+        assert_eq!(stats.csv.retained_columns, 240);
+        assert_eq!(stats.imported_matches, 2);
+        assert_eq!(stats.normalized_odds.source_market_columns, 240);
+        assert_eq!(stats.normalized_odds.normalized_market_columns, 240);
+        assert_eq!(stats.normalized_odds.inserted_odds, 2);
+
+        let connection = Connection::open(&path).unwrap();
+        let source_column_count: i64 = connection
+            .query_row("SELECT COUNT(*) FROM source_columns", [], |row| row.get(0))
+            .unwrap();
+        let match_count: i64 = connection
+            .query_row("SELECT COUNT(*) FROM matches", [], |row| row.get(0))
+            .unwrap();
+        let raw_half_time: String = connection
+            .query_row(
+                "SELECT c005 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let raw_second_period: String = connection
+            .query_row(
+                "SELECT c006 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let raw_full_time: String = connection
+            .query_row(
+                "SELECT c007 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let raw_decimal_comma: String = connection
+            .query_row(
+                "SELECT c014 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let tail_value: String = connection
+            .query_row(
+                "SELECT c253 FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let normalized_decimal_comma: f64 = connection
+            .query_row(
+                "SELECT value FROM odds_values WHERE match_id = 1 AND ordinal = 0",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let blank_odds_row: i64 = connection
+            .query_row(
+                "SELECT COUNT(*) FROM matches m
+                 JOIN odds_values o ON o.match_id = m.id
+                 WHERE m.source_row_ordinal = 4",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        let score_storage_type: String = connection
+            .query_row(
+                "SELECT typeof(c005) FROM match_source_values WHERE match_id = 1",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+
+        assert_eq!(source_column_count, 254);
+        assert_eq!(match_count, 2);
+        assert_eq!(raw_half_time, "1-0");
+        assert_eq!(raw_second_period, "2-1");
+        assert_eq!(raw_full_time, "3-1");
+        assert_eq!(raw_decimal_comma, "2,70");
+        assert_eq!(tail_value, "tail-preserved");
+        assert!((normalized_decimal_comma - 2.70).abs() < f64::EPSILON);
+        assert_eq!(blank_odds_row, 0);
+        assert_eq!(score_storage_type, "text");
+
+        drop(connection);
+        remove_import_artifacts(&path);
+    }
+
+    #[test]
     fn imported_csv_can_be_normalized_and_queried() {
         let path = unique_temp_path("import-normalize-query");
         let csv = concat!(
