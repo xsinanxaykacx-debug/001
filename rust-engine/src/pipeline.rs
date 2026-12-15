@@ -28,7 +28,7 @@ where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
     let mut headers: Option<Vec<String>> = None;
     let mut selected_indices: Vec<usize> = Vec::new();
     let mut stats = CsvStats::default();
-    let mut process_row = |row: Vec<String>| {
+    let process_row = |row: Vec<String>| {
         if headers.is_none() {
             let normalized_headers: Vec<String> = row.iter().enumerate().map(|(index,value)| {
                 let value=value.trim(); if index==0 { value.trim_start_matches('\u{FEFF}').to_string() } else { value.to_string() }
