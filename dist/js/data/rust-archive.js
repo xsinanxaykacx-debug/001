@@ -402,7 +402,7 @@ function renderDistribution(containerId, items, total) {
     const count = Number(item.count || 0);
     const percent = total > 0 ? (count / total) * 100 : 0;
     const row = document.createElement("div");
-    row.className = "rust-archive-dist-row";
+    row.className = "rust-archive-dist-row" + (item.color ? " is-" + item.color : "");
     const heading = document.createElement("div");
     heading.className = "rust-archive-dist-heading";
     const name = document.createElement("span");
