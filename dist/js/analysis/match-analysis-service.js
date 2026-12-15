@@ -1,6 +1,7 @@
 import { showProgress, updateProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
 import { calculateCompetitionPerformance } from "./competition-performance.js?v=20261216-1";
+import { calculateTeamPerformance, resolveFilteredTeams } from "./team-performance.js?v=20261216-1";
 import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261211-12";
 import { gruplar, cols, setAktifGruplar } from "./groups.js";
 import { cizSayfa } from "../ui/render-table.js";
@@ -227,7 +228,20 @@ const indexCriteria = {};
     const competitionPerformance = exactLeague && performanceHome && performanceAway
       ? { ...calculateCompetitionPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, homeTeam: performanceHome, awayTeam: performanceAway }), homeTeam: performanceHome, awayTeam: performanceAway }
       : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı için tek bir Lig/Sezon eşleşmesi ve iki takımın tam adı gerekli. Lig filtresi birden fazla sezonu/organizasyonu kapsıyorsa tek sezon seç; farklı sezonların verileri birleştirilmez." };
-    renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi,competitionPerformance});
+    const filteredHomeTeam = document.getElementById("filterEvSahibi")?.value.trim() || "";
+    const filteredAwayTeam = document.getElementById("filterDeplasman")?.value.trim() || "";
+    let teamPerformance = { status: "NO_TEAM_FILTER", teams: [] };
+    if (filteredHomeTeam || filteredAwayTeam) {
+      if (!exactLeague) {
+        teamPerformance = { status: "MISSING_LEAGUE", teams: [], reason: "Takım performansı farklı sezonlar karışmasın diye tek bir Lig/Sezon seçildiğinde hesaplanır." };
+      } else {
+        const resolvedTeams = resolveFilteredTeams(CSV_ROWS, exactLeague, filteredHomeTeam, filteredAwayTeam);
+        teamPerformance = resolvedTeams.status === "OK"
+          ? { status: "OK", leagueSeason: exactLeague, teams: resolvedTeams.teams.map(teamName => calculateTeamPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, teamName })) }
+          : { ...resolvedTeams, reason: resolvedTeams.status === "AMBIGUOUS_TEAM" ? "Takım filtresi birden fazla takım adıyla eşleşiyor. Takım adını daralt." : "Girilen takım filtresi bu lig/sezonda tek bir takım adıyla eşleşmedi." };
+      }
+    }
+    renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi,competitionPerformance,teamPerformance});
 
     // Toplu analizde yalnızca her seçili oran tek başına ve seçilen oranların tamamı birlikte aranır.
     // Tekli analizde mevcut tüm alt küme/kademeli analiz davranışı korunur.
