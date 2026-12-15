@@ -769,7 +769,7 @@ fn source_query(
                     "match_id IN (SELECT rowid FROM matches_metadata_fts WHERE {fts_column} MATCH ?)"
                 ));
                 values.push(Value::Text(format!(
-                    "\"{}\"", 
+                    "\"{}\"",
                     normalized.replace('"', "\"\"")
                 )));
             } else if normalized.chars().count() >= 3
@@ -781,7 +781,7 @@ fn source_query(
                     "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
                 ));
                 values.push(Value::Text(format!(
-                    "\"{}\"", 
+                    "\"{}\"",
                     normalized.replace('"', "\"\"")
                 )));
             } else {
@@ -1133,9 +1133,8 @@ fn source_benchmark(
             "Deplasman" => Some("away_team"),
             _ => None,
         };
-        let can_use_metadata_fts = has_metadata_fts
-            && normalized.chars().count() >= 3
-            && metadata_fts_column.is_some();
+        let can_use_metadata_fts =
+            has_metadata_fts && normalized.chars().count() >= 3 && metadata_fts_column.is_some();
         let can_use_fts =
             has_matches_fts && normalized.chars().count() >= 3 && legacy_fts_column.is_some();
 
