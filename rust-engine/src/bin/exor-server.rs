@@ -1576,7 +1576,7 @@ fn source_benchmark(
     connection: &Connection,
     origin: Option<String>,
     memory_engine: Option<&ArsivMotoru>,
- ) -> Result<HttpResponse, String> {
+) -> Result<HttpResponse, String> {
     let started = std::time::Instant::now();
     let columns = {
         let mut statement = connection
@@ -1630,12 +1630,6 @@ fn source_benchmark(
         table_exists(connection, "matches_metadata_fts").map_err(|error| error.to_string())?;
     let has_odds_values =
         table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
-    let archive_matches: i64 = connection
-        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| {
-            row.get(0)
-        })
-        .map_err(|error| error.to_string())?;
-
     let mut results = Vec::with_capacity(columns.len());
     for ((ordinal, name), sample) in columns.iter().zip(samples.iter()) {
         let Some(sample) = sample.as_deref() else {
