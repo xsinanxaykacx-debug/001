@@ -408,7 +408,10 @@ function renderDistribution(containerId, items, total) {
     const name = document.createElement("span");
     name.textContent = item.label;
     const value = document.createElement("strong");
-    value.textContent = formatNumber(count) + " · %" + percent.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    const percentage = document.createElement("span");
+    percentage.className = "rust-archive-dist-percent";
+    percentage.textContent = "%" + percent.toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+    value.append(document.createTextNode(formatNumber(count) + " · "), percentage);
     heading.append(name, value);
     const track = document.createElement("div");
     track.className = "rust-archive-dist-track";
