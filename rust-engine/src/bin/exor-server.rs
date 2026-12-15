@@ -2568,6 +2568,4 @@ mod tests {
         assert!(response.body.contains("\"ms1\":1"));
         assert!(response.body.contains("1.85"));
     }
-
-
 }
