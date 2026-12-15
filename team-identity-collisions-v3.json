@@ -4,7 +4,7 @@
   "source_file": "team-league-audit.json",
   "source_blob_sha": "902218f7528f2c8ffccc7783eb50f789dde6acbb",
   "generated_at": "2026-12-15",
-  "method": "Country-prefix extraction from raw competition headings. A team name appearing in multiple extracted country contexts is flagged for review, not declared a duplicate.",
+  "method": "Country-context candidates from raw competition-title prefixes; no official club IDs, city identifiers or federation identity records are present. Candidate status only; never auto-merge or auto-split teams from this signal.",
   "candidate_count": 41,
   "candidates": [
     {
