@@ -221,10 +221,12 @@ const indexCriteria = {};
     const requestedLeague = String(matchContext?.league || document.getElementById("filterLig")?.value || "").trim();
     const normalizeLeague = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").trim().replace(/\s+/g, " ");
     const exactLeagueNames = new Set(CSV_ROWS.map(row => String(row?.["Lig/Sezon"] || "").trim()).filter(Boolean));
-    const exactLeague = [...exactLeagueNames].find(name => normalizeLeague(name) === normalizeLeague(requestedLeague));
+    const requestedLeagueKey = normalizeLeague(requestedLeague);
+    const leagueCandidates = requestedLeagueKey ? [...exactLeagueNames].filter(name => normalizeLeague(name) === requestedLeagueKey || normalizeLeague(name).includes(requestedLeagueKey)) : [];
+    const exactLeague = leagueCandidates.length === 1 ? leagueCandidates[0] : null;
     const competitionPerformance = exactLeague && performanceHome && performanceAway
       ? { ...calculateCompetitionPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, homeTeam: performanceHome, awayTeam: performanceAway }), homeTeam: performanceHome, awayTeam: performanceAway }
-      : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı göstermek için lig/sezon filtresine arşivdeki tam Lig/Sezon adını ve ev sahibi/deplasman takım adlarını eksiksiz gir. Kısmi lig adıyla veya farklı sezonlarla veri birleştirilmedi." };
+      : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı için tek bir Lig/Sezon eşleşmesi ve iki takımın tam adı gerekli. Lig filtresi birden fazla sezonu/organizasyonu kapsıyorsa tek sezon seç; farklı sezonların verileri birleştirilmez." };
     renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi,competitionPerformance});
 
     // Toplu analizde yalnızca her seçili oran tek başına ve seçilen oranların tamamı birlikte aranır.
