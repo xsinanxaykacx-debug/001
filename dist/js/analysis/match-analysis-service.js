@@ -219,7 +219,7 @@ const indexCriteria = {};
     const performanceHome = String(matchContext?.home || document.getElementById("refEvSahibi")?.value || "").trim();
     const performanceAway = String(matchContext?.away || document.getElementById("refDeplasman")?.value || "").trim();
     const requestedLeague = String(matchContext?.league || document.getElementById("filterLig")?.value || "").trim();
-    const normalizeLeague = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("tr-TR").trim().replace(/\\s+/g, " ");
+    const normalizeLeague = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").trim().replace(/\s+/g, " ");
     const exactLeagueNames = new Set(CSV_ROWS.map(row => String(row?.["Lig/Sezon"] || "").trim()).filter(Boolean));
     const exactLeague = [...exactLeagueNames].find(name => normalizeLeague(name) === normalizeLeague(requestedLeague));
     const competitionPerformance = exactLeague && performanceHome && performanceAway
