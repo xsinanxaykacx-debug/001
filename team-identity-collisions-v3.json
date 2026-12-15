@@ -34,7 +34,177 @@
       "raw_title_count": 41,
       "total_match_appearances": 297,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 80,
+      "country_context_total_appearances": 297,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Suudi Arabistan - 1.Lig",
+          "match_appearances": 73
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - 1.Lig",
+          "match_appearances": 60
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 57
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 42
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig Şampiyonluk Turu",
+          "match_appearances": 20
+        },
+        {
+          "raw_title": "Kuveyt Premier Lig Şampiyonluk Turu",
+          "match_appearances": 18
+        },
+        {
+          "raw_title": "Kuveyt Premier Lig",
+          "match_appearances": 13
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "AFC Kupası - Grup C",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig Şampiyonluk Grubu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Ön Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Veliaht Prens Kupası Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Play Offlar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Federasyon Kupası Grup B",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Federasyon Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Süper Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Veliaht Prens Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Veliaht Prens Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün Kupa Son 16 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Libertad",
@@ -55,7 +225,145 @@
       "raw_title_count": 33,
       "total_match_appearances": 211,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 33,
+      "country_context_max_appearances": 109,
+      "country_context_total_appearances": 211,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Paraguay - Profesyonel Lig Apertura",
+          "match_appearances": 59
+        },
+        {
+          "raw_title": "Ekvador - Pro Lig",
+          "match_appearances": 44
+        },
+        {
+          "raw_title": "Paraguay - Profesyonel Lig Clausura",
+          "match_appearances": 43
+        },
+        {
+          "raw_title": "Paraguay Profesyonel Lig Apertura",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig",
+          "match_appearances": 31
+        },
+        {
+          "raw_title": "Paraguay Profesyonel Lig Clausura",
+          "match_appearances": 31
+        },
+        {
+          "raw_title": "Ekvador - Pro Lig 2. Tur",
+          "match_appearances": 22
+        },
+        {
+          "raw_title": "Copa Libertadores - Grup 7",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Libertadores - Grup 8",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Libertadores - Grup D",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Libertadores Grup 8",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Sudamericana Grup F",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Sudamericana - Son 16 Turu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Copa Sudamericana - Son 32 Turu",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Play-Off 1/2",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Paraguay - Kupa Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Paraguay - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana - Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ekvador - Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ekvador - Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ekvador - Kupa Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay - Kupa 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay - Kupa Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay - Süper Kupa",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay Kupa Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Paraguay Kupa Yarı Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Platense",
@@ -72,7 +380,101 @@
       "raw_title_count": 22,
       "total_match_appearances": 201,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 95,
+      "country_context_max_appearances": 106,
+      "country_context_total_appearances": 201,
+      "raw_title_evidence": [
+        {
+          "raw_title": "El Salvador - Primera Lig Clausura",
+          "match_appearances": 57
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama",
+          "match_appearances": 54
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 2. Aşama",
+          "match_appearances": 39
+        },
+        {
+          "raw_title": "El Salvador - Primera Lig Apertura",
+          "match_appearances": 36
+        },
+        {
+          "raw_title": "Honduras Ulusal Lig Apertura",
+          "match_appearances": 19
+        },
+        {
+          "raw_title": "Arjantin Ulusal Primera Lig",
+          "match_appearances": 13
+        },
+        {
+          "raw_title": "Honduras Ulusal Lig Clausura",
+          "match_appearances": 13
+        },
+        {
+          "raw_title": "Arjantin Premier Lig",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Arjantin Premier Lig 2. Aşama",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "Arjantin Ulusal Primera Lig Yükselme Grup A",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "El Salvador Primera Lig Apertura",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Arjantin - Kupa 1.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Arjantin - Kupa Son 32 Turu",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "El Salvador - Primera Lig Clausura Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 2. Aşama Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 2. Aşama Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 2. Aşama Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Kupa 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Wahda",
@@ -89,7 +491,109 @@
       "raw_title_count": 24,
       "total_match_appearances": 164,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 72,
+      "country_context_max_appearances": 92,
+      "country_context_total_appearances": 164,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Suudi Arabistan - Pro Lig",
+          "match_appearances": 85
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Arap Körfez Ligi",
+          "match_appearances": 61
+        },
+        {
+          "raw_title": "Suudi Arabistan Pro Lig",
+          "match_appearances": 52
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri Arap Körfez Ligi",
+          "match_appearances": 46
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup E",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Çeyrek Final",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri Lig Kupası Grup B",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Arap Kulüpler Şampiyonası - Grup D",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup A",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası 1. Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Play Offlar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri Cumhurbaşkanlığı Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Süper Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Universidad Catolica",
@@ -106,7 +610,145 @@
       "raw_title_count": 33,
       "total_match_appearances": 152,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 69,
+      "country_context_max_appearances": 83,
+      "country_context_total_appearances": 152,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Şili - Premier Lig",
+          "match_appearances": 73
+        },
+        {
+          "raw_title": "Şili Premier Lig",
+          "match_appearances": 56
+        },
+        {
+          "raw_title": "Ekvador Pro Lig",
+          "match_appearances": 49
+        },
+        {
+          "raw_title": "Ekvador - Pro Lig",
+          "match_appearances": 39
+        },
+        {
+          "raw_title": "Ekvador - Pro Lig 2. Tur",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Copa Sudamericana - Grup B",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Copa Libertadores Grup 5",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Libertadores Grup 6",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Ekvador Pro Lig 2. Tur",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Copa Sudamericana - 1.Tur",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Şili - Kupa Grup D",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Copa Libertadores - 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Ekvador - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Ekvador Pro Lig Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Şili - Kupa Bölgesel Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Şili Kupa 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Şili Kupa Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Şili Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana - Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ekvador - Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ekvador - Kupa Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Şili - Kupa Bölgesel Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Şili - Kupa Bölgesel Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Şili - Kupa Bölgesel Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Şili Kupa Yarı Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Taawon",
@@ -123,7 +765,93 @@
       "raw_title_count": 20,
       "total_match_appearances": 139,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 48,
+      "country_context_max_appearances": 91,
+      "country_context_total_appearances": 139,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Suudi Arabistan - Pro Lig",
+          "match_appearances": 85
+        },
+        {
+          "raw_title": "Suudi Arabistan Pro Lig",
+          "match_appearances": 53
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - 1.Lig",
+          "match_appearances": 47
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup C",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 - Grup B",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 - Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 - Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 - Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Birleşik Arap Emirlikleri - Cumhurbaşkanlığı Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Süper Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Süper Kupa",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Sabah",
@@ -140,7 +868,97 @@
       "raw_title_count": 21,
       "total_match_appearances": 137,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 58,
+      "country_context_max_appearances": 79,
+      "country_context_total_appearances": 137,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Azerbaycan - Premier Lig",
+          "match_appearances": 49
+        },
+        {
+          "raw_title": "Azerbaycan Premier Lig",
+          "match_appearances": 46
+        },
+        {
+          "raw_title": "Malezya - Süper Lig",
+          "match_appearances": 46
+        },
+        {
+          "raw_title": "Malezya Süper Lig",
+          "match_appearances": 29
+        },
+        {
+          "raw_title": "Azerbaycan - Misli Premier Lig",
+          "match_appearances": 23
+        },
+        {
+          "raw_title": "Malezya - Kupa Çeyrek Final",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "AFC Kupası - Grup H",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "UEFA Avrupa Konferans Ligi - 2. Eleme Turu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "UEFA Avrupa Konferans Ligi - 3. Eleme Turu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Azerbaycan - Kupa Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Azerbaycan - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Azerbaycan - Kupa Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Azerbaycan Kupa Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Malezya - Kupa Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Malezya - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Kupası - Zonal Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Azerbaycan - Kupa Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Azerbaycan Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Malezya - FA Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Malezya - FA Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Faisaly",
@@ -157,7 +975,93 @@
       "raw_title_count": 20,
       "total_match_appearances": 128,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 42,
+      "country_context_max_appearances": 86,
+      "country_context_total_appearances": 128,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Suudi Arabistan - 1.Lig",
+          "match_appearances": 82
+        },
+        {
+          "raw_title": "Suudi Arabistan Pro Lig",
+          "match_appearances": 56
+        },
+        {
+          "raw_title": "Ürdün - Premier Lig",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Ürdün Premier Lig",
+          "match_appearances": 36
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Grup B",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 Grup C",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi 2 Grup B",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite 1. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Suudi Arabistan Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün Kupa Son 16 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Newport County",
@@ -174,7 +1078,129 @@
       "raw_title_count": 29,
       "total_match_appearances": 120,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 119,
+      "country_context_total_appearances": 120,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - 2.Lig",
+          "match_appearances": 105
+        },
+        {
+          "raw_title": "İngiltere 2.Lig",
+          "match_appearances": 80
+        },
+        {
+          "raw_title": "İngiltere - EFL Trophy Güney Grup H",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy Güney Grup F",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy Güney Grup E",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere 2.Lig Yükselme Play Off Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere FA Cup 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere FA Cup 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere FA Cup 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 2.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere 2.Lig Yükselme Play Off Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere EFL Trophy Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 1.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası Son 16 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Cardiff City",
@@ -191,7 +1217,85 @@
       "raw_title_count": 18,
       "total_match_appearances": 114,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 113,
+      "country_context_total_appearances": 114,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - Championship",
+          "match_appearances": 103
+        },
+        {
+          "raw_title": "İngiltere Championship",
+          "match_appearances": 91
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere Championship Yükselme Play Off Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere FA Cup 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 3.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 4.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 2.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Ahli",
@@ -212,7 +1316,117 @@
       "raw_title_count": 26,
       "total_match_appearances": 113,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 71,
+      "country_context_total_appearances": 113,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 55
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 42
+        },
+        {
+          "raw_title": "Ürdün - Premier Lig",
+          "match_appearances": 38
+        },
+        {
+          "raw_title": "Bahreyn Premier Lig",
+          "match_appearances": 25
+        },
+        {
+          "raw_title": "Ürdün Premier Lig",
+          "match_appearances": 20
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Bahreyn FA Kupası Grup C",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bahreyn Kral Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn Kral Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün Kupa Son 16 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Swansea City",
@@ -229,7 +1443,81 @@
       "raw_title_count": 17,
       "total_match_appearances": 113,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 112,
+      "country_context_total_appearances": 113,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - Championship",
+          "match_appearances": 103
+        },
+        {
+          "raw_title": "İngiltere Championship",
+          "match_appearances": 90
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "İngiltere Championship Yükselme Play Off Yarı Final",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere - Lig Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere FA Cup 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 3.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Championship Yükselme Play Off Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere FA Cup 5.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere Lig Kupası 3.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Najma",
@@ -246,7 +1534,65 @@
       "raw_title_count": 13,
       "total_match_appearances": 109,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 47,
+      "country_context_max_appearances": 62,
+      "country_context_total_appearances": 109,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Suudi Arabistan - 1.Lig",
+          "match_appearances": 58
+        },
+        {
+          "raw_title": "Bahreyn - Premier Lig",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Bahreyn Premier Lig",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Bahreyn - FA Kupası Grup C",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Bahreyn - FA Kupası Grup B",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bahreyn FA Kupası Grup D",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Suudi Arabistan - Kral Kupası Son 32 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bahreyn - Kral Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn - Kral Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn FA Kupası Grup 2",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn Premier Lig Play Out",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Bahreyn Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Vasco da Gama",
@@ -263,7 +1609,113 @@
       "raw_title_count": 25,
       "total_match_appearances": 109,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 108,
+      "country_context_total_appearances": 109,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Brezilya - Serie A",
+          "match_appearances": 82
+        },
+        {
+          "raw_title": "Brezilya Serie A",
+          "match_appearances": 60
+        },
+        {
+          "raw_title": "Brezilya Serie B",
+          "match_appearances": 18
+        },
+        {
+          "raw_title": "Brezilya - Carioca 1 Taça Guanabara",
+          "match_appearances": 10
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Guanabara",
+          "match_appearances": 10
+        },
+        {
+          "raw_title": "Copa Sudamericana - Grup G",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Brezilya - Kupa 3.Tur",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Brezilya Kupa 3.Tur",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Brezilya - Carioca 1 Şampiyona Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Rio",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Rio Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Rio Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 4.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Güney Afrika - Kupa Son 32 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Colon",
@@ -280,7 +1732,109 @@
       "raw_title_count": 24,
       "total_match_appearances": 101,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 100,
+      "country_context_total_appearances": 101,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Arjantin - Ulusal Primera Lig",
+          "match_appearances": 35
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 1. Aşama",
+          "match_appearances": 27
+        },
+        {
+          "raw_title": "Arjantin Süper Lig",
+          "match_appearances": 19
+        },
+        {
+          "raw_title": "Arjantin - Ulusal Primera Lig Grup B",
+          "match_appearances": 18
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig 2. Aşama",
+          "match_appearances": 14
+        },
+        {
+          "raw_title": "Arjantin Premier Lig",
+          "match_appearances": 13
+        },
+        {
+          "raw_title": "Arjantin Premier Lig 2. Aşama",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "Arjantin Premier Lig Grup 2",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Arjantin Premier Lig Şampiyonluk Turu Grup B",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Arjantin - Kupa 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Sudamericana Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Arjantin - Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Kupa Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Premier Lig Küme Düşme Play-off",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin - Ulusal Primera Lig Yükselme Play Off 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Kupa Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Premier Lig 1. Aşama Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Premier Lig 1. Aşama Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Premier Lig 1.Aşama Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Arjantin Superliga Kupası Grup B",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Copa Sudamericana Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Uruguay - Kupa 2.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Merthyr Town",
@@ -297,7 +1851,49 @@
       "raw_title_count": 9,
       "total_match_appearances": 101,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 2,
+      "country_context_max_appearances": 99,
+      "country_context_total_appearances": 101,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - Non League Premier Güney",
+          "match_appearances": 92
+        },
+        {
+          "raw_title": "İngiltere Non League Premier Güney",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "İngiltere - FA Cup Eleme 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "İngiltere - FA Trophy 3. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup Eleme 2.Tur Tekrar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Cup Eleme 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - FA Trophy 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "The New Saints",
@@ -314,7 +1910,149 @@
       "raw_title_count": 34,
       "total_match_appearances": 100,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Medium priority: inspect the smaller country context and verify team identity.",
+      "signal_strength": "MEDIUM_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 5,
+      "country_context_max_appearances": 95,
+      "country_context_total_appearances": 100,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Galler - Premier Lig 1.Aşama",
+          "match_appearances": 48
+        },
+        {
+          "raw_title": "Galler Premier Lig 1.Aşama",
+          "match_appearances": 44
+        },
+        {
+          "raw_title": "Galler - Premier Lig 2.Aşama Şampiyonluk Grubu",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Galler Premier Lig 2.Aşama Şampiyonluk Grubu",
+          "match_appearances": 14
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi - Lig Aşaması",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "UEFA Şampiyonlar Ligi - 1.Eleme Turu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 4.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Avrupa Konferans Ligi - 2. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi - 3. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi - Play Off",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi 1. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi 2. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi 3. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Şampiyonlar Ligi - 2.Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler Lig Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 1. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 2. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya Challenge Kupası 3.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Coleraine FC",
@@ -331,7 +2069,109 @@
       "raw_title_count": 24,
       "total_match_appearances": 97,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 96,
+      "country_context_total_appearances": 97,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Kuzey İrlanda - Premiership",
+          "match_appearances": 71
+        },
+        {
+          "raw_title": "Kuzey İrlanda Premiership",
+          "match_appearances": 61
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Premiership Şampiyonluk Turu",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Premiership Konferans Ligi Play Off Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Kuzey İrlanda Premiership Şampiyonluk Turu",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Kupa 5.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Kupa 6.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Lig Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Premiership Konferans Ligi Play Off Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi 1. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda - Lig Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Kupa 6.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Kupa Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Lig Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuzey İrlanda Lig Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 1. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 2. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi Ön Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası 3.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Bala Town",
@@ -348,7 +2188,109 @@
       "raw_title_count": 24,
       "total_match_appearances": 95,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 94,
+      "country_context_total_appearances": 95,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Galler - Premier Lig 1.Aşama",
+          "match_appearances": 47
+        },
+        {
+          "raw_title": "Galler Premier Lig 1.Aşama",
+          "match_appearances": 44
+        },
+        {
+          "raw_title": "Galler - Premier Lig 2.Aşama Şampiyonluk Grubu",
+          "match_appearances": 29
+        },
+        {
+          "raw_title": "Galler Premier Lig 2.Aşama Şampiyonluk Grubu",
+          "match_appearances": 14
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 4.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Avrupa Konferans Ligi - 1. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "UEFA Konferans Ligi 1. Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Premier Lig Konferans Ligi Play Off Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Welsh Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler Lig Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler Lig Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler Lig Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 1. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "UEFA Avrupa Ligi 2. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İskoçya - Challenge Kupası 3.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Santa Cruz",
@@ -365,7 +2307,85 @@
       "raw_title_count": 18,
       "total_match_appearances": 88,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 22,
+      "country_context_max_appearances": 66,
+      "country_context_total_appearances": 88,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Bolivya - Premier Lig",
+          "match_appearances": 32
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Clausura",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Bolivya LFPB Apertura",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Brezilya Serie C Grup A",
+          "match_appearances": 25
+        },
+        {
+          "raw_title": "Brezilya - Pernambucano 1-1.Aşama",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Bolivya Premier Lig",
+          "match_appearances": 10
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Apertura",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "Brezilya Copa Do Nordeste Grup Aşaması",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "Brezilya Pernambucano 1-1.Aşama",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "Brezilya - Copa Do Nordeste Grup Aşaması",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "Brezilya Pernambucano 1 Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Pernambucano 1 Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Brezilya - Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Brezilya - Pernambucano 1 Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Brezilya Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Brezilya Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Brezilya Pernambucano 1 Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Aurora",
@@ -382,7 +2402,69 @@
       "raw_title_count": 14,
       "total_match_appearances": 84,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 83,
+      "country_context_total_appearances": 84,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Bolivya - Premier Lig",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Clausura",
+          "match_appearances": 29
+        },
+        {
+          "raw_title": "Bolivya LFPB Apertura",
+          "match_appearances": 26
+        },
+        {
+          "raw_title": "Bolivya LFPB Clausura",
+          "match_appearances": 16
+        },
+        {
+          "raw_title": "Bolivya Premier Lig",
+          "match_appearances": 10
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Apertura",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "Bolivya - Profesyonel Lig Kupası Grup A",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bolivya - Profesyonel Lig Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bolivya - Profesyonel Lig Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores - 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Copa Libertadores - 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Bolivya - Premier Lig Apertura Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Copa Sudamericana - 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Guatemala - Premier Lig Clausura Grup B",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Academica",
@@ -399,7 +2481,73 @@
       "raw_title_count": 15,
       "total_match_appearances": 79,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Medium priority: inspect the smaller country context and verify team identity.",
+      "signal_strength": "MEDIUM_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 7,
+      "country_context_max_appearances": 72,
+      "country_context_total_appearances": 79,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Portekiz 2.Lig",
+          "match_appearances": 57
+        },
+        {
+          "raw_title": "Portekiz - 3.Lig Grup B",
+          "match_appearances": 43
+        },
+        {
+          "raw_title": "Portekiz - 3.Lig Yükselme Turu",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Portekiz - 3.Lig Küme Düşme Turu Grup 2",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "ABD - USL Lig 2 NorCal Grubu",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Portekiz - 3.Lig Küme Düşme Turu Grup 6",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "ABD - USL Lig 2 Batı Konferansı",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Portekiz - Kupa 2.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Portekiz Kupa 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Portekiz Kupa 4.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Portekiz - Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Portekiz - Kupa 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Portekiz Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Portekiz Lig Kupası 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Duhail SC",
@@ -416,7 +2564,117 @@
       "raw_title_count": 26,
       "total_match_appearances": 77,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 76,
+      "country_context_total_appearances": 77,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 54
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 42
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup C",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Grup E",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup B",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Kupa Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "FIFA Kıtalararası Kupa 5.lik",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "FIFA Kıtalararası Kupa Play Off 2. Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - QFA Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Alta",
@@ -433,7 +2691,61 @@
       "raw_title_count": 12,
       "total_match_appearances": 77,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 15,
+      "country_context_max_appearances": 62,
+      "country_context_total_appearances": 77,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Norveç - 2.Lig Grup 2",
+          "match_appearances": 56
+        },
+        {
+          "raw_title": "Norveç 2.Lig Grup 1",
+          "match_appearances": 27
+        },
+        {
+          "raw_title": "ABD - USL Lig 1",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Norveç 2.Lig Grup 2",
+          "match_appearances": 9
+        },
+        {
+          "raw_title": "Norveç - NM Kupası 3.Tur",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Norveç - NM Kupası 2.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Norveç 2.Lig 2.Aşama Grup 1",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "ABD - Açık Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "ABD - Açık Kupası 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "ABD - Açık Kupası 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "ABD - USL Kupası Grup 1",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Norveç - NM Kupası 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Altay",
@@ -450,7 +2762,69 @@
       "raw_title_count": 14,
       "total_match_appearances": 77,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 2,
+      "country_context_max_appearances": 75,
+      "country_context_total_appearances": 77,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Türkiye - TFF 1. Lig",
+          "match_appearances": 47
+        },
+        {
+          "raw_title": "Türkiye Spor Toto 1. Lig",
+          "match_appearances": 34
+        },
+        {
+          "raw_title": "Türkiye TFF 1. Lig",
+          "match_appearances": 28
+        },
+        {
+          "raw_title": "Türkiye - 2.Lig Beyaz Grup",
+          "match_appearances": 25
+        },
+        {
+          "raw_title": "Türkiye Spor Toto Süper Lig Ahmet Çalık Sezonu",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Kazakistan - Kupa Grup A",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Türkiye Kupa 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Türkiye Kupa 5.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Türkiye Spor Toto 1.Lig Play Off Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Türkiye - Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Türkiye - Kupa 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Türkiye - Kupa 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Türkiye Kupa 4.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Türkiye Spor Toto 1.Lig Play Off Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Ariana",
@@ -467,7 +2841,29 @@
       "raw_title_count": 4,
       "total_match_appearances": 77,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 13,
+      "country_context_max_appearances": 64,
+      "country_context_total_appearances": 77,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İsveç - 1.Lig Güney",
+          "match_appearances": 63
+        },
+        {
+          "raw_title": "Tunus - 2.Lig Grup A",
+          "match_appearances": 13
+        },
+        {
+          "raw_title": "Tunus Kupa Son 32 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İsveç - 1.Lig Play-Off 3/4",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Gharafa",
@@ -484,7 +2880,77 @@
       "raw_title_count": 16,
       "total_match_appearances": 74,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 73,
+      "country_context_total_appearances": 74,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 58
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 41
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup B",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - Batı Grubu",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - 2. Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Play Offlar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Umm Salal",
@@ -501,7 +2967,65 @@
       "raw_title_count": 13,
       "total_match_appearances": 74,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 73,
+      "country_context_total_appearances": 74,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 54
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 40
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup B",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Rayyan",
@@ -518,7 +3042,109 @@
       "raw_title_count": 24,
       "total_match_appearances": 72,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 71,
+      "country_context_total_appearances": 72,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 55
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 42
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - Batı Grubu",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup E",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup B",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup B",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC - BAE - Katar Challenge Shield",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Play Offlar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Kupa Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Sadd",
@@ -535,7 +3161,125 @@
       "raw_title_count": 28,
       "total_match_appearances": 68,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 67,
+      "country_context_total_appearances": 68,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 56
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 38
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Grup D",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - Batı Grubu",
+          "match_appearances": 8
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Grup B",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Arap Kulüpler Şampiyonası - Grup B",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "Katar - Kupa Yarı Final",
+          "match_appearances": 3
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite - Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Yarı Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar - Kupa Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi Elite Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "FIFA Kıtalararası Kupa 5.lik",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "FIFA Kıtalararası Kupa Play Off 1. Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "FIFA Kıtalararası Kupa Play Off 2. Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Kupa Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Shamal",
@@ -552,7 +3296,41 @@
       "raw_title_count": 7,
       "total_match_appearances": 67,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 66,
+      "country_context_total_appearances": 67,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 55
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup B",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Ligi Play Off",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Santa Lucia",
@@ -569,7 +3347,41 @@
       "raw_title_count": 7,
       "total_match_appearances": 58,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 21,
+      "country_context_max_appearances": 37,
+      "country_context_total_appearances": 58,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Malta - Premier Lig",
+          "match_appearances": 33
+        },
+        {
+          "raw_title": "Guatemala - Ulusal Lig Clausura",
+          "match_appearances": 21
+        },
+        {
+          "raw_title": "Guatemala Ulusal Lig Apertura",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "Malta - FA Kupa Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "CONCACAF Ligi Ön Eleme Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Malta - FA Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Malta - FA Kupa Ön Eleme Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Swansea City U21",
@@ -586,7 +3398,45 @@
       "raw_title_count": 8,
       "total_match_appearances": 58,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 4,
+      "country_context_max_appearances": 54,
+      "country_context_total_appearances": 58,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - Professional Development Lig",
+          "match_appearances": 46
+        },
+        {
+          "raw_title": "İngiltere - Premier Lig Kupası Grup C",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 3.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - Professional Development Lig Kuzey",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - Professional Development Lig Yarı Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Cardiff City U21",
@@ -603,7 +3453,41 @@
       "raw_title_count": 7,
       "total_match_appearances": 57,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Medium priority: inspect the smaller country context and verify team identity.",
+      "signal_strength": "MEDIUM_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 5,
+      "country_context_max_appearances": 52,
+      "country_context_total_appearances": 57,
+      "raw_title_evidence": [
+        {
+          "raw_title": "İngiltere - Professional Development Lig",
+          "match_appearances": 46
+        },
+        {
+          "raw_title": "İngiltere - Premier Lig Kupası Grup F",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Galler - Lig Kupası 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Galler - Lig Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "İngiltere - Professional Development Lig Kuzey",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "BG Pathum United",
@@ -620,7 +3504,37 @@
       "raw_title_count": 6,
       "total_match_appearances": 46,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Medium priority: inspect the smaller country context and verify team identity.",
+      "signal_strength": "MEDIUM_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 5,
+      "country_context_max_appearances": 41,
+      "country_context_total_appearances": 46,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Tayland - 1.Lig",
+          "match_appearances": 41
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Grup I",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Singapur - Kupa Grup B",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "AFC Şampiyonlar Ligi - Play Offlar",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Hazırlık - Kulüpler",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Singapur - Kupa Yarı Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Police",
@@ -637,7 +3551,29 @@
       "raw_title_count": 4,
       "total_match_appearances": 44,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 20,
+      "country_context_max_appearances": 24,
+      "country_context_total_appearances": 44,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Kenya - Premier Lig",
+          "match_appearances": 24
+        },
+        {
+          "raw_title": "Uganda - Premier Lig",
+          "match_appearances": 20
+        },
+        {
+          "raw_title": "CAF Konfederasyon Kupası - 1.Ön Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "CAF Konfederasyon Kupası - 2.Ön Eleme Turu",
+          "match_appearances": 2
+        }
+      ]
     },
     {
       "team_name": "Al Sahel",
@@ -654,7 +3590,49 @@
       "raw_title_count": 9,
       "total_match_appearances": 35,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "High priority: verify distinct clubs using official federation/city/provider IDs.",
+      "signal_strength": "STRONG_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 17,
+      "country_context_max_appearances": 18,
+      "country_context_total_appearances": 35,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Kuveyt Premier Lig Şampiyonluk Turu",
+          "match_appearances": 17
+        },
+        {
+          "raw_title": "Suudi Arabistan - 1.Lig",
+          "match_appearances": 17
+        },
+        {
+          "raw_title": "Kuveyt Premier Lig",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig",
+          "match_appearances": 7
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig Küme Düşme Turu",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Ön Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Veliaht Prens Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Federasyon Kupası Yarı Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Figueirense",
@@ -671,7 +3649,57 @@
       "raw_title_count": 11,
       "total_match_appearances": 31,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 30,
+      "country_context_total_appearances": 31,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Brezilya Serie B",
+          "match_appearances": 55
+        },
+        {
+          "raw_title": "Brezilya - Serie C",
+          "match_appearances": 17
+        },
+        {
+          "raw_title": "Brezilya Serie C Grup B",
+          "match_appearances": 12
+        },
+        {
+          "raw_title": "Brezilya - Catarinense 1",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Brezilya Catarinense 1",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Brezilya - Catarinense 1 Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Catarinense 1 Çeyrek Final",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 1.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 3.Tur",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya Kupa 2.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Portekiz - Kupa 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Shahaniya",
@@ -688,7 +3716,57 @@
       "raw_title_count": 11,
       "total_match_appearances": 29,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 28,
+      "country_context_total_appearances": 29,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Katar Yıldızlar Ligi",
+          "match_appearances": 20
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Ligi",
+          "match_appearances": 19
+        },
+        {
+          "raw_title": "Katar Yıldızlar Kupası Grup A",
+          "match_appearances": 5
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Kupası Grup A",
+          "match_appearances": 4
+        },
+        {
+          "raw_title": "Katar - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - QFA Kupası Grup A",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - QFA Kupası Yarı Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - QFA Kupası Çeyrek Final",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar - Yıldızlar Ligi Yükselme/Düşme Play-off",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Katar Yıldızlar Ligi Yükselme/Düşme Play-off",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Çeyrek Final",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Al Yarmouk",
@@ -705,7 +3783,49 @@
       "raw_title_count": 9,
       "total_match_appearances": 25,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 2,
+      "country_context_max_appearances": 23,
+      "country_context_total_appearances": 25,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Kuveyt - Premier Lig",
+          "match_appearances": 14
+        },
+        {
+          "raw_title": "Kuveyt Premier Lig",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Ön Eleme Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Federasyon Kupası Grup A",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Premier Lig Küme Düşme Grubu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Veliaht Prens Kupası Son 16 Turu",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Kuveyt - Emir Kupası Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 16 Turu",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Ürdün - Kupa Son 32 Turu",
+          "match_appearances": 1
+        }
+      ]
     },
     {
       "team_name": "Resende",
@@ -722,7 +3842,43 @@
       "raw_title_count": 6,
       "total_match_appearances": 19,
       "identity_status": "unverified_collision_candidate",
-      "recommended_action": "Check official club identity, city, federation and historical name before splitting or merging."
+      "recommended_action": "Low priority: likely sparse-context or title-prefix noise; do not split automatically.",
+      "signal_strength": "LOW_CONTEXT_SIGNAL",
+      "country_context_min_appearances": 1,
+      "country_context_max_appearances": 18,
+      "country_context_total_appearances": 19,
+      "raw_title_evidence": [
+        {
+          "raw_title": "Brezilya - Carioca 1 Taça Guanabara",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Guanabara",
+          "match_appearances": 11
+        },
+        {
+          "raw_title": "Brezilya - Serie D Grup 6",
+          "match_appearances": 6
+        },
+        {
+          "raw_title": "Brezilya Carioca 1 Taça Rio",
+          "match_appearances": 2
+        },
+        {
+          "raw_title": "Brezilya - Kupa 1.Tur",
+          "match_appearances": 1
+        },
+        {
+          "raw_title": "Portekiz - Kupa 1.Tur",
+          "match_appearances": 1
+        }
+      ]
     }
-  ]
+  ],
+  "signal_summary": {
+    "strong_context_signal": 14,
+    "medium_context_signal": 4,
+    "low_context_signal": 23,
+    "threshold_rule": "Strong = every detected country context has at least 10 appearances; medium = minimum context 5–9; low = minimum context below 5. This ranks review priority, not identity certainty."
+  }
 }
