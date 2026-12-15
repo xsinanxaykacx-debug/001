@@ -95,3 +95,17 @@
   .rust-source-head-cell[role="button"]:hover {background:var(--primary-soft)}
   @media(max-width:600px){.rust-archive-summary{grid-template-columns:1fr 1fr}.rust-archive-stat:first-child{grid-column:1/-1}}
 }
+
+@layer r983 {
+  .rust-archive-outcomes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .rust-archive-outcome {min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+  .rust-archive-outcome-title {font-size:11px;font-weight:800;color:var(--text)}
+  .rust-archive-outcome-subtitle {margin:3px 0 10px;font-size:9px;color:var(--muted)}
+  .rust-archive-dist-row + .rust-archive-dist-row {margin-top:9px}
+  .rust-archive-dist-heading {display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px;font-size:10px}
+  .rust-archive-dist-heading span {color:var(--muted);font-weight:700}
+  .rust-archive-dist-heading strong {color:var(--text);font-size:10px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .rust-archive-dist-track {height:7px;overflow:hidden;border-radius:8px;background:var(--surface-2)}
+  .rust-archive-dist-bar {height:100%;border-radius:8px;background:var(--primary);transition:width .2s ease}
+  @media(max-width:760px){.rust-archive-outcomes{grid-template-columns:1fr}}
+}
