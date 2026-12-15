@@ -967,7 +967,6 @@ impl ArsivMotoru {
             ms2: 0,
             kg_yes: 0,
             kg_no: 0,
-            under25: 0,
             under15: 0,
             over15: 0,
             under25: 0,
@@ -1554,7 +1553,7 @@ fn source_query(
         kg_no,
         under15, over15, under25, over25, under35, over35,
         ht_scored, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
     {
         (
             summary.matches,
@@ -1659,12 +1658,13 @@ fn source_query(
                     row.get(10)?,
                     row.get(11)?, row.get(12)?, row.get(13)?, row.get(14)?,
                     row.get(15)?, row.get(16)?, row.get(17)?, row.get(18)?,
-                    row.get(19)?, row.get(20)?, row.get(21)?,
+                    row.get(19)?, row.get(20)?, row.get(21)?, row.get(22)?,
+                    row.get(23)?, row.get(24)?,
                 ))
             })
             .map_err(|error| error.to_string())?
     } else {
-        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
