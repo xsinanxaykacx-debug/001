@@ -643,16 +643,51 @@ fn country_from_league(value: &str) -> String {
         .unwrap_or_else(|| "Diğer".to_string())
 }
 fn football_season_from_date(value: &str) -> String {
-    let digits = value.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
-    if digits.len() < 8 { return String::new(); }
-    let (day, month, year) = (&digits[0..2], &digits[2..4], &digits[4..8]);
-    let (Ok(_day), Ok(month), Ok(year)) = (day.parse::<u32>(), month.parse::<u32>(), year.parse::<i32>()) else {
+    let value = value.trim();
+    if value.is_empty() {
+        return String::new();
+    }
+
+    // Accept ISO dates (YYYY-MM-DD / YYYY/MM/DD), Turkish dates
+    // (DD.MM.YYYY / DD/MM/YYYY / DD-MM-YYYY), and compact DDMMYYYY.
+    let parts = value
+        .split(|ch: char| !ch.is_ascii_digit())
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>();
+
+    let parsed = if parts.len() >= 3 {
+        if parts[0].len() == 4 {
+            Some((parts[0], parts[1], parts[2]))
+        } else if parts[2].len() == 4 {
+            Some((parts[2], parts[1], parts[0]))
+        } else {
+            None
+        }
+    } else {
+        None
+    };
+
+    let (year_text, month_text) = if let Some((year, month, _day)) = parsed {
+        (year, month)
+    } else {
+        let digits = value.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
+        if digits.len() != 8 {
+            return String::new();
+        }
+        (&digits[4..8], &digits[2..4])
+    };
+
+    let (Ok(year), Ok(month)) = (year_text.parse::<i32>(), month_text.parse::<u32>()) else {
         return String::new();
     };
-    if !(1..=12).contains(&month) || !(1900..=2200).contains(&year) { return String::new(); }
+    if !(1900..=2200).contains(&year) || !(1..=12).contains(&month) {
+        return String::new();
+    }
+
     let start = if month >= 8 { year } else { year - 1 };
     format!("{start}/{:04}", start + 1)
 }
+
 fn score_total_goals(score: &str) -> Option<u32> {
     let (home, away) = score.trim().split_once('-')?;
     if away.contains('-') {
