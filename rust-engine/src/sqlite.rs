@@ -200,7 +200,7 @@ fn metadata_indices(headers: &[String]) -> Vec<Option<usize>> {
         &["1y Skor", "İY Skor"], &["Ms Skor", "Skor"], &["Maç Durumu"], &["Maç ID"], &["İddaa Kodu"], &["Kaynak URL"], &["Arşiv Sayfa Durumu"],
     ];
     aliases.iter().map(|names| headers.iter().enumerate().rev().find_map(|(i,h)| {
-        let value=h.trim().trim_start_matches('\\u{feff}');
+        let value=h.trim().trim_start_matches('\u{feff}');
         names.iter().any(|name| value.eq_ignore_ascii_case(name)).then_some(i)
     })).collect()
 }

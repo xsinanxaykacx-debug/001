@@ -31,7 +31,7 @@ where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
     let mut process_row = |row: Vec<String>| {
         if headers.is_none() {
             let normalized_headers: Vec<String> = row.iter().enumerate().map(|(index,value)| {
-                let value=value.trim(); if index==0 { value.trim_start_matches('\\u{FEFF}').to_string() } else { value.to_string() }
+                let value=value.trim(); if index==0 { value.trim_start_matches('\u{FEFF}').to_string() } else { value.to_string() }
             }).collect();
             selected_indices = normalized_headers.iter().enumerate().filter_map(|(index,header)| {
                 let key=header.trim().to_lowercase();
