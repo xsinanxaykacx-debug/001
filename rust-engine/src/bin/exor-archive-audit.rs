@@ -562,7 +562,7 @@ mod tests {
         let imported =
             import_csv_with_source(BufReader::new(file), &database_path, 1, Some("fixture.csv"))
                 .unwrap();
-        assert_eq!(imported.imported_matches, 2);
+        assert_eq!(imported.imported_matches, 3);
 
         let mut connection = Connection::open(&database_path).unwrap();
         let normalized = normalize_odds_values(&mut connection).unwrap();
