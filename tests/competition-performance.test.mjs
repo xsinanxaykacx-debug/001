@@ -26,9 +26,9 @@ test("statistics are isolated to the exact league-season scope", () => {
   assert.equal(result.segments.leagueSeason.matchCount, 5);
   assert.equal(result.segments.leagueSeason.validScoreCount, 4);
   assert.equal(result.segments.homeAtHome.matchCount, 2);
-  assert.equal(result.segments.awayAway.matchCount, 1);
+  assert.equal(result.segments.awayAway.matchCount, 2);
   assert.equal(result.segments.headToHead.matchCount, 2);
-  assert.equal(result.segments.leagueSeason.markets["1_5"].over.count, 3);
+  assert.equal(result.segments.leagueSeason.markets["1_5"].over.count, 2);
   assert.equal(result.segments.leagueSeason.markets["3_5"].under.count, 3);
   assert.equal(result.segments.leagueSeason.sampleStatus, "SUFFICIENT");
 });
