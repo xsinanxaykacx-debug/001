@@ -27,6 +27,7 @@ const METADATA_HEADERS: [&str; 13] = [
 pub struct ImportStats {
     pub csv: CsvStats,
     pub imported_matches: usize,
+    pub normalized_odds: NormalizeStats,
     pub database_path: String,
 }
 
@@ -678,6 +679,7 @@ fn import_csv_inner<R: BufRead>(
     Ok(ImportStats {
         csv: csv_stats,
         imported_matches,
+        normalized_odds: NormalizeStats::default(),
         database_path: database_path.display().to_string(),
     })
 }
@@ -727,7 +729,16 @@ pub fn import_csv_with_source<R: BufRead>(
         .into());
     }
 
-    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename);
+    // Normalize odds before publishing: the API requires odds_values to exist.
+    // The candidate remains hidden until both import and normalization succeed.
+    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename)
+        .and_then(|mut stats| {
+            let mut connection = Connection::open(&temporary_path)?;
+            stats.normalized_odds = normalize_odds_values(&mut connection)?;
+            connection.execute_batch("PRAGMA wal_checkpoint(TRUNCATE);")?;
+            drop(connection);
+            Ok(stats)
+        });
 
     match result {
         Ok(mut stats) => match std::fs::hard_link(&temporary_path, database_path) {
@@ -1017,11 +1028,18 @@ mod tests {
 
         let import_stats = import_csv(Cursor::new(csv.as_bytes()), &path, 1).unwrap();
         assert_eq!(import_stats.imported_matches, 2);
+        assert_eq!(import_stats.normalized_odds.processed_matches, 2);
+        assert_eq!(import_stats.normalized_odds.inserted_odds, 4);
 
-        let mut conn = Connection::open(&path).unwrap();
-        let normalize_stats = normalize_odds_values(&mut conn).unwrap();
-        assert_eq!(normalize_stats.processed_matches, 2);
-        assert_eq!(normalize_stats.inserted_odds, 4);
+        let conn = Connection::open(&path).unwrap();
+        let normalized_table_exists: bool = conn
+            .query_row(
+                "SELECT EXISTS(SELECT 1 FROM sqlite_master WHERE type='table' AND name='odds_values')",
+                [],
+                |row| row.get(0),
+            )
+            .unwrap();
+        assert!(normalized_table_exists);
 
         let query_result = crate::query::query_matches(
             &conn,
@@ -1072,6 +1090,11 @@ mod tests {
 
         assert_eq!(matches, 1);
         assert_eq!(odds, "1.85");
+
+        let normalized_odds_count: i64 = conn
+            .query_row("SELECT COUNT(*) FROM odds_values", [], |row| row.get(0))
+            .unwrap();
+        assert_eq!(normalized_odds_count, 1);
 
         let normalized_date_index: bool = conn
             .query_row(

@@ -54,6 +54,8 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Football matches: {}", stats.csv.football_rows);
     println!("Imported matches: {}", stats.imported_matches);
     println!("Retained market columns: {}", stats.csv.retained_columns);
+    println!("Normalized market columns: {}", stats.normalized_odds.normalized_market_columns);
+    println!("Normalized odds records: {}", stats.normalized_odds.inserted_odds);
     println!("Database size: {:.2} MB", db_size as f64 / 1_048_576.0);
     println!("Elapsed: {:.2} seconds", elapsed.as_secs_f64());
     println!("Database: {}", stats.database_path);

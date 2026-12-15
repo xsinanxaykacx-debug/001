@@ -3,7 +3,7 @@ name: Rust tests
 on:
   push:
     branches:
-      - feat/rust-unified-query-virtual
+      - main
     paths:
       - "rust-engine/**"
       - "dist/js/data/rust-archive.js"
@@ -35,4 +35,4 @@ jobs:
         run: cargo test --locked --all-targets
       - name: Check archive UI JavaScript syntax
         working-directory: .
-        run: node --check dist/js/data/rust-archive.js
+        run: node --input-type=module --check < dist/js/data/rust-archive.js

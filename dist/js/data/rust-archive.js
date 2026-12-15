@@ -242,6 +242,10 @@ async function activateSourceGrid() {
     horizontal: true,
     estimateSize: () => COLUMN_WIDTH
   });
+  // The headless core has no framework adapter to invoke its lifecycle hooks.
+  // Attach the scroll element before mounting observers.
+  state.rowVirtualizer._willUpdate?.();
+  state.columnVirtualizer._willUpdate?.();
   state.rowVirtualizer._didMount();
   state.columnVirtualizer._didMount();
   renderVirtualGrid();
