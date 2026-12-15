@@ -1251,7 +1251,7 @@ fn source_query(
             let metadata_fts_column = match indexed_field {
                 Some("Tarih") => Some("match_date"),
                 Some("Saat") => Some("match_time"),
-                Some("Lig") | Some("Lig") | Some("Lig/Sezon") => Some("league"),
+                Some("Lig") | Some("Lig/Sezon") => Some("league"),
                 Some("Ev Sahibi") => Some("home_team"),
                 Some("Deplasman") => Some("away_team"),
                 Some("Maç") => Some("match_name"),
@@ -1665,7 +1665,7 @@ fn source_benchmark(
         let metadata_fts_column = match name.as_str() {
             "Tarih" => Some("match_date"),
             "Saat" => Some("match_time"),
-            "Lig" | "Lig" | "Lig/Sezon" => Some("league"),
+            "Lig" | "Lig/Sezon" => Some("league"),
             "Ev Sahibi" => Some("home_team"),
             "Deplasman" => Some("away_team"),
             "Maç" => Some("match_name"),
