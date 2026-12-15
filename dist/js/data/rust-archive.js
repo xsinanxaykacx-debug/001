@@ -351,7 +351,7 @@ function renderDistribution(containerId, items, total) {
     const track = document.createElement("div");
     track.className = "rust-archive-dist-track";
     const bar = document.createElement("div");
-    bar.className = "rust-archive-dist-bar";
+    bar.className = "rust-archive-dist-bar" + (item.color ? " is-" + item.color : "");
     bar.style.width = Math.max(0, Math.min(100, percent)) + "%";
     track.appendChild(bar);
     row.append(heading, track);
@@ -366,17 +366,17 @@ function renderSummary(summary = {}) {
   const scored = Number(summary.scored_matches || 0);
   text("rustArchiveSummaryScored", formatNumber(scored) + " skorlu maç");
   renderDistribution("rustArchiveSummaryMs", [
-    { label: "MS 1", count: summary.ms1 },
-    { label: "MS X", count: summary.msx },
-    { label: "MS 2", count: summary.ms2 }
+    { label: "MS 1", count: summary.ms1, color: "success" },
+    { label: "MS X", count: summary.msx, color: "warning" },
+    { label: "MS 2", count: summary.ms2, color: "danger" }
   ], scored);
   renderDistribution("rustArchiveSummaryKg", [
-    { label: "KG Var", count: summary.kg_yes },
-    { label: "KG Yok", count: summary.kg_no }
+    { label: "KG Var", count: summary.kg_yes, color: "success" },
+    { label: "KG Yok", count: summary.kg_no, color: "danger" }
   ], scored);
   renderDistribution("rustArchiveSummary25", [
-    { label: "2,5 Alt", count: summary.under25 },
-    { label: "2,5 Üst", count: summary.over25 }
+    { label: "2,5 Alt", count: summary.under25, color: "info" },
+    { label: "2,5 Üst", count: summary.over25, color: "warning" }
   ], scored);
 }
 
