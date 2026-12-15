@@ -783,12 +783,12 @@ fn source_query(
     }
 
     let find_source_ordinal = |name: &str| -> Result<Option<usize>, String> {
-        connection.query_row(
+        let ordinal = connection.query_row(
             "SELECT source_ordinal FROM source_columns WHERE name = ?1 LIMIT 1",
             [name],
             |row| row.get::<_, i64>(0),
-        ).optional().map_err(|error| error.to_string())
-         .map(|value| value.and_then(|ordinal| usize::try_from(ordinal).ok()))
+        );
+        Ok(ordinal.ok().and_then(|value| usize::try_from(value).ok()))
     };
     let league_ordinal = find_source_ordinal("Lig/Sezon")?;
     let home_ordinal = find_source_ordinal("Ev Sahibi")?;
