@@ -98,7 +98,7 @@
 }
 
 @layer r983 {
-  .rust-archive-outcomes {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 14px}
+  .rust-archive-outcomes {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
   .rust-archive-outcome {min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
   .rust-archive-outcome-title {font-size:11px;font-weight:800;color:var(--text)}
   .rust-archive-outcome-subtitle {margin:3px 0 10px;font-size:9px;color:var(--muted)}
@@ -112,7 +112,8 @@
   .rust-archive-dist-bar.is-warning {--dist-color:#eab308}
   .rust-archive-dist-bar.is-danger {--dist-color:#dc2626}
   .rust-archive-dist-bar.is-info {--dist-color:#0ea5e9}
-  @media(max-width:760px){.rust-archive-outcomes{grid-template-columns:1fr}}
+  @media(max-width:900px){.rust-archive-outcomes{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:520px){.rust-archive-outcomes{grid-template-columns:1fr}}
 }
 
 
@@ -314,21 +315,3 @@
   }
 }
 
-.rust-team-performance{margin:18px 0 20px;padding:16px;border:1px solid var(--border-color,#2b3545);border-radius:12px;background:var(--surface,#151a23)}
-.rust-team-performance-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:14px}
-.rust-team-performance-head h3{margin:0;font-size:14px;font-weight:800;letter-spacing:.025em}
-.rust-team-performance-head p{margin:5px 0 0;color:var(--text-muted,#9aa6b5);font-size:11px}
-.rust-team-performance-search{display:grid;gap:5px;min-width:220px;font-size:11px;font-weight:700}
-.rust-team-performance-search input{height:34px;padding:0 10px;border:1px solid var(--border-color,#344154);border-radius:7px;background:var(--bg,#0b0e14);color:var(--text,#e8edf4)}
-.rust-team-performance-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
-.rust-team-performance-note{margin:4px 0;color:var(--text-muted,#9aa6b5);font-size:12px}
-.rust-team-performance-card{min-width:0;padding:12px;border:1px solid var(--border-color,#344154);border-radius:9px;background:var(--bg,#0b0e14)}
-.rust-team-performance-card-head{display:grid;gap:4px;margin-bottom:8px}
-.rust-team-performance-card-head strong{font-size:14px;color:var(--text,#edf2f8)}
-.rust-team-performance-card-head span,.rust-team-performance-sample{font-size:10px;color:var(--text-muted,#9aa6b5)}
-.rust-team-performance-sample{padding-bottom:8px;border-bottom:1px solid var(--border-color,#293344);margin-bottom:5px}
-.rust-team-performance-metric{display:grid;gap:3px;padding:6px 0;border-bottom:1px solid rgba(128,145,165,.13)}
-.rust-team-performance-metric:last-child{border-bottom:0}
-.rust-team-performance-metric b{font-size:10px;color:#68a9f5}
-.rust-team-performance-metric span{font-size:10px;line-height:1.45;color:var(--text,#d7e0ea)}
-@media(max-width:600px){.rust-team-performance{padding:11px}.rust-team-performance-cards{grid-template-columns:1fr}}
