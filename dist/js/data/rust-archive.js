@@ -448,7 +448,7 @@ function renderSummary(summary = {}) {
     { label: "3,5 Alt", count: summary.under35, color: "info" },
     { label: "3,5 Üst", count: summary.over35, color: "warning" }
   ], scored);
-  const htGoalsScored = Number(summary.ht_goals_scored || 0);
+  const htGoalsScored = Number(summary.ht_scored || 0);
   text("rustArchiveSummaryHTGoalsScored", formatNumber(htGoalsScored) + " devre skorlu maç");
   renderDistribution("rustArchiveSummaryHT05", [
     { label: "İY 0,5 Alt", count: summary.ht_under05, color: "info" },
