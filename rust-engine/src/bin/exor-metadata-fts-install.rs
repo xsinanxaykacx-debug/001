@@ -83,19 +83,17 @@ fn main() -> Result<(), Box<dyn Error>> {
     transaction.commit()?;
 
     connection.execute_batch("PRAGMA optimize;")?;
-    let indexed_rows: i64 = connection.query_row(
-        "SELECT COUNT(*) FROM matches_metadata_fts",
-        [],
-        |row| row.get(0),
-    )?;
+    let indexed_rows: i64 =
+        connection.query_row("SELECT COUNT(*) FROM matches_metadata_fts", [], |row| {
+            row.get(0)
+        })?;
     println!(
         "Metadata FTS indeksi hazir: {} satir, {}",
         indexed_rows,
         database_path.display()
     );
 
-    let integrity: String =
-        connection.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
+    let integrity: String = connection.query_row("PRAGMA integrity_check", [], |row| row.get(0))?;
     println!("Integrity: {integrity}");
     Ok(())
 }

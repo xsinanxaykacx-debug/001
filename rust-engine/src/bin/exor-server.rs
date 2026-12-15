@@ -689,7 +689,9 @@ fn source_query(
                         |row| row.get(0),
                     )
                     .ok();
-                if let Some(market_ordinal) = market_ordinal.filter(|value| (0..256).contains(value)) {
+                if let Some(market_ordinal) =
+                    market_ordinal.filter(|value| (0..256).contains(value))
+                {
                     conditions.push(format!(
                         "match_id IN (SELECT match_id FROM odds_values WHERE ordinal = ? AND value {operator} ?)"
                     ));
@@ -760,16 +762,14 @@ fn source_query(
                 Some("Deplasman") => Some("away_team"),
                 _ => None,
             };
-            if normalized.chars().count() >= 3
-                && has_metadata_fts
-                && metadata_fts_column.is_some()
-            {
+            if normalized.chars().count() >= 3 && has_metadata_fts && metadata_fts_column.is_some() {
                 let fts_column = metadata_fts_column.unwrap();
                 conditions.push(format!(
                     "match_id IN (SELECT rowid FROM matches_metadata_fts WHERE {fts_column} MATCH ?)"
                 ));
                 values.push(Value::Text(format!(
-                    "\"{}\"", normalized.replace('"', "\"\"")
+                    "\"{}\"", 
+                    normalized.replace('"', "\"\"")
                 )));
             } else if normalized.chars().count() >= 3
                 && has_matches_fts
@@ -780,7 +780,8 @@ fn source_query(
                     "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
                 ));
                 values.push(Value::Text(format!(
-                    "\"{}\"", normalized.replace('"', "\"\"")
+                    "\"{}\"", 
+                    normalized.replace('"', "\"\"")
                 )));
             } else {
                 conditions.push(format!(
@@ -1070,6 +1071,8 @@ fn source_benchmark(
 
     let has_matches_fts =
         table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let has_metadata_fts =
+        table_exists(connection, "matches_metadata_fts").map_err(|error| error.to_string())?;
     let has_odds_values =
         table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
     let archive_matches: i64 = connection
@@ -1100,16 +1103,40 @@ fn source_benchmark(
         } else {
             None
         };
-        let sample_number = sample.trim().replace(',', ".").parse::<f64>().ok()
+        let sample_number = sample
+            .trim()
+            .replace(',', ".")
+            .parse::<f64>()
+            .ok()
             .filter(|value| value.is_finite() && *value > 0.0);
-        let fts_column = match name.as_str() {
+        let metadata_fts_column = match name.as_str() {
+            "Tarih" => Some("match_date"),
+            "Saat" => Some("match_time"),
+            "Lig/Sezon" => Some("league"),
+            "Ev Sahibi" => Some("home_team"),
+            "Deplasman" => Some("away_team"),
+            "Maç" => Some("match_name"),
+            "İY Skor" => Some("ht_score"),
+            "Skor" => Some("score"),
+            "Maç Durumu" => Some("match_status"),
+            "Maç ID" => Some("external_match_id"),
+            "İddaa Kodu" => Some("iddaa_code"),
+            "Kaynak URL" => Some("source_url"),
+            "Arşiv Sayfa Durumu" => Some("archive_status"),
+            "Kaynak" => Some("source_label"),
+            _ => None,
+        };
+        let legacy_fts_column = match name.as_str() {
             "Lig/Sezon" => Some("league"),
             "Ev Sahibi" => Some("home_team"),
             "Deplasman" => Some("away_team"),
             _ => None,
         };
+        let can_use_metadata_fts = has_metadata_fts
+            && normalized.chars().count() >= 3
+            && metadata_fts_column.is_some();
         let can_use_fts =
-            has_matches_fts && normalized.chars().count() >= 3 && fts_column.is_some();
+            has_matches_fts && normalized.chars().count() >= 3 && legacy_fts_column.is_some();
 
         let started_column = std::time::Instant::now();
         let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
@@ -1125,8 +1152,17 @@ fn source_benchmark(
                 )
                 .map_err(|error| error.to_string())?;
             (count, "Oran B-tree · tüm arşiv")
+        } else if can_use_metadata_fts {
+            let field = metadata_fts_column.unwrap_or("match_name");
+            let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
+            let sql =
+                format!("SELECT COUNT(*) FROM matches_metadata_fts WHERE {field} MATCH ?1");
+            let count = connection
+                .query_row(&sql, [&phrase], |row| row.get::<_, i64>(0))
+                .map_err(|error| error.to_string())?;
+            (count, "Metadata FTS · tüm arşiv")
         } else if can_use_fts {
-            let field = fts_column.unwrap_or("home_team");
+            let field = legacy_fts_column.unwrap_or("home_team");
             let phrase = format!("\"{}\"", normalized.replace('"', "\"\""));
             let sql = format!("SELECT COUNT(*) FROM matches_fts WHERE {field} MATCH ?1");
             match connection.query_row(&sql, [&phrase], |row| row.get::<_, i64>(0)) {
@@ -1657,7 +1693,8 @@ mod tests {
     #[test]
     fn source_query_uses_metadata_fts_for_source_label_substrings() {
         let connection = source_connection();
-        connection.execute_batch(
+        connection
+            .execute_batch(
             "UPDATE source_columns SET name = 'Kaynak' WHERE source_ordinal = 393;
              UPDATE match_source_values SET c393 = 'Eski Arşiv' WHERE match_id = 1;
              CREATE VIRTUAL TABLE matches_metadata_fts USING fts5(
@@ -1687,7 +1724,8 @@ mod tests {
     #[test]
     fn source_query_uses_metadata_fts_for_match_name_substrings() {
         let connection = source_connection();
-        connection.execute_batch(
+        connection
+            .execute_batch(
             "UPDATE match_source_values
              SET c005 = 'Gençlerbirliği vs Başakşehir FK'
              WHERE match_id = 1;
