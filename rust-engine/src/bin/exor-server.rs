@@ -608,6 +608,7 @@ struct ArsivMotoru {
     kg: Vec<u8>,
     over25: Vec<u8>,
     ht_ms: Vec<u8>,
+    ht_goals: Vec<u32>,
     goals: Vec<u32>,
     league_count: usize,
     season_count: usize,
@@ -916,6 +917,7 @@ impl ArsivMotoru {
             + aways.len() * 2
             + leagues.len() * 2
             + goals.len() * 4
+            + ht_goals.len() * 4
             + ms.len()
             + kg.len()
             + over25.len();
