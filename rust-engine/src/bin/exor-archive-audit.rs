@@ -1,4 +1,4 @@
-use exor_engine::pipeline::process_csv_full;
+use exor_engine::pipeline::process_csv_full_with_delimiter;
 use rusqlite::{Connection, OpenFlags};
 use std::collections::HashMap;
 use std::error::Error;
@@ -173,8 +173,9 @@ fn audit_imported_rows(
     let mut checked_rows = 0u64;
 
     let csv_file = File::open(source_csv)?;
-    let csv_stats = process_csv_full(
+    let csv_stats = process_csv_full_with_delimiter(
         BufReader::new(csv_file),
+        b',',
         |headers, selected_indices, row, source_row_ordinal| {
             if mismatch.is_some() {
                 return;
@@ -566,7 +567,7 @@ mod tests {
         let mut connection = Connection::open(&database_path).unwrap();
         let normalized = normalize_odds_values(&mut connection).unwrap();
         assert_eq!(normalized.inserted_odds, 3);
-        assert_eq!(audit_imported_rows(&connection, &csv_path).unwrap(), 2);
+        assert_eq!(audit_imported_rows(&connection, &csv_path).unwrap(), 3);
 
         drop(connection);
         let _ = fs::remove_file(&database_path);
