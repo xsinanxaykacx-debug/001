@@ -581,7 +581,6 @@ struct RamSummary {
     under35: i64,
     over35: i64,
     ht_scored: i64,
-    ht_goals_scored: i64,
     ht_under05: i64,
     ht_over05: i64,
     ht1: i64,
@@ -980,7 +979,6 @@ impl ArsivMotoru {
             under35: 0,
             over35: 0,
             ht_scored: 0,
-            ht_goals_scored: 0,
             ht_under05: 0,
             ht_over05: 0,
             ht1: 0,
@@ -1055,7 +1053,6 @@ impl ArsivMotoru {
                 _ => {}
             }
             if self.ht_goals[i] != u32::MAX {
-                x.ht_goals_scored += 1;
                 if self.ht_goals[i] == 0 { x.ht_under05 += 1; }
                 else { x.ht_over05 += 1; }
             }
@@ -1566,7 +1563,7 @@ fn source_query(
         kg_yes,
         kg_no,
         under15, over15, under25, over25, under35, over35,
-        ht_scored, ht_goals_scored, ht_under05, ht_over05, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
+        ht_scored, ht_under05, ht_over05, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
     ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
     {
         (
@@ -1582,8 +1579,7 @@ fn source_query(
             summary.kg_yes,
             summary.kg_no,
             summary.under15, summary.over15, summary.under25, summary.over25,
-            summary.under35, summary.over35, summary.ht_scored, summary.ht_goals_scored,
-            summary.ht_under05, summary.ht_over05, summary.ht1, summary.htx, summary.ht2,
+            summary.under35, summary.over35, summary.ht_scored, summary.ht_under05, summary.ht_over05, summary.ht1, summary.htx, summary.ht2,
             summary.tg01, summary.tg23, summary.tg45, summary.tg6plus,
         )
     } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) =
@@ -1685,7 +1681,7 @@ fn source_query(
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under15\":{under15},\"over15\":{over15},\"under25\":{under25},\"over25\":{over25},\"under35\":{under35},\"over35\":{over35},\"ht_scored\":{ht_scored},\"ht_goals_scored\":{ht_goals_scored},\"ht_under05\":{ht_under05},\"ht_over05\":{ht_over05},\"ht1\":{ht1},\"htx\":{htx},\"ht2\":{ht2},\"tg01\":{tg01},\"tg23\":{tg23},\"tg45\":{tg45},\"tg6plus\":{tg6plus}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under15\":{under15},\"over15\":{over15},\"under25\":{under25},\"over25\":{over25},\"under35\":{under35},\"over35\":{over35},\"ht_scored\":{ht_scored},\"ht_under05\":{ht_under05},\"ht_over05\":{ht_over05},\"ht1\":{ht1},\"htx\":{htx},\"ht2\":{ht2},\"tg01\":{tg01},\"tg23\":{tg23},\"tg45\":{tg45},\"tg6plus\":{tg6plus}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
