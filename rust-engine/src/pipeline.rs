@@ -1,7 +1,7 @@
 use std::io::{self, BufRead};
 
 use crate::classification::futbol_macimi_mi;
-use crate::csv::for_each_csv_row;
+use crate::csv::{for_each_csv_row, for_each_csv_row_with_delimiter};
 use crate::header_filter::futbol_baslik_mi;
 
 #[derive(Debug, Default, PartialEq, Eq)]
@@ -13,67 +13,44 @@ pub struct CsvStats {
 }
 
 /// Full-row API for database import and other downstream consumers.
-pub fn process_csv_full<R, F>(reader: R, mut on_match: F) -> io::Result<CsvStats>
-where
-    R: BufRead,
-    F: FnMut(&[String], &[usize], &[String], usize),
-{
+pub fn process_csv_full<R, F>(reader: R, on_match: F) -> io::Result<CsvStats>
+where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
+    process_csv_full_internal(reader, b',', false, on_match)
+}
+
+pub fn process_csv_full_with_delimiter<R, F>(reader: R, delimiter: u8, on_match: F) -> io::Result<CsvStats>
+where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
+    process_csv_full_internal(reader, delimiter, true, on_match)
+}
+
+fn process_csv_full_internal<R, F>(reader: R, delimiter: u8, include_every_valid_row: bool, mut on_match: F) -> io::Result<CsvStats>
+where R: BufRead, F: FnMut(&[String], &[usize], &[String], usize) {
     let mut headers: Option<Vec<String>> = None;
     let mut selected_indices: Vec<usize> = Vec::new();
     let mut stats = CsvStats::default();
-
-    for_each_csv_row(reader, |row| {
+    let mut process_row = |row: Vec<String>| {
         if headers.is_none() {
-            let normalized_headers: Vec<String> = row
-                .iter()
-                .enumerate()
-                .map(|(index, value)| {
-                    let value = value.trim();
-                    if index == 0 {
-                        value.trim_start_matches('\u{FEFF}').to_string()
-                    } else {
-                        value.to_string()
-                    }
-                })
-                .collect();
-
-            selected_indices = normalized_headers
-                .iter()
-                .enumerate()
-                .filter_map(|(index, header)| {
-                    if futbol_baslik_mi(header) {
-                        Some(index)
-                    } else {
-                        None
-                    }
-                })
-                .collect();
-
-            stats.retained_columns = selected_indices.len();
-            headers = Some(normalized_headers);
-            return;
+            let normalized_headers: Vec<String> = row.iter().enumerate().map(|(index,value)| {
+                let value=value.trim(); if index==0 { value.trim_start_matches('\\u{FEFF}').to_string() } else { value.to_string() }
+            }).collect();
+            selected_indices = normalized_headers.iter().enumerate().filter_map(|(index,header)| {
+                let key=header.trim().to_lowercase();
+                let metadata=["tarih","saat","lig","ev sahibi","deplasman","1y skor","2y skor","ms skor","1y evgol","1y depgol","2y evgol","2y depgol","ms evgol","ms depgol"];
+                if (include_every_valid_row && !metadata.contains(&key.as_str())) || (!include_every_valid_row && futbol_baslik_mi(header)) { Some(index) } else { None }
+            }).collect();
+            stats.retained_columns=selected_indices.len(); headers=Some(normalized_headers); return;
         }
-
-        stats.total_rows += 1;
-        // The header is source record 1; data records use one-based CSV record ordinals.
-        let source_row_ordinal = stats.total_rows + 1;
-
-        let source_headers = headers.as_ref().unwrap();
-
-        if row.len() != source_headers.len() {
-            return;
-        }
-
-        stats.valid_rows += 1;
-
-        if !futbol_macimi_mi(source_headers, &row) {
-            return;
-        }
-
-        stats.football_rows += 1;
-        on_match(source_headers, &selected_indices, &row, source_row_ordinal);
-    })?;
-
+        stats.total_rows+=1;
+        let source_row_ordinal=stats.total_rows+1;
+        let source_headers=headers.as_ref().unwrap();
+        if row.len()!=source_headers.len() { return; }
+        stats.valid_rows+=1;
+        if !include_every_valid_row && !futbol_macimi_mi(source_headers,&row) { return; }
+        stats.football_rows+=1;
+        on_match(source_headers,&selected_indices,&row,source_row_ordinal);
+    };
+    if include_every_valid_row { for_each_csv_row_with_delimiter(reader,delimiter,process_row)?; }
+    else { for_each_csv_row(reader,process_row)?; }
     Ok(stats)
 }
 

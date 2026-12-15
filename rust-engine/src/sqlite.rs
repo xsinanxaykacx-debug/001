@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 use rusqlite::types::Value;
 use rusqlite::{params, params_from_iter, Connection};
 
-use crate::pipeline::{process_csv_full, CsvStats};
+use crate::pipeline::{process_csv_full_with_delimiter, CsvStats};
 
 const METADATA_HEADERS: [&str; 13] = [
     "Tarih",
@@ -195,14 +195,14 @@ pub fn normalize_odds_values(conn: &mut Connection) -> Result<NormalizeStats, Bo
 }
 
 fn metadata_indices(headers: &[String]) -> Vec<Option<usize>> {
-    METADATA_HEADERS
-        .iter()
-        .map(|name| {
-            headers
-                .iter()
-                .rposition(|header| header.trim_start_matches('\u{feff}') == *name)
-        })
-        .collect()
+    let aliases: [&[&str]; 13] = [
+        &["Tarih"], &["Saat"], &["Lig", "Lig/Sezon"], &["Ev Sahibi"], &["Deplasman"], &["Maç"],
+        &["1y Skor", "İY Skor"], &["Ms Skor", "Skor"], &["Maç Durumu"], &["Maç ID"], &["İddaa Kodu"], &["Kaynak URL"], &["Arşiv Sayfa Durumu"],
+    ];
+    aliases.iter().map(|names| headers.iter().enumerate().rev().find_map(|(i,h)| {
+        let value=h.trim().trim_start_matches('\\u{feff}');
+        names.iter().any(|name| value.eq_ignore_ascii_case(name)).then_some(i)
+    })).collect()
 }
 
 fn create_schema(
@@ -382,10 +382,18 @@ fn flush_batch(
         for (source_row_ordinal, row) in batch {
             let mut metadata_values = Vec::with_capacity(16);
             metadata_values.push(Value::Integer(*source_row_ordinal as i64));
-            metadata_values.extend(meta_indices.iter().take(8).map(|index| match index {
-                Some(i) => Value::Text(row[*i].clone()),
-                None => Value::Null,
-            }));
+            for (field_no,index) in meta_indices.iter().take(8).enumerate() {
+                let value=match index {
+                    Some(i)=>Some(row[*i].clone()),
+                    None if field_no==5=>{
+                        let home=meta_indices[3].map(|i|row[i].as_str()).unwrap_or("");
+                        let away=meta_indices[4].map(|i|row[i].as_str()).unwrap_or("");
+                        Some(if home.is_empty()||away.is_empty(){String::new()}else{format!("{} - {}",home,away)})
+                    },
+                    _=>None,
+                };
+                metadata_values.push(value.map(Value::Text).unwrap_or(Value::Null));
+            }
             let ht_score_norm = meta_indices[6]
                 .map(|index| crate::score_normalize(&row[index]))
                 .unwrap_or_default();
@@ -431,12 +439,7 @@ fn flush_batch(
     tx.commit()
 }
 
-fn import_csv_inner<R: BufRead>(
-    reader: R,
-    database_path: &Path,
-    batch_size: usize,
-    source_filename: Option<&str>,
-) -> Result<ImportStats, Box<dyn Error>> {
+fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, delimiter: u8) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Veritabanı zaten mevcut; üzerine yazılmadı: {}",
@@ -477,8 +480,9 @@ fn import_csv_inner<R: BufRead>(
 
     let mut fingerprint_reader =
         BufReader::with_capacity(1024 * 1024, FingerprintingReader::new(reader));
-    let csv_stats = process_csv_full(
+    let csv_stats = process_csv_full_with_delimiter(
         &mut fingerprint_reader,
+        delimiter,
         |headers, market_indices, row, source_row_ordinal| {
             if saved_error.is_some() {
                 return;
@@ -771,13 +775,15 @@ pub fn import_csv_with_normalized_odds<R: BufRead>(
     import_csv_with_source_internal(reader, database_path, batch_size, source_filename, true)
 }
 
-fn import_csv_with_source_internal<R: BufRead>(
-    reader: R,
-    database_path: &Path,
-    batch_size: usize,
-    source_filename: Option<&str>,
-    normalize_odds: bool,
-) -> Result<ImportStats, Box<dyn Error>> {
+fn import_csv_with_source_internal<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, normalize_odds: bool) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal_delimiter(reader,database_path,batch_size,source_filename,normalize_odds,b',')
+}
+
+pub fn import_csv_with_semicolon_normalized_odds<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal_delimiter(reader,database_path,batch_size,source_filename,true,b';')
+}
+
+fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, normalize_odds: bool, delimiter: u8) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Database already exists; not overwritten: {}",
@@ -798,7 +804,7 @@ fn import_csv_with_source_internal<R: BufRead>(
         .into());
     }
 
-    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename);
+    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename, delimiter);
     let result = if normalize_odds {
         result.and_then(|mut stats| {
             let mut connection = Connection::open(&temporary_path)?;

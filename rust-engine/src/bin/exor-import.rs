@@ -4,7 +4,7 @@ use std::io::BufReader;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use exor_engine::sqlite::import_csv_with_normalized_odds;
+use exor_engine::sqlite::import_csv_with_semicolon_normalized_odds;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().collect();
@@ -16,13 +16,13 @@ fn main() -> Result<(), Box<dyn Error>> {
     let csv_path = args
         .get(1)
         .map(PathBuf::from)
-        .unwrap_or_else(|| project_root.join("dist").join("birlesik.csv"));
+        .unwrap_or_else(|| project_root.join("dist").join("DATA.csv"));
 
     // Never default to the application's live database.
     let db_path = args.get(2).map(PathBuf::from).unwrap_or_else(|| {
         project_root
             .join("dist")
-            .join("exor-rust-import-candidate.db")
+            .join("exor-data-254.db")
     });
 
     let batch_size = 500usize;
@@ -43,7 +43,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let file = File::open(&csv_path)?;
     let reader = BufReader::with_capacity(1024 * 1024, file);
     let source_filename = csv_path.file_name().and_then(|name| name.to_str());
-    let stats = import_csv_with_normalized_odds(reader, &db_path, batch_size, source_filename)?;
+    let stats = import_csv_with_semicolon_normalized_odds(reader, &db_path, batch_size, source_filename)?;
 
     let elapsed = start.elapsed();
     let db_size = std::fs::metadata(&db_path)?.len();
@@ -51,7 +51,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("\n--- IMPORT RESULT ---");
     println!("Total CSV rows: {}", stats.csv.total_rows);
     println!("Valid CSV rows: {}", stats.csv.valid_rows);
-    println!("Football matches: {}", stats.csv.football_rows);
+    println!("Imported source rows: {}", stats.csv.football_rows);
     println!("Imported matches: {}", stats.imported_matches);
     println!("Retained market columns: {}", stats.csv.retained_columns);
     println!(
