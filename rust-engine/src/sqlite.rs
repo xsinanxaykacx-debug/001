@@ -7,21 +7,6 @@ use rusqlite::{params, params_from_iter, Connection};
 
 use crate::pipeline::{process_csv_full, process_csv_full_with_delimiter, CsvStats};
 
-const METADATA_HEADERS: [&str; 13] = [
-    "Tarih",
-    "Saat",
-    "Lig/Sezon",
-    "Ev Sahibi",
-    "Deplasman",
-    "Ma\u{00e7}",
-    "\u{0130}Y Skor",
-    "Skor",
-    "Ma\u{00e7} Durumu",
-    "Ma\u{00e7} ID",
-    "\u{0130}ddaa Kodu",
-    "Kaynak URL",
-    "Ar\u{015f}iv Sayfa Durumu",
-];
 
 #[derive(Debug)]
 pub struct ImportStats {
