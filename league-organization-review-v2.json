@@ -1,25 +1,25 @@
 {
   "metadata": {
-    "revision": 1,
+    "revision": 2,
     "generated_from": "league-organization-review.json",
-    "purpose": "Conservative v2 organization grouping proposal with qualification/phase and regional subdivisions retained.",
+    "purpose": "Conservative organization grouping refinement; qualification/phase and regional subdivisions retained.",
     "summary": {
       "source_archive_rows": 226739,
       "source_distinct_titles": 4066,
       "original_proposed_groups": 1309,
-      "refined_proposed_groups": 1337,
-      "additional_groups_from_splits": 28,
+      "refined_proposed_groups": 1339,
+      "additional_groups_from_splits": 30,
       "groups_split_for_phase": 23,
-      "groups_split_for_region": 1,
+      "groups_split_for_region": 2,
       "groups_requiring_split_review": 24,
       "approved_merges": 0,
       "source_or_runtime_changed": false,
-      "note": "Conservative refinement proposal only. It separates qualification/competition phases and distinct regional subdivisions when mixed inside an existing proposed group. All output remains pending manual review; no canonical IDs or runtime mappings assigned."
+      "note": "Revision 2 fixes Turkish regional-subdivision detection (Batı/Doğu/Kuzey/Güney). Proposals remain review-only; no canonical IDs or runtime mappings assigned."
     },
     "phase_rules": {
       "qualification": "Eleme/qualifying titles separated from main competition stage when mixed in a base group.",
       "regional": "West/East/North/South subdivisions separated when multiple subdivisions occur in one base group.",
-      "season_phase": "Apertura/Clausura retained in original base key; no merging across these phases."
+      "season_phase": "Apertura/Clausura remain in original base key; stage 1 and stage 2 are separated when mixed."
     }
   },
   "records": [
@@ -1143,7 +1143,7 @@
       "cosmetic_display_title": "ABD - USL Lig 2 Batı Konferansı",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "league|abd usl lig 2|region:unspecified",
+      "refined_organization_key": "league|abd usl lig 2|region:west",
       "refinement_flags": [
         "regional_subdivision_split"
       ]
@@ -3942,9 +3942,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite 1. Eleme Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -3966,9 +3967,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite 2. Eleme Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -3989,9 +3991,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite - Batı Grubu",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:west",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4012,9 +4015,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite - Doğu Grubu",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:east",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4035,9 +4039,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Final",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4058,9 +4063,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite - Son 16 Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4082,9 +4088,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Çeyrek Final",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4106,9 +4113,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite 1. Eleme Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4130,9 +4138,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite 2. Eleme Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4153,9 +4162,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Final",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4176,9 +4186,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup A",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4199,9 +4210,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup B",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4222,9 +4234,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup C",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4245,9 +4258,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup D",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4268,9 +4282,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup E",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4291,9 +4306,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup F",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4314,9 +4330,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup G",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4337,9 +4354,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup H",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4360,9 +4378,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup I",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4383,9 +4402,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Grup J",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4406,9 +4426,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite - Son 16 Turu",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4430,9 +4451,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Yarı Final",
       "cosmetic_candidate_type": "unique_title",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -4454,9 +4476,10 @@
       "cosmetic_display_title": "AFC Şampiyonlar Ligi Elite Çeyrek Final",
       "cosmetic_candidate_type": "formatting_or_spelling_candidate",
       "cosmetic_review_status": "PENDING_SEMANTIC_REVIEW",
-      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
+      "refined_organization_key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ]
     },
     {
@@ -86076,7 +86099,7 @@
       ],
       "split_groups": [
         {
-          "key": "league|abd usl lig 2|region:unspecified",
+          "key": "league|abd usl lig 2|region:west",
           "title_count": 1,
           "match_count": 75,
           "titles": [
@@ -86322,11 +86345,12 @@
       "original_title_count": 23,
       "original_match_count": 354,
       "refinement_flags": [
-        "qualification_or_competition_phase_split"
+        "qualification_or_competition_phase_split",
+        "regional_subdivision_split"
       ],
       "split_groups": [
         {
-          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification",
+          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:qualification|region:unspecified",
           "title_count": 4,
           "match_count": 14,
           "titles": [
@@ -86349,18 +86373,32 @@
           ]
         },
         {
-          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main",
-          "title_count": 19,
-          "match_count": 340,
+          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:west",
+          "title_count": 1,
+          "match_count": 46,
           "titles": [
             {
               "raw_title": "AFC Şampiyonlar Ligi Elite - Batı Grubu",
               "match_count": 46
-            },
+            }
+          ]
+        },
+        {
+          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:east",
+          "title_count": 1,
+          "match_count": 47,
+          "titles": [
             {
               "raw_title": "AFC Şampiyonlar Ligi Elite - Doğu Grubu",
               "match_count": 47
-            },
+            }
+          ]
+        },
+        {
+          "key": "continental_or_national_champions_league|afc şampiyonlar ligi elite|phase:main|region:unspecified",
+          "title_count": 17,
+          "match_count": 247,
+          "titles": [
             {
               "raw_title": "AFC Şampiyonlar Ligi Elite - Final",
               "match_count": 1
