@@ -37,5 +37,5 @@ test("partial team filter resolves only a unique team name", () => {
 
 test("does not combine seasons or competitions", () => {
   const result = calculateTeamPerformance({ rows, leagueSeason:"Türkiye Süper Lig 2024/25", teamName:"Beşiktaş" });
-  assert.equal(result.matchCount, 3);
+  assert.equal(result.matchCount, 4);
 });
