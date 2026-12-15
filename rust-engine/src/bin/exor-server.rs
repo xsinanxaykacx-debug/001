@@ -565,8 +565,10 @@ struct RamNumericFilter {
 struct RamSummary {
     matches: i64,
     leagues: i64,
+    seasons: i64,
     teams: i64,
     scored: i64,
+    total_goals: i64,
     ms1: i64,
     msx: i64,
     ms2: i64,
@@ -577,12 +579,15 @@ struct RamSummary {
 }
 struct ArsivMotoru {
     odds: Vec<Vec<(u32, u32)>>,
+    leagues: Vec<u16>,
     seasons: Vec<u16>,
     home: Vec<u16>,
     away: Vec<u16>,
     ms: Vec<u8>,
     kg: Vec<u8>,
     over25: Vec<u8>,
+    goals: Vec<u32>,
+    league_count: usize,
     season_count: usize,
     team_count: usize,
     row_count: usize,
@@ -601,6 +606,15 @@ fn dictionary_id(value: &str, map: &mut HashMap<String, u16>) -> Result<u16, Str
         u16::try_from(map.len() + 1).map_err(|_| "RAM motoru sözlük sınırı aşıldı.".to_string())?;
     map.insert(value.to_string(), id);
     Ok(id)
+}
+fn score_total_goals(score: &str) -> Option<u32> {
+    let (home, away) = score.trim().split_once('-')?;
+    if away.contains('-') {
+        return None;
+    }
+    let home = home.parse::<u32>().ok()?;
+    let away = away.parse::<u32>().ok()?;
+    home.checked_add(away)
 }
 fn score_codes(score: &str) -> (u8, u8, u8) {
     let Some((h, a)) = score.trim().split_once('-') else {
@@ -664,12 +678,15 @@ impl ArsivMotoru {
         let sql=format!("SELECT s.match_id,{le},{he},{ae},COALESCE(m.score_norm,'') FROM match_source_values s LEFT JOIN matches m ON m.id=s.match_id ORDER BY s.match_id");
         let mut ids = Vec::new();
         let mut row_map = HashMap::new();
+        let mut leagues = Vec::new();
         let mut seasons = Vec::new();
         let mut homes = Vec::new();
         let mut aways = Vec::new();
         let mut ms = Vec::new();
         let mut kg = Vec::new();
         let mut over25 = Vec::new();
+        let mut goals = Vec::new();
+        let mut league_map = HashMap::new();
         let mut season_map = HashMap::new();
         let mut team_map = HashMap::new();
         {
@@ -701,6 +718,12 @@ impl ArsivMotoru {
                             && v.as_bytes()[5..9].iter().all(u8::is_ascii_digit)
                     })
                     .unwrap_or("");
+                let league_name = if season.is_empty() {
+                    league.trim()
+                } else {
+                    league.trim().get(..league.trim().len() - 9).unwrap_or("").trim()
+                };
+                leagues.push(dictionary_id(league_name, &mut league_map)?);
                 seasons.push(dictionary_id(season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
@@ -708,6 +731,7 @@ impl ArsivMotoru {
                 ms.push(m);
                 kg.push(k);
                 over25.push(o);
+                goals.push(if m > 0 { score_total_goals(&score).unwrap_or(u32::MAX) } else { u32::MAX });
             }
         }
         if ids.is_empty() {
@@ -749,12 +773,16 @@ impl ArsivMotoru {
             + seasons.len() * 2
             + homes.len() * 2
             + aways.len() * 2
+            + leagues.len() * 2
+            + goals.len() * 4
             + ms.len()
             + kg.len()
             + over25.len();
         Ok(Self {
             row_count: ids.len(),
             odds,
+            leagues,
+            league_count: league_map.len(),
             season_count: season_map.len(),
             team_count: team_map.len(),
             seasons,
@@ -763,6 +791,7 @@ impl ArsivMotoru {
             ms,
             kg,
             over25,
+            goals,
             odds_count,
             memory_bytes,
         })
@@ -780,13 +809,16 @@ impl ArsivMotoru {
             }
             mask = next;
         }
+        let mut seen_league = vec![false; self.league_count + 1];
         let mut seen_season = vec![false; self.season_count + 1];
         let mut seen_team = vec![false; self.team_count + 1];
         let mut x = RamSummary {
             matches: 0,
             leagues: 0,
+            seasons: 0,
             teams: 0,
             scored: 0,
+            total_goals: 0,
             ms1: 0,
             msx: 0,
             ms2: 0,
@@ -800,10 +832,15 @@ impl ArsivMotoru {
                 continue;
             }
             x.matches += 1;
+            let li = self.leagues[i] as usize;
+            if li > 0 && !seen_league[li] {
+                seen_league[li] = true;
+                x.leagues += 1;
+            }
             let si = self.seasons[i] as usize;
             if si > 0 && !seen_season[si] {
                 seen_season[si] = true;
-                x.leagues += 1;
+                x.seasons += 1;
             }
             for ti in [self.home[i], self.away[i]] {
                 let ti = ti as usize;
@@ -826,6 +863,9 @@ impl ArsivMotoru {
                     x.scored += 1
                 }
                 _ => {}
+            }
+            if self.goals[i] != u32::MAX {
+                x.total_goals += self.goals[i] as i64;
             }
             match self.kg[i] {
                 1 => x.kg_yes += 1,
@@ -1287,8 +1327,10 @@ fn source_query(
     let (
         summary_matches,
         summary_leagues,
+        summary_seasons,
         summary_teams,
         scored_matches,
+        total_goals,
         ms1,
         msx,
         ms2,
@@ -1296,13 +1338,15 @@ fn source_query(
         kg_no,
         under25,
         over25,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
+    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
     {
         (
             summary.matches,
             summary.leagues,
+            summary.seasons,
             summary.teams,
             summary.scored,
+            summary.total_goals,
             summary.ms1,
             summary.msx,
             summary.ms2,
@@ -1337,11 +1381,17 @@ fn source_query(
              )
              SELECT
                 (SELECT COUNT(*) FROM filtered),
+                (SELECT COUNT(DISTINCT CASE
+                    WHEN substr(TRIM(league), -9) GLOB '[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9]'
+                    THEN TRIM(substr(TRIM(league), 1, length(TRIM(league)) - 9))
+                    ELSE TRIM(league) END)
+                 FROM filtered WHERE TRIM(COALESCE(league,'')) <> ''),
                 (SELECT COUNT(DISTINCT substr(TRIM(league), -9))
                  FROM filtered
                  WHERE substr(TRIM(league), -9) GLOB '[0-9][0-9][0-9][0-9]/[0-9][0-9][0-9][0-9]'),
                 (SELECT COUNT(*) FROM teams),
                 (SELECT COUNT(*) FROM scored),
+                (SELECT COALESCE(SUM(hg + ag), 0) FROM scored),
                 (SELECT COUNT(*) FROM scored WHERE hg > ag),
                 (SELECT COUNT(*) FROM scored WHERE hg = ag),
                 (SELECT COUNT(*) FROM scored WHERE hg < ag),
@@ -1364,15 +1414,17 @@ fn source_query(
                     row.get(8)?,
                     row.get(9)?,
                     row.get(10)?,
+                    row.get(11)?,
+                    row.get(12)?,
                 ))
             })
             .map_err(|error| error.to_string())?
     } else {
-        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
-        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under25\":{under25},\"over25\":{over25}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
+        "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"seasons\":{summary_seasons},\"teams\":{summary_teams},\"scored_matches\":{scored_matches},\"total_goals\":{total_goals},\"ms1\":{ms1},\"msx\":{msx},\"ms2\":{ms2},\"kg_yes\":{kg_yes},\"kg_no\":{kg_no},\"under25\":{under25},\"over25\":{over25}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
         column_json.join(","), records.join(",")
     ), origin))
 }
@@ -2539,6 +2591,14 @@ mod tests {
             )
             .unwrap();
 
+        connection.execute(
+            "UPDATE match_source_values
+             SET c002='Türkiye Süper Lig 2019/2020',
+                 c003='Galatasaray',
+                 c004='Fenerbahçe'
+             WHERE match_id=1",
+            [],
+        ).unwrap();
         let engine = ArsivMotoru::load(&connection).unwrap();
         assert_eq!(engine.row_count, 1);
         assert_eq!(engine.odds_count, 1);
@@ -2550,6 +2610,10 @@ mod tests {
             value: 1_800_000,
         }]);
         assert_eq!(summary.matches, 1);
+        assert_eq!(summary.leagues, 1);
+        assert_eq!(summary.seasons, 1);
+        assert_eq!(summary.teams, 2);
+        assert_eq!(summary.total_goals, 2);
         assert_eq!(summary.ms1, 1);
         assert_eq!(summary.kg_no, 1);
         assert_eq!(summary.under25, 1);
