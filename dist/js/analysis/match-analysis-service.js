@@ -1,6 +1,6 @@
 import { showProgress, updateProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
-import { calculateCompetitionPerformance } from "./competition-performance.js";
+import { calculateCompetitionPerformance } from "./competition-performance.js?v=20261216-1";
 import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261211-12";
 import { gruplar, cols, setAktifGruplar } from "./groups.js";
 import { cizSayfa } from "../ui/render-table.js";
@@ -12,7 +12,7 @@ import { renderSummary, renderProgress } from "../ui/render-summary.js";
 import { firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { resetMatchResultsUI } from "../ui/render-reset.js";
 import { renderSteppedAnalysis, saveSteppedHistory } from "../ui/render-stepped-analysis.js";
-import { renderMarketResults, renderMatchTableHeader, renderEmptyMatchTable } from "../ui/render-match-results.js";
+import { renderMarketResults, renderMatchTableHeader, renderEmptyMatchTable } from "../ui/render-match-results.js?v=20261216-1";
 import { trLower, skorNormalize } from "../core/score.js";
 import { aktifCsvKutulariniAl, oranUygunMu, sayiAl, altSinir, ustSinir, oranFarki as matcherOranFarki, marjdanArindirilmisOlasiliklar as matcherMarjdanArindirilmisOlasiliklar, temelUygun as matcherTemelUygun, ortakOranAnalizi as matcherOrtakOranAnalizi, macKimligi } from "./matcher.js?v=20261211-3";
 import { setArsivSatirlari, setGrupByKey, hazirlaOranIndeksleri, resetKademeliSonuclar, altKombinasyonlariTara as steppedAltKombinasyonlariTara, taraMarketKombinasyonlari as steppedTaraMarketKombinasyonlari } from "./stepped.js?v=20261209-2";
