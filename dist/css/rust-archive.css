@@ -219,3 +219,44 @@
     }
   }
 }
+
+
+@layer r987 {
+  .rust-archive-actions button {
+    min-height: 31px;
+    padding: 0 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    line-height: 1.2;
+    font-weight: 400 !important;
+    letter-spacing: 0;
+    box-shadow: 0 1px 3px rgba(0,0,0,.16);
+  }
+  .rust-archive-actions button:hover {
+    filter: brightness(1.10);
+    transform: translateY(-1px);
+    box-shadow: 0 2px 6px rgba(0,0,0,.20);
+  }
+  #rustArchiveReset {
+    background: #B93838 !important;
+    border-color: #D96A6A !important;
+  }
+  #rustArchiveRefresh {
+    background: #2468A8 !important;
+    border-color: #5794CC !important;
+  }
+  #rustArchivePrepareMemory {
+    background: #287A55 !important;
+    border-color: #58A982 !important;
+  }
+  #rustArchiveBenchmark {
+    background: #6650A4 !important;
+    border-color: #9582C9 !important;
+  }
+  @media (max-width: 600px) {
+    .rust-archive-actions button {
+      min-height: 33px;
+      flex: 1 1 calc(50% - 7px);
+    }
+  }
+}
