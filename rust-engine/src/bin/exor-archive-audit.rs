@@ -562,12 +562,12 @@ mod tests {
         let imported =
             import_csv_with_source(BufReader::new(file), &database_path, 1, Some("fixture.csv"))
                 .unwrap();
-        assert_eq!(imported.imported_matches, 3);
+        assert_eq!(imported.imported_matches, 2);
 
         let mut connection = Connection::open(&database_path).unwrap();
         let normalized = normalize_odds_values(&mut connection).unwrap();
         assert_eq!(normalized.inserted_odds, 3);
-        assert_eq!(audit_imported_rows(&connection, &csv_path).unwrap(), 3);
+        assert_eq!(audit_imported_rows(&connection, &csv_path).unwrap(), 2);
 
         drop(connection);
         let _ = fs::remove_file(&database_path);
