@@ -1683,7 +1683,7 @@ fn team_performance(
         SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL AND hgf=hga THEN 1 ELSE 0 END) AS ht_draws,
         SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL AND hgf<hga THEN 1 ELSE 0 END) AS ht_losses,
         SUM(CASE WHEN hgf IS NOT NULL AND hga IS NOT NULL THEN 1 ELSE 0 END) AS ht_played
-      FROM perspectives GROUP BY league,season,team
+      FROM perspectives WHERE instr(exor_tr_lower(team), exor_tr_lower(?1))>0 GROUP BY league,season,team
       ORDER BY league COLLATE NOCASE,season DESC,team COLLATE NOCASE
     "#;
     let mut statement = connection.prepare(sql).map_err(|e| e.to_string())?;
