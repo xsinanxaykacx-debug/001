@@ -1037,6 +1037,11 @@ fn source_query(
                 }
             }
             ram_eligible = false;
+            let parsed = numeric.unwrap().1;
+            conditions.push(format!(
+                "TRIM(COALESCE(\"{column}\",'')) <> '' AND CAST(REPLACE(TRIM(\"{column}\"),',','.') AS REAL) {operator} ?"
+            ));
+            values.push(Value::Real(parsed));
         } else {
             for operator in [">=", "<=", ">", "<", "="] {
                 if let Some(number) = value.strip_prefix(operator) {
