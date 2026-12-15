@@ -1665,6 +1665,12 @@ fn team_performance(
         SUM(CASE WHEN gf>ga THEN 1 ELSE 0 END) AS wins,
         SUM(CASE WHEN gf=ga THEN 1 ELSE 0 END) AS draws,
         SUM(CASE WHEN gf<ga THEN 1 ELSE 0 END) AS losses,
+        SUM(CASE WHEN is_home=1 AND gf>ga THEN 1 ELSE 0 END) AS home_wins,
+        SUM(CASE WHEN is_home=1 AND gf=ga THEN 1 ELSE 0 END) AS home_draws,
+        SUM(CASE WHEN is_home=1 AND gf<ga THEN 1 ELSE 0 END) AS home_losses,
+        SUM(CASE WHEN is_home=0 AND gf>ga THEN 1 ELSE 0 END) AS away_wins,
+        SUM(CASE WHEN is_home=0 AND gf=ga THEN 1 ELSE 0 END) AS away_draws,
+        SUM(CASE WHEN is_home=0 AND gf<ga THEN 1 ELSE 0 END) AS away_losses,
         SUM(CASE WHEN gf>0 AND ga>0 THEN 1 ELSE 0 END) AS btts_yes,
         SUM(CASE WHEN gf=0 OR ga=0 THEN 1 ELSE 0 END) AS btts_no,
         SUM(CASE WHEN gf+ga<2 THEN 1 ELSE 0 END) AS under15,
@@ -1690,14 +1696,16 @@ fn team_performance(
             row.get::<_,i64>(12)?, row.get::<_,i64>(13)?, row.get::<_,i64>(14)?,
             row.get::<_,i64>(15)?, row.get::<_,i64>(16)?, row.get::<_,i64>(17)?,
             row.get::<_,i64>(18)?, row.get::<_,i64>(19)?, row.get::<_,i64>(20)?,
+            row.get::<_,i64>(21)?, row.get::<_,i64>(22)?, row.get::<_,i64>(23)?,
+            row.get::<_,i64>(24)?, row.get::<_,i64>(25)?, row.get::<_,i64>(26)?,
         ))
     }).map_err(|e| e.to_string())?;
     let mut groups = Vec::new();
     for row in rows {
-        let (league,season,team,played,home,away,w,d,l,by,bn,u15,o15,u25,o25,u35,o35,hw,hd,hl,hp) =
+        let (league,season,team,played,home,away,w,d,l,home_w,home_d,home_l,away_w,away_d,away_l,by,bn,u15,o15,u25,o25,u35,o35,hw,hd,hl,hp) =
             row.map_err(|e| e.to_string())?;
         groups.push(format!(
-          "{{\"league\":{},\"season\":{},\"team\":{},\"played\":{played},\"home_played\":{home},\"away_played\":{away},\"wins\":{w},\"draws\":{d},\"losses\":{l},\"btts_yes\":{by},\"btts_no\":{bn},\"under15\":{u15},\"over15\":{o15},\"under25\":{u25},\"over25\":{o25},\"under35\":{u35},\"over35\":{o35},\"ht_wins\":{hw},\"ht_draws\":{hd},\"ht_losses\":{hl},\"ht_played\":{hp}}}",
+          "{{\"league\":{},\"season\":{},\"team\":{},\"played\":{played},\"home_played\":{home},\"away_played\":{away},\"wins\":{w},\"draws\":{d},\"losses\":{l},\"home_wins\":{home_w},\"home_draws\":{home_d},\"home_losses\":{home_l},\"away_wins\":{away_w},\"away_draws\":{away_d},\"away_losses\":{away_l},\"btts_yes\":{by},\"btts_no\":{bn},\"under15\":{u15},\"over15\":{o15},\"under25\":{u25},\"over25\":{o25},\"under35\":{u35},\"over35\":{o35},\"ht_wins\":{hw},\"ht_draws\":{hd},\"ht_losses\":{hl},\"ht_played\":{hp}}}",
           json_string(&league),json_string(&season),json_string(&team)
         ));
     }
