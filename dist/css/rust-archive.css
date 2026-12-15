@@ -84,3 +84,11 @@
     border-bottom:1px solid var(--border);
   }
 }
+@layer r982 {
+  /* Rust/TanStack arşivi ana tablo olduğunda eski 25 satırlık CSV görünümünü kapat. */
+  #arsivBilgi,
+  #arsivTabloAlani,
+  #arsivSayfalama {
+    display: none !important;
+  }
+}
