@@ -2488,6 +2488,17 @@ mod tests {
         assert!(all.body.contains("\"team\":\"Ev A\""));
         assert!(all.body.contains("\"team\":\"Dep A\""));
 
+        let all_details = handle_request(
+            "GET",
+            "/api/team-organization-audit?details=all&limit=10",
+            None,
+            &connection,
+            "memory.db",
+        );
+        assert_eq!(all_details.status, 200, "{}", all_details.body);
+        assert!(all_details.body.contains("\"mode\":\"all_team_leagues\""));
+        assert!(all_details.body.contains("\"raw_title\":\"Lig A\""));
+
         let detail = handle_request(
             "GET",
             "/api/team-organization-audit?team=Ev%20A",
