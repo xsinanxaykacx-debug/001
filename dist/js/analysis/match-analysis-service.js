@@ -1,5 +1,6 @@
 import { showProgress, updateProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
+import { calculateCompetitionPerformance } from "./competition-performance.js";
 import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261211-12";
 import { gruplar, cols, setAktifGruplar } from "./groups.js";
 import { cizSayfa } from "../ui/render-table.js";
@@ -215,7 +216,16 @@ const indexCriteria = {};
       ?Array.from(tekilMap.values()).map(row=>({...row,__eslesmeEtiketi:row.__marketler.join(" / "),__oranFarki:row.__farkAdet?row.__farkToplam/row.__farkAdet:0}))
       :adaylar.map(row=>arsivSatiriniNesneyeCevir(row));
 
-    renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi});
+    const performanceHome = String(matchContext?.home || document.getElementById("refEvSahibi")?.value || "").trim();
+    const performanceAway = String(matchContext?.away || document.getElementById("refDeplasman")?.value || "").trim();
+    const requestedLeague = String(matchContext?.league || document.getElementById("filterLig")?.value || "").trim();
+    const normalizeLeague = value => String(value ?? "").normalize("NFD").replace(/[\\u0300-\\u036f]/g, "").toLocaleLowerCase("tr-TR").trim().replace(/\\s+/g, " ");
+    const exactLeagueNames = new Set(CSV_ROWS.map(row => String(row?.["Lig/Sezon"] || "").trim()).filter(Boolean));
+    const exactLeague = [...exactLeagueNames].find(name => normalizeLeague(name) === normalizeLeague(requestedLeague));
+    const competitionPerformance = exactLeague && performanceHome && performanceAway
+      ? { ...calculateCompetitionPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, homeTeam: performanceHome, awayTeam: performanceAway }), homeTeam: performanceHome, awayTeam: performanceAway }
+      : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı göstermek için lig/sezon filtresine arşivdeki tam Lig/Sezon adını ve ev sahibi/deplasman takım adlarını eksiksiz gir. Kısmi lig adıyla veya farklı sezonlarla veri birleştirilmedi." };
+    renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi,competitionPerformance});
 
     // Toplu analizde yalnızca her seçili oran tek başına ve seçilen oranların tamamı birlikte aranır.
     // Tekli analizde mevcut tüm alt küme/kademeli analiz davranışı korunur.
