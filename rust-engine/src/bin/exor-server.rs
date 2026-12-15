@@ -793,23 +793,32 @@ fn source_query(
     let league_ordinal = find_source_ordinal("Lig/Sezon")?;
     let home_ordinal = find_source_ordinal("Ev Sahibi")?;
     let away_ordinal = find_source_ordinal("Deplasman")?;
-    let summary_sql = match (league_ordinal, home_ordinal, away_ordinal) {
-        (Some(league), Some(home), Some(away)) => format!(
-            "SELECT COUNT(*), COUNT(DISTINCT NULLIF(TRIM(c{league:03}),'')),
-             (SELECT COUNT(*) FROM (
-                SELECT TRIM(c{home:03}) AS team FROM match_source_values{where_sql}
-                  AND TRIM(COALESCE(c{home:03},'')) <> ''
-                UNION
-                SELECT TRIM(c{away:03}) AS team FROM match_source_values{where_sql}
-                  AND TRIM(COALESCE(c{away:03},'')) <> ''
-             )) FROM match_source_values{where_sql}"
-        ),
-        _ => format!("SELECT COUNT(*), 0, 0 FROM match_source_values{where_sql}"),
-    };
     let (summary_matches, summary_leagues, summary_teams): (i64, i64, i64) =
-        connection.query_row(&summary_sql, params_from_iter(values.iter()), |row| {
-            Ok((row.get(0)?, row.get(1)?, row.get(2)?))
-        }).map_err(|error| error.to_string())?;
+        if let (Some(league), Some(home), Some(away)) =
+            (league_ordinal, home_ordinal, away_ordinal)
+        {
+            let summary_sql = format!(
+                "WITH filtered AS (
+                    SELECT c{league:03} AS league, c{home:03} AS home, c{away:03} AS away
+                    FROM match_source_values{where_sql}
+                 ), teams AS (
+                    SELECT TRIM(home) AS team FROM filtered WHERE TRIM(COALESCE(home,'')) <> ''
+                    UNION
+                    SELECT TRIM(away) AS team FROM filtered WHERE TRIM(COALESCE(away,'')) <> ''
+                 )
+                 SELECT
+                    (SELECT COUNT(*) FROM filtered),
+                    (SELECT COUNT(DISTINCT NULLIF(TRIM(league),'')) FROM filtered),
+                    (SELECT COUNT(*) FROM teams)"
+            );
+            connection.query_row(
+                &summary_sql,
+                params_from_iter(values.iter()),
+                |row| Ok((row.get(0)?, row.get(1)?, row.get(2)?)),
+            ).map_err(|error| error.to_string())?
+        } else {
+            (total, 0, 0)
+        };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
         "{{\"total\":{total},\"summary\":{{\"matches\":{summary_matches},\"leagues\":{summary_leagues},\"teams\":{summary_teams}}},\"limit\":{limit},\"offset\":{offset},\"elapsed_ms\":{elapsed_ms},\"columns\":[{}],\"rows\":[{}]}}",
