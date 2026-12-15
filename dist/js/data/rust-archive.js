@@ -505,10 +505,15 @@ async function runSourceQuery(controller) {
     renderVirtualGrid();
   }
   updatePager();
-  text("rustArchiveTiming", Number(result.elapsed_ms || 0).toLocaleString("tr-TR") + " ms SQLite sorgusu");
+  text(
+    "rustArchiveTiming",
+    Number(result.elapsed_ms || 0).toLocaleString("tr-TR") +
+      (state.memoryEngineReady ? " ms · RAM filtre/özet + SQLite sayfa" : " ms SQLite sorgusu")
+  );
   setStatus(
-    "Rust/SQLite · " + formatNumber(state.total) + " eşleşme · " +
-    state.sourceColumns.length + " sütun · sayfada " + state.sourceRows.length + " satır",
+    (state.memoryEngineReady ? "Rust RAM/SQLite" : "Rust/SQLite") + " · " +
+      formatNumber(state.total) + " eşleşme · " + state.sourceColumns.length +
+      " sütun · sayfada " + state.sourceRows.length + " satır",
     "success"
   );
 }
