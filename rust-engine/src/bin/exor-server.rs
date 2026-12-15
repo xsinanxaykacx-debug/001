@@ -563,8 +563,12 @@ impl ArsivMotoru {
     fn load(db:&Connection)->Result<Self,String>{
         let cols={
             let mut st=db.prepare("SELECT source_ordinal,name FROM source_columns ORDER BY source_ordinal").map_err(|e|e.to_string())?;
-            let rows=st.query_map([],|r|Ok((r.get::<_,usize>(0)?,r.get::<_,String>(1)?))).map_err(|e|e.to_string())?;
-            rows.collect::<rusqlite::Result<Vec<_>>>().map_err(|e|e.to_string())?
+            let rows=st.query_map([],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?))).map_err(|e|e.to_string())?;
+            rows.map(|row| {
+                let (ordinal, name) = row?;
+                let ordinal = usize::try_from(ordinal).map_err(|_| rusqlite::Error::InvalidQuery)?;
+                Ok((ordinal, name))
+            }).collect::<rusqlite::Result<Vec<_>>>().map_err(|e|e.to_string())?
         };
         if cols.is_empty()||cols.len()>1999{return Err("Kaynak sütun sayısı geçersiz.".into())}
         let names=cols.iter().map(|(i,n)|(n.as_str(),*i)).collect::<HashMap<_,_>>();
@@ -593,9 +597,10 @@ impl ArsivMotoru {
         let mut odds=(0..cols.iter().map(|(i,_)|i+1).max().unwrap_or(0)).map(|_|Vec::new()).collect::<Vec<Vec<(u32,u32)>>>();
         {
             let mut st=db.prepare("SELECT mc.source_ordinal,ov.match_id,ov.value FROM odds_values ov JOIN market_columns mc ON mc.ordinal=ov.ordinal WHERE mc.source_ordinal IS NOT NULL ORDER BY mc.source_ordinal,ov.match_id").map_err(|e|e.to_string())?;
-            let rows=st.query_map([],|r|Ok((r.get::<_,usize>(0)?,r.get::<_,i64>(1)?,r.get::<_,f64>(2)?))).map_err(|e|e.to_string())?;
+            let rows=st.query_map([],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,i64>(1)?,r.get::<_,f64>(2)?))).map_err(|e|e.to_string())?;
             for row in rows {
                 let (ordinal,id,value)=row.map_err(|e|e.to_string())?;
+                let Ok(ordinal) = usize::try_from(ordinal) else { continue; };
                 if ordinal>=odds.len()||!value.is_finite()||value<0.0{continue}
                 if let Some(ix)=row_map.get(&id){let scaled=(value*1_000_000.0).round();if scaled<=u32::MAX as f64{odds[ordinal].push((*ix,scaled as u32));}}
             }
@@ -621,7 +626,8 @@ impl ArsivMotoru {
             match self.over25[i]{1=>x.under25+=1,2=>x.over25+=1,_=>{}}
         } x
     }
-    fn benchmark(&self,ordinal:usize,min:f64,max:f64)->Option<i64>{
+    fn benchmark(&self,ordinal:i64,min:f64,max:f64)->Option<i64>{
+        let ordinal=usize::try_from(ordinal).ok()?;
         let col=self.odds.get(ordinal)?;if col.is_empty(){return None}
         let lo=(min*1_000_000.0).round() as i64;let hi=(max*1_000_000.0).round() as i64;
         Some(col.iter().filter(|(_,v)|(*v as i64)>=lo&&(*v as i64)<=hi).count() as i64)
@@ -1932,7 +1938,8 @@ mod tests {
 
         let worker = thread::spawn(move || {
             let (stream, _) = listener.accept().unwrap();
-            serve_connection(stream, &connection, "candidate.db").unwrap();
+            let memory_engine = RwLock::new(None);
+            serve_connection(stream, &connection, "candidate.db", &memory_engine).unwrap();
         });
 
         let mut client = TcpStream::connect(address).unwrap();
