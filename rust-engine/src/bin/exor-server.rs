@@ -762,8 +762,8 @@ fn source_query(
                 Some("Deplasman") => Some("away_team"),
                 _ => None,
             };
-            if let Some(fts_column) = metadata_fts_column
-                .filter(|_| normalized.chars().count() >= 3 && has_metadata_fts)
+            if let Some(fts_column) =
+                metadata_fts_column.filter(|_| normalized.chars().count() >= 3 && has_metadata_fts)
             {
                 conditions.push(format!(
                     "match_id IN (SELECT rowid FROM matches_metadata_fts WHERE {fts_column} MATCH ?)"
@@ -772,8 +772,8 @@ fn source_query(
                     "\"{}\"",
                     normalized.replace('"', "\"\"")
                 )));
-            } else if let Some(fts_column) = legacy_fts_column
-                .filter(|_| normalized.chars().count() >= 3 && has_matches_fts)
+            } else if let Some(fts_column) =
+                legacy_fts_column.filter(|_| normalized.chars().count() >= 3 && has_matches_fts)
             {
                 conditions.push(format!(
                     "match_id IN (SELECT rowid FROM matches_fts WHERE {fts_column} MATCH ?)"
