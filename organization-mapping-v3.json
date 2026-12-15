@@ -27,9 +27,11 @@
     "unique_team_names": 9270,
     "organization_candidates": 1339,
     "multi_title_groups": 704,
-    "manual_review_groups": 262,
     "approved_merges": 0,
-    "season_values_assigned": 0
+    "season_values_assigned": 0,
+    "source_risk_groups": 316,
+    "refined_groups_with_review_flags": 262,
+    "review_policy": "316 source risk groups are retained in the companion review report; 262 refined candidates carry one or more attached flags. Counts differ because phase/region refinement changes group granularity."
   },
   "methodology": {
     "grouping": "Uses league-organization-review-v2 refined_organization_key; preserves qualification/main phase and regional subdivisions.",
