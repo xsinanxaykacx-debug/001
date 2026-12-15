@@ -315,3 +315,66 @@
   }
 }
 
+
+
+/* Slim archive summary cards: consistent 13px regular typography */
+@layer r989 {
+  .rust-archive-stat,
+  .rust-archive-outcome {
+    min-height: 0;
+    padding: 9px 11px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    box-shadow: none;
+    transform: none;
+    transition: border-color .15s ease, background-color .15s ease;
+  }
+  .rust-archive-stat {
+    border-top: 1px solid var(--border);
+  }
+  .rust-archive-stat:hover,
+  .rust-archive-outcome:hover {
+    transform: none;
+    border-color: color-mix(in srgb, var(--text) 22%, var(--border));
+    box-shadow: none;
+  }
+  .rust-archive-stat span,
+  .rust-archive-stat strong,
+  .rust-archive-outcome-title,
+  .rust-archive-outcome-subtitle,
+  .rust-archive-dist-heading,
+  .rust-archive-dist-heading span,
+  .rust-archive-dist-heading strong {
+    font-size: 13px;
+    font-weight: 400;
+    letter-spacing: 0;
+    line-height: 1.35;
+  }
+  .rust-archive-stat strong {
+    margin-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+  .rust-archive-outcome-subtitle {
+    margin: 3px 0 7px;
+    color: var(--muted);
+  }
+  .rust-archive-dist-row {
+    gap: 4px;
+    margin: 5px 0;
+  }
+  .rust-archive-dist-track {
+    height: 3px;
+    border-radius: 3px;
+  }
+  @media(max-width:600px) {
+    .rust-archive-stat,
+    .rust-archive-outcome {
+      min-height: 0;
+      padding: 8px 9px;
+    }
+    .rust-archive-stat strong {
+      font-size: 13px;
+    }
+  }
+}
