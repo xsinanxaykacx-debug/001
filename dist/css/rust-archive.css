@@ -84,3 +84,14 @@
     border-bottom:1px solid var(--border);
   }
 }
+
+@layer r982 {
+  .rust-archive-summary {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:12px 0}
+  .rust-archive-stat {min-width:0;padding:12px 14px;border:1px solid var(--border);border-radius:8px;background:var(--surface)}
+  .rust-archive-stat span {display:block;color:var(--muted);font-size:10px;font-weight:700}
+  .rust-archive-stat strong {display:block;margin-top:5px;color:var(--text);font-size:20px;font-weight:800;font-variant-numeric:tabular-nums}
+  .rust-archive-hint {color:var(--muted);font-size:10px}
+  .rust-source-head-cell[role="button"] {cursor:pointer;user-select:none}
+  .rust-source-head-cell[role="button"]:hover {background:var(--primary-soft)}
+  @media(max-width:600px){.rust-archive-summary{grid-template-columns:1fr 1fr}.rust-archive-stat:first-child{grid-column:1/-1}}
+}
