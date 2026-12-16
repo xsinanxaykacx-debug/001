@@ -691,6 +691,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
         validationEndDate: validationEnd,
         trainingSamples: trainingSamples.length,
         fitSamples: fitSamples.length,
+        fitClassCounts: classCounts(fitSamples, classes),
         validationSamples: validationSamples.length,
         trainingClassCounts,
         validationClassCounts: validationCounts,
