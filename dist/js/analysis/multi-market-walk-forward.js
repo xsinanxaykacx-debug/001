@@ -106,7 +106,7 @@ function buildRows(rows, cutoffDate, marketIds) {
     const dateKey = parseDate(readField(row, ["Tarih", "Maç Tarihi", "Date"]));
     const homeName = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
     const awayName = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
-    if (!dateKey || !homeName || !awayName) {
+    if (!dateKey || dateKey >= cutoffDate || !homeName || !awayName) {
       for (const id of marketIds) diagnostics[id].invalidDateOrTeams++;
       continue;
     }
@@ -173,8 +173,7 @@ function makeMarketSamples(records, marketId, cutoffDate) {
           history.get(record.home) || [],
           history.get(record.away) || [],
           record.odds
-        ),
-        partition: dateKey < cutoffDate ? "train" : "test"
+        )
       });
     }
     // Only completed full-time scores update team form, after all same-day features exist.
@@ -307,19 +306,19 @@ export async function evaluateMultiMarketWalkForward(rows, {
 
   for (const marketId of ids) {
     const samples = makeMarketSamples(built.records, marketId, cutoffDate);
-    const train = samples.filter(sample => sample.partition === "train");
-    const test = samples.filter(sample => sample.partition === "test");
     const classes = marketId === "iy" ? 3 : 2;
-    const trainCounts = classCounts(train, classes);
-    const testCounts = classCounts(test, classes);
+    const trainCounts = classCounts(samples, classes);
     const result = {
       id: marketId, title: MARKET_TITLES[marketId],
-      trainingSamples: train.length, testSamples: test.length,
-      trainingClassCounts: trainCounts, testClassCounts: testCounts,
+      eligibleSamples: samples.length,
+      trainingSamples: samples.length,
+      testSamples: 0,
+      trainingClassCounts: trainCounts,
+      testClassCounts: Array(classes).fill(0),
       missingTargetRows: built.diagnostics[marketId].missingTarget,
       folds: [], metrics: null, status: "insufficient-data"
     };
-    if (!boundaries || train.length < minTrainingSamples || test.length < minTestSamples ||
+    if (!boundaries || samples.length < minTrainingSamples ||
         trainCounts.some(count => count < minClassSamples)) {
       result.reason = "Bu market için yeterli ve sınıfları temsil eden gerçek sonuç verisi yok.";
       results[marketId] = result;
@@ -330,9 +329,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
     for (let fold = 1; fold <= foldCount; fold++) {
       const validationStart = boundaries.boundaries[fold - 1];
       const validationEnd = boundaries.boundaries[fold] || cutoffDate;
-      const trainingSamples = samples.filter(sample =>
-        sample.dateKey < validationStart
-      );
+      const trainingSamples = samples.filter(sample => sample.dateKey < validationStart);
       const validationSamples = samples.filter(sample =>
         sample.dateKey >= validationStart && sample.dateKey < validationEnd
       );
@@ -347,6 +344,9 @@ export async function evaluateMultiMarketWalkForward(rows, {
       const data = flatten(trainingSamples);
       const model = trainLogistic(data.x, data.y, classes);
       const metrics = evaluate(validationSamples, model);
+      const validationCounts = classCounts(validationSamples, classes);
+      for (let index = 0; index < classes; index++) result.testClassCounts[index] += validationCounts[index];
+      result.testSamples += validationSamples.length;
       foldMetrics.push({
         fold, trainingStartDate: boundaries.trainingStartDate,
         trainingEndDate: trainingSamples.at(-1).dateKey,
@@ -354,11 +354,13 @@ export async function evaluateMultiMarketWalkForward(rows, {
         validationEndDate: validationEnd,
         trainingSamples: trainingSamples.length,
         validationSamples: validationSamples.length,
+        trainingClassCounts,
+        validationClassCounts: validationCounts,
         metrics
       });
       onProgress?.({ marketId, fold, totalFolds: foldCount, stage: result.title + " · Walk-Forward" });
     }
-    if (foldMetrics.length === foldCount) {
+    if (foldMetrics.length === foldCount && result.testSamples >= minTestSamples) {
       const total = foldMetrics.reduce((sum, fold) => sum + fold.metrics.count, 0);
       const weighted = key => foldMetrics.reduce((sum, fold) =>
         sum + fold.metrics[key] * fold.metrics.count, 0) / total;
@@ -369,6 +371,8 @@ export async function evaluateMultiMarketWalkForward(rows, {
       };
       result.status = "evaluated";
       result.reason = "";
+    } else if (foldMetrics.length === foldCount) {
+      result.reason = "Kronolojik doğrulama örneği belirlenen alt sınırın altında.";
     }
     results[marketId] = result;
   }
