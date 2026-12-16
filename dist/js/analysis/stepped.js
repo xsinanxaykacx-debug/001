@@ -1,4 +1,4 @@
-import { macKimligi, normMacKey } from "./matcher.js";
+import { macKimligi, normMacKey } from "./matcher.js?v=20261216-score-aliases";
 export { normMacKey };
 const fullTimeScore=row=>row["Ms Skor"]??row["MS Skor"]??row["Skor"]??row["FT Skor"]??"";
 const halfTimeScore=row=>row["1y Skor"]??row["İY Skor"]??row["1. Yarı Skor"]??row["HT Skor"]??"";
