@@ -256,17 +256,13 @@ export function indirCSV() {
   if (liste.length === 0) { alert("İndirilecek maç yok."); return; }
 
   const aktifBaslikAdlari = window.aktifCsvKutulariniAl().map(k => k.baslik);
-  const temelGoster = window.CSV_COLS.filter(c =>
-    ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c) ||
-    window.ORAN_SUTUNLARI.includes(c) ||
-    aktifBaslikAdlari.includes(c)
-  );
+  const temelGoster = resultColumns(window.CSV_COLS || []);
   const goster = window.SON_ARAMA_ORAN_ESLESTIRMESI ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   let csvIcerik = goster.join(";") + "\n";
   for (const row of liste) {
     const satir = goster.map(c => {
-      const deger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : (row[c] ?? "");
+      const deger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : resultCellValue(row, c);
       return `"${String(deger).replace(/"/g, '""')}"`;
     }).join(";");
     csvIcerik += satir + "\n";
