@@ -358,6 +358,8 @@ test("trained model is persisted in localStorage and can be restored for the sam
     const restored = await ensureMLModel(rows.slice());
     assert.equal(restored.signature, first.signature);
     assert.deepEqual(restored.metrics, first.metrics);
+    assert.ok(Number.isFinite(restored.metrics.calibration.ece));
+    assert.ok(Number.isFinite(restored.baseline.calibration.ece));
   } finally {
     if (originalStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = originalStorage;
