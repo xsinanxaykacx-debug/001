@@ -14,8 +14,9 @@ test("market target registry declares full-time and half-time score-derived mark
   ]);
 });
 
-test("full-time 1X2 target uses the actual full-time score", () => {
+test("full-time 1X2 target uses the actual full-time score and normalized market IDs", () => {
   assert.equal(getMarketTarget({ "Ms Skor": "2-1" }, "ms"), 0);
+  assert.equal(getMarketTarget({ "Ms Skor": "2-1" }, " MS "), 0);
   assert.equal(getMarketTarget({ "MS Skor": "1-1" }, "ms"), 1);
   assert.equal(getMarketTarget({ "Maç Sonucu Skor": "0-2" }, "ms"), 2);
 });
