@@ -1,0 +1,756 @@
+import { getMarketTarget } from "./market-targets.js?v=20261216-1";
+
+const FEATURE_COUNT = 12;
+const DEFAULT_MARKETS = ["iy", "kg", "au05", "au15", "au25", "au35"];
+const MARKET_TITLES = {
+  iy: "İY 1X2",
+  kg: "KG Var/Yok",
+  au05: "Maç 0,5 Alt/Üst",
+  au15: "Maç 1,5 Alt/Üst",
+  au25: "Maç 2,5 Alt/Üst",
+  au35: "Maç 3,5 Alt/Üst"
+};
+
+function normalizeHeader(input) {
+  return String(input ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]/g, "");
+}
+
+const rowHeaderLookups = new WeakMap();
+
+function readField(row, aliases) {
+  if (!row || typeof row !== "object") return "";
+  for (const alias of aliases) {
+    const direct = String(row[alias] ?? "").trim();
+    if (direct) return direct;
+  }
+  const compact = Boolean(row.__exorCompact);
+  const cacheKey = compact ? Object.getPrototypeOf(row) : row;
+  let lookup = rowHeaderLookups.get(cacheKey);
+  if (!lookup) {
+    const headers = compact ? Object.getOwnPropertyNames(cacheKey) : Object.keys(row);
+    lookup = new Map(headers.map(key => [normalizeHeader(key), key]));
+    rowHeaderLookups.set(cacheKey, lookup);
+  }
+  for (const alias of aliases) {
+    const actual = lookup.get(normalizeHeader(alias));
+    if (actual) {
+      const found = String(row[actual] ?? "").trim();
+      if (found) return found;
+    }
+  }
+  return "";
+}
+
+
+function parseDate(input) {
+  const text = String(input ?? "").trim();
+  let match = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
+  if (match) return match[1] + "-" + match[2].padStart(2, "0") + "-" + match[3].padStart(2, "0");
+  match = text.match(/^(\d{1,2})[/. -](\d{1,2})[/. -](\d{4})$/);
+  return match ? match[3] + "-" + match[2].padStart(2, "0") + "-" + match[1].padStart(2, "0") : "";
+}
+
+function parseScore(input) {
+  const match = String(input ?? "").trim().match(/^(\d{1,2})\s*[-:]\s*(\d{1,2})$/);
+  if (!match) return null;
+  const home = Number(match[1]), away = Number(match[2]);
+  return home < 15 && away < 15 && home + away < 15 ? { home, away } : null;
+}
+
+function parseOdds(row) {
+  const aliases = [
+    ["Maç Sonucu | 1", "Maç Sonucu 1", "MS1", "MS 1", "MS 1 Oranı", "Maç Sonucu Oran 1"],
+    ["Maç Sonucu | X", "Maç Sonucu X", "MSX", "MS X", "MS X Oranı", "Maç Sonucu Oran X"],
+    ["Maç Sonucu | 2", "Maç Sonucu 2", "MS2", "MS 2", "MS 2 Oranı", "Maç Sonucu Oran 2"]
+  ];
+  const values = aliases.map(keys => Number(readField(row, keys).replace(",", ".")));
+  if (values.some(value => !Number.isFinite(value) || value <= 1)) return null;
+  const inverse = values.map(value => 1 / value);
+  const total = inverse.reduce((sum, value) => sum + value, 0);
+  return inverse.map(value => value / total);
+}
+
+function normalizeTeam(input) {
+  return String(input ?? "").normalize("NFKC").toLocaleLowerCase("tr-TR").replace(/\s+/g, " ").trim();
+}
+
+function parseTime(input) {
+  const match = String(input ?? "").trim().match(/^(\d{1,2}):(\d{2})/);
+  return match ? Number(match[1]) * 60 + Number(match[2]) : 0;
+}
+
+function historySummary(history) {
+  let goals = 0, wins = 0, draws = 0, losses = 0;
+  for (const match of history) {
+    goals += match.gf;
+    if (match.result === "W") wins++;
+    else if (match.result === "D") draws++;
+    else losses++;
+  }
+  return { averageGoals: history.length ? goals / history.length : 1.2, wins, draws, losses };
+}
+
+function makeFeatures(homeHistory, awayHistory, odds) {
+  const home = historySummary(homeHistory), away = historySummary(awayHistory);
+  return [
+    1, home.averageGoals, away.averageGoals,
+    home.wins, home.draws, home.losses,
+    away.wins, away.draws, away.losses,
+    odds[0], odds[1], odds[2]
+  ];
+}
+
+function addResult(historyMap, team, gf, ga) {
+  if (!team) return;
+  const history = historyMap.get(team) || [];
+  history.push({ gf, result: gf > ga ? "W" : gf === ga ? "D" : "L" });
+  if (history.length > 5) history.shift();
+  historyMap.set(team, history);
+}
+
+async function buildRows(rows, cutoffDate, marketIds, onProgress = null) {
+  const records = [];
+  const dateCounts = new Map();
+  const diagnostics = Object.fromEntries(marketIds.map(id => [id, {
+    eligible: 0, missingTarget: 0, missingOdds: 0, invalidDateOrTeams: 0
+  }]));
+  for (let index = 0; index < rows.length; index++) {
+    const row = rows[index];
+    const dateKey = parseDate(readField(row, ["Tarih", "Maç Tarihi", "Date"]));
+    const homeName = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
+    const awayName = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
+    if (!dateKey || !homeName || !awayName) {
+      for (const id of marketIds) diagnostics[id].invalidDateOrTeams++;
+      continue;
+    }
+    if (dateKey >= cutoffDate) continue;
+    const fullScoreText = readField(row, [
+      "Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor"
+    ]);
+    const halfScoreText = readField(row, ["1y Skor", "İY Skor", "1. Yarı Skor", "HT Skor"]);
+    const fullScore = parseScore(fullScoreText);
+    // Keep fold boundaries aligned with the existing MS dataset: valid FT-score archive rows.
+    if (fullScore) dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
+    const targets = Object.create(null);
+    const targetRow = { "Ms Skor": fullScoreText, "1y Skor": halfScoreText };
+    for (const id of marketIds) {
+      const target = getMarketTarget(targetRow, id);
+      targets[id] = target;
+      if (target == null) diagnostics[id].missingTarget++;
+      else diagnostics[id].eligible++;
+    }
+    const odds = parseOdds(row);
+    if (!odds) for (const id of marketIds) diagnostics[id].missingOdds++;
+    records.push({
+      index, row, dateKey, timeMinutes: parseTime(readField(row, ["Saat"])),
+      home: normalizeTeam(homeName), away: normalizeTeam(awayName),
+      fullScore, targets, odds,
+      matchKey: readField(row, ["Maç ID"]) || [dateKey, homeName, awayName, index].join("|")
+    });
+    if (index > 0 && index % 12000 === 0) {
+      onProgress?.({ stage: "Arşiv kayıtları hazırlanıyor", processed: index, total: rows.length });
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  records.sort((a, b) => a.dateKey.localeCompare(b.dateKey) ||
+    a.timeMinutes - b.timeMinutes || a.index - b.index);
+  return { records, dateCounts, diagnostics, cutoffDate };
+}
+
+function makeFoldBoundaries(dateCounts, cutoffDate, foldCount) {
+  const dates = Array.from(dateCounts, ([dateKey, matches]) => ({ dateKey, matches }))
+    .filter(item => item.dateKey < cutoffDate).sort((a, b) => a.dateKey.localeCompare(b.dateKey));
+  if (dates.length < foldCount + 1) return null;
+  const total = dates.reduce((sum, item) => sum + item.matches, 0);
+  const boundaries = [];
+  let cursor = 0, seen = 0;
+  for (let block = 1; block < foldCount + 1; block++) {
+    const target = total * block / (foldCount + 1);
+    const maxCursor = dates.length - (foldCount + 1 - block);
+    while (cursor < maxCursor && seen < target) seen += dates[cursor++].matches;
+    if (cursor >= dates.length) return null;
+    boundaries.push(dates[cursor].dateKey);
+  }
+  return {
+    trainingStartDate: dates[0].dateKey,
+    boundaries,
+    trainingEndDate: dates.at(-1).dateKey,
+    dates
+  };
+}
+
+async function makeMarketSamples(records, marketId, cutoffDate, onProgress = null) {
+  const history = new Map();
+  const samples = [];
+  for (let start = 0; start < records.length;) {
+    let end = start + 1;
+    const dateKey = records[start].dateKey;
+    while (end < records.length && records[end].dateKey === dateKey) end++;
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      const label = record.targets[marketId];
+      if (label == null) continue;
+      if (!record.odds) continue;
+      samples.push({
+        dateKey, matchKey: record.matchKey, label,
+        features: makeFeatures(
+          history.get(record.home) || [],
+          history.get(record.away) || [],
+          record.odds
+        )
+      });
+    }
+    // Only completed full-time scores update team form, after all same-day features exist.
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      if (!record.fullScore) continue;
+      addResult(history, record.home, record.fullScore.home, record.fullScore.away);
+      addResult(history, record.away, record.fullScore.away, record.fullScore.home);
+    }
+    start = end;
+    if (Math.floor(start / 8000) !== Math.floor(end / 8000) || end === records.length) {
+      onProgress?.({ stage: MARKET_TITLES[marketId] + " · Özellikler hazırlanıyor", processed: start, total: records.length });
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  return samples;
+}
+
+async function trainLogistic(features, labels, classCount, {
+  epochs = 10, learningRate = 0.018, l2 = 0.00005
+} = {}) {
+  const count = labels.length;
+  if (!count || features.length !== count * FEATURE_COUNT) throw new Error("Eğitim verisi boş veya hatalı.");
+  const means = new Float64Array(FEATURE_COUNT), scales = new Float64Array(FEATURE_COUNT);
+  for (let i = 0; i < count; i++) for (let j = 1; j < FEATURE_COUNT; j++) means[j] += features[i * FEATURE_COUNT + j];
+  for (let j = 1; j < FEATURE_COUNT; j++) means[j] /= count;
+  for (let i = 0; i < count; i++) for (let j = 1; j < FEATURE_COUNT; j++) {
+    const delta = features[i * FEATURE_COUNT + j] - means[j];
+    scales[j] += delta * delta;
+  }
+  for (let j = 1; j < FEATURE_COUNT; j++) scales[j] = Math.sqrt(scales[j] / count) || 1;
+  scales[0] = 1;
+  const weights = new Float64Array(classCount * FEATURE_COUNT);
+  const order = Uint32Array.from({ length: count }, (_, index) => index);
+  const normalized = new Float64Array(FEATURE_COUNT);
+  let seed = 0x5f3759df;
+  const random = () => ((seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 4294967296);
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let i = count - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [order[i], order[j]] = [order[j], order[i]];
+    }
+    const rate = learningRate / (1 + epoch * 0.12);
+    for (let position = 0; position < count; position++) {
+      const sampleIndex = order[position];
+      const offset = sampleIndex * FEATURE_COUNT;
+      for (let j = 0; j < FEATURE_COUNT; j++) normalized[j] = (features[offset + j] - means[j]) / scales[j];
+      const logits = new Array(classCount).fill(0);
+      for (let c = 0; c < classCount; c++) for (let j = 0; j < FEATURE_COUNT; j++) {
+        logits[c] += weights[c * FEATURE_COUNT + j] * normalized[j];
+      }
+      const max = Math.max(...logits);
+      const exp = logits.map(value => Math.exp(value - max));
+      const total = exp.reduce((sum, value) => sum + value, 0);
+      for (let c = 0; c < classCount; c++) {
+        const error = exp[c] / total - (labels[sampleIndex] === c ? 1 : 0);
+        for (let j = 0; j < FEATURE_COUNT; j++) {
+          const wi = c * FEATURE_COUNT + j;
+          weights[wi] -= rate * (error * normalized[j] + l2 * weights[wi]);
+        }
+      }
+      if (position > 0 && position % 8192 === 0) {
+        await new Promise(resolve => setTimeout(resolve, 0));
+      }
+    }
+  }
+  return { weights, means, scales, classCount };
+}
+
+function predict(model, features) {
+  const logits = new Array(model.classCount).fill(0);
+  for (let c = 0; c < model.classCount; c++) for (let j = 0; j < FEATURE_COUNT; j++) {
+    logits[c] += model.weights[c * FEATURE_COUNT + j] *
+      ((features[j] - model.means[j]) / model.scales[j]);
+  }
+  const max = Math.max(...logits), exp = logits.map(value => Math.exp(value - max));
+  const total = exp.reduce((sum, value) => sum + value, 0);
+  return exp.map(value => value / total);
+}
+
+async function evaluate(samples, model, predictFunction = predict) {
+  const count = samples.length;
+  if (!count) return { count: 0, accuracy: null, logLoss: null, brier: null, ece: null };
+  const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
+  let correct = 0, logLoss = 0, brier = 0, processed = 0;
+  for (const sample of samples) {
+    processed++;
+    const probabilities = predictFunction(model, sample.features);
+    let predicted = 0;
+    for (let c = 1; c < probabilities.length; c++) if (probabilities[c] > probabilities[predicted]) predicted = c;
+    const confidence = probabilities[predicted], isCorrect = predicted === sample.label;
+    if (isCorrect) correct++;
+    const bin = bins[Math.min(9, Math.floor(confidence * 10))];
+    bin.count++; bin.confidence += confidence; if (isCorrect) bin.correct++;
+    logLoss -= Math.log(Math.max(1e-12, probabilities[sample.label]));
+    for (let c = 0; c < probabilities.length; c++) {
+      const difference = probabilities[c] - (sample.label === c ? 1 : 0);
+      brier += difference * difference;
+    }
+    if (processed % 8192 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
+  }
+  const ece = bins.reduce((sum, bin) => sum + (bin.count / count) *
+    (bin.count ? Math.abs(bin.confidence / bin.count - bin.correct / bin.count) : 0), 0);
+  return {
+    count, accuracy: correct / count, logLoss: logLoss / count,
+    brier: brier / count, ece,
+    calibrationBins: bins.map(bin => ({
+      count: bin.count, confidenceSum: bin.confidence, correct: bin.correct
+    }))
+  };
+}
+
+
+function makeRandom(seed) {
+  let state = seed >>> 0;
+  return () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+function selectFitSamples(samples, labels, classCount, maxSamples, seed) {
+  if (samples.length <= maxSamples) return samples;
+  const random = makeRandom(seed);
+  const buckets = Array.from({ length: classCount }, () => []);
+  for (let index = 0; index < labels.length; index++) buckets[labels[index]].push(index);
+  for (const bucket of buckets) {
+    for (let i = bucket.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [bucket[i], bucket[j]] = [bucket[j], bucket[i]];
+    }
+  }
+  const exact = buckets.map(bucket => maxSamples * bucket.length / samples.length);
+  const quotas = exact.map((quota, index) => buckets[index].length ? Math.max(1, Math.floor(quota)) : 0);
+  let remaining = maxSamples - quotas.reduce((sum, quota) => sum + quota, 0);
+  const order = buckets.map((bucket, index) => index)
+    .sort((a, b) => (exact[b] - Math.floor(exact[b])) - (exact[a] - Math.floor(exact[a])));
+  while (remaining > 0) {
+    let changed = false;
+    for (const classIndex of order) {
+      if (quotas[classIndex] >= buckets[classIndex].length) continue;
+      quotas[classIndex]++;
+      remaining--;
+      changed = true;
+      if (!remaining) break;
+    }
+    if (!changed) break;
+  }
+  while (remaining < 0) {
+    const classIndex = quotas.findIndex(quota => quota > 1);
+    if (classIndex < 0) break;
+    quotas[classIndex]--;
+    remaining++;
+  }
+  const selected = [];
+  for (let classIndex = 0; classIndex < classCount; classIndex++) {
+    selected.push(...buckets[classIndex].slice(0, quotas[classIndex]));
+  }
+  selected.sort((a, b) => a - b);
+  return selected.map(index => samples[index]);
+}
+
+function classProbabilities(indices, samples, classCount) {
+  const counts = Array(classCount).fill(1);
+  for (const index of indices) counts[samples[index].label]++;
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return counts.map(count => count / total);
+}
+
+function buildClassificationTree(samples, classCount, random, {
+  maxDepth = 3, minLeaf = 12, featureCandidates = 4, thresholdCandidates = 5,
+  sampleIndices = null
+} = {}) {
+  const build = (indices, depth) => {
+    const probabilities = classProbabilities(indices, samples, classCount);
+    if (depth >= maxDepth || indices.length < minLeaf * 2 ||
+        probabilities.some(value => value > 0.999)) {
+      return { probabilities };
+    }
+    const features = Array.from({ length: FEATURE_COUNT - 1 }, (_, i) => i + 1);
+    for (let i = features.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [features[i], features[j]] = [features[j], features[i]];
+    }
+    let best = null;
+    const parentCounts = Array(classCount).fill(0);
+    for (const index of indices) parentCounts[samples[index].label]++;
+    const gini = counts => {
+      const total = counts.reduce((sum, value) => sum + value, 0);
+      return total ? 1 - counts.reduce((sum, value) => sum + (value / total) ** 2, 0) : 0;
+    };
+    const parentImpurity = gini(parentCounts);
+    for (const feature of features.slice(0, featureCandidates)) {
+      let min = Infinity, max = -Infinity;
+      for (const index of indices) {
+        const value = samples[index].features[feature];
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+      if (!(max > min)) continue;
+      for (let candidate = 0; candidate < thresholdCandidates; candidate++) {
+        const threshold = min + (max - min) * (candidate + 1) / (thresholdCandidates + 1);
+        const leftCounts = Array(classCount).fill(0), rightCounts = parentCounts.slice();
+        let leftCount = 0, rightCount = 0;
+        for (const index of indices) {
+          const sample = samples[index];
+          if (sample.features[feature] <= threshold) {
+            leftCounts[sample.label]++; rightCounts[sample.label]--;
+            leftCount++;
+          } else rightCount++;
+        }
+        if (leftCount < minLeaf || rightCount < minLeaf) continue;
+        const impurity = (leftCount * gini(leftCounts) + rightCount * gini(rightCounts)) / indices.length;
+        const gain = parentImpurity - impurity;
+        if (!best || gain > best.gain) best = { feature, threshold, gain };
+      }
+    }
+    if (!best || best.gain <= 1e-8) return { probabilities };
+    const left = [], right = [];
+    for (const index of indices) {
+      (samples[index].features[best.feature] <= best.threshold ? left : right).push(index);
+    }
+    if (!left.length || !right.length) return { probabilities };
+    return {
+      feature: best.feature, threshold: best.threshold,
+      left: build(left, depth + 1), right: build(right, depth + 1)
+    };
+  };
+  return build(sampleIndices || Array.from({ length: samples.length }, (_, index) => index), 0);
+}
+
+function predictClassificationTree(node, features) {
+  while (node.probabilities === undefined) {
+    node = features[node.feature] <= node.threshold ? node.left : node.right;
+  }
+  return node.probabilities;
+}
+
+async function trainRandomForest(samples, classCount, seed, onProgress = null) {
+  const random = makeRandom(seed);
+  const treeCount = 12;
+  const trees = [];
+  for (let treeIndex = 0; treeIndex < treeCount; treeIndex++) {
+    const bootstrap = Array.from({ length: samples.length }, () =>
+      Math.floor(random() * samples.length));
+    trees.push(buildClassificationTree(samples, classCount, random, {
+      maxDepth: 3, minLeaf: 12, featureCandidates: 4, thresholdCandidates: 5,
+      sampleIndices: bootstrap
+    }));
+    onProgress?.(treeIndex + 1, treeCount);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  return { kind: "random-forest", classCount, trees, config: {
+    trees: treeCount, maxDepth: 3, fitSampleLimit: 3000,
+    featureCandidates: 4, thresholdCandidates: 5
+  }};
+}
+
+function softmax(values) {
+  const max = Math.max(...values);
+  const exp = values.map(value => Math.exp(value - max));
+  const total = exp.reduce((sum, value) => sum + value, 0);
+  return exp.map(value => value / total);
+}
+
+function regressionTreePrediction(node, features) {
+  while (node.value === undefined) {
+    node = features[node.feature] <= node.threshold ? node.left : node.right;
+  }
+  return node.value;
+}
+
+function buildRegressionTree(samples, residuals, random, {
+  maxDepth = 2, minLeaf = 16, featureCandidates = 5, thresholdCandidates = 5
+} = {}) {
+  const build = (indices, depth) => {
+    let sum = 0, sumSquares = 0;
+    for (const index of indices) {
+      const value = residuals[index];
+      sum += value; sumSquares += value * value;
+    }
+    const mean = sum / indices.length;
+    if (depth >= maxDepth || indices.length < minLeaf * 2) return { value: mean };
+    const features = Array.from({ length: FEATURE_COUNT - 1 }, (_, i) => i + 1);
+    for (let i = features.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [features[i], features[j]] = [features[j], features[i]];
+    }
+    let best = null;
+    const parentSse = Math.max(0, sumSquares - sum * sum / indices.length);
+    for (const feature of features.slice(0, featureCandidates)) {
+      const values = indices.map(index => samples[index].features[feature]);
+      const min = Math.min(...values), max = Math.max(...values);
+      if (!(max > min)) continue;
+      for (let candidate = 0; candidate < thresholdCandidates; candidate++) {
+        const threshold = min + (max - min) * (candidate + 1) / (thresholdCandidates + 1);
+        let leftCount = 0, leftSum = 0, leftSquares = 0;
+        let rightCount = 0, rightSum = 0, rightSquares = 0;
+        for (const index of indices) {
+          const value = residuals[index];
+          if (samples[index].features[feature] <= threshold) {
+            leftCount++; leftSum += value; leftSquares += value * value;
+          } else {
+            rightCount++; rightSum += value; rightSquares += value * value;
+          }
+        }
+        if (leftCount < minLeaf || rightCount < minLeaf) continue;
+        const sse = Math.max(0, leftSquares - leftSum * leftSum / leftCount) +
+          Math.max(0, rightSquares - rightSum * rightSum / rightCount);
+        const gain = parentSse - sse;
+        if (!best || gain > best.gain) best = { feature, threshold, gain };
+      }
+    }
+    if (!best || best.gain <= 1e-9) return { value: mean };
+    const left = [], right = [];
+    for (const index of indices) {
+      (samples[index].features[best.feature] <= best.threshold ? left : right).push(index);
+    }
+    if (!left.length || !right.length) return { value: mean };
+    return {
+      feature: best.feature, threshold: best.threshold,
+      left: build(left, depth + 1), right: build(right, depth + 1)
+    };
+  };
+  return build(Array.from({ length: samples.length }, (_, index) => index), 0);
+}
+
+async function trainGradientBoosting(samples, classCount, seed, onProgress = null) {
+  const random = makeRandom(seed);
+  const rounds = 8, learningRate = 0.08;
+  const counts = Array(classCount).fill(1);
+  for (const sample of samples) counts[sample.label]++;
+  const total = counts.reduce((sum, value) => sum + value, 0);
+  const base = counts.map(value => Math.log(value / total));
+  const scores = Array.from({ length: samples.length }, () => base.slice());
+  const roundsData = [];
+  for (let round = 0; round < rounds; round++) {
+    const probabilities = scores.map(softmax);
+    const classTrees = [];
+    for (let classIndex = 0; classIndex < classCount; classIndex++) {
+      const residuals = samples.map((sample, index) =>
+        (sample.label === classIndex ? 1 : 0) - probabilities[index][classIndex]);
+      const tree = buildRegressionTree(samples, residuals, random, {
+        maxDepth: 2, minLeaf: 16, featureCandidates: 5, thresholdCandidates: 5
+      });
+      classTrees.push(tree);
+      for (let index = 0; index < samples.length; index++) {
+        scores[index][classIndex] += learningRate *
+          regressionTreePrediction(tree, samples[index].features);
+      }
+    }
+    roundsData.push(classTrees);
+    onProgress?.(round + 1, rounds);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  return { kind: "gradient-boosting", classCount, base, rounds: roundsData, learningRate,
+    config: { rounds, learningRate, maxDepth: 2, fitSampleLimit: 3000 }};
+}
+
+function predictTreeEnsemble(model, features) {
+  const probabilities = Array(model.classCount).fill(0);
+  for (const tree of model.trees) {
+    const prediction = predictClassificationTree(tree, features);
+    for (let classIndex = 0; classIndex < model.classCount; classIndex++) {
+      probabilities[classIndex] += prediction[classIndex];
+    }
+  }
+  return probabilities.map(value => value / model.trees.length);
+}
+
+function predictGradientBoosting(model, features) {
+  const scores = model.base.slice();
+  for (const round of model.rounds) {
+    for (let classIndex = 0; classIndex < model.classCount; classIndex++) {
+      scores[classIndex] += model.learningRate *
+        regressionTreePrediction(round[classIndex], features);
+    }
+  }
+  return softmax(scores);
+}
+
+function aggregateFoldMetrics(folds, modelKey) {
+  const total = folds.reduce((sum, fold) => sum + fold[modelKey].count, 0);
+  if (!total) return null;
+  const weighted = key => folds.reduce((sum, fold) =>
+    sum + fold[modelKey][key] * fold[modelKey].count, 0) / total;
+  const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
+  for (const fold of folds) for (let index = 0; index < bins.length; index++) {
+    const source = fold[modelKey].calibrationBins[index], target = bins[index];
+    target.count += source.count;
+    target.confidence += source.confidenceSum;
+    target.correct += source.correct;
+  }
+  const ece = bins.reduce((sum, bin) => sum + (bin.count / total) *
+    (bin.count ? Math.abs(bin.confidence / bin.count - bin.correct / bin.count) : 0), 0);
+  return { count: total, accuracy: weighted("accuracy"), logLoss: weighted("logLoss"),
+    brier: weighted("brier"), ece };
+}
+
+function flatten(samples) {
+  const x = new Float32Array(samples.length * FEATURE_COUNT);
+  const y = new Uint8Array(samples.length);
+  for (let index = 0; index < samples.length; index++) {
+    x.set(samples[index].features, index * FEATURE_COUNT);
+    y[index] = samples[index].label;
+  }
+  return { x, y };
+}
+
+function classCounts(samples, classCount) {
+  const counts = Array(classCount).fill(0);
+  for (const sample of samples) counts[sample.label]++;
+  return counts;
+}
+
+export async function evaluateMultiMarketWalkForward(rows, {
+  trainingCutoffDate = "2025-04-12",
+  marketIds = DEFAULT_MARKETS,
+  foldCount = 4,
+  minTrainingSamples = 1000,
+  minTestSamples = 100,
+  minClassSamples = 50,
+  onProgress = null
+} = {}) {
+  const cutoffDate = parseDate(trainingCutoffDate);
+  if (!cutoffDate) throw new Error("Çok marketli değerlendirme için geçerli eğitim bitiş tarihi gerekli.");
+  if (!Array.isArray(rows) || !rows.length) throw new Error("Arşiv verisi boş.");
+  const ids = marketIds.filter(id => Object.hasOwn(MARKET_TITLES, id));
+  if (!ids.length) throw new Error("Değerlendirilecek market bulunamadı.");
+  const built = await buildRows(rows, cutoffDate, ids, onProgress);
+  const boundaries = makeFoldBoundaries(built.dateCounts, cutoffDate, foldCount);
+  const results = Object.create(null);
+
+  for (const marketId of ids) {
+    const samples = await makeMarketSamples(built.records, marketId, cutoffDate, onProgress);
+    const classes = marketId === "iy" ? 3 : 2;
+    const trainCounts = classCounts(samples, classes);
+    const result = {
+      id: marketId, title: MARKET_TITLES[marketId],
+      eligibleSamples: samples.length,
+      trainingSamples: 0,
+      testSamples: 0,
+      eligibleClassCounts: trainCounts,
+      testClassCounts: Array(classes).fill(0),
+      missingTargetRows: built.diagnostics[marketId].missingTarget,
+      missingOddsRows: built.diagnostics[marketId].missingOdds,
+      folds: [], metrics: null, status: "insufficient-data"
+    };
+    if (!boundaries || samples.length < minTrainingSamples ||
+        trainCounts.some(count => count < minClassSamples)) {
+      result.reason = "Bu market için yeterli ve sınıfları temsil eden gerçek sonuç verisi yok.";
+      results[marketId] = result;
+      continue;
+    }
+
+    const foldMetrics = [];
+    for (let fold = 1; fold <= foldCount; fold++) {
+      const validationStart = boundaries.boundaries[fold - 1];
+      const validationEnd = boundaries.boundaries[fold] || cutoffDate;
+      const trainingSamples = samples.filter(sample => sample.dateKey < validationStart);
+      const validationSamples = samples.filter(sample =>
+        sample.dateKey >= validationStart && sample.dateKey < validationEnd
+      );
+      const trainingClassCounts = classCounts(trainingSamples, classes);
+      if (trainingSamples.length < minTrainingSamples || !validationSamples.length ||
+          trainingClassCounts.some(count => count < minClassSamples)) {
+        result.status = "insufficient-data";
+        result.reason = "Bir kronolojik katta minimum eğitim örneği, doğrulama örneği veya gerekli sınıf sayısı karşılanmadı.";
+        result.folds = [];
+        break;
+      }
+      result.trainingSamples = Math.max(result.trainingSamples, trainingSamples.length);
+      const data = flatten(trainingSamples);
+      const logisticModel = await trainLogistic(data.x, data.y, classes);
+      const logisticMetrics = await evaluate(validationSamples, logisticModel);
+      const seedBase = (fold * 1009) + marketId.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      const fitSamples = selectFitSamples(trainingSamples,
+        trainingSamples.map(sample => sample.label), classes, 3000, seedBase);
+      const forest = await trainRandomForest(fitSamples, classes, seedBase + 17,
+        (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Random Forest " + done + "/" + total }));
+      const forestMetrics = await evaluate(validationSamples, forest, predictTreeEnsemble);
+      const boosting = await trainGradientBoosting(fitSamples, classes, seedBase + 31,
+        (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Gradient Boosting " + done + "/" + total }));
+      const boostingMetrics = await evaluate(validationSamples, boosting, predictGradientBoosting);
+      const validationCounts = classCounts(validationSamples, classes);
+      for (let index = 0; index < classes; index++) result.testClassCounts[index] += validationCounts[index];
+      result.testSamples += validationSamples.length;
+      foldMetrics.push({
+        fold, trainingStartDate: boundaries.trainingStartDate,
+        trainingEndDate: trainingSamples.at(-1).dateKey,
+        validationStartDate: validationStart,
+        validationEndDate: validationEnd,
+        trainingSamples: trainingSamples.length,
+        fitSamples: fitSamples.length,
+        fitClassCounts: classCounts(fitSamples, classes),
+        validationSamples: validationSamples.length,
+        trainingClassCounts,
+        validationClassCounts: validationCounts,
+        logistic: logisticMetrics,
+        randomForest: forestMetrics,
+        gradientBoosting: boostingMetrics,
+        metrics: logisticMetrics
+      });
+      onProgress?.({ marketId, fold, totalFolds: foldCount, stage: result.title + " · Walk-Forward" });
+    }
+    if (foldMetrics.length === foldCount && result.testSamples >= minTestSamples) {
+      const total = foldMetrics.reduce((sum, fold) => sum + fold.metrics.count, 0);
+      const weighted = key => foldMetrics.reduce((sum, fold) =>
+        sum + fold.metrics[key] * fold.metrics.count, 0) / total;
+      const pooledBins = Array.from({ length: 10 }, () => ({
+        count: 0, confidenceSum: 0, correct: 0
+      }));
+      for (const fold of foldMetrics) {
+        for (let index = 0; index < pooledBins.length; index++) {
+          const source = fold.metrics.calibrationBins[index];
+          const target = pooledBins[index];
+          target.count += source.count;
+          target.confidenceSum += source.confidenceSum;
+          target.correct += source.correct;
+        }
+      }
+      const ece = pooledBins.reduce((sum, bin) => sum + (bin.count / total) *
+        (bin.count ? Math.abs(bin.confidenceSum / bin.count - bin.correct / bin.count) : 0), 0);
+      result.folds = foldMetrics;
+      result.metrics = {
+        count: total, accuracy: weighted("accuracy"),
+        logLoss: weighted("logLoss"), brier: weighted("brier"), ece
+      };
+      result.models = {
+        logistic: { metrics: aggregateFoldMetrics(foldMetrics, "logistic"),
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.trainingSamples, 0) / foldMetrics.length) },
+        randomForest: { metrics: aggregateFoldMetrics(foldMetrics, "randomForest"),
+          config: { trees: 12, maxDepth: 3, fitSampleLimit: 3000 },
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) },
+        gradientBoosting: { metrics: aggregateFoldMetrics(foldMetrics, "gradientBoosting"),
+          config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit: 3000 },
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) }
+      };
+      result.status = "evaluated";
+      result.reason = "";
+    } else if (foldMetrics.length === foldCount) {
+      result.reason = "Kronolojik doğrulama örneği belirlenen alt sınırın altında.";
+    }
+    results[marketId] = result;
+  }
+
+  return {
+    experiment: "exor-multi-market-walk-forward-v1",
+    trainingCutoffDate: cutoffDate,
+    foldCount,
+    archiveRows: rows.length,
+    chronologicalStartDate: built.records[0]?.dateKey || "",
+    chronologicalEndDate: built.records.at(-1)?.dateKey || "",
+    markets: results
+  };
+}
