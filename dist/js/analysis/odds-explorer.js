@@ -145,7 +145,7 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   const isTotalGoals = /(^|[^a-z])tg([^a-z]|$)|toplam gol|total goals|total goal/.test(normalized);
   const isBothTeams = /karsilikli gol|(^|[^a-z])kg([^a-z]|$)/.test(normalized);
   const isDoubleChance = /cifte sans|double chance/.test(normalized);
-  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\\s|$)/.test(normalized);
+  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized));
   const isOverUnder = /alt.?ust|over.?under|\\bau\\b/.test(normalized);
   const isCorrectScore = /dogru skor|exact score|correct score/.test(normalized);
   let labels = [];
@@ -173,20 +173,10 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
       return score ? (score[0] > 0 && score[1] > 0 ? "Var" : "Yok") : null;
     };
   } else if (isDoubleChance) {
-    labels = ["1X", "12", "X2"];
+    labels = ["1", "X", "2"];
     classify = row => {
       const score = validScore(row[scoreColumn]);
-      if (!score) return null;
-      const result = skorSonucKodu(score);
-      return result === "1" ? "1X" : result === "X" ? "1X" : "X2";
-    };
-    // The 12 outcome wins only when the match is not a draw; keep all three
-    // double-chance selections visible as separate market outcomes.
-    classify = row => {
-      const score = validScore(row[scoreColumn]);
-      if (!score) return null;
-      const result = skorSonucKodu(score);
-      return result === "X" ? "1X" : result === "1" ? "12" : "X2";
+      return score ? skorSonucKodu(score) : null;
     };
   } else if (isMatchResult) {
     labels = ["1", "X", "2"];
@@ -220,10 +210,12 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
       }
     }
     labels = [...counts.entries()].sort((a,b) => b[1]-a[1] || collator.compare(a[0],b[0])).slice(0,8).map(item => item[0]);
+    labels.push("Diğer skorlar");
     classify = row => {
       const score = validScore(row[scoreColumn]);
-      const label = score ? score[0] + "-" + score[1] : null;
-      return labels.includes(label) ? label : null;
+      if (!score) return null;
+      const label = score[0] + "-" + score[1];
+      return labels.includes(label) ? label : "Diğer skorlar";
     };
   }
 
