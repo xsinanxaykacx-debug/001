@@ -1181,3 +1181,132 @@ export async function evaluateMultiMarketCalibrationWalkForward(rows, {
     markets: results
   };
 }
+
+// -----------------------------------------------------------------------------
+// Production prediction API used by bulletin.js.
+// Models are trained once per archive array and reused for subsequent fixtures.
+// -----------------------------------------------------------------------------
+
+const productionModelCache = new WeakMap();
+
+function fixtureFeatures(home, away, odds, historyMap) {
+  return makeFeatures(
+    historyMap.get(normalizeTeam(home)) || [],
+    historyMap.get(normalizeTeam(away)) || [],
+    odds
+  );
+}
+
+async function trainProductionMarketModels(rows, {
+  trainingCutoffDate = "2099-12-31",
+  marketIds = DEFAULT_MARKETS,
+  minTrainingSamples = 1000,
+  minClassSamples = 50
+} = {}) {
+  const cutoffDate = parseDate(trainingCutoffDate);
+  if (!cutoffDate) throw new Error("EXOR AI için geçerli eğitim bitiş tarihi gerekli.");
+  const ids = marketIds.filter(id => Object.hasOwn(MARKET_TITLES, id));
+  if (!ids.length) throw new Error("EXOR AI için desteklenen market bulunamadı.");
+
+  const built = await buildRows(rows, cutoffDate, ids);
+  const historyMap = new Map();
+  for (const record of built.records) {
+    if (!record.fullScore) continue;
+    addResult(historyMap, record.home, record.fullScore.home, record.fullScore.away);
+    addResult(historyMap, record.away, record.fullScore.away, record.fullScore.home);
+  }
+
+  const markets = Object.create(null);
+  for (const marketId of ids) {
+    const classes = marketId === "iy" ? 3 : 2;
+    const samples = await makeMarketSamples(built.records, marketId, cutoffDate);
+    const counts = classCounts(samples, classes);
+    if (samples.length < minTrainingSamples || counts.some(count => count < minClassSamples)) {
+      markets[marketId] = {
+        status: "unavailable",
+        reason: "Yeterli eğitim örneği veya her sonuç sınıfı için yeterli arşiv verisi yok.",
+        samples: samples.length,
+        classCounts: counts
+      };
+      continue;
+    }
+    const data = flatten(samples);
+    const model = await trainLogistic(data.x, data.y, classes);
+    markets[marketId] = {
+      status: "ready",
+      title: MARKET_TITLES[marketId],
+      model,
+      samples: samples.length,
+      classCounts: counts,
+      labels: marketId === "iy" ? ["1", "X", "2"] :
+        marketId === "kg" ? ["Var", "Yok"] : ["Alt", "Üst"]
+    };
+  }
+  return { markets, historyMap, cutoffDate };
+}
+
+export async function predictMultiMarketMatch(rows, fixture, options = {}) {
+  if (!Array.isArray(rows) || !rows.length) {
+    throw new Error("EXOR AI tahmini için arşiv verisi bulunamadı.");
+  }
+  if (!fixture?.home || !fixture?.away) {
+    throw new Error("EXOR AI tahmini için ev sahibi ve deplasman takımı gerekli.");
+  }
+
+  const oddsRow = {
+    MS1: fixture.odds?.MS1,
+    MSX: fixture.odds?.MSX,
+    MS2: fixture.odds?.MS2
+  };
+  const odds = parseOdds(oddsRow);
+  if (!odds) throw new Error("Çok marketli EXOR AI tahmini için geçerli MS 1-X-2 oranları gerekli.");
+
+  const cacheKey = [
+    options.trainingCutoffDate || "2099-12-31",
+    (options.marketIds || DEFAULT_MARKETS).join(","),
+    options.minTrainingSamples ?? 1000,
+    options.minClassSamples ?? 50
+  ].join("|");
+  let rowCache = productionModelCache.get(rows);
+  if (!rowCache) {
+    rowCache = new Map();
+    productionModelCache.set(rows, rowCache);
+  }
+  let trainingPromise = rowCache.get(cacheKey);
+  if (!trainingPromise) {
+    trainingPromise = trainProductionMarketModels(rows, options);
+    rowCache.set(cacheKey, trainingPromise);
+    trainingPromise.catch(() => {
+      if (rowCache.get(cacheKey) === trainingPromise) rowCache.delete(cacheKey);
+    });
+  }
+
+  const trained = await trainingPromise;
+  const features = fixtureFeatures(
+    fixture.home, fixture.away, odds, trained.historyMap
+  );
+  const markets = Object.create(null);
+  for (const [marketId, state] of Object.entries(trained.markets)) {
+    if (state.status !== "ready") {
+      markets[marketId] = { ...state };
+      continue;
+    }
+    const probabilities = predict(state.model, features);
+    markets[marketId] = {
+      status: "ready",
+      title: state.title,
+      samples: state.samples,
+      classCounts: state.classCounts.slice(),
+      outcomes: state.labels.map((label, index) => ({
+        label,
+        probability: probabilities[index]
+      }))
+    };
+  }
+
+  return {
+    status: Object.values(markets).some(item => item.status === "ready") ? "ready" : "unavailable",
+    trainingCutoffDate: trained.cutoffDate,
+    markets
+  };
+}
