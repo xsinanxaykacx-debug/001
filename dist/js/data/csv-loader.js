@@ -2,7 +2,7 @@ import { showProgress, updateProgress, hideProgress, setProgressCancelHandler } 
 import { buildIndexes } from "./indexes.js";
 import { parseCSVStream } from "./csv-parser.js";
 import { cleanArchiveRowsAsync, buildBacktestSamples } from "./archive-cleanup.js";
-import { restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261211-44";
+import { restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261216-data-csv-cache";
 
 const CSV_URL = "data.csv";
 
