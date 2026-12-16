@@ -1,3 +1,5 @@
+import { getMarketTarget } from "./market-targets.js?v=20261216-1";
+
 const MODEL_VERSION = 1;
 const STORAGE_KEY = "exor_ml_logistic_v1";
 const FEATURE_COUNT = 12;
@@ -1088,17 +1090,7 @@ let activeMarketModels = Object.create(null);
 let activeMarketModelsReady = false;
 
 function marketTarget(row, config) {
-  if (config.id === "iy" || config.id === "iy05") {
-    const score = parseScore(readField(row, ["1y Skor", "İY Skor", "1. Yarı Skor", "HT Skor"]));
-    if (!score) return null;
-    if (config.id === "iy") return score.label;
-    return score.home + score.away === 0 ? 0 : 1;
-  }
-  const score = parseScore(readField(row, ["Ms Skor", "MS Skor", "Skor", "FT Skor"]));
-  if (!score) return null;
-  if (config.id === "au25") return score.home + score.away > 2 ? 1 : 0;
-  if (config.id === "kg") return score.home > 0 && score.away > 0 ? 0 : 1;
-  return null;
+  return getMarketTarget(row, config.id);
 }
 
 function marketOddsFromRow(row, config) {
