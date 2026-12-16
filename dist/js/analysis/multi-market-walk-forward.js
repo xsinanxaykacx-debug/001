@@ -127,10 +127,11 @@ function buildRows(rows, cutoffDate, marketIds) {
     const dateKey = parseDate(readField(row, ["Tarih", "Maç Tarihi", "Date"]));
     const homeName = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
     const awayName = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
-    if (!dateKey || dateKey >= cutoffDate || !homeName || !awayName) {
+    if (!dateKey || !homeName || !awayName) {
       for (const id of marketIds) diagnostics[id].invalidDateOrTeams++;
       continue;
     }
+    if (dateKey >= cutoffDate) continue;
     const fullScore = parseScore(readField(row, [
       "Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor", "2Y Skor"
     ]));
