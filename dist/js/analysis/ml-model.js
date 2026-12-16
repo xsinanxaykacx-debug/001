@@ -618,6 +618,7 @@ export async function evaluateWalkForward(rows, {
       validationArchiveMatches,
       trainingSamples: trainingIndices.length,
       validationSamples: validationIndices.length,
+      validationMatchKeys: validationIndices.map(index => dataset.trainMatchKeys[index]),
       ai: evaluateModel(model, validationX, validationY),
       exor: evaluateOddsBaseline(validationY, copyBaseline(validationIndices))
     });
