@@ -19,7 +19,7 @@ import * as analysisStepped from "./analysis/stepped.js?v=20261209-2";
 import * as analysisRecommendations from "./analysis/recommendations.js";
 import * as mlModel from "./analysis/ml-model.js?v=20261216-data-csv-schema";
 import * as uiCards from "./ui/render-cards.js?v=20261211-30";
-import * as uiTable from "./ui/render-table.js";
+import * as uiTable from "./ui/render-table.js?v=20261216-score-autofit";
 import * as uiDashboard from "./ui/render-dashboard.js?v=20261211-1";
 import * as uiHistory from "./ui/render-history.js?v=20261211-33";
 import { enableSwipe } from "./ui/swipe.js";
