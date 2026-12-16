@@ -31,6 +31,10 @@ function getValue(row, aliases) {
   return "";
 }
 
+function getMatchScore(row) {
+  return getValue(row, ["Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor"]);
+}
+
 export function isValidOdd(input) {
   const raw = String(input ?? "").trim();
   if (!raw) return false;
@@ -122,7 +126,7 @@ export function removeInvalidScores(rows) {
   const breakdown = { missing: 0, malformed: 0, high: 0 };
 
   for (const row of Array.isArray(rows) ? rows : []) {
-    const score = String(row?.["Skor"] ?? "").trim();
+    const score = getMatchScore(row);
     if (!score) {
       removed++;
       breakdown.missing++;
@@ -248,7 +252,7 @@ export async function cleanArchiveRowsAsync(rows, onProgress) {
   sliceStarted = performance.now();
   for (let index = 0; index < uniqueRows.length; index++) {
     const row = uniqueRows[index];
-    const score = String(row?.["Skor"] ?? "").trim();
+    const score = getMatchScore(row);
     const match = score.match(/^(\d+)\s*[-:]\s*(\d+)$/);
     if (!score) { invalidScoresRemoved++; breakdown.missing++; }
     else if (!match) { invalidScoresRemoved++; breakdown.malformed++; }
