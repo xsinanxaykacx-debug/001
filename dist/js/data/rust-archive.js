@@ -444,49 +444,35 @@ function buildSourceQuery() {
 
 
 const BULLETIN_ODDS_KEYS = {
-  MS1: ["ms1", "macsonucu1", "ms1oran", "macsonucu1oran"],
-  MSX: ["msx", "msxoran", "macsonucux", "macsonucuxoran"],
-  MS2: ["ms2", "ms2oran", "macsonucu2", "macsonucu2oran"],
-  IY1: ["iy1", "ilk yari1", "iy1oran"],
-  IYX: ["iyx", "iyxoran", "ilk yarix"],
-  IY2: ["iy2", "iy2oran", "ilk yari2"],
-  KGVar: ["kgvar", "karsilikligolvar", "kgvaroran"],
-  KGYok: ["kgyok", "karsilikligolyok", "kgyokoran"],
-  A05Alt: ["05alt", "0.5alt", "05altoran", "ms05alt"],
-  A05Ust: ["05ust", "0.5ust", "05ustoran", "ms05ust"],
-  A15Alt: ["15alt", "1.5alt", "15altoran", "ms15alt"],
-  A15Ust: ["15ust", "1.5ust", "15ustoran", "ms15ust"],
-  A25Alt: ["25alt", "2.5alt", "25altoran", "ms25alt"],
-  A25Ust: ["25ust", "2.5ust", "25ustoran", "ms25ust"],
-  A35Alt: ["35alt", "3.5alt", "35altoran", "ms35alt"],
-  A35Ust: ["35ust", "3.5ust", "35ustoran", "ms35ust"]
+  MS1:["ms1","macsonucu1","ms1oran","macsonucu1oran"], MSX:["msx","msxoran","macsonucux","macsonucuxoran"], MS2:["ms2","ms2oran","macsonucu2","macsonucu2oran"],
+  IY1:["iy1","ilk yari1","iy1oran"], IYX:["iyx","iyxoran","ilk yarix"], IY2:["iy2","iy2oran","ilk yari2"],
+  KGVar:["kgvar","karsilikligolvar","kgvaroran"], KGYok:["kgyok","karsilikligolyok","kgyokoran"],
+  IY05Alt:["iy05alt","iy0.5alt","ilk yari05alt"], IY05Ust:["iy05ust","iy0.5ust","ilk yari05ust"],
+  TGA01:["tga01","toplamgol01"], TGA23:["tga23","toplamgol23"], TGA45:["tga45","toplamgol45"], TGA6:["tga6","toplamgol6"]
 };
-
-function normalizeOddsColumnName(value) {
-  return String(value || "").toLocaleLowerCase("tr-TR")
-    .replace(/ı/g, "i").replace(/ü/g, "u").replace(/ş/g, "s")
-    .replace(/ğ/g, "g").replace(/ö/g, "o").replace(/ç/g, "c")
-    .replace(/[^a-z0-9]/g, "");
+for (const line of ["05","15","25","35","45","55","65","75","85","95"]) {
+  const n=(Number(line)/10).toFixed(1);
+  BULLETIN_ODDS_KEYS["A"+line+"Alt"]=[line+"alt",n+"alt","ms"+line+"alt"];
+  BULLETIN_ODDS_KEYS["A"+line+"Ust"]=[line+"ust",n+"ust","ms"+line+"ust"];
 }
-
+function normalizeOddsColumnName(value) {
+  return String(value||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
+}
 function getArchiveOddsColumns() {
-  const aliases = new Map();
-  for (const [key, names] of Object.entries(BULLETIN_ODDS_KEYS)) {
-    for (const name of names) aliases.set(normalizeOddsColumnName(name), key);
-  }
-  const found = [];
-  for (let index = 0; index < state.sourceColumns.length; index++) {
-    const column = state.sourceColumns[index];
-    const normalized = normalizeOddsColumnName(column.name);
-    let key = aliases.get(normalized);
-    if (!key) {
-      key = Object.keys(BULLETIN_ODDS_KEYS).find(candidate => {
-        const compact = normalizeOddsColumnName(candidate);
-        return normalized === compact || normalized === compact + "oran" ||
-          normalized.startsWith(compact) && /oran|odds/.test(normalized);
-      });
-    }
-    if (key) found.push({ key, index, name: column.name });
+  const aliases=new Map();
+  for (const [key,names] of Object.entries(BULLETIN_ODDS_KEYS)) for (const name of names) aliases.set(normalizeOddsColumnName(name),key);
+  const found=[], excluded=/^(tarih|date|saat|time|lig|league|evsahibi|deplasman|home|away|skor|score|sezon|season)$/;
+  const hints=/(oran|odds|ms1|msx|ms2|iy|kg|alt|ust|over|under|handikap|handicap|korner|corner|kart|card|cifte|sans|gol|goal|devre|yari)/;
+  for(let index=0;index<state.sourceColumns.length;index++){
+    const column=state.sourceColumns[index], normalized=normalizeOddsColumnName(column.name);
+    if(!normalized||excluded.test(normalized)) continue;
+    let key=aliases.get(normalized);
+    if(!key) key=Object.keys(BULLETIN_ODDS_KEYS).find(candidate=>{
+      const compact=normalizeOddsColumnName(candidate);
+      return normalized===compact||normalized===compact+"oran"||(normalized.startsWith(compact)&&/oran|odds/.test(normalized));
+    });
+    if(!key&&hints.test(normalized)&&/(oran|odds)/.test(normalized)) key="COL_"+normalized;
+    if(key) found.push({key,index,name:column.name});
   }
   return found;
 }
@@ -560,16 +546,7 @@ async function runArchiveBulletinMatch(section, button) {
   button.disabled = true;
   button.textContent = "Arşiv ve bülten oranları taranıyor…";
   try {
-    const allColumns = getArchiveOddsColumns();
-    const selectedOrdinals = new Set(
-      Object.entries(state.columnFilters)
-        .filter(([ordinal, value]) => value && /^[-+]?\\d+(?:[.,]\\d+)?$/.test(String(value).trim()))
-        .map(([ordinal]) => Number(ordinal))
-    );
-    const selectedColumns = allColumns.filter(column =>
-      selectedOrdinals.has(Number(state.sourceColumns[column.index]?.ordinal))
-    );
-    const columns = selectedColumns.length ? selectedColumns : allColumns;
+    const columns = getArchiveOddsColumns();
     if (!columns.length) {
       throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunu bulunamadı.");
     }
