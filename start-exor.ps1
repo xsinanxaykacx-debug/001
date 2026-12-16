@@ -60,12 +60,9 @@ if (-not $csv) { throw "data.csv bulunamadı. Düzenlenmiş data.csv dosyasını
 
 # Kaynak değişimini hızlı ve deterministik biçimde algıla; CSV dosyasına yazılmaz.
 $sourceBytes = [System.IO.File]::ReadAllBytes($csv)
-[uint64]$fingerprint = 14695981039346656037
-foreach ($byte in $sourceBytes) {
-    $fingerprint = $fingerprint -bxor [uint64]$byte
-    $fingerprint = [uint64](($fingerprint * [uint64]1099511628211) -band [uint64]::MaxValue)
-}
-$sourceFingerprint = $fingerprint.ToString("x16")
+$sha256 = [System.Security.Cryptography.SHA256]::Create()
+try { $sourceFingerprint = ([BitConverter]::ToString($sha256.ComputeHash($sourceBytes))).Replace("-", "").ToLowerInvariant() }
+finally { $sha256.Dispose() }
 $sourceMarker = "$database.source.json"
 $needsRebuild = $RebuildDatabase -or -not (Test-Path -LiteralPath $database -PathType Leaf)
 if (-not $needsRebuild -and (Test-Path -LiteralPath $sourceMarker -PathType Leaf)) {
