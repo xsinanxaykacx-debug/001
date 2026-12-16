@@ -80,13 +80,13 @@ test("cleanup report preserves missing-odds rows and reports all sample sizes", 
   ];
   const result = cleanArchiveRows(rows);
   assert.equal(result.report.before, 5);
-  assert.equal(result.report.duplicatesRemoved, 1);
+  assert.equal(result.report.duplicatesRemoved, 0);
   assert.equal(result.report.invalidScoresRemoved, 2);
-  assert.equal(result.report.after, 2);
-  assert.equal(result.report.missingOdds, 1);
+  assert.equal(result.report.after, 3);
+  assert.equal(result.report.missingOdds, 2);
   assert.equal(result.report.missingOddsPreserved, true);
-  assert.equal(result.rows.filter(row => row._missing_odds).length, 1);
-  assert.equal(result.report.backtestSamples.MS1, 2);
+  assert.equal(result.rows.filter(row => row._missing_odds).length, 2);
+  assert.equal(result.report.backtestSamples.MS1, 3);
   assert.equal(result.report.backtestSamples.MSX, 1);
 });
 
@@ -102,16 +102,19 @@ test("async cleanup matches sync cleanup and keeps duplicate identity groups acr
   const progressStages = new Set();
   const asyncResult = await cleanArchiveRowsAsync(rows, progress => progressStages.add(progress.stage));
   assert.equal(asyncResult.report.before, sync.report.before);
-  assert.equal(asyncResult.report.duplicatesRemoved, sync.report.duplicatesRemoved);
+  assert.equal(asyncResult.report.duplicatesRemoved, 0);
+  assert.equal(sync.report.duplicatesRemoved, 0);
   assert.equal(asyncResult.report.invalidScoresRemoved, sync.report.invalidScoresRemoved);
   assert.equal(asyncResult.report.after, sync.report.after);
   assert.deepEqual(asyncResult.report.invalidScoreBreakdown, sync.report.invalidScoreBreakdown);
   assert.deepEqual(asyncResult.report.backtestSamples, sync.report.backtestSamples);
+  assert.equal(asyncResult.rows.length, 5001);
   assert.equal(asyncResult.rows.length, sync.rows.length);
-  assert.equal(asyncResult.rows[0]["Maç Sonucu | X"], "3.20");
-  assert.equal(asyncResult.rows[0]["Maç Sonucu | 2"], "4.10");
+  assert.equal(asyncResult.rows[0]["Maç Sonucu | X"], "");
+  assert.equal(asyncResult.rows[5000]["Maç Sonucu | X"], "3.20");
+  assert.equal(asyncResult.rows[5000]["Maç Sonucu | 2"], "4.10");
   assert.deepEqual(asyncResult.rows.map(row => row["Maç ID"]), sync.rows.map(row => row["Maç ID"]));
-  assert.ok(progressStages.has("Tekrarlar temizleniyor"));
+  assert.ok(!progressStages.has("Tekrarlar temizleniyor"));
 });
 
 test("compact archive rows retain their column getters and missing-odds marker", () => {

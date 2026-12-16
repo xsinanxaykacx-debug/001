@@ -210,42 +210,10 @@ function maybeYield(startedAt, index, total, onProgress, stage) {
 export async function cleanArchiveRowsAsync(rows, onProgress) {
   const source = Array.isArray(rows) ? rows : [];
   const before = source.length;
-  const seen = new Map();
-  const deduplicatedRows = [];
-  let duplicatesRemoved = 0;
+  // Kaynak satırlar aynen korunur; otomatik tekrar silme yapılmaz.
+  const uniqueRows = source;
+  const duplicatesRemoved = 0;
   let sliceStarted = performance.now();
-
-  for (let index = 0; index < source.length; index++) {
-    const row = source[index];
-    const keys = identityKeys(row);
-    const matched = [...new Set(keys.map(key => seen.get(key)).filter(Boolean))];
-    if (!matched.length) {
-      const group = { row, index: deduplicatedRows.length, odds: countFilledOdds(row), keys: new Set(keys) };
-      deduplicatedRows.push(row);
-      for (const key of keys) seen.set(key, group);
-    } else {
-      duplicatesRemoved += matched.length;
-      const canonical = matched.reduce((best, group) => group.index < best.index ? group : best);
-      let bestRow = canonical.row;
-      let bestOdds = canonical.odds;
-      for (const group of matched) {
-        if (group.odds > bestOdds) { bestRow = group.row; bestOdds = group.odds; }
-        for (const key of group.keys) canonical.keys.add(key);
-        if (group !== canonical) deduplicatedRows[group.index] = null;
-      }
-      const newOdds = countFilledOdds(row);
-      if (newOdds > bestOdds) { bestRow = row; bestOdds = newOdds; }
-      canonical.row = bestRow;
-      canonical.odds = bestOdds;
-      for (const key of keys) canonical.keys.add(key);
-      deduplicatedRows[canonical.index] = bestRow;
-      for (const key of canonical.keys) seen.set(key, canonical);
-    }
-    const pendingYield = maybeYield(sliceStarted, index + 1, source.length, onProgress, "Tekrarlar temizleniyor");
-    if (pendingYield) sliceStarted = await pendingYield;
-  }
-
-  const uniqueRows = deduplicatedRows.filter(Boolean);
   const validRows = [];
   const breakdown = { missing: 0, malformed: 0, high: 0 };
   let invalidScoresRemoved = 0;
@@ -328,8 +296,8 @@ export async function buildBacktestSamplesAsync(rows, onProgress) {
 
 export function cleanArchiveRows(rows) {
   const before = Array.isArray(rows) ? rows.length : 0;
-  const deduplicated = removeDuplicates(rows);
-  const scoreResult = removeInvalidScores(deduplicated.cleaned);
+  // Kaynak satırlar aynen korunur; otomatik tekrar silme yapılmaz.
+  const scoreResult = removeInvalidScores(Array.isArray(rows) ? rows : []);
   const marked = markMissingOdds(scoreResult.valid);
   const samples = buildBacktestSamples(marked);
   const missingOdds = marked.reduce((count, row) => count + (row._missing_odds ? 1 : 0), 0);
@@ -338,7 +306,7 @@ export function cleanArchiveRows(rows) {
     rows: marked,
     report: {
       before,
-      duplicatesRemoved: deduplicated.removed,
+      duplicatesRemoved: 0,
       invalidScoresRemoved: scoreResult.removed,
       invalidScoreBreakdown: scoreResult.breakdown,
       after: marked.length,
