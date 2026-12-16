@@ -2,7 +2,7 @@ import { showProgress, updateProgress } from "../ui/progress.js?v=20261210-2";
 import { queryCandidates } from "../data/indexes.js";
 import { calculateCompetitionPerformance } from "./competition-performance.js?v=20261216-1";
 import { calculateTeamPerformance, resolveFilteredTeams } from "./team-performance.js?v=20261216-1";
-import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261211-12";
+import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261216-data-csv";
 import { gruplar, cols, setAktifGruplar } from "./groups.js";
 import { cizSayfa } from "../ui/render-table.js";
 import { eslesenSkorIsiHaritasiniGuncelle } from "../ui/render-dashboard.js";
