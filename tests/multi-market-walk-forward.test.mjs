@@ -200,3 +200,28 @@ test("production multi-market predictor rejects missing 1X2 fixture odds", async
     /geçerli MS 1-X-2 oranları/
   );
 });
+
+test("production predictor keeps the locked 2025-04-12 holdout out of training by default", async () => {
+  const { predictMultiMarketMatch } = await import("../dist/js/analysis/multi-market-walk-forward.js");
+  const rows = archive();
+  for (let index = 0; index < 6; index++) {
+    rows.push(match("2025-04-11", index));
+    rows.push(match("2025-04-12", index, {
+      "Ev Sahibi": "Holdout Home " + index,
+      Deplasman: "Holdout Away " + index
+    }));
+  }
+
+  const result = await predictMultiMarketMatch(rows, {
+    home: "Upcoming Home",
+    away: "Upcoming Away",
+    odds: { MS1: "2.10", MSX: "3.20", MS2: "3.60" }
+  }, { minTrainingSamples: 1, minClassSamples: 1 });
+
+  assert.equal(result.trainingCutoffDate, "2025-04-12");
+  for (const market of Object.values(result.markets)) {
+    if (market.status === "ready") {
+      assert.equal(market.samples, 126);
+    }
+  }
+});
