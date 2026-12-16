@@ -434,15 +434,13 @@ test("backtest verdict compares all four metrics without hiding mixed or missing
         calibration: { ece: 0.10 }
       }
     });
-    assert.match(mixed, /Karma sonuç/);
-    assert.match(mixed, /Genel üstünlük ilan edilmedi/);
-    assert.match(mixed, /AI lehine: Accuracy, Brier/);
-    assert.match(mixed, /EXOR lehine: Log-loss, ECE/);
-    assert.match(mixed, /Fark \(AI − EXOR\)/);
-    assert.match(mixed, /\+2,00 yp/);
-    assert.match(mixed, /0,1000|0\.1000/);
-    assert.match(mixed, /AI/);
-    assert.match(mixed, /EXOR/);
+    assert.match(mixed, /Sonuçlar karışık/);
+    assert.match(mixed, /Tek bir kazanan yok/);
+    assert.match(mixed, /AI önde/);
+    assert.match(mixed, /EXOR önde/);
+    assert.match(mixed, /Kaç maçı doğru tahmin etti/);
+    assert.match(mixed, /Tahmin olasılıkları gerçek sonuçlara ne kadar yakın/);
+    assert.match(mixed, /Çubuklar değerin büyüklüğünü gösterir/);
 
     const aiAhead = render({
       ...base,
@@ -453,7 +451,8 @@ test("backtest verdict compares all four metrics without hiding mixed or missing
         calibration: { ece: 0.05 }
       }
     });
-    assert.match(aiAhead, /dört metrikte EXOR'dan geri kalmadan 4 metrikte daha iyi/);
+    assert.match(aiAhead, /AI hiçbir ölçümde geride değil/);
+    assert.match(aiAhead, /4 ölçümde daha iyi/);
 
     const missingEce = render({
       ...base,
@@ -465,6 +464,7 @@ test("backtest verdict compares all four metrics without hiding mixed or missing
       }
     });
     assert.match(missingEce, /Karar verilemedi/);
+    assert.match(missingEce, /Veri eksik/);
     assert.match(missingEce, /ECE/);
     assert.match(missingEce, /—/);
   } finally {
