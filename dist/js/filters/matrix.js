@@ -1,4 +1,4 @@
-import { CSV_KUTU_MAP as csvLoaderKutuMap, aktifCsvKutulariniAl } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
+import { CSV_KUTU_MAP as csvLoaderKutuMap, aktifCsvKutulariniAl } from "../data/csv-loader.js?v=20261216-persist-clean-cache";
 import { h } from "../core/dom.js";
 import { FUTBOL_CSV_BASLIKLARI, HARIC_TUTULAN_SUTUNLAR, futbolBaslikMi } from "../data/csv-parser.js";
 
