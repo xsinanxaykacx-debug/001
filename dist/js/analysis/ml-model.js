@@ -1266,17 +1266,23 @@ export function renderMLBacktest(host, model) {
       : (metric.higherIsBetter ? difference > 0 : difference < 0) ? 1 : -1;
     return { ...metric, outcome };
   });
+  const metricTitles = {
+    Accuracy: "Doğru tahmin",
+    "Log-loss": "Yanlış tahmin cezası",
+    Brier: "Tahmin yakınlığı",
+    ECE: "Güven tutarlılığı"
+  };
   const metricDescriptions = {
     Accuracy: "Kaç maçı doğru tahmin etti? Yüksek olması daha iyi.",
     "Log-loss": "Yanlış tahminlere ne kadar ceza veriyor? Düşük olması daha iyi.",
     Brier: "Tahmin olasılıkları gerçek sonuçlara ne kadar yakın? Düşük olması daha iyi.",
-    ECE: "Verdiği güven oranı ne kadar tutarlı? Düşük olması daha iyi."
+    ECE: "Örneğin %70 güven verdiği tahminler gerçekten yaklaşık %70 doğru çıkıyor mu? Düşük olması daha iyi."
   };
   const metricCards = element("div", "ai-backtest-metrics");
   for (const metric of comparisons) {
     const card = element("section", "ai-backtest-metric-card");
     const heading = element("div", "ai-backtest-metric-heading");
-    heading.appendChild(element("h4", "", metric.label));
+    heading.appendChild(element("h4", "", metricTitles[metric.label]));
     const winnerText = metric.outcome === null
       ? "Veri eksik"
       : metric.outcome > 0 ? "AI önde" : metric.outcome < 0 ? "EXOR önde" : "Berabere";
