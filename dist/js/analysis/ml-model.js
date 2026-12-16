@@ -26,14 +26,22 @@ function normalizeHeader(input) {
     .replace(/[^a-z0-9]/g, "");
 }
 
+const rowHeaderLookups = new WeakMap();
+
 function readField(row, aliases) {
   for (const key of aliases) {
     const direct = value(row, key);
     if (direct) return direct;
   }
-  const prototype = row && Object.getPrototypeOf(row);
-  const headers = prototype ? Object.getOwnPropertyNames(prototype) : Object.keys(row || {});
-  const lookup = new Map(headers.map(key => [normalizeHeader(key), key]));
+  if (!row || typeof row !== "object") return "";
+  const compact = Boolean(row.__exorCompact);
+  const cacheKey = compact ? Object.getPrototypeOf(row) : row;
+  let lookup = rowHeaderLookups.get(cacheKey);
+  if (!lookup) {
+    const headers = compact ? Object.getOwnPropertyNames(cacheKey) : Object.keys(row);
+    lookup = new Map(headers.map(key => [normalizeHeader(key), key]));
+    rowHeaderLookups.set(cacheKey, lookup);
+  }
   for (const alias of aliases) {
     const actual = lookup.get(normalizeHeader(alias));
     if (actual) {
