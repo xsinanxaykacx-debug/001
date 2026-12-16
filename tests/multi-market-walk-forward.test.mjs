@@ -82,3 +82,16 @@ test("missing full-time score does not fabricate full-time labels and does not r
   assert.equal(result.markets.kg.testSamples, 66);
   assert.equal(result.markets.kg.missingTargetRows, 1);
 });
+
+test("multi-market evaluator reads EXOR compact archive rows", async () => {
+  const rows = archive().map(row => {
+    const compact = Object.create(row);
+    Object.defineProperty(compact, "__exorCompact", { value: true });
+    return compact;
+  });
+  const result = await evaluateMultiMarketWalkForward(rows, testOptions);
+  assert.equal(result.markets.iy.status, "evaluated");
+  assert.equal(result.markets.iy.trainingSamples, 90);
+  assert.equal(result.markets.iy.testSamples, 72);
+  assert.equal(result.markets.kg.status, "evaluated");
+});
