@@ -80,7 +80,7 @@ Veri kaynağının erişilebilirliği, üçüncü taraf servislerin yanıtına v
 | İşletim sistemi | Windows 10/11 (önerilen dağıtım ortamı) | Yerel sunucuyu çalıştırma |
 | Python | Python 3.8 veya üzeri | `proxy.py` ile yerel HTTP sunucusu ve proxy |
 | Tarayıcı | Güncel Chrome veya Edge | Uygulama arayüzü ve klasör erişimi |
-| Arşiv | `dist/birlesik.csv` | Geçmiş maç verisi |
+| Arşiv | `dist/data.csv` veya proje kökündeki `data.csv` | Düzenlenmiş tarihsel maç verisi |
 
 `proxy.py` Python standart kütüphanesini kullanır; Python paket kurulumu gerekmez. Alternatif olarak hazır `dist/firo-proxy.exe` kullanılabilir.
 
@@ -106,7 +106,7 @@ Projede `package.json` veya npm bağımlılık kurulumu bulunmaz. Testler Node.j
 ├── dist/
 │   ├── oran.html             # Tekli analiz arayüzü
 │   ├── oran-merkezi.html     # Güncel maç merkezi
-│   ├── birlesik.csv          # Tarihsel maç arşivi
+│   ├── data.csv          # Tarihsel maç arşivi
 │   ├── firo-proxy.exe        # Windows için hazır sunucu
 │   ├── exor-storage.js       # Yerel klasör/dosya depolama köprüsü
 │   ├── css/                  # Arayüz stilleri
