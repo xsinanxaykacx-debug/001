@@ -279,7 +279,7 @@ function renderMultiMarketWalkForward(host, result) {
 
   const note = document.createElement("div");
   note.className = "ai-model-status";
-  note.textContent = "Üç model aynı kronolojik doğrulama maçlarında ölçülür. Random Forest ve Gradient Boosting hesaplama süresini sınırlamak için her katta sınıf dengeli en fazla 3.000 örnekle eğitilir; eğitim havuzu ve gerçek fit sayısı ayrı gösterilir. Holdout verisi kullanılmaz.";
+  note.textContent = "Üç model aynı kronolojik doğrulama maçlarında ölçülür. Random Forest ve Gradient Boosting hesaplama süresini sınırlamak için her katta sınıf başına eşit üst sınırla en fazla 3.000 örnekle eğitilir; eğitim havuzu ve gerçek fit sayısı ayrı gösterilir. Holdout verisi kullanılmaz.";
   output.appendChild(note);
 }
 
