@@ -218,3 +218,108 @@ export async function evaluateModelLaboratory(rows, {
     }
   };
 }
+
+function formatMetric(value, key) {
+  return key === "accuracy"
+    ? "%" + (value * 100).toFixed(2).replace(".", ",")
+    : Number(value).toFixed(4);
+}
+
+export function renderModelLaboratory(host, result) {
+  if (!host) return;
+  const output = host.querySelector("#modelLaboratoryResults");
+  if (!output) return;
+  output.replaceChildren();
+
+  const summary = document.createElement("div");
+  summary.className = "ai-model-status";
+  summary.textContent =
+    "Eğitim arşivi: " + Number(result.archiveMatches).toLocaleString("tr-TR") +
+    " · Oranlı örnek: " + Number(result.oddsSamples).toLocaleString("tr-TR") +
+    " · Ortak test: " + Number(result.validationSamples).toLocaleString("tr-TR") +
+    " · Kronolojik kat: " + result.foldCount;
+  output.appendChild(summary);
+
+  const table = document.createElement("table");
+  table.className = "ai-backtest-table";
+  const thead = document.createElement("thead");
+  const header = document.createElement("tr");
+  for (const label of ["Model", "Accuracy", "Log Loss", "Brier", "ECE"]) {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    header.appendChild(cell);
+  }
+  thead.appendChild(header);
+  const tbody = document.createElement("tbody");
+  const modelRows = [
+    ["Lojistik Regresyon", result.models.logistic.metrics],
+    ["Residual Model", result.models.residual.metrics],
+    ["EXOR Oran Referansı", result.models.odds.metrics]
+  ];
+  for (const [label, metrics] of modelRows) {
+    const row = document.createElement("tr");
+    const name = document.createElement("th");
+    name.textContent = label;
+    row.appendChild(name);
+    for (const key of ["accuracy", "logLoss", "brier", "ece"]) {
+      const cell = document.createElement("td");
+      const value = key === "ece" ? metrics.calibration?.ece : metrics[key];
+      cell.textContent = Number.isFinite(value) ? formatMetric(value, key) : "—";
+      row.appendChild(cell);
+    }
+    tbody.appendChild(row);
+  }
+  table.append(thead, tbody);
+  output.appendChild(table);
+
+  const verdict = document.createElement("div");
+  verdict.className = "ai-model-status";
+  verdict.textContent = result.verdict;
+  output.appendChild(verdict);
+
+  const decision = document.createElement("div");
+  decision.className = "ai-model-status";
+  decision.textContent = result.decision.adoptResidual
+    ? "Değerlendirme: Residual dört ölçümün tamamında üstün. Model değişikliği ayrıca onaylanmadan varsayılan tahmin motoru değiştirilmez."
+    : "Değerlendirme: Residual için dört ölçümün tamamında üstünlük doğrulanmadı. Mevcut Lojistik Regresyon varsayılan model olarak korunur.";
+  output.appendChild(decision);
+}
+
+export function initModelLaboratoryPanel(host, {
+  loadRows = null,
+  getRows = null,
+  trainingCutoffDate = "2025-04-12"
+} = {}) {
+  if (!host || host.dataset.initialized === "true") return;
+  const button = host.querySelector("#runModelLaboratory");
+  const status = host.querySelector("#modelLaboratoryStatus");
+  if (!button || !status) return;
+  host.dataset.initialized = "true";
+
+  button.addEventListener("click", async () => {
+    button.disabled = true;
+    status.textContent = "Arşiv hazırlanıyor...";
+    const output = host.querySelector("#modelLaboratoryResults");
+    output?.replaceChildren();
+    try {
+      await loadRows?.();
+      const rows = getRows?.();
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error("Karşılaştırma için arşiv verisi yüklenemedi.");
+      }
+      const result = await evaluateModelLaboratory(rows, {
+        trainingCutoffDate,
+        onProgress: progress => {
+          const modelName = progress.model === "residual" ? "Residual" : "Lojistik Regresyon";
+          status.textContent = modelName + " · " + String(progress.stage || "İşleniyor");
+        }
+      });
+      renderModelLaboratory(host, result);
+      status.textContent = "Model karşılaştırması tamamlandı.";
+    } catch (error) {
+      status.textContent = "Model karşılaştırması başarısız: " + error.message;
+    } finally {
+      button.disabled = false;
+    }
+  });
+}
