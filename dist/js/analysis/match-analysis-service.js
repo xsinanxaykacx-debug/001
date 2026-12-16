@@ -318,7 +318,7 @@ const MAX_KADEMELI_ORAN=10;
     }
     await updateProgress(80, 100, "Öneriler oluşturuluyor...");
     const tercihPanel=document.getElementById("matchRecommendations");
-    onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone, multiMarketAIPredictions });
+    onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone, multiMarketAIPredictions, archiveRows: adaylar });
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const normalizeHeader = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g, "");
