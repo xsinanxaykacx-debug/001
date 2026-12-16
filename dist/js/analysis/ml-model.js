@@ -1504,7 +1504,7 @@ export function renderAIPrediction(host, prediction, model, status = "") {
   if (!host) return;
   host.style.display = "block";
   host.replaceChildren();
-  const heading = element("h3", "ai-model-heading", "Yapay Zeka Tahmini · Lojistik Regresyon");
+  const heading = element("h3", "ai-model-heading", "EXOR AI · Maç Tahminleri");
   host.appendChild(heading);
   if (status) {
     host.appendChild(element("div", "ai-model-status", status));
@@ -1514,13 +1514,7 @@ export function renderAIPrediction(host, prediction, model, status = "") {
     host.appendChild(element("div", "ai-model-status", prediction?.error || "Tahmin için veri bekleniyor."));
     return;
   }
-  const title = element("div", "ai-prediction-title",
-    "AI: " + prediction.label + " (Güven: %" + (prediction.confidence * 100).toFixed(1).replace(".", ",") + ")");
-  host.appendChild(title);
-  host.appendChild(element("div", "ai-model-status",
-    prediction.home + " – " + prediction.away + " · Eğitim: " +
-    Number(model?.trainingSamples || 0).toLocaleString("tr-TR") + " maç · Test: " +
-    Number(model?.testSamples || 0).toLocaleString("tr-TR") + " maç"));
+  host.appendChild(element("div", "ai-model-status", prediction.home + " – " + prediction.away));
   const marketDefinitions = [
     { id: "iy", title: "İY Sonucu", choices: ["1", "X", "2"] },
     { id: "iy05", title: "İY 0,5 Alt / Üst", choices: ["Alt", "Üst"] },
@@ -1558,6 +1552,7 @@ export function renderAIPrediction(host, prediction, model, status = "") {
       grid.appendChild(item);
     });
     section.appendChild(grid);
+    if (market.oddsSource === "team-form") section.appendChild(element("div", "ai-model-status", "Güncel market oranı yok; takım geçmişi kullanıldı."));
     host.appendChild(section);
   }
   if (model?.metrics && model?.baseline) {
