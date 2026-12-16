@@ -75,7 +75,7 @@ Defaults:
 Optional arguments override the source and destination:
 
 ```powershell
-cargo run --release --manifest-path rust-engine/Cargo.toml --bin exor-import -- .\dist\birlesik.csv .\dist\my-candidate.db
+cargo run --release --manifest-path rust-engine/Cargo.toml --bin exor-import -- .\dist\data.csv .\dist\exor-rust-import-candidate.db
 ```
 
 The importer never defaults to `dist/exor.db`, refuses to overwrite an existing destination, and publishes a completed temporary database only after a successful import. The original CSV is not modified. Each imported match stores its one-based logical CSV record ordinal in `matches.source_row_ordinal`. The `engine_metadata` table records `schema_version`, `source_filename`, `source_fingerprint_algorithm`, `source_fingerprint`, `source_size_bytes`, `source_record_count`, `imported_match_count`, and `imported_at_unix_seconds`.
