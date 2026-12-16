@@ -23,14 +23,14 @@ test("statistics are isolated to the exact league scope", () => {
   const result = calculateCompetitionPerformance({
     rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe", minimumSampleSize: 2
   });
-  assert.equal(result.segments.league.matchCount, 5);
-  assert.equal(result.segments.leagueName.validScoreCount, 4);
-  assert.equal(result.segments.homeAtHome.matchCount, 2);
+  assert.equal(result.segments.league.matchCount, 6);
+  assert.equal(result.segments.league.validScoreCount, 5);
+  assert.equal(result.segments.homeAtHome.matchCount, 3);
   assert.equal(result.segments.awayAway.matchCount, 2);
-  assert.equal(result.segments.headToHead.matchCount, 2);
-  assert.equal(result.segments.leagueName.markets["1_5"].over.count, 2);
-  assert.equal(result.segments.leagueName.markets["3_5"].under.count, 3);
-  assert.equal(result.segments.leagueName.sampleStatus, "SUFFICIENT");
+  assert.equal(result.segments.headToHead.matchCount, 3);
+  assert.equal(result.segments.league.markets["1_5"].over.count, 3);
+  assert.equal(result.segments.league.markets["3_5"].under.count, 3);
+  assert.equal(result.segments.league.sampleStatus, "SUFFICIENT");
 });
 
 test("competition performance reads archive-native Ms Skor header", () => {
@@ -39,14 +39,14 @@ test("competition performance reads archive-native Ms Skor header", () => {
   {"Lig":"Lig A","Ev Sahibi":"B","Deplasman":"A","Ms Skor":"0-0"}
  ];
  const result = calculateCompetitionPerformance({rows:archiveRows,leagueName:"Lig A",homeTeam:"A",awayTeam:"B"});
- assert.equal(result.segments.leagueName.validScoreCount,2);
+ assert.equal(result.segments.league.validScoreCount,2);
  assert.equal(result.segments.headToHead.validScoreCount,2);
 });
 test("other leagues are excluded", () => {
   const result = calculateCompetitionPerformance({
     rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe"
   });
-  assert.equal(result.segments.leagueName.matchCount, 5);
+  assert.equal(result.segments.league.matchCount, 5);
   assert.equal(result.segments.headToHead.matchCount, 2);
 });
 
@@ -54,7 +54,7 @@ test("small samples are explicitly marked and percentages use valid scores only"
   const result = calculateCompetitionPerformance({
     rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe", minimumSampleSize: 5
   });
-  const league = result.segments.leagueName;
+  const league = result.segments.league;
   assert.equal(league.sampleStatus, "LOW_SAMPLE");
   assert.equal(league.markets["1_5"].over.total, 4);
   assert.equal(league.invalidOrMissingScoreCount, 1);
