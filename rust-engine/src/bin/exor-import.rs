@@ -9,7 +9,7 @@ use exor_engine::sqlite::{import_csv_with_normalized_odds, import_csv_with_semic
 fn detect_delimiter(reader: &mut BufReader<File>) -> Result<u8, Box<dyn Error>> {
     let (commas, semicolons) = {
         let buffer = reader.fill_buf()?;
-        let end = buffer.iter().position(|byte| *byte == b'\\n').unwrap_or(buffer.len());
+        let end = buffer.iter().position(|byte| *byte == b'\n').unwrap_or(buffer.len());
         let record = &buffer[..end];
         let mut commas = 0usize;
         let mut semicolons = 0usize;
