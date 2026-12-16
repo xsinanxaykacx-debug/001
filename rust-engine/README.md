@@ -37,7 +37,7 @@ From the repository root in PowerShell:
 .\start-exor.ps1
 ```
 
-The launcher creates the Rust candidate database from `birlesik.csv` when it is missing, normalizes market odds, starts the Rust API and the existing Python proxy, verifies both HTTP endpoints, and opens `oran.html`. If a candidate database already exists, it is reused. Use `.\start-exor.ps1 -RebuildDatabase` to move the existing candidate DB to a timestamped backup and rebuild it from the source CSV.
+The launcher uses only the prepared `data.csv` in the repository root (preferred) or `dist` folder. It records a SHA-256 fingerprint beside the candidate DB; if the marker is missing (including databases created by older launchers) or `data.csv` changes, it backs up the old DB and rebuilds it from `data.csv`. It then normalizes market odds, starts the Rust API and the existing Python proxy, verifies both HTTP endpoints, and opens `oran.html`. Use `.\start-exor.ps1 -RebuildDatabase` to force a backup and rebuild. The original `data.csv` is read-only input and is never modified.
 
 The source CSV is never modified. Import creates a separate candidate SQLite database; the Rust API opens that candidate database read-only. This is a PowerShell launcher, not a single-file EXE package.
 
