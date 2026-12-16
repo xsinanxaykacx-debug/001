@@ -36,6 +36,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
+      - name: Install locked dependencies
+        run: npm ci
       - name: Check production module syntax
         run: |
           node --check dist/js/analysis/ml-model.js
