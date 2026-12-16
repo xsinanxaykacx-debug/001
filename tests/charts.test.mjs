@@ -32,7 +32,7 @@ test("skor matrisi ev/deplasman gollerini doğru hücrelerde sayar", () => {
 
 test("skor matrisi archive-native Ms Skor headerını okur", () => {
  const parse = value => {
-  const match = /^(\\d+)-(\\d+)$/.exec(String(value || ""));
+  const match = /^(\d+)-(\d+)$/.exec(String(value || ""));
   return match ? [Number(match[1]), Number(match[2])] : null;
  };
  const matrix = buildScoreMatrix([{"Ms Skor":"2-1"},{"Ms Skor":"0-0"}],parse);
