@@ -318,7 +318,8 @@ const MAX_KADEMELI_ORAN=10;
       renderSteppedAnalysis({kademeliPanel,kademeliSonuclar,aktifKeys,kademeliLimitAsildi,MAX_KADEMELI_ORAN,oranIndeksleri,grupByKey,targets});
     }
     await updateProgress(80, 100, "Öneriler oluşturuluyor...");
-    setBulletinProfile({ targets, marketResults: marketSonuclari, matchedCount: eslesenler.length });\n    renderBulletinProfileButton(marketCardsEl);
+    setBulletinProfile({ targets, marketResults: marketSonuclari, matchedCount: eslesenler.length });
+    renderBulletinProfileButton(marketCardsEl);
     const tercihPanel=document.getElementById("matchRecommendations");
     onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone, multiMarketAIPredictions, archiveRows: eslesenler });
 
