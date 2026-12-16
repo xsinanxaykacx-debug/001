@@ -70,6 +70,13 @@ function normalizeMarketText(value) {
     .replace(/ç/g, 'c').replace(/ö/g, 'o');
 }
 
+function isCorrectScoreMarket(column) {
+  const separator = String(column || '').indexOf(' | ');
+  if (separator < 1) return false;
+  const market = normalizeMarketText(String(column).slice(0, separator));
+  return /dogru skor|exact score|correct score|mac skoru/.test(market);
+}
+
 export function settleSelectedMarket(column, score) {
   const parts = Array.isArray(score) ? score : validScore(score);
   if (!parts) return null;
@@ -121,6 +128,29 @@ export function settleSelectedMarket(column, score) {
 
 export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLUMN) {
   const result = { supported: false, wins: 0, losses: 0, pushes: 0, scored: 0, settled: 0, percentage: 0, fairOdds: null };
+
+  if (isCorrectScoreMarket(column)) {
+    const separator = String(column).indexOf(' | ');
+    const selection = String(column).slice(separator + 3).trim();
+    const target = validScore(selection);
+    if (!target) return result;
+    for (const row of rows || []) {
+      const parts = validScore(row[scoreColumn]);
+      if (!parts) continue;
+      result.scored++;
+      if (parts[0] === target[0] && parts[1] === target[1]) result.wins++;
+      else result.losses++;
+    }
+    result.supported = true;
+    result.market = 'Maç Skoru';
+    result.selection = target[0] + '-' + target[1];
+    result.opposite = 'Diğer skorlar';
+    result.settled = result.scored;
+    result.percentage = result.scored ? result.wins / result.scored * 100 : 0;
+    result.fairOdds = result.wins ? result.scored / result.wins : null;
+    return result;
+  }
+
   for (const row of rows || []) {
     const parts = validScore(row[scoreColumn]);
     if (!parts) continue;
@@ -160,7 +190,7 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   const isDoubleChance = /cifte sans|double chance/.test(normalized);
   const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized)) || has1x2Outcomes;
   const isOverUnder = /alt.?ust|over.?under|\bau\b/.test(normalized) || (hasAltUstOutcomes && /\d/.test(normalized));
-  const isCorrectScore = /dogru skor|exact score|correct score/.test(normalized);
+  const isCorrectScore = isCorrectScoreMarket(column);
   let labels = [];
   let classify = null;
 
@@ -222,7 +252,10 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
         counts.set(label, (counts.get(label) || 0) + 1);
       }
     }
-    labels = [...counts.entries()].sort((a,b) => b[1]-a[1] || collator.compare(a[0],b[0])).slice(0,8).map(item => item[0]);
+    const selectedParts = validScore(String(column).slice(separator + 3).trim());
+    const selectedLabel = selectedParts ? selectedParts[0] + "-" + selectedParts[1] : "";
+    const ranked = [...counts.entries()].sort((a,b) => b[1]-a[1] || collator.compare(a[0],b[0])).map(item => item[0]);
+    labels = [...new Set([selectedLabel, ...ranked.filter(label => label !== selectedLabel)])].filter(Boolean).slice(0,8);
     labels.push("Diğer skorlar");
     classify = row => {
       const score = validScore(row[scoreColumn]);
@@ -388,6 +421,7 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
     ms2: scored ? analysis.ms2 / scored * 100 : 0
   };
   const total = analysis.total;
+  const exactScoreMarket = isCorrectScoreMarket(selectedMarket);
   const panel = document.getElementById("selectionPanel");
   if (!panel) return;
   panel.innerHTML =
@@ -406,16 +440,17 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
     '<div class="sample-metrics">' +
       '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
       '<div class="sample-metric"><span>Geçerli skor</span><strong>' + formatNumber(scored) + '</strong></div>' +
-      '<div class="sample-metric"><span>MS 1</span><strong>' + formatNumber(analysis.ms1) + '</strong></div>' +
+      '<div class="sample-metric"><span>' + (exactScoreMarket ? 'Seçilen skor' : 'MS 1') + '</span><strong>' + formatNumber(exactScoreMarket ? (selectedResult?.wins || 0) : analysis.ms1) + '</strong></div>' +
       '<div class="sample-metric"><span>Skorsuz / geçersiz</span><strong>' + formatNumber(total - scored) + '</strong></div>' +
     '</div>' +
-    '<div class="result-block"><div class="result-heading"><strong>Maç sonucu dağılımı</strong><span>Payda: ' + formatNumber(scored) + ' geçerli skor</span></div>' +
-    '<div class="result-bar"><span class="home" style="width:' + percentages.ms1 + '%"></span><span class="draw" style="width:' + percentages.msx + '%"></span><span class="away" style="width:' + percentages.ms2 + '%"></span></div>' +
-    '<div class="result-legend">' +
-      '<div class="legend-item"><i class="legend-dot" style="background:var(--green)"></i>MS 1<strong>' + formatNumber(analysis.ms1) + ' · %' + percentages.ms1.toFixed(1).replace(".", ",") + '</strong></div>' +
-      '<div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>MS X<strong>' + formatNumber(analysis.msx) + ' · %' + percentages.msx.toFixed(1).replace(".", ",") + '</strong></div>' +
-      '<div class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i>MS 2<strong>' + formatNumber(analysis.ms2) + ' · %' + percentages.ms2.toFixed(1).replace(".", ",") + '</strong></div>' +
-    '</div></div>';
+    (exactScoreMarket ? '' :
+      '<div class="result-block"><div class="result-heading"><strong>Maç sonucu dağılımı</strong><span>Payda: ' + formatNumber(scored) + ' geçerli skor</span></div>' +
+      '<div class="result-bar"><span class="home" style="width:' + percentages.ms1 + '%"></span><span class="draw" style="width:' + percentages.msx + '%"></span><span class="away" style="width:' + percentages.ms2 + '%"></span></div>' +
+      '<div class="result-legend">' +
+        '<div class="legend-item"><i class="legend-dot" style="background:var(--green)"></i>MS 1<strong>' + formatNumber(analysis.ms1) + ' · %' + percentages.ms1.toFixed(1).replace(".", ",") + '</strong></div>' +
+        '<div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>MS X<strong>' + formatNumber(analysis.msx) + ' · %' + percentages.msx.toFixed(1).replace(".", ",") + '</strong></div>' +
+        '<div class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i>MS 2<strong>' + formatNumber(analysis.ms2) + ' · %' + percentages.ms2.toFixed(1).replace(".", ",") + '</strong></div>' +
+      '</div></div>');
 }
 
 function renderMarketDistributions(analysis) {
