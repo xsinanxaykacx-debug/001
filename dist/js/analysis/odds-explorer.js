@@ -293,6 +293,8 @@ export function buildSampleAnalysis(rows, columns, scoreColumn = SCORE_COLUMN) {
   return result;
 }
 
+const BASKETBALL_MARKET_PATTERN = /basketbol|basket|periyot|çeyrek|quarter|period|daha çok sayı|sayı olacak|\\b(?:7[1-9]|[89]\\d|1[0-5]\\d)[,.]5\\b/iu;
+
 const NON_MARKET_NAMES = new Set([
   "yeni", "ülke", "lig", "ev kırmızı kart", "deplasman kırmızı kart"
 ]);
@@ -300,7 +302,7 @@ const NON_MARKET_NAMES = new Set([
 export function isOddsMarketColumn(column) {
   const value = String(column || "");
   const separator = value.indexOf(" | ");
-  if (separator < 1 || !futbolBaslikMi(value)) return false;
+  if (separator < 1 || BASKETBALL_MARKET_PATTERN.test(value) || !futbolBaslikMi(value)) return false;
   const market = value.slice(0, separator).trim();
   const normalized = market.toLocaleLowerCase("tr-TR");
   if (/^(kod(?:\.|\/)|mbs(?:\/|$))/i.test(market)) return false;
