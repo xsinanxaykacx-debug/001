@@ -807,12 +807,55 @@ export function evaluateResidualModel(model, features, labels, baselineProbabili
 
 function weightedWalkForwardMetrics(folds, key) {
   const total = folds.reduce((sum, fold) => sum + fold[key].count, 0);
-  if (!total) return { count: 0, accuracy: 0, logLoss: 0, brier: 0 };
+  const calibrationBins = Array.from({ length: 10 }, (_, index) => ({
+    lower: index / 10,
+    upper: (index + 1) / 10,
+    count: 0,
+    confidenceSum: 0,
+    correct: 0
+  }));
+  if (!total) {
+    return {
+      count: 0,
+      accuracy: 0,
+      logLoss: 0,
+      brier: 0,
+      calibration: {
+        ece: 0,
+        bins: calibrationBins.map(({ lower, upper, count }) => ({
+          lower, upper, count, meanConfidence: 0, accuracy: 0, gap: 0
+        }))
+      }
+    };
+  }
+
+  for (const fold of folds) {
+    const sourceBins = fold[key].calibration?.bins || [];
+    for (let index = 0; index < calibrationBins.length; index++) {
+      const source = sourceBins[index];
+      if (!source || !source.count) continue;
+      const target = calibrationBins[index];
+      target.count += source.count;
+      target.confidenceSum += source.meanConfidence * source.count;
+      target.correct += source.accuracy * source.count;
+    }
+  }
+
+  let ece = 0;
+  const bins = calibrationBins.map(({ lower, upper, count, confidenceSum, correct }) => {
+    const meanConfidence = count ? confidenceSum / count : 0;
+    const accuracy = count ? correct / count : 0;
+    const gap = count ? Math.abs(meanConfidence - accuracy) : 0;
+    ece += count / total * gap;
+    return { lower, upper, count, meanConfidence, accuracy, gap };
+  });
+
   return {
     count: total,
     accuracy: folds.reduce((sum, fold) => sum + fold[key].accuracy * fold[key].count, 0) / total,
     logLoss: folds.reduce((sum, fold) => sum + fold[key].logLoss * fold[key].count, 0) / total,
-    brier: folds.reduce((sum, fold) => sum + fold[key].brier * fold[key].count, 0) / total
+    brier: folds.reduce((sum, fold) => sum + fold[key].brier * fold[key].count, 0) / total,
+    calibration: { ece, bins }
   };
 }
 
