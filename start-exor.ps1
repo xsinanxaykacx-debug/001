@@ -53,36 +53,63 @@ if ([string]::IsNullOrWhiteSpace($DatabasePath)) {
 $database = [System.IO.Path]::GetFullPath($DatabasePath)
 New-Item -ItemType Directory -Path (Split-Path -Parent $database) -Force | Out-Null
 
-if ($RebuildDatabase -and (Test-Path -LiteralPath $database -PathType Leaf)) {
+# Tek kaynak: kullanıcının düzenlediği data.csv. Eski birlesik.csv kesinlikle kullanılmaz.
+$csvCandidates = @((Join-Path $root "data.csv"), (Join-Path $dist "data.csv"))
+$csv = $csvCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
+if (-not $csv) { throw "data.csv bulunamadı. Düzenlenmiş data.csv dosyasını proje köküne veya dist klasörüne koy." }
+
+# Kaynak değişimini hızlı ve deterministik biçimde algıla; CSV dosyasına yazılmaz.
+$sourceBytes = [System.IO.File]::ReadAllBytes($csv)
+[uint64]$fingerprint = 14695981039346656037
+foreach ($byte in $sourceBytes) {
+    $fingerprint = $fingerprint -bxor [uint64]$byte
+    $fingerprint = [uint64](($fingerprint * [uint64]1099511628211) -band [uint64]::MaxValue)
+}
+$sourceFingerprint = $fingerprint.ToString("x16")
+$sourceMarker = "$database.source.json"
+$needsRebuild = $RebuildDatabase -or -not (Test-Path -LiteralPath $database -PathType Leaf)
+if (-not $needsRebuild -and (Test-Path -LiteralPath $sourceMarker -PathType Leaf)) {
+    try {
+        $savedSource = Get-Content -LiteralPath $sourceMarker -Raw | ConvertFrom-Json
+        $needsRebuild = ($savedSource.file -ne "data.csv" -or $savedSource.fingerprint -ne $sourceFingerprint)
+    } catch { $needsRebuild = $true }
+} elseif (-not $needsRebuild) {
+    # Önceki sürümün DB'sinde kaynak işareti yok: eski birlesik.csv arşivi kabul edilir.
+    $needsRebuild = $true
+}
+
+if ($needsRebuild -and (Test-Path -LiteralPath $database -PathType Leaf)) {
+    if (Test-HttpEndpoint "http://$BindAddress/health") {
+        $listener = Get-NetTCPConnection -State Listen -LocalPort ([int]($BindAddress.Split(":")[-1])) -ErrorAction SilentlyContinue |
+            Select-Object -First 1
+        if ($listener) {
+            Stop-Process -Id $listener.OwningProcess -Force -ErrorAction Stop
+            Start-Sleep -Seconds 2
+        }
+    }
     $backup = "$database.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
     Move-Item -LiteralPath $database -Destination $backup
     foreach ($suffix in @("-wal", "-shm")) {
         $sidecar = "$database$suffix"
         if (Test-Path -LiteralPath $sidecar) { Move-Item -LiteralPath $sidecar -Destination "$backup$suffix" }
     }
+    if (Test-Path -LiteralPath $sourceMarker) { Move-Item -LiteralPath $sourceMarker -Destination "$backup.source.json" }
     Write-Host "Eski aday veritabanı yedeklendi: $backup" -ForegroundColor Yellow
 }
 
-if (-not (Test-Path -LiteralPath $database -PathType Leaf)) {
-    $csvCandidates = @((Join-Path $dist "birlesik.csv"), (Join-Path $root "birlesik.csv"))
-    $csv = $csvCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf } | Select-Object -First 1
-    if (-not $csv) {
-        $csv = Get-ChildItem -LiteralPath $root -Filter "birlesik.csv" -File -Recurse |
-            Where-Object { $_.FullName -notmatch '[\\/]\.git[\\/]' } |
-            Select-Object -First 1 -ExpandProperty FullName
-    }
-    if (-not $csv) { throw "birlesik.csv bulunamadı. CSV dosyasını proje köküne veya dist klasörüne koyup tekrar çalıştır." }
-
+if ($needsRebuild) {
     Write-Host ""
-    Write-Host "=== RUST ADAY VERITABANI OLUŞTURULUYOR ===" -ForegroundColor Cyan
+    Write-Host "=== DATA.CSV ILE RUST ADAY VERITABANI OLUŞTURULUYOR ===" -ForegroundColor Cyan
     Write-Host "Kaynak CSV: $csv"
     Write-Host "Hedef DB: $database"
     & cargo run --release --manifest-path $manifest --bin exor-import -- $csv $database
-    if ($LASTEXITCODE -ne 0) { throw "Rust CSV aktarımı başarısız." }
+    if ($LASTEXITCODE -ne 0) { throw "data.csv Rust aktarımı başarısız." }
     & cargo run --release --manifest-path $manifest --bin exor-normalize -- $database
     if ($LASTEXITCODE -ne 0) { throw "Rust oran normalizasyonu başarısız." }
+    @{ file = "data.csv"; fingerprint = $sourceFingerprint; size_bytes = $sourceBytes.LongLength } |
+        ConvertTo-Json | Set-Content -LiteralPath $sourceMarker -Encoding UTF8
 } else {
-    Write-Host "Mevcut Rust aday veritabanı kullanılacak: $database" -ForegroundColor Green
+    Write-Host "data.csv ile eşleşen Rust aday veritabanı kullanılacak: $database" -ForegroundColor Green
 }
 
 $healthUrl = "http://$BindAddress/health"
