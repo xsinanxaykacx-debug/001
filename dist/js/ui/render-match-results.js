@@ -6,12 +6,12 @@ function renderCompetitionPerformancePanel(host, performance) {
   panel.style.cssText = "grid-column:1 / -1;margin:0 0 14px";
   const heading = document.createElement("div");
   heading.className = "analysis-extra-title";
-  heading.textContent = "Lig / Sezon Geçmiş Performansı";
+  heading.textContent = "Lig Geçmiş Performansı";
   panel.appendChild(heading);
   if (performance.status !== "OK") {
     const note = document.createElement("div");
     note.className = "analysis-extra-content";
-    note.textContent = performance.reason || "Bu analiz için lig/sezon ve ev sahibi/deplasman takımlarının tam eşleşmesi gerekli. Kısmi lig adıyla istatistik birleştirilmedi.";
+    note.textContent = performance.reason || "Bu analiz için tek bir lig ve ev sahibi/deplasman takımlarının tam eşleşmesi gerekli.";
     panel.appendChild(note);
     host.appendChild(panel);
     host.style.display = "grid";
@@ -20,10 +20,10 @@ function renderCompetitionPerformancePanel(host, performance) {
   const meta = document.createElement("div");
   meta.className = "analysis-extra-content";
   meta.style.marginBottom = "10px";
-  meta.textContent = performance.leagueSeason + " · " + performance.homeTeam + " – " + performance.awayTeam + " · Her bölüm kendi geçerli skor örneklemiyle hesaplandı.";
+  meta.textContent = performance.leagueName + " · " + performance.homeTeam + " – " + performance.awayTeam + " · Her bölüm kendi geçerli skor örneklemiyle hesaplandı.";
   panel.appendChild(meta);
   const labels = [
-    ["leagueSeason", "Lig + sezon geneli"],
+    ["league", "Lig geneli"],
     ["homeAtHome", "Ev sahibi takım · iç saha"],
     ["awayAway", "Deplasman takımı · deplasman"],
     ["headToHead", "Karşılıklı maçlar"]
@@ -76,7 +76,7 @@ function renderCompetitionPerformancePanel(host, performance) {
   const disclaimer = document.createElement("div");
   disclaimer.className = "analysis-extra-content";
   disclaimer.style.marginTop = "8px";
-  disclaimer.textContent = "Bunlar gerçekleşmiş maç sonuçlarının frekanslarıdır; gelecek maç olasılığı veya bahis önerisi değildir. Sezon/lig eşleşmesi tam değilse veri karıştırılmaz.";
+  disclaimer.textContent = "Bunlar gerçekleşmiş maç sonuçlarının frekanslarıdır; gelecek maç olasılığı veya bahis önerisi değildir. Lig eşleşmesi tekil değilse veri karıştırılmaz.";
   panel.appendChild(disclaimer);
   host.appendChild(panel);
   host.style.display = "grid";
