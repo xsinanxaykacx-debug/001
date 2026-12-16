@@ -5,7 +5,7 @@ import * as score from "./core/score.js";
 import * as dom from "./core/dom.js";
 import * as storage from "./core/storage.js";
 import * as csvParser from "./data/csv-parser.js";
-import * as csvLoader from "./data/csv-loader.js?v=20261216-delimiter-auto2";
+import * as csvLoader from "./data/csv-loader.js?v=20261216-persist-clean-cache";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
 import * as archive from "./data/archive.js?v=20261211-46";
 import * as filterMatrix from "./filters/matrix.js?v=20261216-data-csv";
