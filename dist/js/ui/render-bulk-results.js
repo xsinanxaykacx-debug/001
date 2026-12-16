@@ -1,74 +1,86 @@
 const MARKET_COLUMNS = [
-  { id: "iy", title: "İY", market: "İY · İlk Yarı Sonucu" },
-  { id: "iy05", title: "İY 0,5 AÜ", market: "İY 0,5 Alt / Üst" },
-  { id: "au25", title: "2,5 AÜ", market: "2,5 Alt / Üst" },
-  { id: "kg", title: "KG V/Y", market: "KG · Karşılıklı Gol" },
-  { id: "ms", title: "MS", market: "MS · Maç Sonucu" }
+  { id: "iy", title: "İY", market: "İY · İlk Yarı Sonucu", choices: ["1", "X", "2"] },
+  { id: "iy05", title: "İY 0,5 AÜ", market: "İY 0,5 Alt / Üst", choices: ["Alt", "Üst"] },
+  { id: "au25", title: "2,5 AÜ", market: "2,5 Alt / Üst", choices: ["Alt", "Üst"] },
+  { id: "kg", title: "KG", market: "KG · Karşılıklı Gol", choices: ["Var", "Yok"] },
+  { id: "ms", title: "MS", market: "MS · Maç Sonucu", choices: ["1", "X", "2"] }
 ];
 
-const OUTCOMES = ["1", "X", "2"];
+const OUTCOME_COLUMNS = MARKET_COLUMNS.flatMap(market =>
+  market.choices.map(choice => ({ ...market, choice, key: market.id + ":" + choice }))
+);
+const COLUMN_COUNT = 5 + OUTCOME_COLUMNS.length * 3;
 
 function percentText(value) {
   return Number(value).toFixed(1).replace(".", ",");
 }
 
-function formatPick(item) {
-  if (!item || !Number.isFinite(Number(item.percent))) return "—";
-  return String(item.choice || "") + " · %" + percentText(item.percent);
+function formatPercent(choice, percent) {
+  return Number.isFinite(percent) ? String(choice) + " · %" + percentText(percent) : "—";
 }
 
 function bestRecommendation(group, marketTitle) {
   return (group?.recommendations || []).find(item => item.market === marketTitle) || null;
 }
 
-function archiveMSOutcomes(group, selected) {
-  const all = (group?.allRecommendations || []).filter(item => item.market === "MS · Maç Sonucu");
+function archiveMarketOutcomes(group, market) {
+  const all = (group?.allRecommendations || []).filter(item =>
+    item.market === market.market && market.choices.includes(String(item.choice))
+  );
+  const selected = bestRecommendation(group, market.market);
   const sameCohort = all.filter(item =>
     (selected?.matchLevel == null || item.matchLevel === selected.matchLevel) &&
     (selected?.selectedCount == null || item.selectedCount === selected.selectedCount) &&
     (selected?.cohortMatchCount == null || item.cohortMatchCount === selected.cohortMatchCount)
   );
   const source = sameCohort.length ? sameCohort : all;
-  const result = new Map();
-  for (const choice of OUTCOMES) {
-    const candidates = source.filter(item => item.choice === choice && Number.isFinite(Number(item.percent)) && Number(item.count) > 0);
+  return new Map(market.choices.map(choice => {
+    const candidates = source.filter(item =>
+      item.choice === choice && Number.isFinite(Number(item.percent)) && Number(item.count) > 0
+    );
     candidates.sort((a, b) => Number(b.count) - Number(a.count) || Number(b.percent) - Number(a.percent));
-    if (candidates[0]) result.set(choice, Number(candidates[0].percent));
+    return [choice, candidates.length ? Number(candidates[0].percent) : NaN];
+  }));
+}
+
+function aiMarketOutcomes(prediction, market) {
+  if (!prediction || prediction.error) return new Map();
+  let source = prediction.markets?.[market.id];
+  if (!source && market.id === "ms" && Array.isArray(prediction.probabilities)) {
+    source = { choices: ["1", "X", "2"], probabilities: prediction.probabilities };
   }
-  return result;
-}
-
-function aiMSOutcomes(prediction) {
-  if (!prediction || prediction.error || !prediction.probabilities) return new Map();
-  const probabilities = Array.from(prediction.probabilities, Number);
-  if (probabilities.length !== 3 || probabilities.some(value => !Number.isFinite(value) || value < 0 || value > 1)) return new Map();
-  return new Map(OUTCOMES.map((choice, index) => [choice, probabilities[index] * 100]));
-}
-
-function strongestOutcome(values) {
-  let best = null;
-  for (const [choice, percent] of values) {
-    if (!Number.isFinite(percent)) continue;
-    if (!best || percent > best.percent) best = { choice, percent };
-  }
-  return best;
-}
-
-function displayOutcome(item) {
-  return item ? String(item.choice) + " · %" + percentText(item.percent) : "—";
+  if (!source || !Array.isArray(source.probabilities) ||
+      source.probabilities.length !== market.choices.length) return new Map();
+  const probabilities = source.probabilities.map(Number);
+  if (probabilities.some(value => !Number.isFinite(value) || value < 0 || value > 1)) return new Map();
+  return new Map(market.choices.map((choice, index) => [choice, probabilities[index] * 100]));
 }
 
 export function buildBulkResultRow(group) {
   const match = group?.match || {};
-  const archive = MARKET_COLUMNS.map(column => bestRecommendation(group, column.market));
-  const aiValues = aiMSOutcomes(group?.aiPrediction);
-  const aiTop = strongestOutcome(aiValues);
-  const archiveMS = archiveMSOutcomes(group, archive[4]);
-  const averageValues = new Map();
-  if (archiveMS.size === 3 && aiValues.size === 3) {
-    for (const choice of OUTCOMES) averageValues.set(choice, (archiveMS.get(choice) + aiValues.get(choice)) / 2);
+  const archiveValues = new Map();
+  const aiValues = new Map();
+  for (const market of MARKET_COLUMNS) {
+    for (const [choice, percent] of archiveMarketOutcomes(group, market)) {
+      archiveValues.set(market.id + ":" + choice, percent);
+    }
+    for (const [choice, percent] of aiMarketOutcomes(group?.aiPrediction, market)) {
+      aiValues.set(market.id + ":" + choice, percent);
+    }
   }
-  const averageTop = strongestOutcome(averageValues);
+  const archive = OUTCOME_COLUMNS.map(column =>
+    formatPercent(column.choice, archiveValues.get(column.key))
+  );
+  const ai = OUTCOME_COLUMNS.map(column =>
+    formatPercent(column.choice, aiValues.get(column.key))
+  );
+  const average = OUTCOME_COLUMNS.map(column => {
+    const archivePercent = archiveValues.get(column.key);
+    const aiPercent = aiValues.get(column.key);
+    return Number.isFinite(archivePercent) && Number.isFinite(aiPercent)
+      ? formatPercent(column.choice, (archivePercent + aiPercent) / 2)
+      : "—";
+  });
 
   return {
     match: {
@@ -78,9 +90,7 @@ export function buildBulkResultRow(group) {
       home: String(match.home || ""),
       away: String(match.away || "")
     },
-    archive: archive.map(formatPick),
-    ai: ["—", "—", "—", "—", displayOutcome(aiTop)],
-    average: ["—", "—", "—", "—", displayOutcome(averageTop)],
+    archive, ai, average,
     failed: Boolean(group?.failed)
   };
 }
@@ -88,15 +98,15 @@ export function buildBulkResultRow(group) {
 export function buildBulkResultsExportRows(groups) {
   const groupHead = [
     "TARİH", "SAAT", "LİG", "EV SAHİBİ", "DEPLASMAN",
-    "ANALİZ", "", "", "", "",
-    "EXOR AI", "", "", "", "",
-    "ORTALAMA", "", "", "", ""
+    "ANALİZ", ...Array(OUTCOME_COLUMNS.length - 1).fill(""),
+    "EXOR AI", ...Array(OUTCOME_COLUMNS.length - 1).fill(""),
+    "ORTALAMA", ...Array(OUTCOME_COLUMNS.length - 1).fill("")
   ];
   const marketHead = [
     "", "", "", "", "",
-    ...MARKET_COLUMNS.map(item => item.title),
-    ...MARKET_COLUMNS.map(item => item.title),
-    ...MARKET_COLUMNS.map(item => item.title)
+    ...OUTCOME_COLUMNS.map(item => item.title + " " + item.choice),
+    ...OUTCOME_COLUMNS.map(item => item.title + " " + item.choice),
+    ...OUTCOME_COLUMNS.map(item => item.title + " " + item.choice)
   ];
   const rows = (Array.isArray(groups) ? groups : []).map(group => {
     const row = buildBulkResultRow(group);
@@ -105,13 +115,14 @@ export function buildBulkResultsExportRows(groups) {
       ...row.archive, ...row.ai, ...row.average
     ];
   });
+  const span = OUTCOME_COLUMNS.length;
   return {
     rows: [groupHead, marketHead, ...rows],
     merges: [
       ...Array.from({ length: 5 }, (_, col) => ({ s: { r: 0, c: col }, e: { r: 1, c: col } })),
-      { s: { r: 0, c: 5 }, e: { r: 0, c: 9 } },
-      { s: { r: 0, c: 10 }, e: { r: 0, c: 14 } },
-      { s: { r: 0, c: 15 }, e: { r: 0, c: 19 } }
+      { s: { r: 0, c: 5 }, e: { r: 0, c: 4 + span } },
+      { s: { r: 0, c: 5 + span }, e: { r: 0, c: 4 + span * 2 } },
+      { s: { r: 0, c: 5 + span * 2 }, e: { r: 0, c: 4 + span * 3 } }
     ]
   };
 }
@@ -143,7 +154,7 @@ export function renderBulkResultsTable(host, groups) {
     ["ANALİZ", "analysis"], ["EXOR AI", "ai"], ["ORTALAMA", "average"]
   ]) {
     const th = document.createElement("th");
-    th.colSpan = 5;
+    th.colSpan = OUTCOME_COLUMNS.length;
     th.scope = "colgroup";
     th.className = "bulk-results-group-head bulk-results-" + className;
     th.textContent = label;
@@ -151,11 +162,11 @@ export function renderBulkResultsTable(host, groups) {
   }
   const marketRow = document.createElement("tr");
   for (const className of ["analysis", "ai", "average"]) {
-    for (const market of MARKET_COLUMNS) {
+    for (const column of OUTCOME_COLUMNS) {
       const th = document.createElement("th");
       th.scope = "col";
       th.className = "bulk-results-market-head bulk-results-" + className;
-      th.textContent = market.title;
+      th.textContent = column.title + " " + column.choice;
       marketRow.appendChild(th);
     }
   }
@@ -179,14 +190,14 @@ export function renderBulkResultsTable(host, groups) {
     for (const [source, className] of [
       ["archive", "analysis"], ["ai", "ai"], ["average", "average"]
     ]) {
-      for (let index = 0; index < 5; index++) {
+      for (let index = 0; index < OUTCOME_COLUMNS.length; index++) {
         const td = document.createElement("td");
         td.className = "bulk-results-value-cell bulk-results-" + className;
         td.textContent = data[source][index];
-        if (source !== "archive" && index < 4) {
-          td.title = "Bu market için henüz ayrı bir EXOR AI tahmin modeli bulunmuyor.";
-        } else if (source === "average" && index === 4 && data.average[index] === "—") {
-          td.title = "Ortalama için arşiv ve EXOR AI olasılıklarının ikisi de gerekli.";
+        if (source !== "archive" && data[source][index] === "—") {
+          td.title = source === "ai"
+            ? "Bu market için geçerli tahmin üretilemedi; gerekli oran veya eğitilmiş model bulunmuyor."
+            : "Ortalama için arşiv yüzdesi ve EXOR AI tahmini birlikte gerekli.";
         }
         tr.appendChild(td);
       }
@@ -196,7 +207,7 @@ export function renderBulkResultsTable(host, groups) {
   if (!tbody.children.length) {
     const tr = document.createElement("tr");
     const td = document.createElement("td");
-    td.colSpan = 20;
+    td.colSpan = COLUMN_COUNT;
     td.className = "bulk-results-empty";
     td.textContent = "Toplu analiz sonucu bulunamadı.";
     tr.appendChild(td);
@@ -208,6 +219,6 @@ export function renderBulkResultsTable(host, groups) {
 
   const note = document.createElement("p");
   note.className = "bulk-results-note";
-  note.textContent = "Not: Arşiv yüzdesi geçmiş eşleşmelerin gerçekleşme sıklığıdır. Mevcut EXOR AI modeli MS 1/X/2 tahmini üretir; diğer marketlerde AI ve ortalama hücreleri yeni market modelleri eklenene kadar boş bırakılır.";
+  note.textContent = "ANALİZ geçmiş eşleşmelerin gerçekleşme yüzdesini, EXOR AI kendi market modelinin tahminini gösterir. ORTALAMA iki yüzdelik değerin eşit ağırlıklı ortalamasıdır. Yeterli veri veya oran bulunmayan hücreler boş bırakılır.";
   host.appendChild(note);
 }
