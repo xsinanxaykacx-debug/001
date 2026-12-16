@@ -402,8 +402,12 @@ export function initModelLaboratoryPanel(host, {
       const result = await evaluateMultiMarketWalkForward(rows, {
         trainingCutoffDate,
         onProgress: progress => {
-          multiStatus.textContent = progress.stage + " · Kat " +
-            progress.fold + "/" + progress.totalFolds;
+          multiStatus.textContent = progress.stage + (progress.fold
+            ? " · Kat " + progress.fold + "/" + progress.totalFolds
+            : progress.processed != null
+              ? " · " + Number(progress.processed).toLocaleString("tr-TR") + "/" +
+                Number(progress.total).toLocaleString("tr-TR")
+              : "");
         }
       });
       renderMultiMarketWalkForward(host, result);
