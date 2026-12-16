@@ -77,6 +77,16 @@ test("multi-market walk-forward evaluates each supported score target on chronol
   }
 });
 
+test("minimum training sample threshold is enforced in every chronological fold", async () => {
+  const result = await evaluateMultiMarketWalkForward(archive(), {
+    ...testOptions,
+    minTrainingSamples: 30
+  });
+  assert.equal(result.markets.iy.status, "insufficient-data");
+  assert.match(result.markets.iy.reason, /minimum eğitim örneği/);
+  assert.equal(result.markets.iy.folds.length, 0);
+});
+
 test("missing half-time score excludes only half-time target samples", async () => {
   const rows = archive();
   rows[0]["1y Skor"] = "";
