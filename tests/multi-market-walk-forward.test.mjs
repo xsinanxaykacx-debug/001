@@ -42,7 +42,7 @@ test("multi-market walk-forward evaluates each supported score target on chronol
   assert.equal(result.experiment, "exor-multi-market-walk-forward-v1");
   assert.equal(result.trainingCutoffDate, "2024-01-16");
   assert.equal(result.foldCount, 4);
-  for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
+  for (const id of ["ms", "iy", "kg", "au05", "au15", "au25", "au35"]) {
     const market = result.markets[id];
     assert.equal(market.status, "evaluated", id);
     assert.equal(market.eligibleSamples, 90, id);
@@ -83,7 +83,7 @@ test("custom fit sample limit is applied to Random Forest and Gradient Boosting"
     ...testOptions,
     fitSampleLimit
   });
-  for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
+  for (const id of ["ms", "iy", "kg", "au05", "au15", "au25", "au35"]) {
     const market = result.markets[id];
     assert.equal(market.models.randomForest.config.fitSampleLimit, fitSampleLimit, id + " RF config");
     assert.equal(market.models.gradientBoosting.config.fitSampleLimit, fitSampleLimit, id + " GB config");
@@ -178,10 +178,10 @@ test("production multi-market predictor exports ready probabilities for all supp
   });
 
   assert.equal(result.status, "ready");
-  for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
+  for (const id of ["ms", "iy", "kg", "au05", "au15", "au25", "au35"]) {
     const market = result.markets[id];
     assert.equal(market.status, "ready", id);
-    assert.equal(market.outcomes.length, id === "iy" ? 3 : 2, id);
+    assert.equal(market.outcomes.length, id === "iy" || id === "ms" ? 3 : 2, id);
     assert.ok(market.outcomes.every(item =>
       Number.isFinite(item.probability) && item.probability >= 0 && item.probability <= 1
     ), id);
