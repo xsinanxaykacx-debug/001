@@ -553,7 +553,7 @@ function aggregateFoldMetrics(folds, modelKey) {
   for (const fold of folds) for (let index = 0; index < bins.length; index++) {
     const source = fold[modelKey].calibrationBins[index], target = bins[index];
     target.count += source.count;
-    target.confidence += source.confidence;
+    target.confidence += source.confidenceSum;
     target.correct += source.correct;
   }
   const ece = bins.reduce((sum, bin) => sum + (bin.count / total) *
