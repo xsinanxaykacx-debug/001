@@ -1050,6 +1050,305 @@ export function predictProbabilities(model, features) {
   return probabilitiesFor(vector, 0, weights, means, scales);
 }
 
+
+const MARKET_MODEL_VERSION = 2;
+const MARKET_CONFIGS = [
+  {
+    id: "iy", title: "İY Sonucu", classCount: 3, choices: ["1", "X", "2"],
+    score: "half", odds: [
+      ["1. Yarı Sonucu | 1", "İY Sonucu | 1", "IY1"],
+      ["1. Yarı Sonucu | X", "İY Sonucu | X", "IYX"],
+      ["1. Yarı Sonucu | 2", "İY Sonucu | 2", "IY2"]
+    ]
+  },
+  {
+    id: "iy05", title: "İY 0,5 Alt/Üst", classCount: 2, choices: ["Alt", "Üst"],
+    score: "half", odds: [
+      ["1. Yarı 0,5 Alt/Üst | Alt", "İY 0,5 Alt/Üst | Alt", "IY05Alt"],
+      ["1. Yarı 0,5 Alt/Üst | Üst", "İY 0,5 Alt/Üst | Üst", "IY05Ust"]
+    ]
+  },
+  {
+    id: "au25", title: "2,5 Alt/Üst", classCount: 2, choices: ["Alt", "Üst"],
+    score: "full", odds: [
+      ["2,5 Alt/Üst | Alt", "2.5 Alt/Üst | Alt", "A25Alt"],
+      ["2,5 Alt/Üst | Üst", "2.5 Alt/Üst | Üst", "A25Ust"]
+    ]
+  },
+  {
+    id: "kg", title: "Karşılıklı Gol", classCount: 2, choices: ["Var", "Yok"],
+    score: "full", odds: [
+      ["Karşılıklı Gol | Var", "KG | Var", "KGVar"],
+      ["Karşılıklı Gol | Yok", "KG | Yok", "KGYok"]
+    ]
+  }
+];
+
+let activeMarketModels = Object.create(null);
+let activeMarketModelsReady = false;
+
+function marketTarget(row, config) {
+  if (config.id === "iy" || config.id === "iy05") {
+    const score = parseScore(readField(row, ["1y Skor", "İY Skor", "1. Yarı Skor", "HT Skor"]));
+    if (!score) return null;
+    if (config.id === "iy") return score.label;
+    return score.home + score.away === 0 ? 0 : 1;
+  }
+  const score = parseScore(readField(row, ["Ms Skor", "MS Skor", "Skor", "FT Skor"]));
+  if (!score) return null;
+  if (config.id === "au25") return score.home + score.away > 2 ? 1 : 0;
+  if (config.id === "kg") return score.home > 0 && score.away > 0 ? 0 : 1;
+  return null;
+}
+
+function marketOddsFromRow(row, config) {
+  const values = config.odds.map(aliases => parseOdd(readField(row, aliases)));
+  if (values.some(number => !Number.isFinite(number))) return null;
+  const inverse = values.map(number => 1 / number);
+  const total = inverse.reduce((sum, number) => sum + number, 0);
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const normalized = inverse.map(number => number / total);
+  return config.classCount === 2 ? [normalized[0], normalized[1], 0] : normalized;
+}
+
+function marketOddsFromInput(odds, config) {
+  const keys = config.id === "iy" ? ["IY1", "IYX", "IY2"]
+    : config.id === "iy05" ? ["IY05Alt", "IY05Ust"]
+    : config.id === "au25" ? ["A25Alt", "A25Ust"]
+    : ["KGVar", "KGYok"];
+  const values = keys.map(key => parseOdd(odds?.[key]));
+  if (values.some(number => !Number.isFinite(number))) return null;
+  const inverse = values.map(number => 1 / number);
+  const total = inverse.reduce((sum, number) => sum + number, 0);
+  if (!Number.isFinite(total) || total <= 0) return null;
+  const normalized = inverse.map(number => number / total);
+  return config.classCount === 2 ? [normalized[0], normalized[1], 0] : normalized;
+}
+
+async function buildMarketDataset(rows, config, { holdoutMatches = 10000, onProgress = null } = {}) {
+  const source = Array.isArray(rows) ? rows : [];
+  const records = [];
+  let hash = hashString(2166136261, config.id + ":" + MARKET_MODEL_VERSION);
+  for (let index = 0; index < source.length; index++) {
+    const row = source[index];
+    const dateKey = parseDateKey(readField(row, ["Tarih", "Maç Tarihi", "Date"]));
+    const homeName = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
+    const awayName = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
+    const fullScore = parseScore(readField(row, ["Ms Skor", "MS Skor", "Skor", "FT Skor"]));
+    if (!dateKey || !homeName || !awayName || !fullScore) continue;
+    const odds = marketOddsFromRow(row, config);
+    const target = marketTarget(row, config);
+    records.push({
+      index, dateKey, timeMinutes: parseTimeMinutes(readField(row, ["Saat"])),
+      homeName, awayName, home: normalizeTeam(homeName), away: normalizeTeam(awayName),
+      fullScore, odds, target, matchKey: value(row, "Maç ID") || [dateKey, homeName, awayName].join("|")
+    });
+    hash = hashString(hash, [dateKey, homeName, awayName, fullScore.home, fullScore.away,
+      target == null ? "no-target" : target, odds ? odds.join(",") : "no-odds"].join("|"));
+    if (index > 0 && index % 16000 === 0) {
+      onProgress?.({ stage: config.title + " verileri hazırlanıyor", processed: index, total: source.length });
+      await yieldToBrowser();
+    }
+  }
+  records.sort((a, b) => a.dateKey.localeCompare(b.dateKey) ||
+    a.timeMinutes - b.timeMinutes || a.index - b.index);
+  const splitIndex = Math.max(0, records.length - Math.max(1, Number(holdoutMatches) || 10000));
+  const cutoffDate = records[splitIndex]?.dateKey || "";
+  const trainX = new Float32Array(records.length * FEATURE_COUNT);
+  const trainY = new Uint8Array(records.length);
+  const testX = new Float32Array(records.length * FEATURE_COUNT);
+  const testY = new Uint8Array(records.length);
+  const trainClassCounts = Array(config.classCount).fill(0);
+  const testClassCounts = Array(config.classCount).fill(0);
+  let trainCount = 0, testCount = 0;
+  const teamHistory = new Map();
+  for (let start = 0; start < records.length;) {
+    let end = start + 1;
+    const dateKey = records[start].dateKey;
+    while (end < records.length && records[end].dateKey === dateKey) end++;
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      if (!record.odds || record.target == null) continue;
+      const features = makeFeatures(
+        teamHistory.get(record.home) || [],
+        teamHistory.get(record.away) || [],
+        record.odds
+      );
+      if (record.dateKey < cutoffDate) {
+        trainX.set(features, trainCount * FEATURE_COUNT);
+        trainY[trainCount++] = record.target;
+        trainClassCounts[record.target]++;
+      } else {
+        testX.set(features, testCount * FEATURE_COUNT);
+        testY[testCount++] = record.target;
+        testClassCounts[record.target]++;
+      }
+    }
+    // Same-day fixtures cannot use one another's results as pre-match features.
+    for (let index = start; index < end; index++) {
+      const record = records[index];
+      addTeamResult(teamHistory, record.home, record.fullScore.home, record.fullScore.away);
+      addTeamResult(teamHistory, record.away, record.fullScore.away, record.fullScore.home);
+    }
+    start = end;
+    if (start % 8000 < end - start || end === records.length) {
+      onProgress?.({ stage: config.title + " takım geçmişi hazırlanıyor", processed: end, total: records.length });
+      await yieldToBrowser();
+    }
+  }
+  return {
+    trainX: trainX.subarray(0, trainCount * FEATURE_COUNT),
+    trainY: trainY.subarray(0, trainCount),
+    testX: testX.subarray(0, testCount * FEATURE_COUNT),
+    testY: testY.subarray(0, testCount),
+    trainCount, testCount, trainClassCounts, testClassCounts,
+    signature: MARKET_MODEL_VERSION + ":" + config.id + ":" + records.length + ":" +
+      (records[0]?.dateKey || "") + ":" + (records.at(-1)?.dateKey || "") + ":" + hash.toString(16),
+    cutoffDate, archiveMatches: records.length,
+    trainingArchiveMatches: splitIndex,
+    oldestDate: records[0]?.dateKey || "",
+    newestDate: records.at(-1)?.dateKey || "",
+    teamHistory
+  };
+}
+
+function probabilitiesForMarket(features, model, classCount) {
+  const weights = model.weights instanceof Float64Array ? model.weights : Float64Array.from(model.weights);
+  const means = model.means instanceof Float64Array ? model.means : Float64Array.from(model.means);
+  const scales = model.scales instanceof Float64Array ? model.scales : Float64Array.from(model.scales);
+  const logits = new Array(classCount).fill(0);
+  for (let classIndex = 0; classIndex < classCount; classIndex++) {
+    const offset = classIndex * FEATURE_COUNT;
+    for (let column = 0; column < FEATURE_COUNT; column++) {
+      const normalized = (features[column] - means[column]) / scales[column];
+      logits[classIndex] += weights[offset + column] * normalized;
+    }
+  }
+  const maxLogit = Math.max(...logits);
+  const exponentials = logits.map(logit => Math.exp(logit - maxLogit));
+  const total = exponentials.reduce((sum, number) => sum + number, 0);
+  return exponentials.map(number => number / total);
+}
+
+async function trainMarketRegression(trainX, trainY, classCount, {
+  epochs = 6, learningRate = 0.018, l2 = 0.00005, onProgress = null
+} = {}) {
+  const sampleCount = trainY.length;
+  if (!sampleCount || trainX.length !== sampleCount * FEATURE_COUNT ||
+      trainY.some(label => label >= classCount)) {
+    throw new Error("Market modeli için eğitim verisi boş veya hatalı.");
+  }
+  const { means, scales } = calculateNormalization(trainX, sampleCount);
+  const weights = new Float64Array(classCount * FEATURE_COUNT);
+  const order = new Uint32Array(sampleCount);
+  const normalized = new Float64Array(FEATURE_COUNT);
+  for (let index = 0; index < sampleCount; index++) order[index] = index;
+  let seed = 0x6d2b79f5;
+  const random = () => {
+    seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  for (let epoch = 0; epoch < epochs; epoch++) {
+    for (let index = sampleCount - 1; index > 0; index--) {
+      const swap = Math.floor(random() * (index + 1));
+      [order[index], order[swap]] = [order[swap], order[index]];
+    }
+    const rate = learningRate / (1 + epoch * 0.12);
+    for (let position = 0; position < sampleCount; position++) {
+      const sampleIndex = order[position];
+      const featureOffset = sampleIndex * FEATURE_COUNT;
+      for (let column = 0; column < FEATURE_COUNT; column++) {
+        normalized[column] = (trainX[featureOffset + column] - means[column]) / scales[column];
+      }
+      const logits = new Array(classCount).fill(0);
+      for (let classIndex = 0; classIndex < classCount; classIndex++) {
+        const weightOffset = classIndex * FEATURE_COUNT;
+        for (let column = 0; column < FEATURE_COUNT; column++) {
+          logits[classIndex] += weights[weightOffset + column] * normalized[column];
+        }
+      }
+      const maxLogit = Math.max(...logits);
+      const exponentials = logits.map(logit => Math.exp(logit - maxLogit));
+      const total = exponentials.reduce((sum, number) => sum + number, 0);
+      for (let classIndex = 0; classIndex < classCount; classIndex++) {
+        const probability = exponentials[classIndex] / total;
+        const error = probability - (trainY[sampleIndex] === classIndex ? 1 : 0);
+        const weightOffset = classIndex * FEATURE_COUNT;
+        for (let column = 0; column < FEATURE_COUNT; column++) {
+          const weightIndex = weightOffset + column;
+          weights[weightIndex] -= rate * (error * normalized[column] + l2 * weights[weightIndex]);
+        }
+      }
+      if (position > 0 && position % 8192 === 0) {
+        onProgress?.({ epoch: epoch + 1, epochs, processed: position, total: sampleCount });
+        await yieldToBrowser();
+      }
+    }
+  }
+  return { version: MARKET_MODEL_VERSION, classCount, weights: Array.from(weights),
+    means: Array.from(means), scales: Array.from(scales) };
+}
+
+function readSavedMarketModel(config, signature) {
+  try {
+    if (typeof localStorage === "undefined") return null;
+    const parsed = JSON.parse(localStorage.getItem("exor_ml_market_v2_" + config.id) || "null");
+    if (!parsed || parsed.signature !== signature || parsed.version !== MARKET_MODEL_VERSION ||
+        parsed.classCount !== config.classCount ||
+        !Array.isArray(parsed.weights) || parsed.weights.length !== config.classCount * FEATURE_COUNT) return null;
+    return parsed;
+  } catch (_) { return null; }
+}
+
+function saveMarketModel(config, model) {
+  try {
+    if (typeof localStorage !== "undefined") {
+      localStorage.setItem("exor_ml_market_v2_" + config.id, JSON.stringify(model));
+    }
+  } catch (error) {
+    console.warn("[EXOR AI] " + config.title + " modeli kaydedilemedi:", error);
+  }
+}
+
+async function ensureAdditionalMarketModels(rows, onProgress) {
+  activeMarketModels = Object.create(null);
+  activeMarketModels.ms = activeModel;
+  for (const config of MARKET_CONFIGS) {
+    const dataset = await buildMarketDataset(rows, config, { onProgress });
+    const enoughClasses = dataset.trainClassCounts.every(count => count >= 50);
+    if (dataset.trainCount < 1000 || dataset.testCount < 100 || !enoughClasses) {
+      activeMarketModels[config.id] = null;
+      onProgress?.({ stage: config.title + " için yeterli eğitim verisi yok", processed: dataset.trainCount, total: 1000 });
+      continue;
+    }
+    const saved = readSavedMarketModel(config, dataset.signature);
+    if (saved) {
+      activeMarketModels[config.id] = saved;
+      onProgress?.({ stage: config.title + " modeli hazır", processed: 1, total: 1 });
+      continue;
+    }
+    onProgress?.({ stage: config.title + " modeli eğitiliyor", processed: 0, total: dataset.trainCount });
+    const trained = await trainMarketRegression(dataset.trainX, dataset.trainY, config.classCount, {
+      epochs: 6,
+      learningRate: 0.018,
+      onProgress: progress => onProgress?.({
+        stage: config.title + " modeli eğitiliyor",
+        processed: (progress.epoch - 1) * progress.total + progress.processed,
+        total: progress.epochs * progress.total
+      })
+    });
+    const model = {
+      ...trained, signature: dataset.signature, cutoffDate: dataset.cutoffDate,
+      archiveMatches: dataset.archiveMatches, trainingSamples: dataset.trainCount,
+      testSamples: dataset.testCount, trainClassCounts: dataset.trainClassCounts,
+      testClassCounts: dataset.testClassCounts, trainedAt: new Date().toISOString()
+    };
+    saveMarketModel(config, model);
+    activeMarketModels[config.id] = model;
+  }
+  activeMarketModelsReady = true;
+}
+
 function readSavedModel(signature) {
   try {
     if (typeof localStorage === "undefined") return null;
@@ -1071,97 +1370,122 @@ function saveModel(model) {
 }
 
 export async function ensureMLModel(rows, onProgress = null) {
-  if (rows === activeRows && activeModel) return activeModel;
+  if (rows === activeRows && activeModel && activeMarketModelsReady) return activeModel;
   if (rows === activeRows && activePromise) return activePromise;
   activeRows = rows;
   activeModel = null;
+  activeHistory = null;
+  activeMarketModelsReady = false;
   activePromise = (async () => {
     const dataset = await buildChronologicalDataset(rows, { onProgress });
     activeHistory = dataset.teamHistory;
     const saved = readSavedModel(dataset.signature);
     if (saved) {
-      // Refresh evaluation-only fields so older cached model weights gain new diagnostics
-      // without retraining or changing the saved prediction parameters.
       activeModel = {
         ...saved,
         metrics: evaluateModel(saved, dataset.testX, dataset.testY),
         baseline: evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities)
       };
       saveModel(activeModel);
-      onProgress?.({ stage: "Kayıtlı AI modeli yüklendi", processed: 1, total: 1 });
-      return activeModel;
-    }
-    if (dataset.trainCount < 1000 || dataset.testCount < 100) {
-      console.error("[EXOR AI] Veri alanı teşhisi", {
-        columns: rows?.[0] ? Object.getOwnPropertyNames(Object.getPrototypeOf(rows[0])) : [],
-        ...dataset.diagnostics,
-        trainCount: dataset.trainCount,
-        testCount: dataset.testCount
+      onProgress?.({ stage: "Kayıtlı MS modeli yüklendi", processed: 1, total: 1 });
+    } else {
+      if (dataset.trainCount < 1000 || dataset.testCount < 100) {
+        throw new Error("MS AI için yeterli tarihsel veri bulunamadı. Eğitim: " +
+          dataset.trainCount.toLocaleString("tr-TR") + ", test: " +
+          dataset.testCount.toLocaleString("tr-TR") + ".");
+      }
+      onProgress?.({ stage: "MS modeli eğitiliyor", processed: 0, total: dataset.trainCount });
+      const trained = await trainSoftmaxRegression(dataset.trainX, dataset.trainY, {
+        epochs: 10,
+        learningRate: 0.018,
+        onProgress: progress => onProgress?.({
+          stage: "MS modeli eğitiliyor",
+          processed: (progress.epoch - 1) * progress.total + progress.processed,
+          total: progress.epochs * progress.total
+        })
       });
-      throw new Error("AI veri yetersizliği: tarih/takım/skor geçerli " +
-        dataset.diagnostics.validDateTeamScore.toLocaleString("tr-TR") +
-        ", MS 1-X-2 oranı geçerli " + dataset.diagnostics.validOdds.toLocaleString("tr-TR") +
-        ", eğitim " + dataset.trainCount.toLocaleString("tr-TR") +
-        ", test " + dataset.testCount.toLocaleString("tr-TR") +
-        ". Konsoldaki '[EXOR AI] Veri alanı teşhisi' kaydındaki sütunları kontrol edin.");
+      activeModel = {
+        ...trained,
+        signature: dataset.signature,
+        cutoffDate: dataset.cutoffDate,
+        oldestDate: dataset.oldestDate,
+        newestDate: dataset.newestDate,
+        archiveMatches: dataset.archiveMatches,
+        trainingArchiveMatches: dataset.trainingArchiveMatches,
+        testArchiveMatches: dataset.testArchiveMatches,
+        trainingSamples: dataset.trainCount,
+        testSamples: dataset.testCount,
+        metrics: evaluateModel(trained, dataset.testX, dataset.testY),
+        baseline: evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities),
+        trainedAt: new Date().toISOString(),
+        featureNames: FEATURE_NAMES
+      };
+      saveModel(activeModel);
+      onProgress?.({ stage: "MS modeli hazır", processed: 1, total: 1 });
     }
-    onProgress?.({ stage: "Lojistik regresyon eğitiliyor", processed: 0, total: dataset.trainCount });
-    const trained = await trainSoftmaxRegression(dataset.trainX, dataset.trainY, {
-      epochs: 10,
-      learningRate: 0.018,
-      onProgress: progress => onProgress?.({
-        stage: "Lojistik regresyon eğitiliyor",
-        processed: (progress.epoch - 1) * progress.total + progress.processed,
-        total: progress.epochs * progress.total
-      })
-    });
-    const metrics = evaluateModel(trained, dataset.testX, dataset.testY);
-    const baseline = evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities);
-    activeModel = {
-      ...trained,
-      signature: dataset.signature,
-      cutoffDate: dataset.cutoffDate,
-      oldestDate: dataset.oldestDate,
-      newestDate: dataset.newestDate,
-      archiveMatches: dataset.archiveMatches,
-      trainingArchiveMatches: dataset.trainingArchiveMatches,
-      testArchiveMatches: dataset.testArchiveMatches,
-      trainingSamples: dataset.trainCount,
-      testSamples: dataset.testCount,
-      metrics,
-      baseline,
-      trainedAt: new Date().toISOString(),
-      featureNames: FEATURE_NAMES
-    };
-    saveModel(activeModel);
-    onProgress?.({ stage: "AI modeli hazır", processed: 1, total: 1 });
+    await ensureAdditionalMarketModels(rows, onProgress);
     return activeModel;
   })().catch(error => {
     activePromise = null;
     activeRows = null;
     activeModel = null;
+    activeHistory = null;
+    activeMarketModels = Object.create(null);
+    activeMarketModelsReady = false;
     throw error;
   });
   return activePromise;
 }
 
 export function predictMatch({ home, away, odds } = {}) {
-  if (!activeModel || !activeHistory) return null;
+  if (!activeHistory || !activeMarketModelsReady) return null;
   const homeKey = normalizeTeam(home);
   const awayKey = normalizeTeam(away);
   if (!homeKey || !awayKey) return { error: "Ev sahibi ve deplasman takım adlarını girin." };
-  const probabilities = normalizeOdds(odds);
-  if (!probabilities) return { error: "AI tahmini için MS 1, X ve MS 2 oranlarının üçü de gerekli." };
-  const features = makeFeatures(activeHistory.get(homeKey) || [], activeHistory.get(awayKey) || [], probabilities);
-  const predictionProbabilities = predictProbabilities(activeModel, features);
-  const classIndex = predictionProbabilities.indexOf(Math.max(...predictionProbabilities));
+  const homeHistory = activeHistory.get(homeKey) || [];
+  const awayHistory = activeHistory.get(awayKey) || [];
+  const markets = Object.create(null);
+  for (const config of MARKET_CONFIGS) {
+    const model = activeMarketModels[config.id];
+    const probabilities = marketOddsFromInput(odds, config);
+    if (!model || !probabilities) {
+      markets[config.id] = null;
+      continue;
+    }
+    const features = makeFeatures(homeHistory, awayHistory, probabilities);
+    const predicted = probabilitiesForMarket(features, model, config.classCount);
+    const bestIndex = predicted.indexOf(Math.max(...predicted));
+    markets[config.id] = {
+      choices: config.choices.slice(),
+      probabilities: predicted,
+      choice: config.choices[bestIndex],
+      confidence: predicted[bestIndex]
+    };
+  }
+  let msProbabilities = null;
+  if (activeModel) {
+    const msOdds = normalizeOdds(odds);
+    if (msOdds) {
+      const features = makeFeatures(homeHistory, awayHistory, msOdds);
+      msProbabilities = predictProbabilities(activeModel, features);
+      const bestIndex = msProbabilities.indexOf(Math.max(...msProbabilities));
+      markets.ms = {
+        choices: ["1", "X", "2"],
+        probabilities: msProbabilities,
+        choice: ["1", "X", "2"][bestIndex],
+        confidence: msProbabilities[bestIndex]
+      };
+    } else {
+      markets.ms = null;
+    }
+  }
+  const classIndex = msProbabilities ? msProbabilities.indexOf(Math.max(...msProbabilities)) : -1;
   return {
-    home,
-    away,
+    home, away, markets,
     classIndex,
-    label: CLASS_NAMES[classIndex],
-    confidence: predictionProbabilities[classIndex],
-    probabilities: predictionProbabilities
+    label: classIndex >= 0 ? CLASS_NAMES[classIndex] : "",
+    confidence: classIndex >= 0 ? msProbabilities[classIndex] : 0,
+    probabilities: msProbabilities
   };
 }
 
