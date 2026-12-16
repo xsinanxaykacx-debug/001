@@ -283,8 +283,9 @@ async function evaluate(samples, model, predictFunction = predict) {
   const count = samples.length;
   if (!count) return { count: 0, accuracy: null, logLoss: null, brier: null, ece: null };
   const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
-  let correct = 0, logLoss = 0, brier = 0;
+  let correct = 0, logLoss = 0, brier = 0, processed = 0;
   for (const sample of samples) {
+    processed++;
     const probabilities = predictFunction(model, sample.features);
     let predicted = 0;
     for (let c = 1; c < probabilities.length; c++) if (probabilities[c] > probabilities[predicted]) predicted = c;
@@ -297,7 +298,7 @@ async function evaluate(samples, model, predictFunction = predict) {
       const difference = probabilities[c] - (sample.label === c ? 1 : 0);
       brier += difference * difference;
     }
-    if (count > 8192 && (correct + (count - correct)) % 8192 === 0) {
+    if (processed % 8192 === 0) {
       await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
