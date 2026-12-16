@@ -16,17 +16,38 @@ function normalizeHeader(input) {
     .toLowerCase().replace(/[^a-z0-9]/g, "");
 }
 
+const rowHeaderLookups = new WeakMap();
+
 function readField(row, aliases) {
   if (!row || typeof row !== "object") return "";
-  const headers = new Map(Object.keys(row).map(key => [normalizeHeader(key), key]));
   for (const alias of aliases) {
-    const key = row[alias] !== undefined ? alias : headers.get(normalizeHeader(alias));
-    if (key !== undefined && key !== null) {
-      const value = String(row[key] ?? "").trim();
-      if (value) return value;
+    const direct = String(row[alias] ?? "").trim();
+    if (direct) return direct;
+  }
+  const compact = Boolean(row.__exorCompact);
+  const cacheKey = compact ? Object.getPrototypeOf(row) : row;
+  let lookup = rowHeaderLookups.get(cacheKey);
+  if (!lookup) {
+    const headers = compact ? Object.getOwnPropertyNames(cacheKey) : Object.keys(row);
+    lookup = new Map(headers.map(key => [normalizeHeader(key), key]));
+    rowHeaderLookups.set(cacheKey, lookup);
+  }
+  for (const alias of aliases) {
+    const actual = lookup.get(normalizeHeader(alias));
+    if (actual) {
+      const found = String(row[actual] ?? "").trim();
+      if (found) return found;
     }
   }
   return "";
+}
+
+function targetSource(row) {
+  if (!row?.__exorCompact) return row;
+  const prototype = Object.getPrototypeOf(row);
+  const expanded = Object.create(null);
+  for (const key of Object.getOwnPropertyNames(prototype)) expanded[key] = row[key];
+  return expanded;
 }
 
 function parseDate(input) {
@@ -117,7 +138,7 @@ function buildRows(rows, cutoffDate, marketIds) {
     if (fullScore) dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
     const targets = Object.create(null);
     for (const id of marketIds) {
-      const target = getMarketTarget(row, id);
+      const target = getMarketTarget(targetSource(row), id);
       targets[id] = target;
       if (target == null) diagnostics[id].missingTarget++;
       else diagnostics[id].eligible++;
