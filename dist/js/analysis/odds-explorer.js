@@ -1,4 +1,3 @@
-import { restoreArchiveDatabaseCache, getArchiveDatabaseMeta, queryArchiveSql } from "../data/sqlite.js?v=20261211-44";
 import { futbolBaslikMi } from "../data/csv-parser.js";
 import { skorParcala, gecerliGolSkoruMu, skorSonucKodu } from "../core/score.js";
 
@@ -7,6 +6,14 @@ const DEFAULT_MARKET = "Maç Sonucu | 1";
 const collator = new Intl.Collator("tr-TR", { numeric: true, sensitivity: "base" });
 let archiveColumns = [];
 let oddsColumns = [];
+let marketOrdinals = new Map();
+const RUST_API = "http://127.0.0.1:8001";
+async function rustGet(path) {
+  const response = await fetch(RUST_API + path, { cache: "no-store" });
+  const payload = await response.json();
+  if (!response.ok) throw new Error(payload?.error || ("Rust API HTTP " + response.status));
+  return payload;
+}
 let frequencyRows = [];
 let selectedMarket = "";
 let selectedOdds = "";
@@ -346,17 +353,13 @@ function setStatus(message, isError = false) {
     status.textContent = message;
     status.classList.toggle("error", isError);
   }
-  if (connection) connection.textContent = isError ? "Arşiv bağlantısı kurulamadı" : "Yerel SQLite arşivine bağlı";
+  if (connection) connection.textContent = isError ? "Rust arşiv bağlantısı kurulamadı" : "Rust motoruna bağlı";
 }
 
-function queryFrequency(column) {
-  const odds = quoteIdentifier(column);
-  const score = quoteIdentifier(SCORE_COLUMN);
-  const sql = "SELECT TRIM(COALESCE(" + odds + ", '')) AS odds, TRIM(COALESCE(" + score + ", '')) AS score, COUNT(*) AS matches " +
-    "FROM archive WHERE TRIM(COALESCE(" + odds + ", '')) <> '' " +
-    "AND CAST(REPLACE(TRIM(" + odds + "), ',', '.') AS REAL) > 1 " +
-    "GROUP BY TRIM(COALESCE(" + odds + ", '')), TRIM(COALESCE(" + score + ", ''))";
-  return buildOddsFrequencyRows(queryArchiveSql(sql));
+async function queryFrequency(column) {
+  const ordinal = marketOrdinals.get(column);
+  if (!Number.isInteger(ordinal)) throw new Error("Seçilen market Rust arşivinde bulunamadı.");
+  return buildOddsFrequencyRows(await rustGet("/api/oran-kesif/frequency?ordinal=" + ordinal));
 }
 
 function renderOddsList() {
@@ -434,31 +437,33 @@ function renderMarketDistributions(analysis) {
   target.innerHTML = visibleGroups.length ? visibleGroups.join("") : '<div class="empty-cell">Bu maç kümesinde diğer marketler için geçerli oran verisi bulunamadı.</div>';
 }
 
-function selectOdds(odds) {
+async function selectOdds(odds) {
   selectedOdds = String(odds || "").trim();
   if (!selectedOdds) return;
   renderOddsList();
-  const projection = [SCORE_COLUMN, "İY Skor", ...oddsColumns].filter((column, index, all) => archiveColumns.includes(column) && all.indexOf(column) === index);
-  const sql = "SELECT " + projection.map(quoteIdentifier).join(", ") + " FROM archive WHERE CAST(REPLACE(TRIM(COALESCE(" +
-    quoteIdentifier(selectedMarket) + ", '')), ',', '.') AS REAL) = CAST(? AS REAL)";
-  setStatus("Seçilen oranla eşleşen maçlar analiz ediliyor…");
-  window.setTimeout(() => {
-    try {
-      const rows = queryArchiveSql(sql, [selectedOdds]);
-      selectedSampleCount = rows.length;
-      const analysis = buildSampleAnalysis(rows, oddsColumns);
-      const selectedResult = buildSelectedMarketResult(rows, selectedMarket);
-      const marketBreakdown = buildMarketOutcomeBreakdown(rows, selectedMarket, archiveColumns);
-      renderSelection(analysis, selectedResult, marketBreakdown);
-      renderMarketDistributions(analysis);
-      setStatus(formatNumber(rows.length) + " maç analiz edildi.");
-    } catch (error) {
-      setStatus("Oran sorgusu başarısız: " + (error?.message || error), true);
-    }
-  }, 0);
+  const ordinal = marketOrdinals.get(selectedMarket);
+  if (!Number.isInteger(ordinal)) return setStatus("Seçilen marketin Rust ordinal değeri bulunamadı.", true);
+  setStatus("Rust motorunda eşleşen maçlar ve marketler analiz ediliyor…");
+  try {
+    const payload = await rustGet("/api/oran-kesif/sample?ordinal=" + ordinal + "&odds=" + encodeURIComponent(selectedOdds));
+    const rows = (payload.matches || []).map(match => {
+      const row = { [SCORE_COLUMN]: match.score, "İY Skor": match.ht_score };
+      for (const item of match.odds || []) row[item.market] = String(item.value);
+      return row;
+    });
+    selectedSampleCount = Number(payload.total) || rows.length;
+    const analysis = buildSampleAnalysis(rows, oddsColumns);
+    const selectedResult = buildSelectedMarketResult(rows, selectedMarket);
+    const marketBreakdown = buildMarketOutcomeBreakdown(rows, selectedMarket, archiveColumns);
+    renderSelection(analysis, selectedResult, marketBreakdown);
+    renderMarketDistributions(analysis);
+    setStatus(formatNumber(selectedSampleCount) + " maç Rust motorunda analiz edildi.");
+  } catch (error) {
+    setStatus("Rust oran sorgusu başarısız: " + (error?.message || error), true);
+  }
 }
 
-function loadMarket(column) {
+async function loadMarket(column) {
   selectedMarket = column;
   selectedOdds = "";
   const name = document.getElementById("selectedMarketName");
@@ -466,37 +471,37 @@ function loadMarket(column) {
   setText("distinctCount", "—");
   setText("valueCount", "—");
   const panel = document.getElementById("selectionPanel");
-  if (panel) panel.innerHTML = '<div class="empty-selection"><div class="empty-icon">↗</div><h2>Oran seçimi bekleniyor</h2><p>Soldaki listeden bir oran seç. Sistem bu oranı taşıyan maçları ve diğer marketleri hesaplayacak.</p></div>';
+  if (panel) panel.innerHTML = '<div class="empty-selection"><div class="empty-icon">↗</div><h2>Oran seçimi bekleniyor</h2><p>Soldaki listeden bir oran seç. Rust motoru bu oranı taşıyan maçları ve diğer marketleri hesaplayacak.</p></div>';
   const distributions = document.getElementById("marketDistributions");
   if (distributions) distributions.innerHTML = '<div class="empty-cell">Bir oran seçildiğinde aynı maç kümesinin diğer marketleri burada listelenir.</div>';
-  setStatus("Benzersiz oran değerleri hesaplanıyor…");
-  window.setTimeout(() => {
-    try {
-      frequencyRows = queryFrequency(column);
-      setText("distinctCount", formatNumber(frequencyRows.length));
-      const search = document.getElementById("oddsSearch");
-      if (search) search.value = "";
-      renderOddsList();
-      setStatus(formatNumber(frequencyRows.length) + " farklı oran değeri bulundu.");
-    } catch (error) {
-      setStatus("Market sorgusu başarısız: " + (error?.message || error), true);
-    }
-  }, 0);
+  setStatus("Rust motorunda benzersiz oran değerleri hesaplanıyor…");
+  try {
+    frequencyRows = await queryFrequency(column);
+    setText("distinctCount", formatNumber(frequencyRows.length));
+    const search = document.getElementById("oddsSearch");
+    if (search) search.value = "";
+    renderOddsList();
+    setStatus(formatNumber(frequencyRows.length) + " farklı oran değeri Rust motorundan alındı.");
+  } catch (error) {
+    setStatus("Market sorgusu başarısız: " + (error?.message || error), true);
+    const list = document.getElementById("oddsList");
+    if (list) list.innerHTML = '<tr><td colspan="3" class="empty-cell">' + escapeHtml(error?.message || String(error)) + '</td></tr>';
+  }
 }
 
 async function initialize() {
   try {
-    setStatus("Yerel SQLite arşivi aranıyor…");
-    let meta = getArchiveDatabaseMeta();
-    if (!meta) meta = await restoreArchiveDatabaseCache();
-    if (!meta) {
-      throw new Error("Bu tarayıcı kaynağında kayıtlı SQLite arşivi bulunamadı. Önce oran.html sayfasında arşivi aç; ardından bu sayfayı aynı adres/port üzerinden yeniden yükle.");
-    }
-    archiveColumns = Array.isArray(meta.columns) ? meta.columns : [];
-    if (!archiveColumns.includes(SCORE_COLUMN)) throw new Error("Arşivde Skor kolonu bulunamadı.");
-    oddsColumns = archiveColumns.filter(isOddsMarketColumn);
-    if (!oddsColumns.length) throw new Error("Arşivde analiz edilebilir market kolonu bulunamadı.");
-    setText("archiveMatches", formatNumber(meta.rowCount));
+    setStatus("Rust API ve arşiv bağlantısı kontrol ediliyor…");
+    const results = await Promise.all([rustGet("/api/health"), rustGet("/api/archive/meta"), rustGet("/api/markets"), rustGet("/api/source-columns")]);
+    const health = results[0], meta = results[1], markets = results[2], sourceColumns = results[3];
+    if (health.status !== "ok") throw new Error("Rust API hazır değil.");
+    archiveColumns = (sourceColumns || []).map(item => item.name);
+    if (!archiveColumns.includes(SCORE_COLUMN)) throw new Error("Rust arşivinde Skor kolonu bulunamadı.");
+    const usableMarkets = (markets || []).filter(item => item.searchable && isOddsMarketColumn(item.name));
+    marketOrdinals = new Map(usableMarkets.map(item => [item.name, Number(item.ordinal)]));
+    oddsColumns = usableMarkets.map(item => item.name);
+    if (!oddsColumns.length) throw new Error("Rust arşivinde analiz edilebilir futbol marketi bulunamadı.");
+    setText("archiveMatches", formatNumber(meta.matches));
     setText("marketCount", formatNumber(groupOddsColumns(oddsColumns).length));
     const select = document.getElementById("marketSelect");
     select.innerHTML = oddsColumns.map(column => '<option value="' + escapeHtml(column) + '">' + escapeHtml(column) + '</option>').join("");
@@ -510,14 +515,14 @@ async function initialize() {
       const row = event.target.closest("tr[data-odds]");
       if (row) selectOdds(row.dataset.odds);
     });
-    setStatus(formatNumber(meta.rowCount) + " maçlık SQLite arşivine bağlandı.");
+    setStatus(formatNumber(meta.matches) + " maçlık Rust/SQLite arşivine bağlandı · " + formatNumber(meta.normalized_odds) + " normalize oran kaydı.");
     loadMarket(selectedMarket);
   } catch (error) {
     setStatus(error?.message || String(error), true);
     const list = document.getElementById("oddsList");
     if (list) list.innerHTML = '<tr><td colspan="3" class="empty-cell">' + escapeHtml(error?.message || String(error)) + '</td></tr>';
     const panel = document.getElementById("selectionPanel");
-    if (panel) panel.innerHTML = '<div class="empty-selection"><h2>Arşiv bağlantısı kurulamadı</h2><p>' + escapeHtml(error?.message || String(error)) + '</p></div>';
+    if (panel) panel.innerHTML = '<div class="empty-selection"><h2>Rust arşiv bağlantısı kurulamadı</h2><p>' + escapeHtml(error?.message || String(error)) + '</p></div>';
   }
 }
 
