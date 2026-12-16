@@ -1266,33 +1266,49 @@ export function renderMLBacktest(host, model) {
       : (metric.higherIsBetter ? difference > 0 : difference < 0) ? 1 : -1;
     return { ...metric, outcome };
   });
-  const comparisonTable = element("table", "ai-backtest-comparison-table");
-  const comparisonHead = element("thead");
-  const comparisonHeader = element("tr");
-  ["Metrik", "AI", "EXOR", "Fark (AI − EXOR)", "Daha iyi"].forEach(label =>
-    comparisonHeader.appendChild(element("th", "", label)));
-  comparisonHead.appendChild(comparisonHeader);
-  const comparisonBody = element("tbody");
+  const metricDescriptions = {
+    Accuracy: "Kaç maçı doğru tahmin etti? Yüksek olması daha iyi.",
+    "Log-loss": "Yanlış tahminlere ne kadar ceza veriyor? Düşük olması daha iyi.",
+    Brier: "Tahmin olasılıkları gerçek sonuçlara ne kadar yakın? Düşük olması daha iyi.",
+    ECE: "Verdiği güven oranı ne kadar tutarlı? Düşük olması daha iyi."
+  };
+  const metricCards = element("div", "ai-backtest-metrics");
   for (const metric of comparisons) {
-    const row = element("tr");
-    const formatValue = value => metric.label === "Accuracy"
-      ? "%" + (value * 100).toFixed(2).replace(".", ",")
-      : value.toFixed(4);
-    row.appendChild(element("th", "", metric.label));
-    row.appendChild(element("td", "", metric.outcome === null ? "—" : formatValue(metric.ai)));
-    row.appendChild(element("td", "", metric.outcome === null ? "—" : formatValue(metric.baseline)));
-    const difference = metric.outcome === null ? null : metric.ai - metric.baseline;
-    const formattedDifference = difference === null ? "—" : metric.label === "Accuracy"
-      ? (difference > 0 ? "+" : "") + (difference * 100).toFixed(2).replace(".", ",") + " yp"
-      : (difference > 0 ? "+" : "") + difference.toFixed(4);
-    row.appendChild(element("td", "", formattedDifference));
-    row.appendChild(element("td", "", metric.outcome === null
-      ? "Veri yok"
-      : metric.outcome > 0 ? "AI" : metric.outcome < 0 ? "EXOR" : "Eşit"));
-    comparisonBody.appendChild(row);
+    const card = element("section", "ai-backtest-metric-card");
+    const heading = element("div", "ai-backtest-metric-heading");
+    heading.appendChild(element("h4", "", metric.label));
+    const winnerText = metric.outcome === null
+      ? "Veri eksik"
+      : metric.outcome > 0 ? "AI önde" : metric.outcome < 0 ? "EXOR önde" : "Berabere";
+    const winner = element("span", "ai-backtest-winner" +
+      (metric.outcome > 0 ? " is-ai" : metric.outcome < 0 ? " is-exor" : ""));
+    winner.textContent = winnerText;
+    heading.appendChild(winner);
+    card.appendChild(heading);
+    card.appendChild(element("p", "ai-backtest-description", metricDescriptions[metric.label]));
+    const maxValue = metric.outcome === null ? 0 : Math.max(metric.ai, metric.baseline, 0);
+    const rows = [
+      { label: "AI", value: metric.ai, className: "ai-backtest-bar-ai" },
+      { label: "EXOR", value: metric.baseline, className: "ai-backtest-bar-exor" }
+    ];
+    for (const item of rows) {
+      const line = element("div", "ai-backtest-value-row");
+      const label = element("span", "ai-backtest-value-label", item.label);
+      const valueText = metric.outcome === null ? "—" : metric.label === "Accuracy"
+        ? "%" + (item.value * 100).toFixed(2).replace(".", ",")
+        : item.value.toFixed(4);
+      line.appendChild(label);
+      line.appendChild(element("strong", "ai-backtest-value", valueText));
+      const track = element("div", "ai-backtest-bar-track");
+      const fill = element("span", "ai-backtest-bar-fill " + item.className);
+      fill.style.width = maxValue > 0 ? Math.max(0, Math.min(100, item.value / maxValue * 100)) + "%" : "0%";
+      track.appendChild(fill);
+      line.appendChild(track);
+      card.appendChild(line);
+    }
+    metricCards.appendChild(card);
   }
-  comparisonTable.append(comparisonHead, comparisonBody);
-  host.appendChild(comparisonTable);
+  host.appendChild(metricCards);
   const invalidMetrics = comparisons.filter(metric => metric.outcome === null);
   let verdict;
   if (invalidMetrics.length) {
@@ -1308,20 +1324,20 @@ export function renderMLBacktest(host, model) {
       tied.length ? "Eşit: " + tied.join(", ") : ""
     ].filter(Boolean).join(" · ");
     if (aiBetter.length && !exorBetter.length) {
-      verdict = "AI, dört metrikte EXOR'dan geri kalmadan " + aiBetter.length +
-        " metrikte daha iyi sonuç verdi. " + details;
+      verdict = "Genel görünüm: AI hiçbir ölçümde geride değil ve " + aiBetter.length +
+        " ölçümde daha iyi. " + details;
     } else if (exorBetter.length && !aiBetter.length) {
-      verdict = "AI, " + exorBetter.length + " metrikte EXOR referansının gerisinde. " + details;
+      verdict = "Genel görünüm: EXOR " + exorBetter.length +
+        " ölçümde daha iyi. " + details;
     } else if (aiBetter.length && exorBetter.length) {
-      verdict = "Karma sonuç; metrikler farklı yönlere işaret ediyor. Genel üstünlük ilan edilmedi. " + details;
+      verdict = "Sonuçlar karışık: Bazı ölçümlerde AI, bazılarında EXOR daha iyi. Tek bir kazanan yok. " + details;
     } else {
-      verdict = "AI ve EXOR dört metriğin tamamında eşit sonuç verdi.";
+      verdict = "AI ve EXOR dört ölçümde de aynı sonucu verdi.";
     }
   }
   host.appendChild(element("div", "ai-model-status", verdict));
   host.appendChild(element("div", "ai-model-status",
-    "EXOR karşılaştırması, aynı test maçlarının marjdan arındırılmış 1X2 oran olasılıklarını referans alır. " +
-    "Eksik 1X2 oranlı maçlar model eğitim/test metriklerine dahil edilmez; takım form geçmişinde kullanılmaya devam eder. ECE, en yüksek sınıf olasılığının (top-label güveninin) gerçekleşen doğrulukla uyumunu ölçer; düşük değer daha iyidir."));
+    "Karşılaştırma aynı test maçları üzerinden yapılır. Çubuklar değerin büyüklüğünü gösterir; Accuracy ölçümünde yüksek, diğer üç ölçümde düşük değer daha iyidir."));
 }
 
 export function getMLModelState() {
