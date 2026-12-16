@@ -1,7 +1,7 @@
 import { futbolBaslikMi } from "../data/csv-parser.js";
 import { skorParcala, gecerliGolSkoruMu, skorSonucKodu } from "../core/score.js";
 
-const SCORE_COLUMN = "Skor";
+let SCORE_COLUMN = "Ms Skor";
 const DEFAULT_MARKET = "Maç Sonucu | 1";
 const collator = new Intl.Collator("tr-TR", { numeric: true, sensitivity: "base" });
 let archiveColumns = [];
@@ -496,7 +496,14 @@ async function initialize() {
     const health = results[0], meta = results[1], markets = results[2], sourceColumns = results[3];
     if (health.status !== "ok") throw new Error("Rust API hazır değil.");
     archiveColumns = (sourceColumns || []).map(item => item.name);
-    if (!archiveColumns.includes(SCORE_COLUMN)) throw new Error("Rust arşivinde Skor kolonu bulunamadı.");
+    SCORE_COLUMN = archiveColumns.includes("Ms Skor")
+      ? "Ms Skor"
+      : archiveColumns.includes("Skor")
+        ? "Skor"
+        : "";
+    if (!SCORE_COLUMN) {
+      throw new Error("Rust arşivinde maç sonucu için Ms Skor veya Skor kolonu bulunamadı.");
+    }
     const usableMarkets = (markets || []).filter(item => item.searchable && isOddsMarketColumn(item.name));
     marketOrdinals = new Map(usableMarkets.map(item => [item.name, Number(item.ordinal)]));
     oddsColumns = usableMarkets.map(item => item.name);
