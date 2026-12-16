@@ -45,8 +45,9 @@ test("multi-market walk-forward evaluates each supported score target on chronol
   for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
     const market = result.markets[id];
     assert.equal(market.status, "evaluated", id);
-    assert.ok(market.trainingSamples > 0, id);
-    assert.ok(market.testSamples > 0, id);
+    assert.equal(market.trainingSamples, 90, id);
+    assert.equal(market.testSamples, 72, id);
+    assert.equal(market.eligibleSamples, 90, id);
     for (const key of ["accuracy", "logLoss", "brier", "ece"]) {
       assert.ok(Number.isFinite(market.metrics[key]), id + " " + key);
     }
@@ -63,9 +64,10 @@ test("missing half-time score excludes only half-time target samples", async () 
   const rows = archive();
   rows[0]["1y Skor"] = "";
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
-  assert.equal(result.markets.iy.trainingSamples + result.markets.iy.testSamples, 119);
-  assert.equal(result.markets.kg.trainingSamples + result.markets.kg.testSamples, 120);
-  assert.equal(result.markets.au25.trainingSamples + result.markets.au25.testSamples, 120);
+  assert.equal(result.markets.iy.trainingSamples, 89);
+  assert.equal(result.markets.iy.testSamples, 72);
+  assert.equal(result.markets.kg.trainingSamples, 90);
+  assert.equal(result.markets.au25.trainingSamples, 90);
   assert.equal(result.markets.iy.missingTargetRows, 1);
 });
 
@@ -73,8 +75,9 @@ test("missing full-time score does not fabricate full-time labels and does not r
   const rows = archive();
   rows[0]["Ms Skor"] = "";
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
-  assert.equal(result.markets.iy.trainingSamples + result.markets.iy.testSamples, 120);
-  assert.equal(result.markets.kg.trainingSamples + result.markets.kg.testSamples, 119);
-  assert.equal(result.markets.au05.trainingSamples + result.markets.au05.testSamples, 119);
+  assert.equal(result.markets.iy.trainingSamples, 90);
+  assert.equal(result.markets.kg.trainingSamples, 89);
+  assert.equal(result.markets.au05.trainingSamples, 89);
+  assert.equal(result.markets.iy.testSamples, 72);
   assert.equal(result.markets.kg.missingTargetRows, 1);
 });
