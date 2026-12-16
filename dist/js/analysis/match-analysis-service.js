@@ -304,7 +304,17 @@ const MAX_KADEMELI_ORAN=10;
     onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone });
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
-    const temelGoster=CSV_COLS.filter(c=>["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c)||Object.values(cols).includes(c)||aktifBaslikAdlari.includes(c));
+    const normalizeHeader = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g, "");
+    const scoreAliases = {
+      "İY Skor": ["İY Skor", "1y Skor", "1. Yarı Skor", "Ilk Yari Skor", "HT Skor"],
+      "MS Skor": ["Ms Skor", "MS Skor", "Skor", "FT Skor", "Mac Sonucu Skor"]
+    };
+    const scoreColumns = Object.entries(scoreAliases).filter(([, aliases]) => aliases.some(alias => CSV_COLS.some(header => normalizeHeader(header) === normalizeHeader(alias)))).map(([label]) => label);
+    const scoreAliasSet = new Set(Object.values(scoreAliases).flat().map(normalizeHeader));
+    const baseColumns = CSV_COLS.filter(column => !scoreAliasSet.has(normalizeHeader(column)));
+    const fixedColumns = baseColumns.filter(column => ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman"].includes(column));
+    const selectedColumns = baseColumns.filter(column => Object.values(cols).includes(column) || aktifBaslikAdlari.includes(column));
+    const temelGoster=[...fixedColumns,...scoreColumns,...selectedColumns.filter(column=>!fixedColumns.includes(column))];
     const goster=SON_ARAMA_ORAN_ESLESTIRMESI?["Eşleşme","Ortalama Oran Farkı",...temelGoster]:temelGoster;
     renderMatchTableHeader(theadRow,goster);
 
