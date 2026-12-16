@@ -43,7 +43,7 @@ function registerArchiveSqlFunctions(db) {
     db.create_function("EXOR_TR_LOWER", value => String(value ?? "").toLocaleLowerCase("tr-TR"));
   }
 }
-const CACHE_DB = "exor-sqlite-cache";
+const CACHE_DB = "exor-sqlite-cache-data-csv";
 const CACHE_STORE = "databases";
 const CACHE_KEY = "archive";
 
