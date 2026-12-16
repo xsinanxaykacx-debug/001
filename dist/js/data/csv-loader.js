@@ -147,7 +147,7 @@ function loadCSVWithWorker(onProgress) {
   const requestId = ++nextCsvRequestId;
   let worker;
   try {
-    worker = new Worker(new URL("./csv-load.worker.js?v=20261216-data-csv-source", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./csv-load.worker.js?v=20261216-ms-score-cleanup", import.meta.url), { type: "module" });
   } catch (error) {
     return Promise.reject(error);
   }
@@ -449,7 +449,9 @@ async function csvYukle({ cacheOnly = false } = {}) {
         store = createCSVRowStore(headers);
         footballIndexes = FUTBOL_TANIMA_SUTUNLARI.map(name => headers.indexOf(name)).filter(index => index >= 0);
         dateIndex = headers.indexOf("Tarih");
-        scoreIndex = headers.indexOf("Skor");
+        scoreIndex = headers.indexOf("Ms Skor");
+        if (scoreIndex < 0) scoreIndex = headers.indexOf("MS Skor");
+        if (scoreIndex < 0) scoreIndex = headers.indexOf("Skor");
         window.filtreMatrisiniKur(CSV_COLS);
         return;
       }
