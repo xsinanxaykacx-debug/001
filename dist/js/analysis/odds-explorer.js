@@ -293,7 +293,7 @@ export function buildSampleAnalysis(rows, columns, scoreColumn = SCORE_COLUMN) {
   return result;
 }
 
-const BASKETBALL_MARKET_PATTERN = /basketbol|basket|periyot|çeyrek|quarter|period|daha çok sayı|sayı olacak|\b(?:7[1-9]|[89]\\d|1[0-5]\\d)[,.]5\b/iu;
+const BASKETBALL_MARKET_PATTERN = /basketbol|basket|periyot|çeyrek|quarter|period|daha çok sayı|sayı olacak/iu;
 
 const NON_MARKET_NAMES = new Set([
   "yeni", "ülke", "lig", "ev kırmızı kart", "deplasman kırmızı kart"
