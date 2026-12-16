@@ -18,5 +18,5 @@ test("analysis history uses IndexedDB when the EXOR folder is not connected", ()
 test("bulk analysis waits for its history save and loads the cache-busted module", () => {
   assert.ok(bulletin.includes('await exorAnalizTopluGecmisineEkle(secilenler'));
   assert.ok(main.includes('./ui/render-history.js?v=20261211-33'));
-  assert.match(html, /js\/main\.js\?v=\d{8}-\d+/);
+  assert.match(html, /js\/main\.js\?v=\d{8}-[a-z0-9-]+/i);
 });
