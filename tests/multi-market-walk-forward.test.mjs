@@ -95,3 +95,14 @@ test("multi-market evaluator reads EXOR compact archive rows", async () => {
   assert.equal(result.markets.iy.testSamples, 72);
   assert.equal(result.markets.kg.status, "evaluated");
 });
+
+test("second-half score is never substituted for a missing full-time score", async () => {
+  const rows = archive();
+  rows[0]["Ms Skor"] = "";
+  rows[0]["2y Skor"] = "2-0";
+  const result = await evaluateMultiMarketWalkForward(rows, testOptions);
+  assert.equal(result.markets.iy.trainingSamples, 90);
+  assert.equal(result.markets.kg.trainingSamples, 89);
+  assert.equal(result.markets.au25.trainingSamples, 89);
+  assert.equal(result.markets.kg.missingTargetRows, 1);
+});
