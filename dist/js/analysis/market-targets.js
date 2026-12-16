@@ -90,11 +90,12 @@ export function getMarketTargetDefinition(marketId) {
 }
 
 export function getMarketTarget(row, marketId) {
-  const definition = MARKET_TARGETS[String(marketId ?? "").trim().toLowerCase()];
+  const normalizedId = String(marketId ?? "").trim().toLowerCase();
+  const definition = MARKET_TARGETS[normalizedId];
   if (!definition) return null;
   const score = parseTargetScore(readScoreValue(row, definition.scoreHeaders));
   if (!score) return null;
-  if (marketId === "ms" || marketId === "iy") {
+  if (normalizedId === "ms" || normalizedId === "iy") {
     return score.home > score.away ? 0 : score.home === score.away ? 1 : 2;
   }
   if (marketId === "kg") return score.home > 0 && score.away > 0 ? 0 : 1;
