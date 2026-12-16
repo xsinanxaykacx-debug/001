@@ -8,7 +8,7 @@ import * as csvParser from "./data/csv-parser.js";
 import * as csvLoader from "./data/csv-loader.js?v=20261216-data-csv";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
 import * as archive from "./data/archive.js?v=20261211-46";
-import * as filterMatrix from "./filters/matrix.js?v=20261211-1";
+import * as filterMatrix from "./filters/matrix.js?v=20261216-data-csv";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js?v=20261211-35";
