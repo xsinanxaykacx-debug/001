@@ -122,14 +122,14 @@ function parseCSVAsync(source) {
   }
   const workerCode = String.raw`self.onmessage = function(event) {
     const source = event.data, rows = [];
-    const counts = { ",": 0, ";": 0, "\\t": 0 };
+    const counts = { ",": 0, ";": 0, "\t": 0 };
     let quoted = false;
     for (let i = 0; i < source.length; i++) {
       const c = source[i];
       if (c === '"') {
         if (quoted && source[i + 1] === '"') i++;
         else quoted = !quoted;
-      } else if (!quoted && (c === "\\n" || c === "\\r")) break;
+      } else if (!quoted && (c === "\n" || c === "\r")) break;
       else if (!quoted && Object.prototype.hasOwnProperty.call(counts, c)) counts[c]++;
     }
     const delimiter = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] > 0
@@ -144,8 +144,8 @@ function parseCSVAsync(source) {
         } else field += c;
       } else if (c === '"') inQuotes = true;
       else if (c === delimiter) { row.push(field); field = ""; }
-      else if (c === "\\n") { row.push(field); rows.push(row); row = []; field = ""; }
-      else if (c !== "\\r") field += c;
+      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c !== "\r") field += c;
     }
     if (field.length || row.length) { row.push(field); rows.push(row); }
     self.postMessage(rows);
