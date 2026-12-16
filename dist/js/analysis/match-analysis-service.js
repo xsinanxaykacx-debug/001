@@ -223,24 +223,27 @@ const indexCriteria = {};
     const performanceAway = String(matchContext?.away || document.getElementById("refDeplasman")?.value || "").trim();
     const requestedLeague = String(matchContext?.league || document.getElementById("filterLig")?.value || "").trim();
     const normalizeLeague = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").trim().replace(/\s+/g, " ");
-    const exactLeagueNames = new Set(CSV_ROWS.map(row => String(row?.["Lig/Sezon"] || "").trim()).filter(Boolean));
+    const exactLeagueNames = new Set(CSV_ROWS.map(row => String(row?.["Lig"] || "").trim()).filter(Boolean));
     const requestedLeagueKey = normalizeLeague(requestedLeague);
     const leagueCandidates = requestedLeagueKey ? [...exactLeagueNames].filter(name => normalizeLeague(name) === requestedLeagueKey || normalizeLeague(name).includes(requestedLeagueKey)) : [];
     const exactLeague = leagueCandidates.length === 1 ? leagueCandidates[0] : null;
     const competitionPerformance = exactLeague && performanceHome && performanceAway
-      ? { ...calculateCompetitionPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, homeTeam: performanceHome, awayTeam: performanceAway }), homeTeam: performanceHome, awayTeam: performanceAway }
-      : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı için tek bir Lig/Sezon eşleşmesi ve iki takımın tam adı gerekli. Lig filtresi birden fazla sezonu/organizasyonu kapsıyorsa tek sezon seç; farklı sezonların verileri birleştirilmez." };
+      ? { ...calculateCompetitionPerformance({ rows: CSV_ROWS, leagueName: exactLeague, homeTeam: performanceHome, awayTeam: performanceAway }), homeTeam: performanceHome, awayTeam: performanceAway }
+      : { status: "MISSING_CONTEXT", reason: "Geçmiş performansı için tek bir Lig eşleşmesi ve iki takımın tam adı gerekli. Birden fazla lig eşleşiyorsa filtreyi daralt." };
+    const exactLeagueSeasonNames = new Set(CSV_ROWS.map(row => String(row?.["Lig/Sezon"] || "").trim()).filter(Boolean));
+    const seasonLeagueCandidates = requestedLeagueKey ? [...exactLeagueSeasonNames].filter(name => normalizeLeague(name) === requestedLeagueKey || normalizeLeague(name).includes(requestedLeagueKey)) : [];
+    const exactLeagueSeason = seasonLeagueCandidates.length === 1 ? seasonLeagueCandidates[0] : null;
     const filteredHomeTeam = document.getElementById("filterEvSahibi")?.value.trim() || "";
     const filteredAwayTeam = document.getElementById("filterDeplasman")?.value.trim() || "";
     let teamPerformance = { status: "NO_TEAM_FILTER", teams: [] };
     if (filteredHomeTeam || filteredAwayTeam) {
-      if (!exactLeague) {
-        teamPerformance = { status: "MISSING_LEAGUE", teams: [], reason: "Takım performansı farklı sezonlar karışmasın diye tek bir Lig/Sezon seçildiğinde hesaplanır." };
+      if (!exactLeagueSeason) {
+        teamPerformance = { status: "MISSING_LEAGUE", teams: [], reason: "Takım performansı mevcut lig/sezon kapsamı doğrulanamadığında hesaplanmaz." };
       } else {
-        const resolvedTeams = resolveFilteredTeams(CSV_ROWS, exactLeague, filteredHomeTeam, filteredAwayTeam);
+        const resolvedTeams = resolveFilteredTeams(CSV_ROWS, exactLeagueSeason, filteredHomeTeam, filteredAwayTeam);
         teamPerformance = resolvedTeams.status === "OK"
-          ? { status: "OK", leagueSeason: exactLeague, teams: resolvedTeams.teams.map(teamName => calculateTeamPerformance({ rows: CSV_ROWS, leagueSeason: exactLeague, teamName })) }
-          : { ...resolvedTeams, reason: resolvedTeams.status === "AMBIGUOUS_TEAM" ? "Takım filtresi birden fazla takım adıyla eşleşiyor. Takım adını daralt." : "Girilen takım filtresi bu lig/sezonda tek bir takım adıyla eşleşmedi." };
+          ? { status: "OK", leagueSeason: exactLeagueSeason, teams: resolvedTeams.teams.map(teamName => calculateTeamPerformance({ rows: CSV_ROWS, leagueSeason: exactLeagueSeason, teamName })) }
+          : { ...resolvedTeams, reason: resolvedTeams.status === "AMBIGUOUS_TEAM" ? "Takım filtresi birden fazla takım adıyla eşleşiyor. Takım adını daralt." : "Girilen takım filtresi mevcut lig/sezon kapsamında tek bir takım adıyla eşleşmedi." };
       }
     }
     renderMarketResults({marketSonuclari,gruplar:getGlobalGroups(),marketCardsEl,marjdanArindirilmisOlasiliklar,targets,aktifKeys,adaylar,tekilMap,ortakOranAnalizi,competitionPerformance,teamPerformance});
