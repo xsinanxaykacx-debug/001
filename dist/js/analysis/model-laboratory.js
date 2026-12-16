@@ -236,7 +236,7 @@ function renderMultiMarketWalkForward(host, result) {
   table.className = "ai-backtest-table";
   const head = document.createElement("thead");
   const header = document.createElement("tr");
-  for (const label of ["Market", "Model", "Eğitim havuzu", "Kat başına fit", "Doğrulama", "Accuracy", "Log Loss", "Brier", "ECE", "Durum"]) {
+  for (const label of ["Market", "Model", "Uygun örnek", "En büyük eğitim katı", "Kat başına fit (ort.)", "Doğrulama", "Accuracy", "Log Loss", "Brier", "ECE", "Durum"]) {
     const cell = document.createElement("th");
     cell.textContent = label;
     header.appendChild(cell);
@@ -257,6 +257,7 @@ function renderMultiMarketWalkForward(host, result) {
       const values = [
         market.title,
         modelKey ? modelLabels[modelKey] : "—",
+        Number(market.eligibleSamples).toLocaleString("tr-TR"),
         Number(market.trainingSamples).toLocaleString("tr-TR"),
         model ? Number(model.fitSamples).toLocaleString("tr-TR") : "—",
         Number(market.testSamples).toLocaleString("tr-TR"),
