@@ -2,6 +2,7 @@ import {
   evaluateWalkForward,
   evaluateResidualWalkForward
 } from "./ml-model.js?v=20261216-data-csv-schema";
+import { evaluateMultiMarketWalkForward } from "./multi-market-walk-forward.js?v=20261216-multi-market";
 
 const METRICS = [
   { key: "accuracy", label: "Accuracy", higherIsBetter: true },
@@ -219,6 +220,57 @@ export async function evaluateModelLaboratory(rows, {
   };
 }
 
+function renderMultiMarketWalkForward(host, result) {
+  const output = host.querySelector("#multiMarketWalkForwardResults");
+  if (!output) return;
+  output.replaceChildren();
+
+  const summary = document.createElement("div");
+  summary.className = "ai-model-status";
+  summary.textContent = "Eğitim dönemi: " + result.chronologicalStartDate + " – " +
+    result.trainingCutoffDate + " öncesi · Kilitli holdout: eğitim ve doğrulamaya alınmadı · " +
+    result.foldCount + " kronolojik kat";
+  output.appendChild(summary);
+
+  const table = document.createElement("table");
+  table.className = "ai-backtest-table";
+  const head = document.createElement("thead");
+  const header = document.createElement("tr");
+  for (const label of ["Market", "Eğitim", "Doğrulama", "Accuracy", "Log Loss", "Brier", "ECE", "Durum"]) {
+    const cell = document.createElement("th");
+    cell.textContent = label;
+    header.appendChild(cell);
+  }
+  head.appendChild(header);
+  const body = document.createElement("tbody");
+  for (const market of Object.values(result.markets)) {
+    const row = document.createElement("tr");
+    const values = [
+      market.title,
+      Number(market.trainingSamples).toLocaleString("tr-TR"),
+      Number(market.testSamples).toLocaleString("tr-TR"),
+      market.metrics ? formatMetric(market.metrics.accuracy, "accuracy") : "—",
+      market.metrics ? formatMetric(market.metrics.logLoss, "logLoss") : "—",
+      market.metrics ? formatMetric(market.metrics.brier, "brier") : "—",
+      market.metrics ? formatMetric(market.metrics.ece, "ece") : "—",
+      market.status === "evaluated" ? "Değerlendirildi" : "Yetersiz veri"
+    ];
+    for (const value of values) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.appendChild(cell);
+    }
+    body.appendChild(row);
+  }
+  table.append(head, body);
+  output.appendChild(table);
+  const note = document.createElement("div");
+  note.className = "ai-model-status";
+  note.textContent = "Her market yalnızca kendi gerçek skor etiketleri ve geçerli oranlarıyla eğitildi. " +
+    "Eksik skor ilgili marketten çıkarıldı; doğrulama örnekleri dört Walk-Forward katının toplamıdır.";
+  output.appendChild(note);
+}
+
 function formatMetric(value, key) {
   return key === "accuracy"
     ? "%" + (value * 100).toFixed(2).replace(".", ",")
@@ -320,6 +372,34 @@ export function initModelLaboratoryPanel(host, {
       status.textContent = "Model karşılaştırması başarısız: " + error.message;
     } finally {
       button.disabled = false;
+    }
+  });
+
+  const multiButton = host.querySelector("#runMultiMarketWalkForward");
+  const multiStatus = host.querySelector("#multiMarketWalkForwardStatus");
+  multiButton?.addEventListener("click", async () => {
+    multiButton.disabled = true;
+    multiStatus.textContent = "Market hedefleri hazırlanıyor...";
+    host.querySelector("#multiMarketWalkForwardResults")?.replaceChildren();
+    try {
+      await loadRows?.();
+      const rows = getRows?.();
+      if (!Array.isArray(rows) || !rows.length) {
+        throw new Error("Çok marketli değerlendirme için arşiv verisi yüklenemedi.");
+      }
+      const result = await evaluateMultiMarketWalkForward(rows, {
+        trainingCutoffDate,
+        onProgress: progress => {
+          multiStatus.textContent = progress.stage + " · Kat " +
+            progress.fold + "/" + progress.totalFolds;
+        }
+      });
+      renderMultiMarketWalkForward(host, result);
+      multiStatus.textContent = "Çok marketli kronolojik değerlendirme tamamlandı.";
+    } catch (error) {
+      multiStatus.textContent = "Çok marketli değerlendirme başarısız: " + error.message;
+    } finally {
+      multiButton.disabled = false;
     }
   });
 }
