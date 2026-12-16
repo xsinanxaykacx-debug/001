@@ -424,12 +424,36 @@ export async function trainSoftmaxRegression(trainX, trainY, {
 
 function evaluateProbabilities(labels, getProbabilities) {
   const count = labels.length;
-  if (!count) return { count: 0, accuracy: 0, logLoss: 0, brier: 0 };
+  const calibrationBins = Array.from({ length: 10 }, (_, index) => ({
+    lower: index / 10,
+    upper: (index + 1) / 10,
+    count: 0,
+    confidenceSum: 0,
+    correct: 0
+  }));
+  if (!count) {
+    return {
+      count: 0,
+      accuracy: 0,
+      logLoss: 0,
+      brier: 0,
+      calibration: { ece: 0, bins: calibrationBins.map(({ lower, upper, count: binCount }) => ({
+        lower, upper, count: binCount, meanConfidence: 0, accuracy: 0, gap: 0
+      })) }
+    };
+  }
   let correct = 0, logLoss = 0, brier = 0;
   for (let index = 0; index < count; index++) {
     const probabilities = getProbabilities(index);
     const predicted = probabilities.indexOf(Math.max(...probabilities));
-    if (predicted === labels[index]) correct++;
+    const confidence = probabilities[predicted];
+    const isCorrect = predicted === labels[index];
+    if (isCorrect) correct++;
+    const binIndex = Math.min(9, Math.max(0, Math.floor(confidence * 10)));
+    const bin = calibrationBins[binIndex];
+    bin.count++;
+    bin.confidenceSum += confidence;
+    if (isCorrect) bin.correct++;
     logLoss -= Math.log(Math.max(1e-12, probabilities[labels[index]]));
     for (let classIndex = 0; classIndex < 3; classIndex++) {
       const target = labels[index] === classIndex ? 1 : 0;
@@ -437,11 +461,20 @@ function evaluateProbabilities(labels, getProbabilities) {
       brier += difference * difference;
     }
   }
+  let ece = 0;
+  const bins = calibrationBins.map(({ lower, upper, count: binCount, confidenceSum, correct: binCorrect }) => {
+    const meanConfidence = binCount ? confidenceSum / binCount : 0;
+    const accuracy = binCount ? binCorrect / binCount : 0;
+    const gap = binCount ? Math.abs(meanConfidence - accuracy) : 0;
+    ece += binCount / count * gap;
+    return { lower, upper, count: binCount, meanConfidence, accuracy, gap };
+  });
   return {
     count,
     accuracy: correct / count,
     logLoss: logLoss / count,
-    brier: brier / count
+    brier: brier / count,
+    calibration: { ece, bins }
   };
 }
 
@@ -1004,7 +1037,14 @@ export async function ensureMLModel(rows, onProgress = null) {
     activeHistory = dataset.teamHistory;
     const saved = readSavedModel(dataset.signature);
     if (saved) {
-      activeModel = saved;
+      // Refresh evaluation-only fields so older cached model weights gain new diagnostics
+      // without retraining or changing the saved prediction parameters.
+      activeModel = {
+        ...saved,
+        metrics: evaluateModel(saved, dataset.testX, dataset.testY),
+        baseline: evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities)
+      };
+      saveModel(activeModel);
       onProgress?.({ stage: "Kayıtlı AI modeli yüklendi", processed: 1, total: 1 });
       return activeModel;
     }
@@ -1151,7 +1191,7 @@ export function renderMLBacktest(host, model) {
   const table = element("table", "ai-backtest-table");
   const thead = element("thead");
   const header = element("tr");
-  ["Model", "Accuracy", "Log-loss", "Brier"].forEach(label => header.appendChild(element("th", "", label)));
+  ["Model", "Accuracy", "Log-loss", "Brier", "ECE"].forEach(label => header.appendChild(element("th", "", label)));
   thead.appendChild(header);
   const tbody = element("tbody");
   const rows = [
@@ -1164,6 +1204,7 @@ export function renderMLBacktest(host, model) {
     row.appendChild(element("td", "", "%" + (metrics.accuracy * 100).toFixed(2).replace(".", ",")));
     row.appendChild(element("td", "", metrics.logLoss.toFixed(4)));
     row.appendChild(element("td", "", metrics.brier.toFixed(4)));
+    row.appendChild(element("td", "", Number(metrics.calibration?.ece || 0).toFixed(4)));
     tbody.appendChild(row);
   }
   table.append(thead, tbody);
@@ -1175,7 +1216,7 @@ export function renderMLBacktest(host, model) {
   host.appendChild(element("div", "ai-model-status", verdict));
   host.appendChild(element("div", "ai-model-status",
     "EXOR karşılaştırması, aynı test maçlarının marjdan arındırılmış 1X2 oran olasılıklarını referans alır. " +
-    "Eksik 1X2 oranlı maçlar model eğitim/test metriklerine dahil edilmez; takım form geçmişinde kullanılmaya devam eder."));
+    "Eksik 1X2 oranlı maçlar model eğitim/test metriklerine dahil edilmez; takım form geçmişinde kullanılmaya devam eder. ECE, en yüksek sınıf olasılığının (top-label güveninin) gerçekleşen doğrulukla uyumunu ölçer; düşük değer daha iyidir."));
 }
 
 export function getMLModelState() {

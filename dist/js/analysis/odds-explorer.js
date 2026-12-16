@@ -40,6 +40,17 @@ function validScore(value) {
   return parts && gecerliGolSkoruMu(parts[0], parts[1]) ? parts : null;
 }
 
+function scoreValue(row, column = SCORE_COLUMN) {
+  const direct = row?.[column];
+  if (validScore(direct)) return direct;
+  for (const alias of ["Skor", "Ms Skor", "MS Skor", "Maç Skoru"]) {
+    if (alias === column) continue;
+    const value = row?.[alias];
+    if (validScore(value)) return value;
+  }
+  return direct ?? "";
+}
+
 export function buildOddsFrequencyRows(groupedRows) {
   const byOdds = new Map();
   for (const row of groupedRows || []) {
@@ -135,7 +146,7 @@ export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLU
     const target = validScore(selection);
     if (!target) return result;
     for (const row of rows || []) {
-      const parts = validScore(row[scoreColumn]);
+      const parts = validScore(scoreValue(row, scoreColumn));
       if (!parts) continue;
       result.scored++;
       if (parts[0] === target[0] && parts[1] === target[1]) result.wins++;
@@ -152,7 +163,7 @@ export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLU
   }
 
   for (const row of rows || []) {
-    const parts = validScore(row[scoreColumn]);
+    const parts = validScore(scoreValue(row, scoreColumn));
     if (!parts) continue;
     result.scored++;
     const settlement = settleSelectedMarket(column, parts);
@@ -197,14 +208,14 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   if (isHalfMatch && availableColumns.includes("İY Skor")) {
     labels = ["1/1", "1/X", "1/2", "X/1", "X/X", "X/2", "2/1", "2/X", "2/2"];
     classify = row => {
-      const ht = validScore(row["İY Skor"]), ft = validScore(row[SCORE_COLUMN]);
+      const ht = validScore(row["İY Skor"]), ft = validScore(scoreValue(row, SCORE_COLUMN));
       if (!ht || !ft) return null;
       return skorSonucKodu(ht) + "/" + skorSonucKodu(ft);
     };
   } else if (isTotalGoals) {
     labels = ["0–1 gol", "2–3 gol", "4–5 gol", "6+ gol"];
     classify = row => {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       if (!score) return null;
       const total = score[0] + score[1];
       return total <= 1 ? labels[0] : total <= 3 ? labels[1] : total <= 5 ? labels[2] : labels[3];
@@ -212,19 +223,19 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   } else if (isBothTeams) {
     labels = ["Var", "Yok"];
     classify = row => {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       return score ? (score[0] > 0 && score[1] > 0 ? "Var" : "Yok") : null;
     };
   } else if (isDoubleChance) {
     labels = ["1", "X", "2"];
     classify = row => {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       return score ? skorSonucKodu(score) : null;
     };
   } else if (isMatchResult) {
     labels = ["1", "X", "2"];
     classify = row => {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       return score ? skorSonucKodu(score) : null;
     };
   } else if (isOverUnder) {
@@ -233,20 +244,20 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
     if (Number.isFinite(line)) {
       labels = ["Alt", "Üst"];
       classify = row => {
-        const score = validScore(row[scoreColumn]);
+        const score = validScore(scoreValue(row, scoreColumn));
         if (!score) return null;
         const total = score[0] + score[1];
         return total < line ? "Alt" : total > line ? "Üst" : "İade";
       };
       if (rows.some(row => {
-        const score = validScore(row[scoreColumn]);
+        const score = validScore(scoreValue(row, scoreColumn));
         return score && score[0] + score[1] === line;
       })) labels.push("İade");
     }
   } else if (isCorrectScore) {
     const counts = new Map();
     for (const row of rows || []) {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       if (score) {
         const label = score[0] + "-" + score[1];
         counts.set(label, (counts.get(label) || 0) + 1);
@@ -258,7 +269,7 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
     labels = [...new Set([selectedLabel, ...ranked.filter(label => label !== selectedLabel)])].filter(Boolean).slice(0,8);
     labels.push("Diğer skorlar");
     classify = row => {
-      const score = validScore(row[scoreColumn]);
+      const score = validScore(scoreValue(row, scoreColumn));
       if (!score) return null;
       const label = score[0] + "-" + score[1];
       return labels.includes(label) ? label : "Diğer skorlar";
@@ -315,7 +326,7 @@ export function buildSampleAnalysis(rows, columns, scoreColumn = SCORE_COLUMN) {
   const result = { total: (rows || []).length, scored: 0, ms1: 0, msx: 0, ms2: 0, markets: new Map() };
   for (const column of columns || []) result.markets.set(column, new Map());
   for (const row of rows || []) {
-    const parts = validScore(row[scoreColumn]);
+    const parts = validScore(scoreValue(row, scoreColumn));
     if (parts) {
       result.scored++;
       const outcome = skorSonucKodu(parts);

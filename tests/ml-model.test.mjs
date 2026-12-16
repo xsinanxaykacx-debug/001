@@ -136,6 +136,25 @@ test("EXOR odds baseline computes accuracy, log-loss and Brier on the same test 
   assert.equal(metrics.accuracy, 1);
   assert.ok(metrics.logLoss > 0);
   assert.ok(metrics.brier > 0);
+  assert.ok(Number.isFinite(metrics.calibration.ece));
+  assert.equal(metrics.calibration.bins.reduce((sum, bin) => sum + bin.count, 0), labels.length);
+  assert.ok(metrics.calibration.ece >= 0 && metrics.calibration.ece <= 1);
+});
+
+test("top-label calibration error reflects confidence versus observed accuracy", () => {
+  const labels = new Uint8Array([0, 1, 2, 1]);
+  const probabilities = new Float32Array([
+    0.8, 0.1, 0.1,
+    0.7, 0.2, 0.1,
+    0.1, 0.2, 0.7,
+    0.4, 0.35, 0.25
+  ]);
+  const metrics = evaluateOddsBaseline(labels, probabilities);
+  assert.equal(metrics.calibration.bins.reduce((sum, bin) => sum + bin.count, 0), 4);
+  assert.ok(Math.abs(metrics.calibration.ece - 0.25) < 1e-6);
+  const populated = metrics.calibration.bins.filter(bin => bin.count > 0);
+  assert.equal(populated.length, 3);
+  assert.ok(populated.every(bin => Number.isFinite(bin.meanConfidence) && Number.isFinite(bin.accuracy)));
 });
 
 test("walk-forward uses five date-safe blocks and keeps rows on or after the cutoff closed", async () => {
@@ -339,6 +358,8 @@ test("trained model is persisted in localStorage and can be restored for the sam
     const restored = await ensureMLModel(rows.slice());
     assert.equal(restored.signature, first.signature);
     assert.deepEqual(restored.metrics, first.metrics);
+    assert.ok(Number.isFinite(restored.metrics.calibration.ece));
+    assert.ok(Number.isFinite(restored.baseline.calibration.ece));
   } finally {
     if (originalStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = originalStorage;

@@ -22,9 +22,11 @@ import { TUM_ESLESENLER, SON_ARAMA_ORAN_ESLESTIRMESI, setTUM_ESLESENLER, setGORU
 import { getBulkFilterKeys, isBulkAnalysisActive, getDynamicOdds, getGlobalGroups, isIndexCorrectnessChecked, setIndexCorrectnessChecked } from "./runtime.js";
 
 export function arsivSatiriniNesneyeCevir(row) {
- if (!row?.__exorCompact) return { ...row };
+ if (!row || typeof row !== "object") return {};
+ if (!row.__exorCompact) return { ...row };
+ const columns = Array.isArray(CSV_COLS) ? CSV_COLS : Array.isArray(window.CSV_COLS) ? window.CSV_COLS : [];
  const result = {};
- for (let i = 0; i < CSV_COLS.length; i++) result[CSV_COLS[i]] = row[CSV_COLS[i]] ?? "";
+ for (let i = 0; i < columns.length; i++) result[columns[i]] = row[columns[i]] ?? "";
  return result;
 }
 
