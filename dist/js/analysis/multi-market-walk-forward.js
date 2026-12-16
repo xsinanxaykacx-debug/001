@@ -271,13 +271,13 @@ function predict(model, features) {
   return exp.map(value => value / total);
 }
 
-function evaluate(samples, model) {
+function evaluate(samples, model, predictFunction = predict) {
   const count = samples.length;
   if (!count) return { count: 0, accuracy: null, logLoss: null, brier: null, ece: null };
   const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
   let correct = 0, logLoss = 0, brier = 0;
   for (const sample of samples) {
-    const probabilities = predict(model, sample.features);
+    const probabilities = predictFunction(model, sample.features);
     let predicted = 0;
     for (let c = 1; c < probabilities.length; c++) if (probabilities[c] > probabilities[predicted]) predicted = c;
     const confidence = probabilities[predicted], isCorrect = predicted === sample.label;
@@ -299,6 +299,265 @@ function evaluate(samples, model) {
       count: bin.count, confidenceSum: bin.confidence, correct: bin.correct
     }))
   };
+}
+
+
+function makeRandom(seed) {
+  let state = seed >>> 0;
+  return () => ((state = (Math.imul(state, 1664525) + 1013904223) >>> 0) / 4294967296);
+}
+
+function selectFitSamples(samples, labels, classCount, maxSamples, seed) {
+  if (samples.length <= maxSamples) return samples;
+  const random = makeRandom(seed);
+  const buckets = Array.from({ length: classCount }, () => []);
+  for (let index = 0; index < labels.length; index++) buckets[labels[index]].push(index);
+  const selected = [];
+  const quota = Math.max(1, Math.floor(maxSamples / classCount));
+  for (const bucket of buckets) {
+    for (let i = bucket.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [bucket[i], bucket[j]] = [bucket[j], bucket[i]];
+    }
+    selected.push(...bucket.slice(0, quota));
+  }
+  selected.sort((a, b) => a - b);
+  return selected.map(index => samples[index]);
+}
+
+function classProbabilities(indices, samples, classCount) {
+  const counts = Array(classCount).fill(1);
+  for (const index of indices) counts[samples[index].label]++;
+  const total = counts.reduce((sum, count) => sum + count, 0);
+  return counts.map(count => count / total);
+}
+
+function buildClassificationTree(samples, classCount, random, {
+  maxDepth = 3, minLeaf = 12, featureCandidates = 4, thresholdCandidates = 5
+} = {}) {
+  const build = (indices, depth) => {
+    const probabilities = classProbabilities(indices, samples, classCount);
+    if (depth >= maxDepth || indices.length < minLeaf * 2 ||
+        probabilities.some(value => value > 0.999)) {
+      return { probabilities };
+    }
+    const features = Array.from({ length: FEATURE_COUNT - 1 }, (_, i) => i + 1);
+    for (let i = features.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [features[i], features[j]] = [features[j], features[i]];
+    }
+    let best = null;
+    const parentCounts = Array(classCount).fill(0);
+    for (const index of indices) parentCounts[samples[index].label]++;
+    const gini = counts => {
+      const total = counts.reduce((sum, value) => sum + value, 0);
+      return total ? 1 - counts.reduce((sum, value) => sum + (value / total) ** 2, 0) : 0;
+    };
+    const parentImpurity = gini(parentCounts);
+    for (const feature of features.slice(0, featureCandidates)) {
+      let min = Infinity, max = -Infinity;
+      for (const index of indices) {
+        const value = samples[index].features[feature];
+        if (value < min) min = value;
+        if (value > max) max = value;
+      }
+      if (!(max > min)) continue;
+      for (let candidate = 0; candidate < thresholdCandidates; candidate++) {
+        const threshold = min + (max - min) * (candidate + 1) / (thresholdCandidates + 1);
+        const leftCounts = Array(classCount).fill(0), rightCounts = parentCounts.slice();
+        let leftCount = 0, rightCount = 0;
+        for (const index of indices) {
+          const sample = samples[index];
+          if (sample.features[feature] <= threshold) {
+            leftCounts[sample.label]++; rightCounts[sample.label]--;
+            leftCount++;
+          } else rightCount++;
+        }
+        if (leftCount < minLeaf || rightCount < minLeaf) continue;
+        const impurity = (leftCount * gini(leftCounts) + rightCount * gini(rightCounts)) / indices.length;
+        const gain = parentImpurity - impurity;
+        if (!best || gain > best.gain) best = { feature, threshold, gain };
+      }
+    }
+    if (!best || best.gain <= 1e-8) return { probabilities };
+    const left = [], right = [];
+    for (const index of indices) {
+      (samples[index].features[best.feature] <= best.threshold ? left : right).push(index);
+    }
+    if (!left.length || !right.length) return { probabilities };
+    return {
+      feature: best.feature, threshold: best.threshold,
+      left: build(left, depth + 1), right: build(right, depth + 1)
+    };
+  };
+  return build(Array.from({ length: samples.length }, (_, index) => index), 0);
+}
+
+function predictClassificationTree(node, features) {
+  while (node.probabilities === undefined) {
+    node = features[node.feature] <= node.threshold ? node.left : node.right;
+  }
+  return node.probabilities;
+}
+
+async function trainRandomForest(samples, classCount, seed, onProgress = null) {
+  const random = makeRandom(seed);
+  const treeCount = 12;
+  const trees = [];
+  for (let treeIndex = 0; treeIndex < treeCount; treeIndex++) {
+    const bootstrap = Array.from({ length: samples.length }, () =>
+      Math.floor(random() * samples.length));
+    trees.push(buildClassificationTree(samples, classCount, random, {
+      maxDepth: 3, minLeaf: 12, featureCandidates: 4, thresholdCandidates: 5
+    }));
+    onProgress?.(treeIndex + 1, treeCount);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  return { kind: "random-forest", classCount, trees, config: {
+    trees: treeCount, maxDepth: 3, fitSampleLimit: 3000,
+    featureCandidates: 4, thresholdCandidates: 5
+  }};
+}
+
+function softmax(values) {
+  const max = Math.max(...values);
+  const exp = values.map(value => Math.exp(value - max));
+  const total = exp.reduce((sum, value) => sum + value, 0);
+  return exp.map(value => value / total);
+}
+
+function regressionTreePrediction(node, features) {
+  while (node.value === undefined) {
+    node = features[node.feature] <= node.threshold ? node.left : node.right;
+  }
+  return node.value;
+}
+
+function buildRegressionTree(samples, residuals, random, {
+  maxDepth = 2, minLeaf = 16, featureCandidates = 5, thresholdCandidates = 5
+} = {}) {
+  const build = (indices, depth) => {
+    let sum = 0, sumSquares = 0;
+    for (const index of indices) {
+      const value = residuals[index];
+      sum += value; sumSquares += value * value;
+    }
+    const mean = sum / indices.length;
+    if (depth >= maxDepth || indices.length < minLeaf * 2) return { value: mean };
+    const features = Array.from({ length: FEATURE_COUNT - 1 }, (_, i) => i + 1);
+    for (let i = features.length - 1; i > 0; i--) {
+      const j = Math.floor(random() * (i + 1));
+      [features[i], features[j]] = [features[j], features[i]];
+    }
+    let best = null;
+    const parentSse = Math.max(0, sumSquares - sum * sum / indices.length);
+    for (const feature of features.slice(0, featureCandidates)) {
+      const values = indices.map(index => samples[index].features[feature]);
+      const min = Math.min(...values), max = Math.max(...values);
+      if (!(max > min)) continue;
+      for (let candidate = 0; candidate < thresholdCandidates; candidate++) {
+        const threshold = min + (max - min) * (candidate + 1) / (thresholdCandidates + 1);
+        let leftCount = 0, leftSum = 0, leftSquares = 0;
+        let rightCount = 0, rightSum = 0, rightSquares = 0;
+        for (const index of indices) {
+          const value = residuals[index];
+          if (samples[index].features[feature] <= threshold) {
+            leftCount++; leftSum += value; leftSquares += value * value;
+          } else {
+            rightCount++; rightSum += value; rightSquares += value * value;
+          }
+        }
+        if (leftCount < minLeaf || rightCount < minLeaf) continue;
+        const sse = Math.max(0, leftSquares - leftSum * leftSum / leftCount) +
+          Math.max(0, rightSquares - rightSum * rightSum / rightCount);
+        const gain = parentSse - sse;
+        if (!best || gain > best.gain) best = { feature, threshold, gain };
+      }
+    }
+    if (!best || best.gain <= 1e-9) return { value: mean };
+    const left = [], right = [];
+    for (const index of indices) {
+      (samples[index].features[best.feature] <= best.threshold ? left : right).push(index);
+    }
+    if (!left.length || !right.length) return { value: mean };
+    return {
+      feature: best.feature, threshold: best.threshold,
+      left: build(left, depth + 1), right: build(right, depth + 1)
+    };
+  };
+  return build(Array.from({ length: samples.length }, (_, index) => index), 0);
+}
+
+async function trainGradientBoosting(samples, classCount, seed, onProgress = null) {
+  const random = makeRandom(seed);
+  const rounds = 8, learningRate = 0.08;
+  const counts = Array(classCount).fill(1);
+  for (const sample of samples) counts[sample.label]++;
+  const total = counts.reduce((sum, value) => sum + value, 0);
+  const base = counts.map(value => Math.log(value / total));
+  const scores = Array.from({ length: samples.length }, () => base.slice());
+  const roundsData = [];
+  for (let round = 0; round < rounds; round++) {
+    const probabilities = scores.map(softmax);
+    const classTrees = [];
+    for (let classIndex = 0; classIndex < classCount; classIndex++) {
+      const residuals = samples.map((sample, index) =>
+        (sample.label === classIndex ? 1 : 0) - probabilities[index][classIndex]);
+      const tree = buildRegressionTree(samples, residuals, random, {
+        maxDepth: 2, minLeaf: 16, featureCandidates: 5, thresholdCandidates: 5
+      });
+      classTrees.push(tree);
+      for (let index = 0; index < samples.length; index++) {
+        scores[index][classIndex] += learningRate *
+          regressionTreePrediction(tree, samples[index].features);
+      }
+    }
+    roundsData.push(classTrees);
+    onProgress?.(round + 1, rounds);
+    await new Promise(resolve => setTimeout(resolve, 0));
+  }
+  return { kind: "gradient-boosting", classCount, base, rounds: roundsData, learningRate,
+    config: { rounds, learningRate, maxDepth: 2, fitSampleLimit: 3000 }};
+}
+
+function predictTreeEnsemble(model, features) {
+  const probabilities = Array(model.classCount).fill(0);
+  for (const tree of model.trees) {
+    const prediction = predictClassificationTree(tree, features);
+    for (let classIndex = 0; classIndex < model.classCount; classIndex++) {
+      probabilities[classIndex] += prediction[classIndex];
+    }
+  }
+  return probabilities.map(value => value / model.trees.length);
+}
+
+function predictGradientBoosting(model, features) {
+  const scores = model.base.slice();
+  for (const round of model.rounds) {
+    for (let classIndex = 0; classIndex < model.classCount; classIndex++) {
+      scores[classIndex] += model.learningRate *
+        regressionTreePrediction(round[classIndex], features);
+    }
+  }
+  return softmax(scores);
+}
+
+function aggregateFoldMetrics(folds, modelKey) {
+  const total = folds.reduce((sum, fold) => sum + fold[modelKey].count, 0);
+  if (!total) return null;
+  const weighted = key => folds.reduce((sum, fold) =>
+    sum + fold[modelKey][key] * fold[modelKey].count, 0) / total;
+  const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
+  for (const fold of folds) for (let index = 0; index < bins.length; index++) {
+    const source = fold[modelKey].calibrationBins[index], target = bins[index];
+    target.count += source.count;
+    target.confidence += source.confidence;
+    target.correct += source.correct;
+  }
+  const ece = bins.reduce((sum, bin) => sum + (bin.count / total) *
+    (bin.count ? Math.abs(bin.confidence / bin.count - bin.correct / bin.count) : 0), 0);
+  return { count: total, accuracy: weighted("accuracy"), logLoss: weighted("logLoss"),
+    brier: weighted("brier"), ece };
 }
 
 function flatten(samples) {
@@ -371,8 +630,17 @@ export async function evaluateMultiMarketWalkForward(rows, {
         break;
       }
       const data = flatten(trainingSamples);
-      const model = await trainLogistic(data.x, data.y, classes);
-      const metrics = evaluate(validationSamples, model);
+      const logisticModel = await trainLogistic(data.x, data.y, classes);
+      const logisticMetrics = evaluate(validationSamples, logisticModel);
+      const seedBase = (fold * 1009) + marketId.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+      const fitSamples = selectFitSamples(trainingSamples,
+        trainingSamples.map(sample => sample.label), classes, 3000, seedBase);
+      const forest = await trainRandomForest(fitSamples, classes, seedBase + 17,
+        (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Random Forest " + done + "/" + total }));
+      const forestMetrics = evaluate(validationSamples, forest, predictTreeEnsemble);
+      const boosting = await trainGradientBoosting(fitSamples, classes, seedBase + 31,
+        (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Gradient Boosting " + done + "/" + total }));
+      const boostingMetrics = evaluate(validationSamples, boosting, predictGradientBoosting);
       const validationCounts = classCounts(validationSamples, classes);
       for (let index = 0; index < classes; index++) result.testClassCounts[index] += validationCounts[index];
       result.testSamples += validationSamples.length;
@@ -382,10 +650,14 @@ export async function evaluateMultiMarketWalkForward(rows, {
         validationStartDate: validationStart,
         validationEndDate: validationEnd,
         trainingSamples: trainingSamples.length,
+        fitSamples: fitSamples.length,
         validationSamples: validationSamples.length,
         trainingClassCounts,
         validationClassCounts: validationCounts,
-        metrics
+        logistic: logisticMetrics,
+        randomForest: forestMetrics,
+        gradientBoosting: boostingMetrics,
+        metrics: logisticMetrics
       });
       onProgress?.({ marketId, fold, totalFolds: foldCount, stage: result.title + " · Walk-Forward" });
     }
@@ -411,6 +683,15 @@ export async function evaluateMultiMarketWalkForward(rows, {
       result.metrics = {
         count: total, accuracy: weighted("accuracy"),
         logLoss: weighted("logLoss"), brier: weighted("brier"), ece
+      };
+      result.models = {
+        logistic: { metrics: aggregateFoldMetrics(foldMetrics, "logistic"), fitSamples: result.trainingSamples },
+        randomForest: { metrics: aggregateFoldMetrics(foldMetrics, "randomForest"),
+          config: { trees: 12, maxDepth: 3, fitSampleLimit: 3000 },
+          fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) },
+        gradientBoosting: { metrics: aggregateFoldMetrics(foldMetrics, "gradientBoosting"),
+          config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit: 3000 },
+          fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) }
       };
       result.status = "evaluated";
       result.reason = "";
