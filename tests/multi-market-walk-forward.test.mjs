@@ -52,6 +52,15 @@ test("multi-market walk-forward evaluates each supported score target on chronol
       assert.ok(Number.isFinite(market.metrics[key]), id + " " + key);
     }
     assert.equal(market.folds.length, 4, id);
+    for (const modelKey of ["logistic", "randomForest", "gradientBoosting"]) {
+      const model = market.models[modelKey];
+      assert.ok(model, id + " " + modelKey);
+      assert.ok(Number.isFinite(model.metrics.accuracy), id + " " + modelKey + " accuracy");
+      assert.ok(Number.isFinite(model.metrics.logLoss), id + " " + modelKey + " logLoss");
+      assert.ok(Number.isFinite(model.metrics.brier), id + " " + modelKey + " brier");
+      assert.ok(Number.isFinite(model.metrics.ece), id + " " + modelKey + " ece");
+      assert.ok(model.fitSamples > 0, id + " " + modelKey + " fitSamples");
+    }
     assert.ok(market.folds.every(fold =>
       fold.trainingSamples > 0 && fold.validationSamples > 0 &&
       fold.trainingEndDate <= fold.validationStartDate &&
