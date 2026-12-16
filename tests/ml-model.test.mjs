@@ -367,10 +367,22 @@ test("trained model is persisted in localStorage and can be restored for the sam
   try {
     const rows = Array.from({ length: 11000 }, (_, index) => {
       const date = new Date(Date.UTC(2020, 0, 1 + index)).toISOString().slice(0, 10);
-      return match(date, "Home" + (index % 8), "Away" + (index % 8), index % 3 === 0 ? "2-0" : index % 3 === 1 ? "1-1" : "0-2", {
-        "Ma? Sonucu | 1": "2.10",
-        "Ma? Sonucu | X": "3.20",
-        "Ma? Sonucu | 2": "3.60"
+      const fullScore = index % 4 === 0 ? "2-0" : index % 4 === 1 ? "1-1" : index % 4 === 2 ? "0-2" : "2-1";
+      const halfScore = index % 4 === 0 ? "0-0" : index % 4 === 1 ? "1-1" : index % 4 === 2 ? "0-1" : "1-0";
+      return match(date, "Home" + (index % 8), "Away" + (index % 8), fullScore, {
+        "1y Skor": halfScore,
+        "Maç Sonucu | 1": "2.10",
+        "Maç Sonucu | X": "3.20",
+        "Maç Sonucu | 2": "3.60",
+        "1. Yarı Sonucu | 1": "2.20",
+        "1. Yarı Sonucu | X": "3.10",
+        "1. Yarı Sonucu | 2": "3.40",
+        "1. Yarı 0,5 Alt/Üst | Alt": "2.30",
+        "1. Yarı 0,5 Alt/Üst | Üst": "1.55",
+        "2,5 Alt/Üst | Alt": "1.90",
+        "2,5 Alt/Üst | Üst": "1.90",
+        "Karşılıklı Gol | Var": "1.85",
+        "Karşılıklı Gol | Yok": "1.95"
       });
     });
     const first = await ensureMLModel(rows);
@@ -378,10 +390,28 @@ test("trained model is persisted in localStorage and can be restored for the sam
     assert.equal(first.trainingSamples, 1000);
     assert.equal(first.testSamples, 10000);
     assert.ok(values.has("exor_ml_logistic_v1"));
-    const prediction = predictMatch({ home: "Home0", away: "Away0", odds: { MS1: "2.00", MSX: "4.00", MS2: "4.00" } });
+    for (const marketId of ["iy", "iy05", "au25", "kg"]) {
+      assert.ok(values.has("exor_ml_market_v2_" + marketId), "missing persisted model: " + marketId);
+    }
+    const prediction = predictMatch({
+      home: "Home0", away: "Away0",
+      odds: {
+        MS1: "2.00", MSX: "4.00", MS2: "4.00",
+        IY1: "2.20", IYX: "3.10", IY2: "3.40",
+        IY05Alt: "2.30", IY05Ust: "1.55",
+        A25Alt: "1.90", A25Ust: "1.90",
+        KGVar: "1.85", KGYok: "1.95"
+      }
+    });
     assert.ok(prediction && !prediction.error, JSON.stringify(prediction));
     assert.equal(prediction.probabilities.length, 3);
     assert.ok(Math.abs(prediction.probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+    for (const [marketId, classCount] of [["iy", 3], ["iy05", 2], ["au25", 2], ["kg", 2], ["ms", 3]]) {
+      const market = prediction.markets[marketId];
+      assert.ok(market, "missing prediction for " + marketId);
+      assert.equal(market.probabilities.length, classCount);
+      assert.ok(Math.abs(market.probabilities.reduce((sum, value) => sum + value, 0) - 1) < 1e-9);
+    }
     const restored = await ensureMLModel(rows.slice());
     assert.equal(restored.signature, first.signature);
     assert.deepEqual(restored.metrics, first.metrics);
