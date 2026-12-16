@@ -24,7 +24,7 @@ import * as uiDashboard from "./ui/render-dashboard.js?v=20261211-1";
 import * as uiHistory from "./ui/render-history.js?v=20261211-33";
 import { enableSwipe } from "./ui/swipe.js";
 import * as uiTheme from "./ui/theme.js";
-import { eslestir } from "./analysis/eslestir.js?v=20261216-3";
+import { eslestir } from "./analysis/eslestir.js?v=20261216-score-autofit";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
 import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
