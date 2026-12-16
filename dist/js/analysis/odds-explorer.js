@@ -141,12 +141,17 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   const normalized = normalizeMarketText(marketName);
   const isHalf = /(^|[^a-z])(iy|ilk yari|first half|ht)([^a-z]|$)/.test(normalized) || normalized.startsWith("iy ");
   const scoreColumn = isHalf && availableColumns.includes("İY Skor") ? "İY Skor" : SCORE_COLUMN;
+  const marketGroup = groupOddsColumns(oddsColumns).find(group => group.name === marketName);
+  const marketOutcomes = (marketGroup?.outcomes || []).map(item => normalizeMarketText(item.outcome));
+  const has1x2Outcomes = ["1", "x", "2"].every(value => marketOutcomes.includes(value));
+  const hasVarYokOutcomes = ["var", "yok"].every(value => marketOutcomes.includes(value));
+  const hasAltUstOutcomes = ["alt", "ust"].every(value => marketOutcomes.includes(value));
   const isHalfMatch = /iy\/ms|ilk yari\/mac sonucu|first half.*full time/.test(normalized);
   const isTotalGoals = /(^|[^a-z])tg([^a-z]|$)|toplam gol|total goals|total goal/.test(normalized);
-  const isBothTeams = /karsilikli gol|(^|[^a-z])kg([^a-z]|$)/.test(normalized);
+  const isBothTeams = /karsilikli gol|(^|[^a-z])kg([^a-z]|$)/.test(normalized) || hasVarYokOutcomes;
   const isDoubleChance = /cifte sans|double chance/.test(normalized);
-  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized));
-  const isOverUnder = /alt.?ust|over.?under|\bau\b/.test(normalized);
+  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized)) || has1x2Outcomes;
+  const isOverUnder = /alt.?ust|over.?under|\bau\b/.test(normalized) || (hasAltUstOutcomes && /\d/.test(normalized));
   const isCorrectScore = /dogru skor|exact score|correct score/.test(normalized);
   let labels = [];
   let classify = null;
@@ -256,8 +261,9 @@ function renderMarketOutcomeBreakdown(breakdown) {
   }
   const items = breakdown.items.map(item =>
     '<div class="market-outcome-item"><div class="market-outcome-label"><span>' + escapeHtml(item.label) +
-    '</span><strong>' + formatNumber(item.count) + ' · %' + item.percentage.toFixed(1).replace(".", ",") +
-    '</strong></div><div class="market-outcome-track"><span style="width:' + item.percentage + '%"></span></div></div>'
+    '</span><strong>' + formatNumber(item.count) +
+    '</strong></div><div class="market-outcome-track"><span style="width:' + item.percentage + '%"></span></div>' +
+    '<div class="market-outcome-percent">%' + item.percentage.toFixed(1).replace(".", ",") + '</div></div>'
   ).join("");
   return '<section class="market-outcome-block"><div class="result-heading"><strong>Seçilen marketin sonuç dağılımı</strong><span>' +
     escapeHtml(breakdown.scoreColumn) + ' · ' + formatNumber(breakdown.scored) + ' geçerli sonuç</span></div>' +
