@@ -333,7 +333,8 @@ function classProbabilities(indices, samples, classCount) {
 }
 
 function buildClassificationTree(samples, classCount, random, {
-  maxDepth = 3, minLeaf = 12, featureCandidates = 4, thresholdCandidates = 5
+  maxDepth = 3, minLeaf = 12, featureCandidates = 4, thresholdCandidates = 5,
+  sampleIndices = null
 } = {}) {
   const build = (indices, depth) => {
     const probabilities = classProbabilities(indices, samples, classCount);
@@ -390,7 +391,7 @@ function buildClassificationTree(samples, classCount, random, {
       left: build(left, depth + 1), right: build(right, depth + 1)
     };
   };
-  return build(Array.from({ length: samples.length }, (_, index) => index), 0);
+  return build(sampleIndices || Array.from({ length: samples.length }, (_, index) => index), 0);
 }
 
 function predictClassificationTree(node, features) {
@@ -408,7 +409,8 @@ async function trainRandomForest(samples, classCount, seed, onProgress = null) {
     const bootstrap = Array.from({ length: samples.length }, () =>
       Math.floor(random() * samples.length));
     trees.push(buildClassificationTree(samples, classCount, random, {
-      maxDepth: 3, minLeaf: 12, featureCandidates: 4, thresholdCandidates: 5
+      maxDepth: 3, minLeaf: 12, featureCandidates: 4, thresholdCandidates: 5,
+      sampleIndices: bootstrap
     }));
     onProgress?.(treeIndex + 1, treeCount);
     await new Promise(resolve => setTimeout(resolve, 0));
@@ -685,7 +687,8 @@ export async function evaluateMultiMarketWalkForward(rows, {
         logLoss: weighted("logLoss"), brier: weighted("brier"), ece
       };
       result.models = {
-        logistic: { metrics: aggregateFoldMetrics(foldMetrics, "logistic"), fitSamples: result.trainingSamples },
+        logistic: { metrics: aggregateFoldMetrics(foldMetrics, "logistic"),
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.trainingSamples, 0) / foldMetrics.length) },
         randomForest: { metrics: aggregateFoldMetrics(foldMetrics, "randomForest"),
           config: { trees: 12, maxDepth: 3, fitSampleLimit: 3000 },
           fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) },
