@@ -1,4 +1,4 @@
-import { parseCSVStream } from "./csv-parser.js?v=20261216-delimiter-auto";
+import { parseCSVStream } from "./csv-parser.js?v=20261216-delimiter-auto2";
 import { cleanArchiveRowsAsync } from "./archive-cleanup.js?v=20261216-ms-score";
 
 const ROW_BLOCK_SIZE = 8192;
