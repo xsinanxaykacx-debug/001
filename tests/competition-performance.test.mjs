@@ -46,17 +46,17 @@ test("other leagues are excluded", () => {
   const result = calculateCompetitionPerformance({
     rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe"
   });
-  assert.equal(result.segments.league.matchCount, 5);
-  assert.equal(result.segments.headToHead.matchCount, 2);
+  assert.equal(result.segments.league.matchCount, 6);
+  assert.equal(result.segments.headToHead.matchCount, 3);
 });
 
 test("small samples are explicitly marked and percentages use valid scores only", () => {
   const result = calculateCompetitionPerformance({
-    rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe", minimumSampleSize: 5
+    rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe", minimumSampleSize: 6
   });
   const league = result.segments.league;
   assert.equal(league.sampleStatus, "LOW_SAMPLE");
-  assert.equal(league.markets["1_5"].over.total, 4);
+  assert.equal(league.markets["1_5"].over.total, 5);
   assert.equal(league.invalidOrMissingScoreCount, 1);
 });
 
