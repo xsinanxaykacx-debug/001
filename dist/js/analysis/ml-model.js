@@ -18,6 +18,32 @@ function value(row, key) {
   return String(row?.[key] ?? "").trim();
 }
 
+function normalizeHeader(input) {
+  return String(input ?? "")
+    .normalize("NFD")
+    .replace(/[\\u0300-\\u036f]/g, "")
+    .toLocaleLowerCase("tr-TR")
+    .replace(/[^a-z0-9]/g, "");
+}
+
+function readField(row, aliases) {
+  for (const key of aliases) {
+    const direct = value(row, key);
+    if (direct) return direct;
+  }
+  const prototype = row && Object.getPrototypeOf(row);
+  const headers = prototype ? Object.getOwnPropertyNames(prototype) : Object.keys(row || {});
+  const lookup = new Map(headers.map(key => [normalizeHeader(key), key]));
+  for (const alias of aliases) {
+    const actual = lookup.get(normalizeHeader(alias));
+    if (actual) {
+      const found = value(row, actual);
+      if (found) return found;
+    }
+  }
+  return "";
+}
+
 function parseDateKey(input) {
   const text = String(input ?? "").trim();
   let match = text.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
@@ -108,15 +134,15 @@ function hashString(hash, input) {
 }
 
 function makeRecord(row, index) {
-  const dateKey = parseDateKey(value(row, "Tarih"));
-  const homeName = value(row, "Ev Sahibi");
-  const awayName = value(row, "Deplasman");
-  const score = parseScore(value(row, "Ms Skor") || value(row, "MS Skor") || value(row, "Skor"));
+  const dateKey = parseDateKey(readField(row, ["Tarih", "Maç Tarihi", "Date"]));
+  const homeName = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
+  const awayName = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
+  const score = parseScore(readField(row, ["Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor", "2Y Skor"]));
   if (!dateKey || !homeName || !awayName || !score) return null;
   const odds = {
-    MS1: value(row, "Maç Sonucu | 1"),
-    MSX: value(row, "Maç Sonucu | X"),
-    MS2: value(row, "Maç Sonucu | 2")
+    MS1: readField(row, ["Maç Sonucu | 1", "Maç Sonucu 1", "MS1", "MS 1", "MS 1 Oranı", "Maç Sonucu Oran 1"]),
+    MSX: readField(row, ["Maç Sonucu | X", "Maç Sonucu X", "MSX", "MS X", "MS X Oranı", "Maç Sonucu Oran X"]),
+    MS2: readField(row, ["Maç Sonucu | 2", "Maç Sonucu 2", "MS2", "MS 2", "MS 2 Oranı", "Maç Sonucu Oran 2"])
   };
   return {
     index,
@@ -144,14 +170,26 @@ export async function buildChronologicalDataset(rows, {
   const source = Array.isArray(rows) ? rows : [];
   const requestedCutoffDate = parseDateKey(trainingCutoffDate);
   const records = [];
+  const diagnostics = { sourceRows: source.length, validDateTeamScore: 0, validOdds: 0, missingDate: 0, missingTeams: 0, missingScore: 0, missingOdds: 0 };
   let hash = 2166136261;
   for (let index = 0; index < source.length; index++) {
     if (requestedCutoffDate) {
       const rowDate = parseDateKey(value(source[index], "Tarih"));
       if (rowDate && rowDate >= requestedCutoffDate) continue;
     }
-    const record = makeRecord(source[index], index);
+    const row = source[index];
+    const dateValue = readField(row, ["Tarih", "Maç Tarihi", "Date"]);
+    const homeValue = readField(row, ["Ev Sahibi", "Ev Sahibi Takım", "Ev Takım", "Home"]);
+    const awayValue = readField(row, ["Deplasman", "Deplasman Takım", "Konuk Takım", "Away"]);
+    const scoreValue = readField(row, ["Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor", "2Y Skor"]);
+    if (!parseDateKey(dateValue)) diagnostics.missingDate++;
+    if (!homeValue || !awayValue) diagnostics.missingTeams++;
+    if (!parseScore(scoreValue)) diagnostics.missingScore++;
+    const record = makeRecord(row, index);
     if (!record) continue;
+    diagnostics.validDateTeamScore++;
+    if (record.probabilities) diagnostics.validOdds++;
+    else diagnostics.missingOdds++;
     records.push(record);
     hash = hashString(hash, [
       record.dateKey, record.timeMinutes, record.home, record.away,
@@ -258,6 +296,7 @@ export async function buildChronologicalDataset(rows, {
     testBaselineProbabilities: testBaselineProbabilities.subarray(0, testCount * 3),
     trainCount,
     testCount,
+    diagnostics,
     trainingArchiveMatches,
     testArchiveMatches,
     archiveMatches: records.length,
@@ -962,7 +1001,18 @@ export async function ensureMLModel(rows, onProgress = null) {
       return activeModel;
     }
     if (dataset.trainCount < 1000 || dataset.testCount < 100) {
-      throw new Error("AI modeli için yeterli MS 1-X-2 oranı bulunan eğitim/test maçı yok.");
+      console.error("[EXOR AI] Veri alanı teşhisi", {
+        columns: rows?.[0] ? Object.getOwnPropertyNames(Object.getPrototypeOf(rows[0])) : [],
+        ...dataset.diagnostics,
+        trainCount: dataset.trainCount,
+        testCount: dataset.testCount
+      });
+      throw new Error("AI veri yetersizliği: tarih/takım/skor geçerli " +
+        dataset.diagnostics.validDateTeamScore.toLocaleString("tr-TR") +
+        ", MS 1-X-2 oranı geçerli " + dataset.diagnostics.validOdds.toLocaleString("tr-TR") +
+        ", eğitim " + dataset.trainCount.toLocaleString("tr-TR") +
+        ", test " + dataset.testCount.toLocaleString("tr-TR") +
+        ". Konsoldaki '[EXOR AI] Veri alanı teşhisi' kaydındaki sütunları kontrol edin.");
     }
     onProgress?.({ stage: "Lojistik regresyon eğitiliyor", processed: 0, total: dataset.trainCount });
     const trained = await trainSoftmaxRegression(dataset.trainX, dataset.trainY, {
