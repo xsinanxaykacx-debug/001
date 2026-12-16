@@ -440,17 +440,17 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
     '<div class="sample-metrics">' +
       '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
       '<div class="sample-metric"><span>Geçerli skor</span><strong>' + formatNumber(scored) + '</strong></div>' +
-      '<div class="sample-metric"><span>' + (exactScoreMarket ? 'Seçilen skor' : 'MS 1') + '</span><strong>' + formatNumber(exactScoreMarket ? (selectedResult?.wins || 0) : analysis.ms1) + '</strong></div>' +
+      '<div class="sample-metric"><span>MS 1</span><strong>' + formatNumber(analysis.ms1) + '</strong></div>' +
       '<div class="sample-metric"><span>Skorsuz / geçersiz</span><strong>' + formatNumber(total - scored) + '</strong></div>' +
+      (exactScoreMarket ? '<div class="sample-metric"><span>Seçilen skor ' + escapeHtml(selectedResult.selection || '') + '</span><strong>' + formatNumber(selectedResult.wins || 0) + ' · %' + (selectedResult.percentage || 0).toFixed(1).replace(".", ",") + '</strong></div>' : '') +
     '</div>' +
-    (exactScoreMarket ? '' :
       '<div class="result-block"><div class="result-heading"><strong>Maç sonucu dağılımı</strong><span>Payda: ' + formatNumber(scored) + ' geçerli skor</span></div>' +
       '<div class="result-bar"><span class="home" style="width:' + percentages.ms1 + '%"></span><span class="draw" style="width:' + percentages.msx + '%"></span><span class="away" style="width:' + percentages.ms2 + '%"></span></div>' +
       '<div class="result-legend">' +
         '<div class="legend-item"><i class="legend-dot" style="background:var(--green)"></i>MS 1<strong>' + formatNumber(analysis.ms1) + ' · %' + percentages.ms1.toFixed(1).replace(".", ",") + '</strong></div>' +
         '<div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>MS X<strong>' + formatNumber(analysis.msx) + ' · %' + percentages.msx.toFixed(1).replace(".", ",") + '</strong></div>' +
         '<div class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i>MS 2<strong>' + formatNumber(analysis.ms2) + ' · %' + percentages.ms2.toFixed(1).replace(".", ",") + '</strong></div>' +
-      '</div></div>');
+      '</div></div>
 }
 
 function renderMarketDistributions(analysis) {
