@@ -1,6 +1,6 @@
 import { onerileriHesapla } from "./recommendation-service.js";
 import { renderOneriler } from "../ui/render-recommendations.js";
-import { gruplar } from "./groups.js";
+import { gruplar } from "./groups.js?v=20261216-score-aliases";
 import { runMatchAnalysis, arsivSatiriniNesneyeCevir } from "./match-analysis-service.js?v=20261216-score-autofit";
 import { isBulkAnalysisActive, getBulkFilterKeys } from "./runtime.js";
 
