@@ -611,7 +611,11 @@ export async function mackolikSecilenleriTopluAnalizEt() {
       try {
         const predict = window.EXOR?.mlModel?.predictMatch;
         if (typeof predict === "function") {
-          aiPrediction = predict({ home: match.home, away: match.away, odds: match.odds || {} });
+          const predictionOdds = Object.fromEntries([
+            "MS1","MSX","MS2","IY1","IYX","IY2",
+            "IY05Alt","IY05Ust","A25Alt","A25Ust","KGVar","KGYok"
+          ].map(key => [key, document.getElementById("ref" + key)?.value || ""]));
+          aiPrediction = predict({ home: match.home, away: match.away, odds: predictionOdds });
         }
       } catch (predictionError) {
         console.warn("[EXOR AI] Toplu maç tahmini üretilemedi:", match.home, match.away, predictionError);
