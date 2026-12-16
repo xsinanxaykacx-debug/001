@@ -389,7 +389,7 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
       (selectedResult.pushes ? '<span>İade <b>' + formatNumber(selectedResult.pushes) + '</b></span>' : '') +
       (selectedResult.fairOdds ? '<span>Geçmiş frekans adil oranı <b>' + selectedResult.fairOdds.toFixed(2) + '</b></span>' : '') +
       '</div></div>'
-    ) : '<div class="selected-market-result unavailable"><span class="selected-market-kicker">SEÇİLEN MARKETİN GERÇEKLEŞME ORANI</span><p>Bu marketin sonuç kuralı skor verisinden güvenilir biçimde çözümlenemedi. Aşağıdaki MS 1/X/2 dağılımı ayrı bir istatistiktir.</p></div>') +
+    ) +
     renderMarketOutcomeBreakdown(marketBreakdown) +
     '<div class="sample-metrics">' +
       '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
