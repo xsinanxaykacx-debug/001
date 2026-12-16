@@ -4,7 +4,7 @@ const HEADER_ALIASES = {
   league: ["Lig/Sezon", "Lig", "Sezon"],
   home: ["Ev Sahibi"],
   away: ["Deplasman"],
-  score: ["Skor"],
+  score: ["Ms Skor", "MS Skor", "Skor"],
   ms1: ["Maç Sonucu | 1", "Maç Sonucu 1"],
   msx: ["Maç Sonucu | X", "Maç Sonucu | 0", "Maç Sonucu X"],
   ms2: ["Maç Sonucu | 2"],
