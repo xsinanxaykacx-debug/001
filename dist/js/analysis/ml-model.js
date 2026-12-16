@@ -1037,7 +1037,14 @@ export async function ensureMLModel(rows, onProgress = null) {
     activeHistory = dataset.teamHistory;
     const saved = readSavedModel(dataset.signature);
     if (saved) {
-      activeModel = saved;
+      // Refresh evaluation-only fields so older cached model weights gain new diagnostics
+      // without retraining or changing the saved prediction parameters.
+      activeModel = {
+        ...saved,
+        metrics: evaluateModel(saved, dataset.testX, dataset.testY),
+        baseline: evaluateOddsBaseline(dataset.testY, dataset.testBaselineProbabilities)
+      };
+      saveModel(activeModel);
       onProgress?.({ stage: "Kayıtlı AI modeli yüklendi", processed: 1, total: 1 });
       return activeModel;
     }
