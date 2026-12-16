@@ -1191,7 +1191,7 @@ async function buildMarketDataset(rows, config, { holdoutMatches = 10000, onProg
       addTeamResult(teamHistory, record.away, record.fullScore.away, record.fullScore.home);
     }
     start = end;
-    if (start % 8000 < end - start || end === records.length) {
+    if (start % 8000 === 0 || start === records.length) {
       onProgress?.({ stage: config.title + " takım geçmişi hazırlanıyor", processed: end, total: records.length });
       await yieldToBrowser();
     }
@@ -1517,20 +1517,45 @@ export function renderAIPrediction(host, prediction, model, status = "") {
     prediction.home + " – " + prediction.away + " · Eğitim: " +
     Number(model?.trainingSamples || 0).toLocaleString("tr-TR") + " maç · Test: " +
     Number(model?.testSamples || 0).toLocaleString("tr-TR") + " maç"));
-  const grid = element("div", "ai-probability-grid");
-  ["MS 1", "MS X", "MS 2"].forEach((label, index) => {
-    const item = element("div", "ai-probability-item");
-    const line = element("div", "ai-probability-line");
-    line.append(element("span", "", label), element("strong", "", "%" +
-      (prediction.probabilities[index] * 100).toFixed(1).replace(".", ",")));
-    const track = element("div", "ai-probability-track");
-    const fill = element("span", "ai-probability-fill");
-    fill.style.width = (prediction.probabilities[index] * 100).toFixed(2) + "%";
-    track.appendChild(fill);
-    item.append(line, track);
-    grid.appendChild(item);
-  });
-  host.appendChild(grid);
+  const marketDefinitions = [
+    { id: "iy", title: "İY Sonucu", choices: ["1", "X", "2"] },
+    { id: "iy05", title: "İY 0,5 Alt / Üst", choices: ["Alt", "Üst"] },
+    { id: "au25", title: "2,5 Alt / Üst", choices: ["Alt", "Üst"] },
+    { id: "kg", title: "Karşılıklı Gol", choices: ["Var", "Yok"] },
+    { id: "ms", title: "Maç Sonucu", choices: ["1", "X", "2"] }
+  ];
+  const hasMarketPredictions = prediction.markets && typeof prediction.markets === "object";
+  const definitions = hasMarketPredictions
+    ? marketDefinitions
+    : [{ id: "ms", title: "Maç Sonucu", choices: ["1", "X", "2"] }];
+  for (const definition of definitions) {
+    const market = hasMarketPredictions ? prediction.markets[definition.id] : {
+      probabilities: prediction.probabilities, choices: definition.choices
+    };
+    const section = element("section", "ai-market-prediction");
+    section.appendChild(element("h4", "ai-market-prediction-title", definition.title));
+    if (!market?.probabilities || market.probabilities.length !== definition.choices.length) {
+      section.appendChild(element("div", "ai-model-status", "Bu market için yeterli oran veya eğitim verisi yok."));
+      host.appendChild(section);
+      continue;
+    }
+    const grid = element("div", "ai-probability-grid");
+    definition.choices.forEach((choice, index) => {
+      const probability = Number(market.probabilities[index]);
+      const item = element("div", "ai-probability-item");
+      const line = element("div", "ai-probability-line");
+      line.append(element("span", "", choice), element("strong", "", "%" +
+        (probability * 100).toFixed(1).replace(".", ",")));
+      const track = element("div", "ai-probability-track");
+      const fill = element("span", "ai-probability-fill");
+      fill.style.width = (probability * 100).toFixed(2) + "%";
+      track.appendChild(fill);
+      item.append(line, track);
+      grid.appendChild(item);
+    });
+    section.appendChild(grid);
+    host.appendChild(section);
+  }
   if (model?.metrics && model?.baseline) {
     const gap = (model.metrics.accuracy - model.baseline.accuracy) * 100;
     const note = gap < 0
