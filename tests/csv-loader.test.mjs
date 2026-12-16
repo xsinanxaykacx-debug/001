@@ -21,8 +21,14 @@ globalThis.window = {
   EXOR: { score: { gecerliGolSkoruMu: (home, away) => Number.isInteger(home) && Number.isInteger(away) && home >= 0 && away >= 0 && home <= 15 && away <= 15 } },
   filtreMatrisiniKur: cols => { window.matrixColumns = cols; }
 };
-const { csvYukle, setCSVRows, setCSVCols, getCSVRows, getCSVCols, getCSVMeta } = await import("../dist/js/data/csv-loader.js?v=20261211-12");
+const { csvYukle, setCSVRows, setCSVCols, setCSVMeta, veriKapsaminiGoster, getCSVRows, getCSVCols, getCSVMeta } = await import("../dist/js/data/csv-loader.js?v=20261211-12");
 
+test("archive coverage displays SQLite metadata without Invalid Date", () => {
+ setCSVMeta({toplam:10,gecerliSkor:10,ilkTarih:"2025-01-01",sonTarih:"2025-01-10",guncelleme:"Yerel SQLite önbelleği"});
+ veriKapsaminiGoster();
+ assert.match(coverage.textContent,/Dosya güncellemesi: Yerel SQLite önbelleği/);
+ assert.doesNotMatch(coverage.textContent,/Invalid Date/);
+});
 test("csvYukle parses, filters football rows, builds indexes and records metadata", async () => {
   setCSVRows(null);
   const source = [
