@@ -234,7 +234,8 @@ async function trainLogistic(features, labels, classCount, {
       [order[i], order[j]] = [order[j], order[i]];
     }
     const rate = learningRate / (1 + epoch * 0.12);
-    for (let position = 0; position < count; position++) {\n      const sampleIndex = order[position];
+    for (let position = 0; position < count; position++) {
+      const sampleIndex = order[position];
       const offset = sampleIndex * FEATURE_COUNT;
       for (let j = 0; j < FEATURE_COUNT; j++) normalized[j] = (features[offset + j] - means[j]) / scales[j];
       const logits = new Array(classCount).fill(0);
