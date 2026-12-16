@@ -477,6 +477,17 @@ function getArchiveOddsColumns() {
   return found;
 }
 
+function resolveBulletinOdd(odds, column) {
+  if (odds[column.key] != null) return odds[column.key];
+  const columnName = normalizeOddsColumnName(column.name);
+  for (const [key, value] of Object.entries(odds || {})) {
+    if (!key.startsWith("MKT_")) continue;
+    const parts = key.split("_").slice(1).filter(Boolean);
+    if (parts.length >= 2 && parts.every(part => columnName.includes(part))) return value;
+  }
+  return undefined;
+}
+
 function renderArchiveBulletinAction() {
   const pager = byId("rustArchiveCount")?.closest(".rust-archive-pager");
   if (!pager) return;
@@ -551,6 +562,7 @@ async function runArchiveBulletinMatch(section, button) {
       throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunu bulunamadı.");
     }
 
+    const columnByKey = new Map(columns.map(column => [column.key, column]));
     const archiveProfiles = [];
     const pageSize = 500;
     let offset = 0;
@@ -585,19 +597,22 @@ async function runArchiveBulletinMatch(section, button) {
       let best = null;
       for (const profile of archiveProfiles) {
         const common = Object.keys(profile).filter(key => {
-          const actual = Number(String(odds[key] ?? "").replace(",", "."));
+          const column = columnByKey.get(key);
+          const actual = Number(String(column ? resolveBulletinOdd(odds, column) ?? "" : odds[key] ?? "").replace(",", "."));
           return Number.isFinite(actual) && actual > 1;
         });
         if (!common.length) continue;
         let exactCount = 0;
         const values = [];
         for (const key of common) {
-          const actual = Number(String(odds[key]).replace(",", "."));
+          const column = columnByKey.get(key);
+          const actualOdd = column ? resolveBulletinOdd(odds, column) : odds[key];
+          const actual = Number(String(actualOdd).replace(",", "."));
           const difference = Math.abs(actual - profile[key]);
           const exact = difference < 0.0000001;
           if (exact) exactCount++;
           if (exact || difference <= 0.0300001) {
-            values.push({ key, odd: odds[key], exact, difference });
+            values.push({ key: columnByKey.get(key)?.name || key, odd: actualOdd, exact, difference });
           }
         }
         const matchedCount = values.length;
