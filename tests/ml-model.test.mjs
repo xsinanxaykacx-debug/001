@@ -12,6 +12,7 @@ import {
   evaluateResidualWalkForward,
   ensureMLModel,
   predictMatch,
+  renderMLBacktest,
   ML_FEATURE_COUNT
 } from "../dist/js/analysis/ml-model.js";
 
@@ -389,5 +390,80 @@ test("trained model is persisted in localStorage and can be restored for the sam
   } finally {
     if (originalStorage === undefined) delete globalThis.localStorage;
     else globalThis.localStorage = originalStorage;
+  }
+});
+
+test("backtest verdict compares all four metrics without hiding mixed or missing results", () => {
+  const originalDocument = globalThis.document;
+  const makeNode = tagName => ({
+    tagName,
+    children: [],
+    style: {},
+    textContent: "",
+    appendChild(child) { this.children.push(child); return child; },
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; }
+  });
+  const collectText = node => [node.textContent, ...(node.children || []).map(collectText)].join(" ");
+  const render = model => {
+    const host = makeNode("div");
+    renderMLBacktest(host, model);
+    return collectText(host);
+  };
+  globalThis.document = { createElement: makeNode };
+  const base = {
+    archiveMatches: 1000,
+    oldestDate: "2020-01-01",
+    cutoffDate: "2025-01-01",
+    testSamples: 200,
+    newestDate: "2025-06-01",
+    baseline: {
+      accuracy: 0.58,
+      logLoss: 1.00,
+      brier: 0.60,
+      calibration: { ece: 0.08 }
+    }
+  };
+  try {
+    const mixed = render({
+      ...base,
+      metrics: {
+        accuracy: 0.60,
+        logLoss: 1.10,
+        brier: 0.55,
+        calibration: { ece: 0.10 }
+      }
+    });
+    assert.match(mixed, /Karma sonuç/);
+    assert.match(mixed, /Genel üstünlük ilan edilmedi/);
+    assert.match(mixed, /AI lehine: Accuracy, Brier/);
+    assert.match(mixed, /EXOR lehine: Log-loss, ECE/);
+
+    const aiAhead = render({
+      ...base,
+      metrics: {
+        accuracy: 0.60,
+        logLoss: 0.90,
+        brier: 0.50,
+        calibration: { ece: 0.05 }
+      }
+    });
+    assert.match(aiAhead, /dört metrikte EXOR'dan geri kalmadan 4 metrikte daha iyi/);
+
+    const missingEce = render({
+      ...base,
+      metrics: {
+        accuracy: 0.60,
+        logLoss: 0.90,
+        brier: 0.50,
+        calibration: {}
+      }
+    });
+    assert.match(missingEce, /Karar verilemedi/);
+    assert.match(missingEce, /ECE/);
+    assert.match(missingEce, /—/);
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
   }
 });
