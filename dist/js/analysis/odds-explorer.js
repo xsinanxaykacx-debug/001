@@ -141,12 +141,12 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   const normalized = normalizeMarketText(marketName);
   const isHalf = /(^|[^a-z])(iy|ilk yari|first half|ht)([^a-z]|$)/.test(normalized) || normalized.startsWith("iy ");
   const scoreColumn = isHalf && availableColumns.includes("İY Skor") ? "İY Skor" : SCORE_COLUMN;
-  const isHalfMatch = /iy\\/ms|ilk yari\\/mac sonucu|first half.*full time/.test(normalized);
+  const isHalfMatch = /iy\/ms|ilk yari\/mac sonucu|first half.*full time/.test(normalized);
   const isTotalGoals = /(^|[^a-z])tg([^a-z]|$)|toplam gol|total goals|total goal/.test(normalized);
   const isBothTeams = /karsilikli gol|(^|[^a-z])kg([^a-z]|$)/.test(normalized);
   const isDoubleChance = /cifte sans|double chance/.test(normalized);
-  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized));
-  const isOverUnder = /alt.?ust|over.?under|\\bau\\b/.test(normalized);
+  const isMatchResult = /mac sonucu|match result/.test(normalized) || /^ms(?:\s|$)/.test(normalized) || (isHalf && /sonuc|1x2/.test(normalized));
+  const isOverUnder = /alt.?ust|over.?under|\bau\b/.test(normalized);
   const isCorrectScore = /dogru skor|exact score|correct score/.test(normalized);
   let labels = [];
   let classify = null;
@@ -185,7 +185,7 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
       return score ? skorSonucKodu(score) : null;
     };
   } else if (isOverUnder) {
-    const lineMatch = normalized.match(/(\\d+(?:[.,]\\d+)?)/);
+    const lineMatch = normalized.match(/(\d+(?:[.,]\d+)?)/);
     const line = lineMatch ? Number(lineMatch[1].replace(",", ".")) : NaN;
     if (Number.isFinite(line)) {
       labels = ["Alt", "Üst"];
