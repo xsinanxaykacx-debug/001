@@ -90,11 +90,29 @@ function createWorkerRowStore(columns) {
 }
 
 async function runLoad(request) {
-  const { requestId, url, footballColumns } = request;
+  const { requestId, url, urls, footballColumns } = request;
   activeRequestId = requestId;
   cancelled = false;
-  const response = await fetch(url, { cache: "no-store" });
-  if (!response.ok) throw new Error("CSV yüklenemedi: " + url + " (" + response.status + ")");
+  const candidates = Array.isArray(urls) && urls.length ? urls : [url];
+  let response = null;
+  let selectedUrl = "";
+  const failures = [];
+  for (const candidate of candidates) {
+    if (!candidate) continue;
+    try {
+      const attempt = await fetch(candidate, { cache: "no-store" });
+      if (attempt.ok) {
+        response = attempt;
+        selectedUrl = candidate;
+        break;
+      }
+      failures.push(candidate + " (" + attempt.status + ")");
+    } catch (error) {
+      failures.push(candidate + " (" + (error?.message || error) + ")");
+    }
+  }
+  if (!response) throw new Error("data.csv yüklenemedi. Denenen yollar: " + failures.join(" · "));
+  report(requestId, "Kaynak CSV: " + selectedUrl, 0, 0);
   checkCancelled();
 
   let headers = null;
