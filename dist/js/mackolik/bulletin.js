@@ -7,6 +7,7 @@ import { compareMatches, renderComparePanel } from "../analysis/compare.js";
 import { buildBulkResultRow, buildBulkResultsExportRows, renderBulkResultsTable } from "../ui/render-bulk-results.js";
 import { CSV_ROWS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { predictMultiMarketMatch } from "../analysis/multi-market-walk-forward.js?v=20261216-production-ai";
+import { renderBulletinProfile } from "../analysis/bulletin-profile.js";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
 export function mackolikOranDegisimleriniHesapla(previousMatches, nextMatches) {
@@ -440,6 +441,7 @@ export function mackolikBulteniniGoster() {
   const total = MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR");
   const shown = visible.length.toLocaleString("tr-TR");
   status.textContent = "İddaa.com bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
+  renderBulletinProfile(MACKOLIK_BULTEN_MACLARI);
 }
 
 export async function mackolikBulteniniCek({ silent = false } = {}) {
