@@ -662,10 +662,10 @@ export async function evaluateMultiMarketWalkForward(rows, {
         sample.dateKey >= validationStart && sample.dateKey < validationEnd
       );
       const trainingClassCounts = classCounts(trainingSamples, classes);
-      if (!trainingSamples.length || !validationSamples.length ||
+      if (trainingSamples.length < minTrainingSamples || !validationSamples.length ||
           trainingClassCounts.some(count => count < minClassSamples)) {
         result.status = "insufficient-data";
-        result.reason = "Bir kronolojik katta eğitim veya doğrulama sınıfı eksik.";
+        result.reason = "Bir kronolojik katta minimum eğitim örneği, doğrulama örneği veya gerekli sınıf sayısı karşılanmadı.";
         result.folds = [];
         break;
       }
