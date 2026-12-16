@@ -448,8 +448,7 @@ async function csvYukle({ cacheOnly = false } = {}) {
           return;
         }
         const ranges = {
-          "Tekrarlar temizleniyor": [65, 67],
-          "Skorlar doğrulanıyor": [67, 68],
+          "Skorlar doğrulanıyor": [65, 68],
           "Eksik oranlar işaretleniyor": [68, 70],
           "Backtest örnekleri hazırlanıyor": [70, 72]
         };
@@ -542,13 +541,12 @@ async function csvYukle({ cacheOnly = false } = {}) {
     });
     if (!headers?.length || !sourceCount) throw new Error("CSV dosyası boş veya başlık/kayıt satırları okunamadı.");
     const cleanupStartedAt = performance.now();
-    await updateProgress(65, 100, "Tekrarlar ve geçersiz skorlar temizleniyor...");
+    await updateProgress(65, 100, "Skorlar doğrulanıyor...");
     const cleanup = await cleanArchiveRowsAsync(footballRows, progress => {
       const elapsed = ((performance.now() - cleanupStartedAt) / 1000).toFixed(1);
       const fraction = Math.max(0, Math.min(1, progress.total ? progress.processed / progress.total : 0));
       const ranges = {
-        "Tekrarlar temizleniyor": [65, 67],
-        "Skorlar doğrulanıyor": [67, 68],
+        "Skorlar doğrulanıyor": [65, 68],
         "Eksik oranlar işaretleniyor": [68, 70],
         "Backtest örnekleri hazırlanıyor": [70, 72]
       };
