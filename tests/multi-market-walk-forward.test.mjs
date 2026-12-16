@@ -67,7 +67,8 @@ test("multi-market walk-forward evaluates each supported score target on chronol
       fold.validationStartDate < fold.validationEndDate &&
       fold.logistic.count === fold.validationSamples &&
       fold.randomForest.count === fold.validationSamples &&
-      fold.gradientBoosting.count === fold.validationSamples
+      fold.gradientBoosting.count === fold.validationSamples &&
+      fold.fitClassCounts.reduce((sum, count) => sum + count, 0) === fold.fitSamples
     ), id);
     assert.ok(market.models.randomForest.fitSamples <= 3000, id + " RF fit cap");
     assert.ok(market.models.gradientBoosting.fitSamples <= 3000, id + " GB fit cap");
