@@ -758,3 +758,426 @@ export async function evaluateMultiMarketWalkForward(rows, {
     markets: results
   };
 }
+
+// -----------------------------------------------------------------------------
+// Multi-market calibration experiment v1
+// Separate from the existing walk-forward experiment.
+// -----------------------------------------------------------------------------
+
+function splitTrainingByDate(samples, fitRatio = 0.8) {
+  const dates = Array.from(new Set(samples.map(sample => sample.dateKey))).sort();
+  if (dates.length < 2) return null;
+
+  const target = Math.ceil(samples.length * fitRatio);
+  let seen = 0;
+  let calibrationStartDate = "";
+
+  for (let index = 0; index < dates.length - 1; index++) {
+    seen += samples.filter(sample => sample.dateKey === dates[index]).length;
+    if (seen >= target) {
+      calibrationStartDate = dates[index + 1];
+      break;
+    }
+  }
+
+  if (!calibrationStartDate) return null;
+
+  const fitSamples = samples.filter(sample => sample.dateKey < calibrationStartDate);
+  const calibrationSamples = samples.filter(sample => sample.dateKey >= calibrationStartDate);
+
+  if (!fitSamples.length || !calibrationSamples.length) return null;
+
+  return { fitSamples, calibrationSamples, calibrationStartDate };
+}
+
+function collectCalibrationRows(samples, model, predictFunction) {
+  return samples.map(sample => ({
+    probabilities: predictFunction(model, sample.features),
+    label: sample.label
+  }));
+}
+
+function temperatureProbabilities(probabilities, temperature) {
+  const logits = probabilities.map(value =>
+    Math.log(Math.max(Number(value) || 0, 1e-12)) / temperature
+  );
+  const maximum = Math.max(...logits);
+  const values = logits.map(value => Math.exp(value - maximum));
+  const total = values.reduce((sum, value) => sum + value, 0);
+  return total > 0 ? values.map(value => value / total) :
+    probabilities.map(() => 1 / probabilities.length);
+}
+
+function calibrationNll(rows, temperature) {
+  let loss = 0;
+  for (const row of rows) {
+    const probabilities = temperatureProbabilities(row.probabilities, temperature);
+    loss -= Math.log(Math.max(probabilities[row.label] || 0, 1e-12));
+  }
+  return loss / rows.length;
+}
+
+function fitTemperature(rows) {
+  let low = -3;
+  let high = 3;
+  const ratio = (Math.sqrt(5) - 1) / 2;
+  let left = high - ratio * (high - low);
+  let right = low + ratio * (high - low);
+  let leftLoss = calibrationNll(rows, Math.exp(left));
+  let rightLoss = calibrationNll(rows, Math.exp(right));
+
+  for (let iteration = 0; iteration < 70; iteration++) {
+    if (leftLoss <= rightLoss) {
+      high = right;
+      right = left;
+      rightLoss = leftLoss;
+      left = high - ratio * (high - low);
+      leftLoss = calibrationNll(rows, Math.exp(left));
+    } else {
+      low = left;
+      left = right;
+      leftLoss = rightLoss;
+      right = low + ratio * (high - low);
+      rightLoss = calibrationNll(rows, Math.exp(right));
+    }
+  }
+
+  return Math.exp((low + high) / 2);
+}
+
+function fitIsotonicMap(rows, classIndex) {
+  const sorted = rows.map(row => ({
+    x: Math.max(0, Math.min(1, Number(row.probabilities[classIndex]) || 0)),
+    y: row.label === classIndex ? 1 : 0
+  })).sort((a, b) => a.x - b.x);
+
+  const grouped = [];
+  for (const item of sorted) {
+    const last = grouped.at(-1);
+    if (last && last.x === item.x) {
+      last.count++;
+      last.sum += item.y;
+    } else {
+      grouped.push({ x: item.x, count: 1, sum: item.y });
+    }
+  }
+
+  const blocks = [];
+  for (const group of grouped) {
+    blocks.push({
+      upper: group.x,
+      count: group.count,
+      sum: group.sum
+    });
+
+    while (blocks.length > 1) {
+      const right = blocks.at(-1);
+      const left = blocks.at(-2);
+      if (left.sum / left.count <= right.sum / right.count) break;
+      blocks.splice(-2, 2, {
+        upper: right.upper,
+        count: left.count + right.count,
+        sum: left.sum + right.sum
+      });
+    }
+  }
+
+  return blocks.map(block => ({
+    upper: block.upper,
+    value: block.sum / block.count
+  }));
+}
+
+function applyIsotonicMap(value, map) {
+  const probability = Math.max(0, Math.min(1, Number(value) || 0));
+  const block = map.find(item => probability <= item.upper);
+  return block ? block.value : map.at(-1).value;
+}
+
+function fitIsotonic(rows, classCount) {
+  const maps = Array.from({ length: classCount }, (_, index) =>
+    fitIsotonicMap(rows, index)
+  );
+  return { maps, classCount };
+}
+
+function applyIsotonic(probabilities, calibrator) {
+  const calibrated = calibrator.maps.map((map, index) =>
+    applyIsotonicMap(probabilities[index], map)
+  );
+  const total = calibrated.reduce((sum, value) => sum + value, 0);
+
+  if (!Number.isFinite(total) || total <= 1e-12) {
+    const originalTotal = probabilities.reduce((sum, value) =>
+      sum + Math.max(0, Number(value) || 0), 0);
+    return originalTotal > 0
+      ? probabilities.map(value => Math.max(0, Number(value) || 0) / originalTotal)
+      : probabilities.map(() => 1 / calibrator.classCount);
+  }
+
+  return calibrated.map(value => value / total);
+}
+
+function calibrationPredict(state, features) {
+  const probabilities = state.predict(state.model, features);
+  if (state.method === "temperature") {
+    return temperatureProbabilities(probabilities, state.calibrator);
+  }
+  return applyIsotonic(probabilities, state.calibrator);
+}
+
+function calibrationClassCounts(rows, classCount) {
+  const counts = Array(classCount).fill(0);
+  for (const row of rows) counts[row.label]++;
+  return counts;
+}
+
+function aggregateCalibrationMetrics(folds, modelKey, methodKey) {
+  const normalized = folds.map(fold => ({
+    metrics: fold[modelKey][methodKey]
+  }));
+  return aggregateFoldMetrics(normalized, "metrics");
+}
+
+export async function evaluateMultiMarketCalibrationWalkForward(rows, {
+  trainingCutoffDate = "2025-04-12",
+  marketIds = DEFAULT_MARKETS,
+  foldCount = 4,
+  minTrainingSamples = 1000,
+  minTestSamples = 100,
+  minClassSamples = 50,
+  minCalibrationSamples = 100,
+  minCalibrationClassSamples = 20,
+  fitSampleLimit = 3000,
+  onProgress = null
+} = {}) {
+  if (!Number.isSafeInteger(fitSampleLimit) || fitSampleLimit < 1) {
+    throw new Error("fitSampleLimit pozitif bir tam sayi olmalidir.");
+  }
+  if (!Number.isSafeInteger(minCalibrationSamples) || minCalibrationSamples < 1 ||
+      !Number.isSafeInteger(minCalibrationClassSamples) || minCalibrationClassSamples < 1) {
+    throw new Error("Kalibrasyon ornek ve sinif alt sinirlari pozitif tam sayi olmalidir.");
+  }
+
+  const cutoffDate = parseDate(trainingCutoffDate);
+  if (!cutoffDate) throw new Error("Gecerli bir egitim bitis tarihi gerekli.");
+  if (!Array.isArray(rows) || !rows.length) throw new Error("Arsiv verisi bos.");
+
+  const ids = marketIds.filter(id => Object.hasOwn(MARKET_TITLES, id));
+  if (!ids.length) throw new Error("Degerlendirilecek market bulunamadi.");
+
+  const built = await buildRows(rows, cutoffDate, ids, onProgress);
+  const boundaries = makeFoldBoundaries(built.dateCounts, cutoffDate, foldCount);
+  const results = Object.create(null);
+
+  for (const marketId of ids) {
+    const samples = await makeMarketSamples(built.records, marketId, cutoffDate, onProgress);
+    const classes = marketId === "iy" ? 3 : 2;
+    const eligibleCounts = classCounts(samples, classes);
+    const result = {
+      id: marketId,
+      title: MARKET_TITLES[marketId],
+      eligibleSamples: samples.length,
+      eligibleClassCounts: eligibleCounts,
+      testSamples: 0,
+      testClassCounts: Array(classes).fill(0),
+      folds: [],
+      models: null,
+      status: "insufficient-data",
+      reason: ""
+    };
+
+    if (!boundaries || samples.length < minTrainingSamples ||
+        eligibleCounts.some(count => count < minClassSamples)) {
+      result.reason = "Market icin yeterli egitim verisi veya sinif temsili yok.";
+      results[marketId] = result;
+      continue;
+    }
+
+    const foldMetrics = [];
+    let failure = null;
+
+    for (let fold = 1; fold <= foldCount; fold++) {
+      const validationStart = boundaries.boundaries[fold - 1];
+      const validationEnd = boundaries.boundaries[fold] || cutoffDate;
+      const trainingSamples = samples.filter(sample => sample.dateKey < validationStart);
+      const validationSamples = samples.filter(sample =>
+        sample.dateKey >= validationStart && sample.dateKey < validationEnd
+      );
+      const trainingCounts = classCounts(trainingSamples, classes);
+
+      if (trainingSamples.length < minTrainingSamples || !validationSamples.length ||
+          trainingCounts.some(count => count < minClassSamples)) {
+        failure = {
+          status: "insufficient-data",
+          reason: "Kronolojik katta egitim veya dogrulama verisi yetersiz."
+        };
+        break;
+      }
+
+      const split = splitTrainingByDate(trainingSamples, 0.8);
+      if (!split) {
+        failure = {
+          status: "insufficient-calibration",
+          reason: "Egitim donemi tarih gruplarina gore iki parcaya bolunemedi."
+        };
+        break;
+      }
+
+      const { fitSamples, calibrationSamples, calibrationStartDate } = split;
+      const fitCounts = classCounts(fitSamples, classes);
+      const calibrationCounts = classCounts(calibrationSamples, classes);
+
+      if (fitSamples.length < minTrainingSamples ||
+          fitCounts.some(count => count < minClassSamples) ||
+          calibrationSamples.length < minCalibrationSamples ||
+          calibrationCounts.some(count => count < minCalibrationClassSamples)) {
+        failure = {
+          status: "insufficient-calibration",
+          reason: "Model egitimi veya kalibrasyon bolumunde gerekli ornek/sinif sayisi saglanmadi.",
+          fold,
+          fitSamples: fitSamples.length,
+          calibrationSamples: calibrationSamples.length,
+          calibrationClassCounts: calibrationCounts
+        };
+        break;
+      }
+
+      const seedBase = (fold * 1009) +
+        marketId.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
+
+      const logisticData = flatten(fitSamples);
+      const logisticModel = await trainLogistic(logisticData.x, logisticData.y, classes);
+
+      const treeSamples = selectFitSamples(
+        fitSamples,
+        fitSamples.map(sample => sample.label),
+        classes,
+        fitSampleLimit,
+        seedBase
+      );
+
+      const forest = await trainRandomForest(treeSamples, classes, seedBase + 17,
+        (done, total) => onProgress?.({
+          marketId, fold, totalFolds: foldCount,
+          stage: MARKET_TITLES[marketId] + " · Calibration Random Forest " + done + "/" + total
+        }));
+
+      const boosting = await trainGradientBoosting(treeSamples, classes, seedBase + 31,
+        (done, total) => onProgress?.({
+          marketId, fold, totalFolds: foldCount,
+          stage: MARKET_TITLES[marketId] + " · Calibration Gradient Boosting " + done + "/" + total
+        }));
+
+      const modelSpecs = {
+        logistic: { model: logisticModel, predict: predict },
+        randomForest: { model: forest, predict: predictTreeEnsemble },
+        gradientBoosting: { model: boosting, predict: predictGradientBoosting }
+      };
+
+      const foldResult = {
+        fold,
+        trainingStartDate: boundaries.trainingStartDate,
+        trainingEndDate: trainingSamples.at(-1).dateKey,
+        fitEndDate: fitSamples.at(-1).dateKey,
+        calibrationStartDate,
+        calibrationEndDate: calibrationSamples.at(-1).dateKey,
+        validationStartDate: validationStart,
+        validationEndDate: validationEnd,
+        trainingSamples: trainingSamples.length,
+        fitSamples: fitSamples.length,
+        calibrationSamples: calibrationSamples.length,
+        validationSamples: validationSamples.length,
+        fitClassCounts: fitCounts,
+        calibrationClassCounts: calibrationCounts,
+        validationClassCounts: classCounts(validationSamples, classes)
+      };
+
+      for (const [modelKey, spec] of Object.entries(modelSpecs)) {
+        const calibrationRows = collectCalibrationRows(
+          calibrationSamples, spec.model, spec.predict
+        );
+        const temperature = fitTemperature(calibrationRows);
+        const isotonic = fitIsotonic(calibrationRows, classes);
+
+        const rawMetrics = await evaluate(validationSamples, spec.model, spec.predict);
+        const temperatureMetrics = await evaluate(
+          validationSamples,
+          { model: spec.model, calibrator: temperature, predict: spec.predict, method: "temperature" },
+          calibrationPredict
+        );
+        const isotonicMetrics = await evaluate(
+          validationSamples,
+          { model: spec.model, calibrator: isotonic, predict: spec.predict, method: "isotonic" },
+          (state, features) => applyIsotonic(
+            state.predict(state.model, features), state.calibrator
+          )
+        );
+
+        foldResult[modelKey] = {
+          raw: rawMetrics,
+          temperatureScaling: temperatureMetrics,
+          isotonicRegression: isotonicMetrics,
+          temperature,
+          isotonicClassMaps: isotonic.maps
+        };
+      }
+
+      for (let index = 0; index < classes; index++) {
+        result.testClassCounts[index] += foldResult.validationClassCounts[index];
+      }
+      result.testSamples += validationSamples.length;
+      foldMetrics.push(foldResult);
+
+      onProgress?.({
+        marketId, fold, totalFolds: foldCount,
+        stage: MARKET_TITLES[marketId] + " · Calibration Walk-Forward"
+      });
+    }
+
+    if (failure) {
+      result.status = failure.status;
+      result.reason = failure.reason;
+      if (failure.fold) result.failedFold = failure;
+      result.folds = foldMetrics;
+      results[marketId] = result;
+      continue;
+    }
+
+    if (foldMetrics.length !== foldCount || result.testSamples < minTestSamples) {
+      result.status = "insufficient-data";
+      result.reason = "Kronolojik dogrulama ornek sayisi alt sinirin altinda.";
+      result.folds = foldMetrics;
+      results[marketId] = result;
+      continue;
+    }
+
+    result.folds = foldMetrics;
+    result.models = Object.create(null);
+
+    for (const modelKey of ["logistic", "randomForest", "gradientBoosting"]) {
+      result.models[modelKey] = {
+        raw: aggregateCalibrationMetrics(foldMetrics, modelKey, "raw"),
+        temperatureScaling: aggregateCalibrationMetrics(foldMetrics, modelKey, "temperatureScaling"),
+        isotonicRegression: aggregateCalibrationMetrics(foldMetrics, modelKey, "isotonicRegression")
+      };
+    }
+
+    result.status = "evaluated";
+    results[marketId] = result;
+  }
+
+  return {
+    experiment: "exor-multi-market-calibration-v1",
+    trainingCutoffDate: cutoffDate,
+    foldCount,
+    fitRatio: 0.8,
+    calibrationRatio: 0.2,
+    archiveRows: rows.length,
+    chronologicalStartDate: built.records[0]?.dateKey || "",
+    chronologicalEndDate: built.records.at(-1)?.dateKey || "",
+    models: ["logistic", "randomForest", "gradientBoosting"],
+    methods: ["raw", "temperatureScaling", "isotonicRegression"],
+    markets: results
+  };
+}

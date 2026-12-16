@@ -1,9 +1,11 @@
 const MARKET_COLUMNS = [
+  { id: "ms", title: "MS", market: "MS · Maç Sonucu", choices: ["1", "X", "2"] },
   { id: "iy", title: "İY", market: "İY · İlk Yarı Sonucu", choices: ["1", "X", "2"] },
-  { id: "iy05", title: "İY 0,5 AÜ", market: "İY 0,5 Alt / Üst", choices: ["Alt", "Üst"] },
+  { id: "kg", title: "KG", market: "KG · Karşılıklı Gol", choices: ["Yok", "Var"] },
+  { id: "au05", title: "0,5 AÜ", market: "0,5 Alt / Üst", choices: ["Alt", "Üst"] },
+  { id: "au15", title: "1,5 AÜ", market: "1,5 Alt / Üst", choices: ["Alt", "Üst"] },
   { id: "au25", title: "2,5 AÜ", market: "2,5 Alt / Üst", choices: ["Alt", "Üst"] },
-  { id: "kg", title: "KG", market: "KG · Karşılıklı Gol", choices: ["Var", "Yok"] },
-  { id: "ms", title: "MS", market: "MS · Maç Sonucu", choices: ["1", "X", "2"] }
+  { id: "au35", title: "3,5 AÜ", market: "3,5 Alt / Üst", choices: ["Alt", "Üst"] }
 ];
 
 const OUTCOME_COLUMNS = MARKET_COLUMNS.flatMap(market =>
@@ -60,6 +62,7 @@ export function buildBulkResultRow(group) {
   const match = group?.match || {};
   const archiveValues = new Map();
   const aiValues = new Map();
+
   for (const market of MARKET_COLUMNS) {
     for (const [choice, percent] of archiveMarketOutcomes(group, market)) {
       archiveValues.set(market.id + ":" + choice, percent);
@@ -68,6 +71,7 @@ export function buildBulkResultRow(group) {
       aiValues.set(market.id + ":" + choice, percent);
     }
   }
+
   const archive = OUTCOME_COLUMNS.map(column =>
     formatPercent(column.choice, archiveValues.get(column.key))
   );
@@ -75,12 +79,41 @@ export function buildBulkResultRow(group) {
     formatPercent(column.choice, aiValues.get(column.key))
   );
   const average = OUTCOME_COLUMNS.map(column => {
-    const archivePercent = archiveValues.get(column.key);
-    const aiPercent = aiValues.get(column.key);
-    return Number.isFinite(archivePercent) && Number.isFinite(aiPercent)
-      ? formatPercent(column.choice, (archivePercent + aiPercent) / 2)
+    const a = archiveValues.get(column.key);
+    const b = aiValues.get(column.key);
+    return Number.isFinite(a) && Number.isFinite(b)
+      ? formatPercent(column.choice, (a + b) / 2)
       : "—";
   });
+
+  const ranked = OUTCOME_COLUMNS.map(column => {
+    const archivePercent = archiveValues.get(column.key);
+    const aiPercent = aiValues.get(column.key);
+    if (!Number.isFinite(archivePercent) || !Number.isFinite(aiPercent)) return null;
+
+    const candidates = (group?.allRecommendations || []).filter(item =>
+      item.market === column.market && String(item.choice) === column.choice &&
+      Number.isFinite(Number(item.count)) && Number(item.count) > 0
+    );
+    candidates.sort((a, b) => Number(b.count) - Number(a.count));
+    const sample = candidates[0] || {};
+
+    return {
+      market: column.market,
+      choice: column.choice,
+      archivePercent,
+      aiPercent,
+      averagePercent: (archivePercent + aiPercent) / 2,
+      count: Number(sample.count) || 0,
+      hits: Number(sample.hits) || 0,
+      matchLevel: sample.matchLevel ?? "—",
+      selectedCount: sample.selectedCount ?? "—",
+      noVigPercent: Number.isFinite(Number(sample.noVigPercent))
+        ? Number(sample.noVigPercent) : null,
+      edgePercent: Number.isFinite(Number(sample.edgePercent))
+        ? Number(sample.edgePercent) : null
+    };
+  }).filter(Boolean);
 
   return {
     match: {
@@ -90,11 +123,10 @@ export function buildBulkResultRow(group) {
       home: String(match.home || ""),
       away: String(match.away || "")
     },
-    archive, ai, average,
+    archive, ai, average, ranked,
     failed: Boolean(group?.failed)
   };
 }
-
 export function buildBulkResultsExportRows(groups) {
   const groupHead = [
     "TARİH", "SAAT", "LİG", "EV SAHİBİ", "DEPLASMAN",

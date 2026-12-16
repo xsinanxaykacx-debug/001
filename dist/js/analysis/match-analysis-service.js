@@ -20,6 +20,7 @@ import { setArsivSatirlari, setGrupByKey, hazirlaOranIndeksleri, resetKademeliSo
 import { mackolikTopluOranOku } from "../mackolik/bulletin.js?v=20261211-35";
 import { TUM_ESLESENLER, SON_ARAMA_ORAN_ESLESTIRMESI, setTUM_ESLESENLER, setGORUNEN_ESLESENLER, setSON_ARAMA_ORAN_ESLESTIRMESI, setAKTIF_KART_FILTRE, setSIRALAMA_SUTUN, setSIRALAMA_YON, setGUNCEL_SAYFA } from "./state.js";
 import { getBulkFilterKeys, isBulkAnalysisActive, getDynamicOdds, getGlobalGroups, isIndexCorrectnessChecked, setIndexCorrectnessChecked } from "./runtime.js";
+import { predictMultiMarketMatch } from "./multi-market-walk-forward.js?v=20261216-production-ai";
 
 export function arsivSatiriniNesneyeCevir(row) {
  if (!row || typeof row !== "object") return {};
@@ -123,6 +124,17 @@ export async function runMatchAnalysis(matchContext = null, onerileriOlustur) {
       console.warn("[EXOR AI] Model veya tahmin haz?rlanamad?:", aiError);
       if (aiPredictionPanel) renderAIPrediction(aiPredictionPanel, { error: aiError.message }, null);
       if (aiBacktestPanel) aiBacktestPanel.textContent = "AI backtest haz?rlanamad?: " + aiError.message;
+    }
+    let multiMarketAIPredictions = null;
+    try {
+      multiMarketAIPredictions = await predictMultiMarketMatch(CSV_ROWS, {
+        home: document.getElementById("refEvSahibi")?.value || "",
+        away: document.getElementById("refDeplasman")?.value || "",
+        odds: raw
+      });
+      console.info("[EXOR AI] Çok marketli tahmin hazır.", multiMarketAIPredictions);
+    } catch (multiMarketError) {
+      console.warn("[EXOR AI] Çok marketli tahmin üretilemedi:", multiMarketError);
     }
     await updateProgress(20, 100, "Adaylar filtreleniyor...");
 const oranFarki=(row,keys)=>matcherOranFarki(row,keys,cols,targets);
@@ -306,7 +318,7 @@ const MAX_KADEMELI_ORAN=10;
     }
     await updateProgress(80, 100, "Öneriler oluşturuluyor...");
     const tercihPanel=document.getElementById("matchRecommendations");
-    onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone });
+    onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone, multiMarketAIPredictions });
 
     const aktifBaslikAdlari=aktifCsvKutular.map(k=>k.baslik);
     const normalizeHeader = value => String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g, "");

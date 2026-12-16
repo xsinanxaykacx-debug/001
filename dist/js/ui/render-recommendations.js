@@ -27,6 +27,104 @@ export function renderOneriler(panel, hesaplamaSonucu, context) {
   head.appendChild(intro);
   panel.appendChild(head);
 
+  // EXOR_AI_AVERAGE_CARDS: Arşiv + AI eşit ağırlıklı sıralama.
+  const ai = context.multiMarketAIPredictions;
+  if (ai?.markets) {
+    const marketMap = {
+      iy: { title: "İY · İlk Yarı Sonucu", outcomes: ["1", "X", "2"] },
+      kg: { title: "KG · Karşılıklı Gol", outcomes: ["Yok", "Var"] },
+      au05: { title: "0,5 Alt / Üst", outcomes: ["Alt", "Üst"] },
+      au15: { title: "1,5 Alt / Üst", outcomes: ["Alt", "Üst"] },
+      au25: { title: "2,5 Alt / Üst", outcomes: ["Alt", "Üst"] },
+      au35: { title: "3,5 Alt / Üst", outcomes: ["Alt", "Üst"] }
+    };
+
+    const candidates = [];
+    for (const [marketId, config] of Object.entries(marketMap)) {
+      const prediction = ai.markets[marketId];
+      if (prediction?.status !== "ready") continue;
+
+      for (const outcome of prediction.outcomes || []) {
+        const archive = oneriler.find(item =>
+          item.market === config.title && item.choice === outcome.label
+        );
+        const aiPercent = outcome.probability * 100;
+        const archivePercent = archive ? archive.percent : null;
+        const averagePercent = archive
+          ? (archivePercent + aiPercent) / 2
+          : null;
+
+        candidates.push({
+          market: config.title,
+          choice: outcome.label,
+          aiPercent,
+          archivePercent,
+          averagePercent,
+          score: averagePercent ?? aiPercent,
+          count: archive?.count ?? 0
+        });
+      }
+    }
+
+    candidates.sort((a, b) =>
+      b.score - a.score || b.count - a.count
+    );
+
+    const section = document.createElement("section");
+    section.className = "recommendation-ai-section";
+
+    const sectionTitle = document.createElement("div");
+    sectionTitle.className = "recommendation-title";
+    sectionTitle.textContent = "EXOR AI · En Yüksek 5 Tercih";
+
+    const sectionInfo = document.createElement("div");
+    sectionInfo.className = "recommendation-subtitle";
+    sectionInfo.textContent =
+      "Arşiv analizi ve AI tahmini ayrı gösterilir. Birleşik olasılık, iki kaynağın eşit ağırlıklı ortalamasıdır. Arşiv eşleşmesi olmayan sonuçlarda ortalama hesaplanmaz.";
+
+    section.append(sectionTitle, sectionInfo);
+
+    const list = document.createElement("div");
+    list.className = "recommendation-list";
+
+    for (const [index, item] of candidates.slice(0, 5).entries()) {
+      const card = document.createElement("article");
+      card.className = "recommendation-item rank-" + (index + 1);
+
+      const market = document.createElement("div");
+      market.className = "recommendation-market";
+      market.textContent = item.market;
+
+      const choice = document.createElement("div");
+      choice.className = "recommendation-choice";
+      choice.textContent = item.choice;
+
+      const aiValue = document.createElement("div");
+      aiValue.className = "recommendation-meta";
+      aiValue.textContent =
+        "EXOR AI: %" + item.aiPercent.toFixed(1).replace(".", ",");
+
+      const archiveValue = document.createElement("div");
+      archiveValue.className = "recommendation-meta";
+      archiveValue.textContent = item.archivePercent === null
+        ? "Arşiv: Bu tercih için eşleşen tarihsel sonuç yok."
+        : "Arşiv: %" + item.archivePercent.toFixed(1).replace(".", ",") +
+          " · " + item.count.toLocaleString("tr-TR") + " maç";
+
+      const average = document.createElement("div");
+      average.className = "recommendation-percent";
+      average.textContent = item.averagePercent === null
+        ? "Ortalama hesaplanamadı"
+        : "Birleşik: %" + item.averagePercent.toFixed(1).replace(".", ",");
+
+      card.append(market, choice, average, aiValue, archiveValue);
+      list.appendChild(card);
+    }
+
+    section.appendChild(list);
+    panel.appendChild(section);
+  }
+
   if (!oneriler.length) {
     const empty = document.createElement("div");
     empty.className = "recommendation-empty";

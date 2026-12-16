@@ -4,7 +4,9 @@ import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatl
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 import { startLiveUpdate, stopLiveUpdate, isLiveUpdateActive, compareOddsChanges } from "./live-update.js";
 import { compareMatches, renderComparePanel } from "../analysis/compare.js";
-import { buildBulkResultsExportRows, renderBulkResultsTable } from "../ui/render-bulk-results.js";
+import { buildBulkResultRow, buildBulkResultsExportRows, renderBulkResultsTable } from "../ui/render-bulk-results.js";
+import { CSV_ROWS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
+import { predictMultiMarketMatch } from "../analysis/multi-market-walk-forward.js?v=20261216-production-ai";
 
 export let MACKOLIK_BULTEN_MACLARI = [];
 export function mackolikOranDegisimleriniHesapla(previousMatches, nextMatches) {
@@ -608,17 +610,57 @@ export async function mackolikSecilenleriTopluAnalizEt() {
       if(panel){panel.replaceChildren();panel.style.display="none";panel._bulkOneriler=[];panel._bulkOneriGruplari=[];}
       await mackolikBultenMaciniSec(match,{disabled:false},{silent:true});
       let aiPrediction = null;
+      const predictionOdds = Object.fromEntries([
+        "MS1","MSX","MS2","IY1","IYX","IY2",
+        "IY05Alt","IY05Ust","A05Alt","A05Ust",
+        "A15Alt","A15Ust","A25Alt","A25Ust",
+        "A35Alt","A35Ust","KGVar","KGYok"
+      ].map(key => [key, document.getElementById("ref" + key)?.value || ""]));
+
+      // Mevcut MS lojistik regresyon tahmini korunur.
       try {
         const predict = window.EXOR?.mlModel?.predictMatch;
         if (typeof predict === "function") {
-          const predictionOdds = Object.fromEntries([
-            "MS1","MSX","MS2","IY1","IYX","IY2",
-            "IY05Alt","IY05Ust","A25Alt","A25Ust","KGVar","KGYok"
-          ].map(key => [key, document.getElementById("ref" + key)?.value || ""]));
-          aiPrediction = predict({ home: match.home, away: match.away, odds: predictionOdds });
+          aiPrediction = predict({
+            home: match.home,
+            away: match.away,
+            odds: predictionOdds
+          });
         }
       } catch (predictionError) {
-        console.warn("[EXOR AI] Toplu maç tahmini üretilemedi:", match.home, match.away, predictionError);
+        console.warn("[EXOR AI] MS tahmini üretilemedi:", match.home, match.away, predictionError);
+      }
+
+      // İY, KG ve 0,5 / 1,5 / 2,5 / 3,5 Alt-Üst tahminleri.
+      try {
+        const multiMarketPrediction = await predictMultiMarketMatch(CSV_ROWS, {
+          home: match.home,
+          away: match.away,
+          odds: {
+            MS1: predictionOdds.MS1,
+            MSX: predictionOdds.MSX,
+            MS2: predictionOdds.MS2
+          }
+        });
+
+        aiPrediction = {
+          ...(aiPrediction || {}),
+          markets: multiMarketPrediction.markets,
+          multiMarketStatus: "ready"
+        };
+      } catch (predictionError) {
+        console.warn(
+          "[EXOR AI] Çok marketli toplu tahmin üretilemedi:",
+          match.home,
+          match.away,
+          predictionError
+        );
+
+        aiPrediction = {
+          ...(aiPrediction || {}),
+          multiMarketStatus: "unavailable",
+          multiMarketError: predictionError.message
+        };
       }
       const panelAfter=document.getElementById("matchRecommendations");
       await updateProgress(i + 1, secilenler.length, "Tamamlandı: " + match.home + " - " + match.away);
@@ -671,30 +713,23 @@ export async function mackolikSecilenleriTopluAnalizEt() {
       cohorts:(group.cohorts||[]).map(cohort=>({...cohort,recommendations:cohort.recommendations.map(item=>({...item})),allRecommendations:cohort.allRecommendations.map(item=>({...item}))}))
     })));
 
-    // Genel ilk 5: Her maç bir kez temsil edilir. Sıralama %95 Wilson güven aralığının alt sınırına göredir.
-    // Kartlarda ham gerçekleşme yüzdesi korunur; düşük örneklemli sonuçların aşırı öne çıkması engellenir.
-    const wilsonAltSiniri = window.EXOR.stats.wilsonLower;
-    const enGucluMacTercihleri=new Map();
-    for(const group of results) {
-      if(group.failed) continue;
-      const matchName=[group.match.home,group.match.away].filter(Boolean).join(" - ");
-      const matchKey=String(group.match.id||group.match.matchId||matchName).trim().toLocaleLowerCase("tr-TR");
-      for(const item of (group.allRecommendations||[])) {
-        const count=Number(item.count),hits=Number(item.hits);
-        if(!Number.isFinite(Number(item.percent))||!Number.isFinite(count)||count<=0||!Number.isFinite(hits)||hits<0||hits>count) continue;
-        const candidate={...item,matchName,match:group.match,wilson:wilsonAltSiniri(hits,count)};
-        const current=enGucluMacTercihleri.get(matchKey);
-        if(!current||candidate.wilson>current.wilson||
-          (candidate.wilson===current.wilson&&candidate.count>current.count)||
-          (candidate.wilson===current.wilson&&candidate.count===current.count&&candidate.percent>current.percent)||
-          (candidate.wilson===current.wilson&&candidate.count===current.count&&candidate.percent===current.percent&&candidate.hits>current.hits)) {
-          enGucluMacTercihleri.set(matchKey,candidate);
-        }
-      }
-    }
-    const globalTopFive=Array.from(enGucluMacTercihleri.values())
-      .sort((a,b)=>b.wilson-a.wilson||b.count-a.count||b.percent-a.percent||b.hits-a.hits)
-      .slice(0,5);
+    // Genel ilk 5: Arşiv ve EXOR AI olasılıklarının eşit ağırlıklı ortalaması.
+    const globalTopFive = results
+      .filter(group => !group.failed)
+      .flatMap(group => {
+        const matchName = [group.match?.home, group.match?.away].filter(Boolean).join(" - ");
+        return buildBulkResultRow(group).ranked.map(item => ({
+          ...item,
+          matchName,
+          match: group.match
+        }));
+      })
+      .sort((a, b) =>
+        b.averagePercent - a.averagePercent ||
+        b.count - a.count ||
+        b.archivePercent - a.archivePercent
+      )
+      .slice(0, 5);
 
     const exportButton=document.createElement("button");
     exportButton.type="button";exportButton.className="btn-success btn-sm bulk-export-btn";
@@ -721,29 +756,63 @@ export async function mackolikSecilenleriTopluAnalizEt() {
 
     const recommendationPanel=document.getElementById("matchRecommendations");
     if(recommendationPanel) {
-      recommendationPanel.replaceChildren();recommendationPanel.style.display="block";
-      const recHead=document.createElement("div");recHead.className="recommendation-head";
-      const recTitle=document.createElement("div");recTitle.className="recommendation-title";recTitle.textContent="Toplu Analizin Genel İlk 5 Tercihi";
-      const recSubtitle=document.createElement("div");recSubtitle.className="recommendation-subtitle";
-      recSubtitle.textContent="Sıralama %95 Wilson alt sınırına göre yapılır. Örneklem sınıfı ayrıca gösterilir; geçmiş gerçekleşme yüzdesi gelecek maç olasılığı değildir. Her maç ilk 5’te en fazla bir kez yer alır. Arşiv eski dönemleri kapsıyorsa güncel performansı temsil etmeyebilir.";
-      recHead.append(recTitle,recSubtitle);recommendationPanel.appendChild(recHead);
+      recommendationPanel.replaceChildren();
+      recommendationPanel.style.display="block";
+
+      const recHead=document.createElement("div");
+      recHead.className="recommendation-head";
+
+      const recTitle=document.createElement("div");
+      recTitle.className="recommendation-title";
+      recTitle.textContent="Toplu Analizin Genel İlk 5 Tercihi";
+
+      const recSubtitle=document.createElement("div");
+      recSubtitle.className="recommendation-subtitle";
+      recSubtitle.textContent="Sıralama, Arşiv ve EXOR AI olasılıklarının eşit ağırlıklı ortalamasına göredir. Her kartta iki kaynak ve ortalama ayrı gösterilir.";
+
+      recHead.append(recTitle,recSubtitle);
+      recommendationPanel.appendChild(recHead);
+
       if(!globalTopFive.length) {
-        const empty=document.createElement("div");empty.className="recommendation-empty";
-        empty.textContent="Seçilen maçlarda geçerli tarihsel tercih bulunamadı.";recommendationPanel.appendChild(empty);
+        const empty=document.createElement("div");
+        empty.className="recommendation-empty";
+        empty.textContent="Arşiv ve EXOR AI verisi birlikte bulunan geçerli tercih yok.";
+        recommendationPanel.appendChild(empty);
       } else {
-        const recList=document.createElement("div");recList.className="recommendation-list";
+        const recList=document.createElement("div");
+        recList.className="recommendation-list";
+
         globalTopFive.forEach((item,rank)=>{
-          const card=document.createElement("article");card.className="recommendation-item rank-"+(rank+1)+" "+firoMarketTone(item.market)+" "+firoProbabilityTone(item.percent);
-          const matchName=document.createElement("div");matchName.className="recommendation-match";
-          matchName.textContent=item.matchName+" · "+item.matchLevel+"/"+item.selectedCount;
-          const marketName=document.createElement("div");marketName.className="recommendation-market";marketName.textContent=item.market;
-          const choice=document.createElement("div");choice.className="recommendation-choice";choice.textContent=item.choice;
-          const percent=document.createElement("div");percent.className="recommendation-percent";percent.textContent="%"+item.percent.toFixed(1).replace(".",",");
-          const meta=document.createElement("div");meta.className="recommendation-meta";
-          const sampleQuality=firoOrneklemDegerlendir(item.count);
-          meta.textContent=item.hits.toLocaleString("tr-TR")+" isabet / "+item.count.toLocaleString("tr-TR")+" geçerli maç · Wilson alt sınırı %"+Number(item.wilson||0).toFixed(1).replace(".",",")+" · "+sampleQuality.label+" ("+sampleQuality.note+")"+(Number.isFinite(item.noVigPercent)?" · Marjsız %"+item.noVigPercent.toFixed(1).replace(".",",")+" · Tarihsel fark "+(item.edgePercent>0?"+":"")+item.edgePercent.toFixed(1).replace(".",",")+" yp":"");
-          card.append(matchName,marketName,choice,percent,meta);recList.appendChild(card);
+          const card=document.createElement("article");
+          card.className="recommendation-item rank-"+(rank+1)+" "+firoMarketTone(item.market)+" "+firoProbabilityTone(item.averagePercent);
+
+          const matchName=document.createElement("div");
+          matchName.className="recommendation-match";
+          matchName.textContent=item.matchName;
+
+          const marketName=document.createElement("div");
+          marketName.className="recommendation-market";
+          marketName.textContent=item.market;
+
+          const choice=document.createElement("div");
+          choice.className="recommendation-choice";
+          choice.textContent=item.choice;
+
+          const percent=document.createElement("div");
+          percent.className="recommendation-percent";
+          percent.textContent="ORTALAMA %"+item.averagePercent.toFixed(1).replace(".",",");
+
+          const meta=document.createElement("div");
+          meta.className="recommendation-meta";
+          meta.textContent=
+            "Arşiv %"+item.archivePercent.toFixed(1).replace(".",",")+
+            " · EXOR AI %"+item.aiPercent.toFixed(1).replace(".",",")+
+            " · "+item.count.toLocaleString("tr-TR")+" arşiv eşleşmesi";
+
+          card.append(matchName,marketName,choice,percent,meta);
+          recList.appendChild(card);
         });
+
         recommendationPanel.appendChild(recList);
       }
     }
