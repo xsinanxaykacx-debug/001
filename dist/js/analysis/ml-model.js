@@ -111,7 +111,7 @@ function makeRecord(row, index) {
   const dateKey = parseDateKey(value(row, "Tarih"));
   const homeName = value(row, "Ev Sahibi");
   const awayName = value(row, "Deplasman");
-  const score = parseScore(value(row, "Skor"));
+  const score = parseScore(value(row, "Ms Skor") || value(row, "MS Skor") || value(row, "Skor"));
   if (!dateKey || !homeName || !awayName || !score) return null;
   const odds = {
     MS1: value(row, "Maç Sonucu | 1"),
