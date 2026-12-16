@@ -274,7 +274,7 @@ export function renderMarketResults(context) {
     }else if(ortakPanel){ortakPanel.style.display="none";ortakPanel.replaceChildren();}
 }
 export function renderMatchTableHeader(theadRow,columns) {
- theadRow.replaceChildren(...columns.map(c=>{const th=document.createElement("th");th.textContent=c;th.addEventListener("click",()=>window.sutunSirala(c));return th;}));
+ theadRow.replaceChildren(...columns.map(c=>{const th=document.createElement("th");th.textContent=c;th.dataset.column=c;th.title=c;th.addEventListener("click",()=>window.sutunSirala(c));return th;}));
 }
 export function renderEmptyMatchTable(tbody,columnCount) {
  const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=columnCount;
