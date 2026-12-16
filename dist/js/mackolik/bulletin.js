@@ -140,10 +140,10 @@ export function mackolikTopluXlsxIndir() {
   sheet["!merges"] = merges;
   sheet["!cols"] = [
     { wch: 13 }, { wch: 9 }, { wch: 25 }, { wch: 22 }, { wch: 22 },
-    ...Array.from({ length: 36 }, () => ({ wch: 16 }))
+    ...Array.from({ length: 48 }, () => ({ wch: 16 }))
   ];
   sheet["!autofilter"] = {
-    ref: XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: rows.length - 1, c: 40 } })
+    ref: XLSX.utils.encode_range({ s: { r: 1, c: 0 }, e: { r: rows.length - 1, c: 52 } })
   };
   sheet["!freeze"] = {
     xSplit: 5, ySplit: 2, topLeftCell: "F3",
@@ -153,7 +153,7 @@ export function mackolikTopluXlsxIndir() {
   const notes = [
     ["Açıklama", "Bilgi"],
     ["ANALİZ", "Arşivdeki benzer oran eşleşmelerinin geçmiş gerçekleşme yüzdesi."],
-    ["EXOR AI", "İY sonucu, İY 0,5 Alt/Üst, 2,5 Alt/Üst, KG Var/Yok ve MS 1/X/2 için ayrı market tahminleri."],
+    ["EXOR AI", "İY 1X2, KG Var/Yok ve maç 0,5 / 1,5 / 2,5 / 3,5 Alt-Üst marketleri için ayrı tahminler."],
     ["ORTALAMA", "Her sonuç için ANALİZ ve EXOR AI yüzdelerinin eşit ağırlıklı ortalaması."],
     ["Boş hücre", "İlgili kaynak için geçerli tahmin verisi bulunmuyor; sıfır anlamına gelmez."],
     ["Tarihsel yüzde", "Geçmiş eşleşmelerin gerçekleşme sıklığıdır; gelecek maç için garanti veya kesin olasılık değildir."]
