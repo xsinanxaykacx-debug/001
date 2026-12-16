@@ -38,5 +38,5 @@ footer{padding:20px 2px 4px;color:#657182;font-size:9px}
 .market-outcome-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;color:#b8c2cf;font-size:10px}
 .market-outcome-label strong{color:var(--text);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
 .market-outcome-track{height:8px;border-radius:4px;overflow:hidden;background:#27313e}
-.market-outcome-track span{display:block;height:100%;border-radius:4px;background:var(--green);min-width:0}
+.market-outcome-track span{display:block;height:100%;border-radius:4px;background:var(--green);min-width:0}.market-outcome-percent{margin-top:4px;text-align:right;color:#9ba9b8;font-size:9px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.market-outcome-grid{grid-template-columns:1fr}}
