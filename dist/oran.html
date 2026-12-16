@@ -458,6 +458,13 @@ body.dark-mode a:focus-visible {
     <div id="backtestStatus" class="backtest-status" role="status" aria-live="polite">10.000 maçlık kronolojik simülasyon için hazır.</div>
     <div id="backtestResults"></div>
     <div id="aiModelBacktest" class="ai-model-panel" aria-live="polite"><div class="ai-model-status">Arşiv ilk analizde yüklenir; AI modeli ve kronolojik backtest bu sırada hazırlanır.</div></div>
+    <section id="modelLaboratoryPanel" class="analysis-detail-card ai-model-panel" aria-live="polite" style="margin-top:14px;">
+      <h3 class="ai-model-heading">Model Laboratuvarı · Lojistik Regresyon / Residual</h3>
+      <div class="ai-model-status">İki model aynı kronolojik test maçlarında karşılaştırılır. Dört ölçümün tamamında üstünlük yoksa mevcut model korunur.</div>
+      <button type="button" class="btn-primary" id="runModelLaboratory">Model Karşılaştırmasını Çalıştır</button>
+      <div id="modelLaboratoryStatus" class="ai-model-status" role="status">Karşılaştırma isteğe bağlıdır; arşiv analizi sırasında otomatik çalışmaz.</div>
+      <div id="modelLaboratoryResults"></div>
+    </section>
     <div class="analysis-detail-card forward-validation-card" id="forwardValidationPanel" style="margin-top:14px">
       <h3>İleriye Dönük Oran Benzerliği Testi</h3>
       <div class="analysis-detail-note">Her test maçının oranları yalnızca daha önce oynanmış maçlarla karşılaştırılır. Test maçının kendisi ve aynı takvim günündeki maçlar eğitim havuzuna alınmaz.</div>
