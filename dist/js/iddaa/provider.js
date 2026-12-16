@@ -48,7 +48,9 @@ function validOdd(value) {
   const n = Number(value);
   return Number.isFinite(n) && n > 1 && n < 10000 ? n.toFixed(2) : "";
 }
-
+function marketToken(value) {
+  return String(value||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
+}
 export function normalizeMarkets(markets) {
   const odds = {};
   const put = (key, value) => { const n = validOdd(value); if (n) odds[key] = n; };
@@ -58,6 +60,8 @@ export function normalizeMarkets(markets) {
     for (const outcome of Array.isArray(market.o) ? market.o : []) {
       const name = String(outcome.n || "").trim();
       const normalizedName = name.replace(/\uFFFD/g, "\u00dc");
+      const marketLabel = String(market.marketName || market.mn || market.name || market.n || market.label || "");
+      if (marketLabel) put("MKT_" + marketToken(marketLabel) + "_" + marketToken(line) + "_" + marketToken(name), outcome.odd);
       if (t === 1 && st === 1) {
         const key = ({ "1": "MS1", "0": "MSX", "2": "MS2" })[name];
         if (key) put(key, outcome.odd);
@@ -65,7 +69,7 @@ export function normalizeMarkets(markets) {
       if (t === 4 && (st === 14 || st === 203)) {
         // Maç toplam gol marketleri: 0.5 / 1.5 / 2.5 / 3.5 Alt-Üst.
         const totalLine = Number(line.replace(",", "."));
-        const lineCode = ({ 0.5: "05", 1.5: "15", 2.5: "25", 3.5: "35" })[totalLine];
+        const lineCode = Number.isFinite(totalLine) && totalLine >= 0.5 && totalLine <= 9.5 && Number.isInteger(totalLine * 2) ? String(Math.round(totalLine * 10)).padStart(2, "0") : "";
         const side = normalizedName.replace(/Üost/gi, "Üst").toLocaleLowerCase("tr-TR").replace(/ü/g, "u");
         if (lineCode && side === "alt" && (st === 14 || !odds["A" + lineCode + "Alt"])) put("A" + lineCode + "Alt", outcome.odd);
         if (lineCode && side === "ust" && (st === 14 || !odds["A" + lineCode + "Ust"])) put("A" + lineCode + "Ust", outcome.odd);
