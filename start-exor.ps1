@@ -76,7 +76,7 @@ if (-not $needsRebuild -and (Test-Path -LiteralPath $sourceMarker -PathType Leaf
     $needsRebuild = $true
 }
 
-if ($needsRebuild -and (Test-Path -LiteralPath $database -PathType Leaf)) {
+if ($needsRebuild) {
     if (Test-HttpEndpoint "http://$BindAddress/health") {
         $listener = Get-NetTCPConnection -State Listen -LocalPort ([int]($BindAddress.Split(":")[-1])) -ErrorAction SilentlyContinue |
             Select-Object -First 1
@@ -85,14 +85,14 @@ if ($needsRebuild -and (Test-Path -LiteralPath $database -PathType Leaf)) {
             Start-Sleep -Seconds 2
         }
     }
-    $backup = "$database.backup-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
-    Move-Item -LiteralPath $database -Destination $backup
-    foreach ($suffix in @("-wal", "-shm")) {
-        $sidecar = "$database$suffix"
-        if (Test-Path -LiteralPath $sidecar) { Move-Item -LiteralPath $sidecar -Destination "$backup$suffix" }
+
+    # Eski kaynakla oluşturulmuş SQLite ve yan dosyaları tamamen kaldır.
+    foreach ($oldFile in @($database, "$database-wal", "$database-shm", $sourceMarker)) {
+        if (Test-Path -LiteralPath $oldFile -PathType Leaf) {
+            Remove-Item -LiteralPath $oldFile -Force
+            Write-Host "Eski arşiv dosyası silindi: $oldFile" -ForegroundColor Yellow
+        }
     }
-    if (Test-Path -LiteralPath $sourceMarker) { Move-Item -LiteralPath $sourceMarker -Destination "$backup.source.json" }
-    Write-Host "Eski aday veritabanı yedeklendi: $backup" -ForegroundColor Yellow
 }
 
 if ($needsRebuild) {
