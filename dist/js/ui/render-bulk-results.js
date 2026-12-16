@@ -133,7 +133,11 @@ export function buildBulkResultRow(group) {
       edgePercent: Number.isFinite(Number(sample.edgePercent))
         ? Number(sample.edgePercent) : null
     };
-  }).filter(Boolean);
+  }).filter(Boolean).sort((a, b) =>
+    b.averagePercent - a.averagePercent ||
+    b.count - a.count ||
+    b.archivePercent - a.archivePercent
+  );
 
   return {
     match: {
