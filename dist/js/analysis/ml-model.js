@@ -1447,11 +1447,14 @@ export function predictMatch({ home, away, odds } = {}) {
   const markets = Object.create(null);
   for (const config of MARKET_CONFIGS) {
     const model = activeMarketModels[config.id];
-    const probabilities = marketOddsFromInput(odds, config);
-    if (!model || !probabilities) {
+    const suppliedOdds = marketOddsFromInput(odds, config);
+    if (!model) {
       markets[config.id] = null;
       continue;
     }
+    const probabilities = suppliedOdds || (config.classCount === 2
+      ? [0.5, 0.5, 0]
+      : [1 / 3, 1 / 3, 1 / 3]);
     const features = makeFeatures(homeHistory, awayHistory, probabilities);
     const predicted = probabilitiesForMarket(features, model, config.classCount);
     const bestIndex = predicted.indexOf(Math.max(...predicted));
@@ -1459,7 +1462,8 @@ export function predictMatch({ home, away, odds } = {}) {
       choices: config.choices.slice(),
       probabilities: predicted,
       choice: config.choices[bestIndex],
-      confidence: predicted[bestIndex]
+      confidence: predicted[bestIndex],
+      oddsSource: suppliedOdds ? "market-odds" : "team-form"
     };
   }
   let msProbabilities = null;
