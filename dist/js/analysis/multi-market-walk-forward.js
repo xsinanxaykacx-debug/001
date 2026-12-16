@@ -42,13 +42,6 @@ function readField(row, aliases) {
   return "";
 }
 
-function targetSource(row) {
-  if (!row?.__exorCompact) return row;
-  const prototype = Object.getPrototypeOf(row);
-  const expanded = Object.create(null);
-  for (const key of Object.getOwnPropertyNames(prototype)) expanded[key] = row[key];
-  return expanded;
-}
 
 function parseDate(input) {
   const text = String(input ?? "").trim();
@@ -132,13 +125,15 @@ function buildRows(rows, cutoffDate, marketIds) {
       continue;
     }
     if (dateKey >= cutoffDate) continue;
-    const fullScore = parseScore(readField(row, [
-      "Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor", "2Y Skor"
-    ]));
+    const fullScoreText = readField(row, [
+      "Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor"
+    ]);
+    const halfScoreText = readField(row, ["1y Skor", "İY Skor", "1. Yarı Skor", "HT Skor"]);
+    const fullScore = parseScore(fullScoreText);
     // Keep fold boundaries aligned with the existing MS dataset: valid FT-score archive rows.
     if (fullScore) dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
     const targets = Object.create(null);
-    const targetRow = targetSource(row);
+    const targetRow = { "Ms Skor": fullScoreText, "1y Skor": halfScoreText };
     for (const id of marketIds) {
       const target = getMarketTarget(targetRow, id);
       targets[id] = target;
