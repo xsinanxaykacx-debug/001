@@ -16,7 +16,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     let csv_path = args
         .get(1)
         .map(PathBuf::from)
-        .unwrap_or_else(|| project_root.join("DATA.csv"));
+        .unwrap_or_else(|| project_root.join("data.csv"));
 
     // Never default to the application's live database.
     let db_path = args.get(2).map(PathBuf::from).unwrap_or_else(|| {
