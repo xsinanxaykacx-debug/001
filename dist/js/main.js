@@ -5,7 +5,7 @@ import * as score from "./core/score.js";
 import * as dom from "./core/dom.js";
 import * as storage from "./core/storage.js";
 import * as csvParser from "./data/csv-parser.js";
-import * as csvLoader from "./data/csv-loader.js?v=20261211-12";
+import * as csvLoader from "./data/csv-loader.js?v=20261216-data-csv";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
 import * as archive from "./data/archive.js?v=20261211-46";
 import * as filterMatrix from "./filters/matrix.js?v=20261211-1";
@@ -28,7 +28,7 @@ import { eslestir } from "./analysis/eslestir.js?v=20261216-3";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
 import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
-import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261211-44";
+import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
 import { initRustArchivePanel } from "./data/rust-archive.js?v=20261216-summary-five-center";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
