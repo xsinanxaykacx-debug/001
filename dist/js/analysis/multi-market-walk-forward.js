@@ -344,7 +344,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
       trainingClassCounts: trainCounts,
       testClassCounts: Array(classes).fill(0),
       missingTargetRows: built.diagnostics[marketId].missingTarget,
-      missingOddsRows: built.diagnostics[marketId].missingOdds,\n      missingOddsRows: built.diagnostics[marketId].missingOdds,
+      missingOddsRows: built.diagnostics[marketId].missingOdds,
       folds: [], metrics: null, status: "insufficient-data"
     };
     if (!boundaries || samples.length < minTrainingSamples ||
