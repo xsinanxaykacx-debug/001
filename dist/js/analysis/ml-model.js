@@ -1247,15 +1247,50 @@ export function renderMLBacktest(host, model) {
     row.appendChild(element("td", "", "%" + (metrics.accuracy * 100).toFixed(2).replace(".", ",")));
     row.appendChild(element("td", "", metrics.logLoss.toFixed(4)));
     row.appendChild(element("td", "", metrics.brier.toFixed(4)));
-    row.appendChild(element("td", "", Number(metrics.calibration?.ece || 0).toFixed(4)));
+    row.appendChild(element("td", "", Number.isFinite(metrics.calibration?.ece) ? metrics.calibration.ece.toFixed(4) : "—"));
     tbody.appendChild(row);
   }
   table.append(thead, tbody);
   host.appendChild(table);
-  const accuracyGap = (model.metrics.accuracy - model.baseline.accuracy) * 100;
-  const verdict = accuracyGap >= 0
-    ? "AI doğruluğu EXOR referansından " + accuracyGap.toFixed(2).replace(".", ",") + " yüzde puan yüksek."
-    : "AI, EXOR oran referansının " + Math.abs(accuracyGap).toFixed(2).replace(".", ",") + " yüzde puan gerisinde.";
+  const comparisons = [
+    { label: "Accuracy", ai: model.metrics.accuracy, baseline: model.baseline.accuracy, higherIsBetter: true },
+    { label: "Log-loss", ai: model.metrics.logLoss, baseline: model.baseline.logLoss, higherIsBetter: false },
+    { label: "Brier", ai: model.metrics.brier, baseline: model.baseline.brier, higherIsBetter: false },
+    { label: "ECE", ai: model.metrics.calibration?.ece, baseline: model.baseline.calibration?.ece, higherIsBetter: false }
+  ].map(metric => {
+    const valid = Number.isFinite(metric.ai) && Number.isFinite(metric.baseline);
+    if (!valid) return { ...metric, outcome: null };
+    const difference = metric.ai - metric.baseline;
+    const outcome = Math.abs(difference) <= 1e-12
+      ? 0
+      : (metric.higherIsBetter ? difference > 0 : difference < 0) ? 1 : -1;
+    return { ...metric, outcome };
+  });
+  const invalidMetrics = comparisons.filter(metric => metric.outcome === null);
+  let verdict;
+  if (invalidMetrics.length) {
+    verdict = "Karar verilemedi: geçerli karşılaştırma verisi eksik (" +
+      invalidMetrics.map(metric => metric.label).join(", ") + ").";
+  } else {
+    const aiBetter = comparisons.filter(metric => metric.outcome > 0).map(metric => metric.label);
+    const exorBetter = comparisons.filter(metric => metric.outcome < 0).map(metric => metric.label);
+    const tied = comparisons.filter(metric => metric.outcome === 0).map(metric => metric.label);
+    const details = [
+      aiBetter.length ? "AI lehine: " + aiBetter.join(", ") : "",
+      exorBetter.length ? "EXOR lehine: " + exorBetter.join(", ") : "",
+      tied.length ? "Eşit: " + tied.join(", ") : ""
+    ].filter(Boolean).join(" · ");
+    if (aiBetter.length && !exorBetter.length) {
+      verdict = "AI, dört metrikte EXOR'dan geri kalmadan " + aiBetter.length +
+        " metrikte daha iyi sonuç verdi. " + details;
+    } else if (exorBetter.length && !aiBetter.length) {
+      verdict = "AI, " + exorBetter.length + " metrikte EXOR referansının gerisinde. " + details;
+    } else if (aiBetter.length && exorBetter.length) {
+      verdict = "Karma sonuç; metrikler farklı yönlere işaret ediyor. Genel üstünlük ilan edilmedi. " + details;
+    } else {
+      verdict = "AI ve EXOR dört metriğin tamamında eşit sonuç verdi.";
+    }
+  }
   host.appendChild(element("div", "ai-model-status", verdict));
   host.appendChild(element("div", "ai-model-status",
     "EXOR karşılaştırması, aynı test maçlarının marjdan arındırılmış 1X2 oran olasılıklarını referans alır. " +
