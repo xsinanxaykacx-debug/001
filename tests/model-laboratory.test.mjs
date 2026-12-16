@@ -1,6 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { evaluateModelLaboratory } from "../dist/js/analysis/model-laboratory.js";
+import { JSDOM } from "jsdom";
+import {
+  evaluateModelLaboratory,
+  initModelLaboratoryPanel
+} from "../dist/js/analysis/model-laboratory.js";
 
 function match(date, home, away, score, extra = {}) {
   return {
@@ -71,4 +75,42 @@ test("Model Laboratuvarı rejects invalid chronological cutoff", async () => {
     evaluateModelLaboratory(archive(), { trainingCutoffDate: "not-a-date" }),
     /geçerli bir eğitim bitiş tarihi/
   );
+});
+
+test("Model Laboratuvarı UI runs only on request and displays all three references", async () => {
+  const dom = new JSDOM(`
+    <section id="lab">
+      <button id="runModelLaboratory">Run</button>
+      <div id="modelLaboratoryStatus"></div>
+      <div id="modelLaboratoryResults"></div>
+    </section>
+  `);
+  const originalDocument = globalThis.document;
+  globalThis.document = dom.window.document;
+  let loaded = false;
+  try {
+    const host = document.getElementById("lab");
+    initModelLaboratoryPanel(host, {
+      loadRows: async () => { loaded = true; },
+      getRows: archive,
+      trainingCutoffDate: "2024-01-11"
+    });
+    assert.equal(host.querySelector("#modelLaboratoryStatus").textContent, "");
+    host.querySelector("#runModelLaboratory").click();
+    for (let attempt = 0; attempt < 100; attempt++) {
+      await new Promise(resolve => setTimeout(resolve, 5));
+      const status = host.querySelector("#modelLaboratoryStatus").textContent;
+      if (status === "Model karşılaştırması tamamlandı." || status.startsWith("Model karşılaştırması başarısız:")) break;
+    }
+    assert.equal(loaded, true);
+    assert.equal(host.querySelector("#modelLaboratoryStatus").textContent, "Model karşılaştırması tamamlandı.");
+    const output = host.querySelector("#modelLaboratoryResults").textContent;
+    assert.match(output, /Lojistik Regresyon/);
+    assert.match(output, /Residual Model/);
+    assert.match(output, /EXOR Oran Referansı/);
+  } finally {
+    if (originalDocument === undefined) delete globalThis.document;
+    else globalThis.document = originalDocument;
+    dom.window.close();
+  }
 });
