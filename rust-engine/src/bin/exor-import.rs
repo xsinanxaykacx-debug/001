@@ -4,7 +4,34 @@ use std::io::BufReader;
 use std::path::PathBuf;
 use std::time::Instant;
 
-use exor_engine::sqlite::import_csv_with_semicolon_normalized_odds;
+use exor_engine::sqlite::{import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds};
+
+fn detect_delimiter(reader: &mut BufReader<File>) -> Result<u8, Box<dyn Error>> {
+    let (commas, semicolons) = {
+        let buffer = reader.fill_buf()?;
+        let end = buffer.iter().position(|byte| *byte == b'\\n').unwrap_or(buffer.len());
+        let record = &buffer[..end];
+        let mut commas = 0usize;
+        let mut semicolons = 0usize;
+        let mut quoted = false;
+        let mut index = 0usize;
+        while index < record.len() {
+            match record[index] {
+                b'"' if quoted && record.get(index + 1) == Some(&b'"') => index += 1,
+                b'"' => quoted = !quoted,
+                b',' if !quoted => commas += 1,
+                b';' if !quoted => semicolons += 1,
+                _ => {}
+            }
+            index += 1;
+        }
+        (commas, semicolons)
+    };
+    if commas == 0 && semicolons == 0 {
+        return Err("CSV başlığında virgül veya noktalı virgül ayıracı bulunamadı.".into());
+    }
+    Ok(if semicolons > commas { b';' } else { b',' })
+}
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = std::env::args().collect();
@@ -41,9 +68,15 @@ fn main() -> Result<(), Box<dyn Error>> {
 
     let start = Instant::now();
     let file = File::open(&csv_path)?;
-    let reader = BufReader::with_capacity(1024 * 1024, file);
+    let mut reader = BufReader::with_capacity(1024 * 1024, file);
+    let delimiter = detect_delimiter(&mut reader)?;
+    println!("CSV delimiter: {}", delimiter as char);
     let source_filename = csv_path.file_name().and_then(|name| name.to_str());
-    let stats = import_csv_with_semicolon_normalized_odds(reader, &db_path, batch_size, source_filename)?;
+    let stats = if delimiter == b';' {
+        import_csv_with_semicolon_normalized_odds(reader, &db_path, batch_size, source_filename)?
+    } else {
+        import_csv_with_normalized_odds(reader, &db_path, batch_size, source_filename)?
+    };
 
     let elapsed = start.elapsed();
     let db_size = std::fs::metadata(&db_path)?.len();
