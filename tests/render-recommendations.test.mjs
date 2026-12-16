@@ -53,7 +53,10 @@ test("single-match top five ranks every outcome using full archive frequencies a
 
   const cards = Array.from(panel.querySelectorAll(".recommendation-ai-section .recommendation-item"));
   assert.equal(cards.length, 5);
-  const homeWin = cards.find(card => /MS · Maç Sonucu/.test(card.textContent) && /\b1\b/.test(card.textContent));
+  const homeWin = cards.find(card =>
+    card.querySelector(".recommendation-market")?.textContent === "MS · Maç Sonucu" &&
+    card.querySelector(".recommendation-choice")?.textContent === "1"
+  );
   assert.ok(homeWin);
   assert.match(homeWin.textContent, /Birleşik: %94,7/);
   assert.match(homeWin.textContent, /EXOR AI: %89,3/);
