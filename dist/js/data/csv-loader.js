@@ -147,7 +147,7 @@ function loadCSVWithWorker(onProgress) {
   const requestId = ++nextCsvRequestId;
   let worker;
   try {
-    worker = new Worker(new URL("./csv-load.worker.js?v=20261211-1", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./csv-load.worker.js?v=20261216-data-csv-source", import.meta.url), { type: "module" });
   } catch (error) {
     return Promise.reject(error);
   }
@@ -195,7 +195,7 @@ function loadCSVWithWorker(onProgress) {
       worker.postMessage({
         type: "start",
         requestId,
-        url: new URL(CSV_URL, document.baseURI).href,
+        urls: [new URL("../data.csv", document.baseURI).href, new URL(CSV_URL, document.baseURI).href],
         footballColumns: FUTBOL_TANIMA_SUTUNLARI
       });
     } catch (error) {
