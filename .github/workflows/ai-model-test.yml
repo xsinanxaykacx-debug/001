@@ -5,8 +5,12 @@ on:
     branches: [main]
     paths:
       - 'dist/js/analysis/ml-model.js'
+      - 'dist/js/analysis/model-laboratory.js'
+      - 'dist/js/main.js'
+      - 'dist/oran.html'
       - 'dist/js/analysis/market-targets.js'
       - 'tests/ml-model.test.mjs'
+      - 'tests/model-laboratory.test.mjs'
       - 'tests/market-targets.test.mjs'
       - '.github/workflows/ai-model-test.yml'
 
@@ -25,6 +29,9 @@ jobs:
         with:
           node-version: '20'
       - name: Check AI module syntax
-        run: node --check dist/js/analysis/ml-model.js
+        run: |
+          node --check dist/js/analysis/ml-model.js
+          node --check dist/js/analysis/model-laboratory.js
+          node --check dist/js/main.js
       - name: Run AI model tests
-        run: node --test tests/ml-model.test.mjs tests/market-targets.test.mjs
+        run: node --test tests/ml-model.test.mjs tests/market-targets.test.mjs tests/model-laboratory.test.mjs

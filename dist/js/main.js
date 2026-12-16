@@ -18,6 +18,7 @@ import * as analysisMatcher from "./analysis/matcher.js?v=20261216-score-aliases
 import * as analysisStepped from "./analysis/stepped.js?v=20261216-score-aliases";
 import * as analysisRecommendations from "./analysis/recommendations.js";
 import * as mlModel from "./analysis/ml-model.js?v=20261216-data-csv-schema";
+import { initModelLaboratoryPanel } from "./analysis/model-laboratory.js?v=20261216-model-lab";
 import * as uiCards from "./ui/render-cards.js?v=20261211-30";
 import * as uiTable from "./ui/render-table.js?v=20261216-score-autofit";
 import * as uiDashboard from "./ui/render-dashboard.js?v=20261211-1";
@@ -210,6 +211,10 @@ if (resultTableSwipeTarget) enableSwipe(
 );
 initForwardValidationPanel(document.getElementById("ovForwardTest"));
 initBacktestPanel();
+initModelLaboratoryPanel(document.getElementById("modelLaboratoryPanel"), {
+  loadRows: () => csvLoader.csvYukle(),
+  getRows: () => csvLoader.CSV_ROWS
+});
 initArchiveTools();
 // Diğer EXOR modülleri için ortak veri/index yüklemesi sürer; eski arşiv tablosu oluşturulmaz.
 void csvLoader.csvYukle().catch(error => console.error("[EXOR] Veri yüklemesi başarısız:", error));
