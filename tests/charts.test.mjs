@@ -30,6 +30,15 @@ test("skor matrisi ev/deplasman gollerini doğru hücrelerde sayar", () => {
   assert.equal(matrix.flat().reduce((sum, value) => sum + value, 0), 4);
 });
 
+test("skor matrisi archive-native Ms Skor headerını okur", () => {
+ const parse = value => {
+  const match = /^(\\d+)-(\\d+)$/.exec(String(value || ""));
+  return match ? [Number(match[1]), Number(match[2])] : null;
+ };
+ const matrix = buildScoreMatrix([{"Ms Skor":"2-1"},{"Ms Skor":"0-0"}],parse);
+ assert.equal(matrix[2][1],1);
+ assert.equal(matrix[0][0],1);
+});
 test("skor matrisi boş ve geçersiz skorları güvenle atlar", () => {
   const parse = value => value === "1-0" ? [1, 0] : null;
   assert.deepEqual(buildScoreMatrix([{ Skor: "x" }, {}], parse), Array.from({ length: 5 }, () => Array(5).fill(0)));
