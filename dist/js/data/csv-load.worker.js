@@ -1,5 +1,5 @@
 import { parseCSVStream } from "./csv-parser.js";
-import { cleanArchiveRowsAsync } from "./archive-cleanup.js";
+import { cleanArchiveRowsAsync } from "./archive-cleanup.js?v=20261216-ms-score";
 
 const ROW_BLOCK_SIZE = 8192;
 let activeRequestId = null;
