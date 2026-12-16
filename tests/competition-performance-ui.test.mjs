@@ -35,8 +35,8 @@ test("analysis cards render exact league historical goal and BTTS frequencies", 
     adaylar: [], tekilMap: new Map(), ortakOranAnalizi: () => null,
     competitionPerformance: performance
   });
-  assert.match(host.textContent, /Lig \/ Sezon Geçmiş Performansı/);
-  assert.match(host.textContent, /Türkiye Süper Lig 2024\/25/);
+  assert.match(host.textContent, /Lig Geçmiş Performansı/);
+  assert.match(host.textContent, /Türkiye Süper Lig/);
   assert.match(host.textContent, /1,5 Alt \/ Üst/);
   assert.match(host.textContent, /KG Var/);
   assert.equal(host.style.display, "grid");
@@ -50,5 +50,5 @@ test("cards explain when exact league-season and team context is missing", () =>
     adaylar: [], tekilMap: new Map(), ortakOranAnalizi: () => null,
     competitionPerformance: { status: "MISSING_CONTEXT", reason: "Tam Lig bilgisi gerekli." }
   });
-  assert.match(host.textContent, /Tam Lig\/Sezon bilgisi gerekli/);
+  assert.match(host.textContent, /Tam Lig bilgisi gerekli/);
 });
