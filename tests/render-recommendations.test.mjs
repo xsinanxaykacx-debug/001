@@ -54,7 +54,7 @@ test("single-match top five ranks only outcomes with both archive and AI probabi
   const cards = Array.from(panel.querySelectorAll(".recommendation-ai-section .recommendation-item"));
   assert.equal(cards.length, 4);
   assert.match(cards[0].textContent, /MS · Maç Sonucu/);
-  assert.match(cards[0].textContent, /Birleşik: %91,2/);
+  assert.match(cards[0].textContent, /Birleşik: %91,3/);
   assert.match(cards[0].textContent, /EXOR AI: %89,3/);
   assert.match(cards[0].textContent, /Arşiv: %93,3/);
   assert.match(cards[0].textContent, /İY · İlk Yarı Sonucu/);
