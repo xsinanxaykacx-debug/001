@@ -136,7 +136,8 @@ async function runLoad(request) {
     }
     if (rawRow.length !== headers.length) return;
     sourceCount++;
-    if (!footballIndexes.some(index => String(rawRow[index] ?? "").trim() !== "")) return;
+    // data.csv is the curated football-only source. Do not discard rows
+    // because their market headers differ from the legacy allow-list.
     const row = store.add(rawRow);
     footballRows.push(row);
     footballCount++;
@@ -186,6 +187,9 @@ async function runLoad(request) {
     sampleIndexes,
     report: cleanup.report,
     meta: {
+      kaynakUrl: selectedUrl,
+      algilananSutun: headers.length,
+      taninanFutbolSutunu: footballIndexes.length,
       toplam: cleanup.rows.length,
       futbolDisiKayit: sourceCount - footballCount,
       kaynakToplam: sourceCount,
