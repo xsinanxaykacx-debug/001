@@ -553,23 +553,39 @@ function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
   section.appendChild(results);
 }
 
-function runArchiveBulletinMatch(section, button) {
+async function runArchiveBulletinMatch(section, button) {
   button.disabled = true;
-  button.textContent = "Bülten oranları karşılaştırılıyor…";
+  button.textContent = "Arşiv ve bülten oranları taranıyor…";
   try {
     const columns = getArchiveOddsColumns();
     if (columns.length < 2) {
       throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunları bulunamadı.");
     }
     const archiveProfiles = [];
-    for (const row of state.sourceRows) {
-      const profile = {};
-      for (const column of columns) {
-        const value = Number(String(row.values?.[column.index] ?? "").replace(",", "."));
-        if (Number.isFinite(value) && value > 1) profile[column.key] = value;
+    const pageSize = 500;
+    let offset = 0;
+    let total = state.total;
+    do {
+      const params = buildSourceQuery();
+      params.set("limit", String(pageSize));
+      params.set("offset", String(offset));
+      const result = await api("/api/source-query?" + params.toString());
+      total = Number(result.total ?? total);
+      const rows = Array.isArray(result.rows) ? result.rows : [];
+      for (const row of rows) {
+        const profile = {};
+        for (const column of columns) {
+          const value = Number(String(row.values?.[column.index] ?? "").replace(",", "."));
+          if (Number.isFinite(value) && value > 1) profile[column.key] = value;
+        }
+        if (Object.keys(profile).length >= 2) archiveProfiles.push(profile);
       }
-      if (Object.keys(profile).length >= 2) archiveProfiles.push(profile);
-    }
+      offset += rows.length;
+      if (!rows.length) break;
+      button.textContent = "Arşiv oran profilleri taranıyor… " +
+        formatNumber(Math.min(offset, total)) + " / " + formatNumber(total);
+    } while (offset < total);
+
     if (!archiveProfiles.length) throw new Error("Filtrelenmiş arşiv satırlarında kullanılabilir oran profili yok.");
     const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
     if (!bulletin.length) throw new Error("Önce Bülten bölümünden İddaa.com bültenini çek.");
@@ -596,7 +612,11 @@ function runArchiveBulletinMatch(section, button) {
       if (best) found.push({ match, ...best });
     }
     found.sort((a, b) => a.difference - b.difference);
-    renderArchiveBulletinMatches(section, found, columns, state.total);
+    renderArchiveBulletinMatches(section, found, columns, total);
+    const summary = section.querySelector(".recommendation-subtitle");
+    if (summary) summary.textContent = "Arşiv filtresinde " + formatNumber(total) +
+      " maçın tamamı tarandı · " + formatNumber(archiveProfiles.length) +
+      " oran profili · " + columns.length + " market · Bülten eşleşmesi " + found.length;
   } catch (error) {
     const message = document.createElement("div");
     message.className = "recommendation-empty";
