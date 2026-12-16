@@ -55,19 +55,19 @@ function summarize(rows, minimumSampleSize) {
 
 export function calculateCompetitionPerformance({
   rows = [],
-  leagueSeason,
+  leagueName,
   homeTeam,
   awayTeam,
   minimumSampleSize = 5
 } = {}) {
   if (!Array.isArray(rows)) throw new TypeError("rows must be an array");
-  const scope = normalize(leagueSeason);
+  const scope = normalize(leagueName);
   const home = normalize(homeTeam);
   const away = normalize(awayTeam);
   if (!scope || !home || !away) {
-    return { status: "MISSING_CONTEXT", leagueSeason: leagueSeason ?? null, segments: {} };
+    return { status: "MISSING_CONTEXT", leagueName: leagueName ?? null, segments: {} };
   }
-  const scoped = rows.filter(row => normalize(row?.["Lig/Sezon"]) === scope);
+  const scoped = rows.filter(row => normalize(row?.["Lig"]) === scope);
   const homeAtHome = scoped.filter(row => normalize(row?.["Ev Sahibi"]) === home);
   const awayAway = scoped.filter(row => normalize(row?.["Deplasman"]) === away);
   const headToHead = scoped.filter(row => {
@@ -77,9 +77,9 @@ export function calculateCompetitionPerformance({
   });
   return {
     status: "OK",
-    leagueSeason,
+    leagueName,
     segments: {
-      leagueSeason: summarize(scoped, minimumSampleSize),
+      league: summarize(scoped, minimumSampleSize),
       homeAtHome: summarize(homeAtHome, minimumSampleSize),
       awayAway: summarize(awayAway, minimumSampleSize),
       headToHead: summarize(headToHead, minimumSampleSize)
