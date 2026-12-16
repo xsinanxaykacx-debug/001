@@ -438,6 +438,11 @@ test("backtest verdict compares all four metrics without hiding mixed or missing
     assert.match(mixed, /Genel üstünlük ilan edilmedi/);
     assert.match(mixed, /AI lehine: Accuracy, Brier/);
     assert.match(mixed, /EXOR lehine: Log-loss, ECE/);
+    assert.match(mixed, /Fark \(AI − EXOR\)/);
+    assert.match(mixed, /\+2,00 yp/);
+    assert.match(mixed, /0,1000|0\.1000/);
+    assert.match(mixed, /AI/);
+    assert.match(mixed, /EXOR/);
 
     const aiAhead = render({
       ...base,
