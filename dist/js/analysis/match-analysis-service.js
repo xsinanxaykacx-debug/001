@@ -116,7 +116,7 @@ export async function runMatchAnalysis(matchContext = null, onerileriOlustur) {
       const aiPrediction = predictMatch({
         home: document.getElementById("refEvSahibi")?.value || "",
         away: document.getElementById("refDeplasman")?.value || "",
-        odds: { MS1: raw.MS1, MSX: raw.MSX, MS2: raw.MS2 }
+        odds: raw
       });
       renderAIPrediction(aiPredictionPanel, aiPrediction, aiModel);
     } catch (aiError) {
