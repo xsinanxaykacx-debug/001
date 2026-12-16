@@ -322,7 +322,11 @@ function aktifCsvKutulariniAl() {
 function veriKapsaminiGoster() {
   const el = document.getElementById("veriKapsami");
   if (!el || !CSV_META) return;
-  const guncelleme = CSV_META.guncelleme ? new Date(CSV_META.guncelleme).toLocaleString("tr-TR") : "Sunucu tarihi paylaşmadı";
+  const rawGuncelleme = String(CSV_META.guncelleme ?? "").trim();
+  const parsedGuncelleme = rawGuncelleme ? new Date(rawGuncelleme) : null;
+  const guncelleme = parsedGuncelleme && Number.isFinite(parsedGuncelleme.getTime())
+    ? parsedGuncelleme.toLocaleString("tr-TR")
+    : /sqlite/i.test(rawGuncelleme) ? "Yerel SQLite önbelleği" : "Sunucu tarihi paylaşmadı";
   const futbolDisiBilgi = CSV_META.futbolDisiKayit ? ` · ${CSV_META.futbolDisiKayit.toLocaleString("tr-TR")} futbol dışı kayıt atlandı` : "";
   el.textContent = `Veri kapsamı: ${CSV_META.toplam.toLocaleString("tr-TR")} futbol maçı · ${CSV_META.gecerliSkor.toLocaleString("tr-TR")} geçerli skor · ${CSV_META.ilkTarih} – ${CSV_META.sonTarih}${futbolDisiBilgi} · Dosya güncellemesi: ${guncelleme}`;
   el.style.display = "block";
