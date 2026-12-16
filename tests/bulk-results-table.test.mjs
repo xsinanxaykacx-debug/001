@@ -56,7 +56,7 @@ test("bulk matrix renders five match columns and three color-coded five-market g
   assert.equal(table.querySelector(".bulk-results-analysis.bulk-results-group-head").colSpan, 5);
   assert.equal(table.querySelector(".bulk-results-ai.bulk-results-group-head").textContent, "EXOR AI");
   assert.equal(table.querySelector(".bulk-results-average.bulk-results-group-head").colSpan, 5);
-  assert.match(host.textContent, /henüz ayrı bir EXOR AI tahmin modeli/);
+  assert.match(host.textContent, /diğer marketlerde AI ve ortalama hücreleri/);
 });
 
 test("Excel export follows the same 20-column matrix and freezes match identifiers", () => {
