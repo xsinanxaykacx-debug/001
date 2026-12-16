@@ -68,7 +68,7 @@ cargo run --release --manifest-path rust-engine/Cargo.toml --bin exor-import
 ```
 
 Defaults:
-- Source: `dist/birlesik.csv`
+- Source: `data.csv` (repository root; `dist/data.csv` is the fallback)
 - Destination: `dist/exor-rust-import-candidate.db`
 - Batch size: 500 matches
 
