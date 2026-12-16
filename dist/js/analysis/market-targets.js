@@ -98,6 +98,6 @@ export function getMarketTarget(row, marketId) {
   if (normalizedId === "ms" || normalizedId === "iy") {
     return score.home > score.away ? 0 : score.home === score.away ? 1 : 2;
   }
-  if (marketId === "kg") return score.home > 0 && score.away > 0 ? 0 : 1;
+  if (normalizedId === "kg") return score.home > 0 && score.away > 0 ? 0 : 1;
   return score.total > definition.threshold ? 1 : 0;
 }
