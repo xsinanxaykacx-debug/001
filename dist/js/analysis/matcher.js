@@ -1,4 +1,4 @@
-import { aktifCsvKutulariniAl, CSV_COLS } from "../data/csv-loader.js?v=20261211-12";
+import { aktifCsvKutulariniAl, CSV_COLS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { skorParcala, skorSonucKodu, skorNormalize, skorGolBilgisi, trLower } from "../core/score.js";
 export { aktifCsvKutulariniAl };
 const fullTimeScore=row=>row["Ms Skor"]??row["MS Skor"]??row["Skor"]??row["FT Skor"]??"";
