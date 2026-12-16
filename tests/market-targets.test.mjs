@@ -35,6 +35,13 @@ test("both teams scoring target maps Var and Yok consistently", () => {
   assert.equal(getMarketTarget({ "Ms Skor": "0-3" }, "kg"), 1);
 });
 
+test("market IDs are normalized consistently for KG target lookup", () => {
+  const row = { "Ms Skor": "1-1" };
+  assert.equal(getMarketTarget(row, "kg"), 0);
+  assert.equal(getMarketTarget(row, " KG "), 0);
+  assert.equal(getMarketTarget({ "Ms Skor": "2-0" }, " KG "), 1);
+});
+
 test("goal-line targets use strict over semantics; exact line is under", () => {
   const cases = [
     ["au05", "0-0", 0], ["au05", "1-0", 1],
