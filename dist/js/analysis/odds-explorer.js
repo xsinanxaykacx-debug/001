@@ -1,4 +1,5 @@
 import { restoreArchiveDatabaseCache, getArchiveDatabaseMeta, queryArchiveSql } from "../data/sqlite.js?v=20261211-44";
+import { futbolBaslikMi } from "../data/csv-parser.js";
 import { skorParcala, gecerliGolSkoruMu, skorSonucKodu } from "../core/score.js";
 
 const SCORE_COLUMN = "Skor";
@@ -299,7 +300,7 @@ const NON_MARKET_NAMES = new Set([
 export function isOddsMarketColumn(column) {
   const value = String(column || "");
   const separator = value.indexOf(" | ");
-  if (separator < 1) return false;
+  if (separator < 1 || !futbolBaslikMi(value)) return false;
   const market = value.slice(0, separator).trim();
   const normalized = market.toLocaleLowerCase("tr-TR");
   if (/^(kod(?:\.|\/)|mbs(?:\/|$))/i.test(market)) return false;
