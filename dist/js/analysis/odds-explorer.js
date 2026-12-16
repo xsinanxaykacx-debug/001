@@ -395,7 +395,7 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
       (selectedResult.pushes ? '<span>İade <b>' + formatNumber(selectedResult.pushes) + '</b></span>' : '') +
       (selectedResult.fairOdds ? '<span>Geçmiş frekans adil oranı <b>' + selectedResult.fairOdds.toFixed(2) + '</b></span>' : '') +
       '</div></div>'
-    ) +
+    ) : '') +
     renderMarketOutcomeBreakdown(marketBreakdown) +
     '<div class="sample-metrics">' +
       '<div class="sample-metric"><span>Toplam maç</span><strong>' + formatNumber(total) + '</strong></div>' +
