@@ -64,8 +64,13 @@ test("multi-market walk-forward evaluates each supported score target on chronol
     assert.ok(market.folds.every(fold =>
       fold.trainingSamples > 0 && fold.validationSamples > 0 &&
       fold.trainingEndDate <= fold.validationStartDate &&
-      fold.validationStartDate < fold.validationEndDate
+      fold.validationStartDate < fold.validationEndDate &&
+      fold.logistic.count === fold.validationSamples &&
+      fold.randomForest.count === fold.validationSamples &&
+      fold.gradientBoosting.count === fold.validationSamples
     ), id);
+    assert.ok(market.models.randomForest.fitSamples <= 3000, id + " RF fit cap");
+    assert.ok(market.models.gradientBoosting.fitSamples <= 3000, id + " GB fit cap");
   }
 });
 
