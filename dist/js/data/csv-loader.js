@@ -1,6 +1,6 @@
 import { showProgress, updateProgress, hideProgress, setProgressCancelHandler } from "../ui/progress.js?v=20261211-2";
 import { buildIndexes } from "./indexes.js";
-import { parseCSVStream } from "./csv-parser.js?v=20261216-delimiter-auto";
+import { parseCSVStream } from "./csv-parser.js?v=20261216-delimiter-auto2";
 import { cleanArchiveRowsAsync, buildBacktestSamples } from "./archive-cleanup.js?v=20261216-ms-score";
 import { restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261216-data-csv-cache";
 
