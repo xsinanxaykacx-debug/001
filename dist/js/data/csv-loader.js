@@ -2,7 +2,7 @@ import { showProgress, updateProgress, hideProgress, setProgressCancelHandler } 
 import { buildIndexes } from "./indexes.js";
 import { parseCSVStream } from "./csv-parser.js?v=20261216-delimiter-auto2";
 import { cleanArchiveRowsAsync, buildBacktestSamples } from "./archive-cleanup.js?v=20261216-ms-score";
-import { restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261216-data-csv-cache";
+import { createArchiveDatabase, restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261216-data-csv-cache";
 
 const CSV_URL = "data.csv";
 
@@ -328,6 +328,34 @@ function veriKapsaminiGoster() {
   el.style.display = "block";
 }
 
+async function persistCleanedArchiveCache(onProgress) {
+  if (!Array.isArray(CSV_ROWS) || !CSV_ROWS.length || !Array.isArray(CSV_COLS) || !CSV_COLS.length) return null;
+  const rowStore = csvRowStore;
+  if (!rowStore?.blocks?.length) {
+    console.warn("[EXOR] Temizlenmiş arşiv SQLite önbelleğine yazılamadı: kompakt satır deposu bulunamadı.");
+    return null;
+  }
+  try {
+    const meta = await createArchiveDatabase(
+      CSV_ROWS,
+      CSV_COLS,
+      (done, total) => onProgress?.(done, total),
+      CSV_META,
+      { rowStore }
+    );
+    console.info("[EXOR] Temizlenmiş arşiv kalıcı önbelleğe yazıldı", {
+      rows: meta.rowCount,
+      columns: meta.columnCount,
+      cachePersisted: meta.cachePersisted,
+      exportedBytes: meta.exportedBytes || 0
+    });
+    return meta;
+  } catch (error) {
+    console.warn("[EXOR] Temizlenmiş arşiv önbelleğe kaydedilemedi; bu oturum CSV verisiyle devam edecek:", error);
+    return null;
+  }
+}
+
 async function csvYukle({ cacheOnly = false } = {}) {
   if (CSV_ROWS || csvLoadInProgress) return;
   csvLoadInProgress = true;
@@ -419,7 +447,16 @@ async function csvYukle({ cacheOnly = false } = {}) {
         buildIndexes(CSV_ROWS, CSV_COLS);
         setCSVMeta(workerPayload.meta);
         veriKapsaminiGoster();
-        await updateProgress(100, 100, "CSV Worker ile hazırlandı");
+        await updateProgress(82, 100, "Temizlenmiş arşiv kalıcı önbelleğe kaydediliyor...");
+        const cacheMeta = await persistCleanedArchiveCache((done, total) => {
+          const percent = 82 + Math.round(done / Math.max(1, total) * 16);
+          updateProgress(percent, 100, "SQLite önbelleği hazırlanıyor · " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"));
+        });
+        const sqliteStatus = document.getElementById("archiveSqliteStatus");
+        if (sqliteStatus) sqliteStatus.textContent = cacheMeta?.cachePersisted
+          ? "Temizlenmiş SQLite önbelleği hazır · " + cacheMeta.rowCount.toLocaleString("tr-TR") + " maç. Sonraki açılışta tekrar temizleme yapılmayacak."
+          : "CSV arşivi hazır; kalıcı SQLite önbelleği bu oturumda kaydedilemedi.";
+        await updateProgress(100, 100, cacheMeta?.cachePersisted ? "Arşiv temizlendi ve önbelleğe kaydedildi" : "CSV Worker ile hazırlandı");
         return;
       }
     } catch (workerError) {
@@ -501,7 +538,16 @@ async function csvYukle({ cacheOnly = false } = {}) {
       cleanup: cleanup.report
     });
     veriKapsaminiGoster();
-    await updateProgress(100, 100, "CSV hazırlandı");
+    await updateProgress(82, 100, "Temizlenmiş arşiv kalıcı önbelleğe kaydediliyor...");
+    const cacheMeta = await persistCleanedArchiveCache((done, total) => {
+      const percent = 82 + Math.round(done / Math.max(1, total) * 16);
+      updateProgress(percent, 100, "SQLite önbelleği hazırlanıyor · " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"));
+    });
+    const sqliteStatus = document.getElementById("archiveSqliteStatus");
+    if (sqliteStatus) sqliteStatus.textContent = cacheMeta?.cachePersisted
+      ? "Temizlenmiş SQLite önbelleği hazır · " + cacheMeta.rowCount.toLocaleString("tr-TR") + " maç. Sonraki açılışta tekrar temizleme yapılmayacak."
+      : "CSV arşivi hazır; kalıcı SQLite önbelleği bu oturumda kaydedilemedi.";
+    await updateProgress(100, 100, cacheMeta?.cachePersisted ? "Arşiv temizlendi ve önbelleğe kaydedildi" : "CSV hazırlandı");
   } finally {
     setProgressCancelHandler(null);
     csvLoadInProgress = false;
