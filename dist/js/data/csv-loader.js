@@ -4,7 +4,7 @@ import { parseCSVStream } from "./csv-parser.js";
 import { cleanArchiveRowsAsync, buildBacktestSamples } from "./archive-cleanup.js";
 import { restoreArchiveDatabaseCache, readArchiveRows } from "./sqlite.js?v=20261211-44";
 
-const CSV_URL = "birlesik.csv";
+const CSV_URL = "data.csv";
 
 export let CSV_ROWS = null;
 export let CSV_COLS = null;
