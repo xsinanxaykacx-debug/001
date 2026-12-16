@@ -9,7 +9,7 @@ import { CSV_ROWS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { predictMultiMarketMatch } from "../analysis/multi-market-walk-forward.js?v=20261216-production-ai";
 import { setBulletinMatches } from "../analysis/bulletin-profile.js";
 
-window.addEventListener("exor:bulletin-profile-updated", () => renderBulletinProfile(MACKOLIK_BULTEN_MACLARI));
+
 
 export let MACKOLIK_BULTEN_MACLARI = [];
 export function mackolikOranDegisimleriniHesapla(previousMatches, nextMatches) {
@@ -64,7 +64,8 @@ let MACKOLIK_SECILI_LIGLER = new Set();
 export let MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
 
 export function setMackolikBultenMaclari(maclar) {
-  MACKOLIK_BULTEN_MACLARI = maclar;
+  MACKOLIK_BULTEN_MACLARI = Array.isArray(maclar) ? maclar : [];
+  setBulletinMatches(MACKOLIK_BULTEN_MACLARI);
   if (MACKOLIK_COMPARE_SELECTED.length) {
     const byId = new Map((Array.isArray(maclar) ? maclar : []).map(match => [String(match.id), match]));
     MACKOLIK_COMPARE_SELECTED = MACKOLIK_COMPARE_SELECTED.map(match => byId.get(String(match.id)) || match);
@@ -443,7 +444,7 @@ export function mackolikBulteniniGoster() {
   const total = MACKOLIK_BULTEN_MACLARI.length.toLocaleString("tr-TR");
   const shown = visible.length.toLocaleString("tr-TR");
   status.textContent = "İddaa.com bülteni alındı · " + total + " futbol maçı · Gösterilen " + shown;
-  renderBulletinProfile(MACKOLIK_BULTEN_MACLARI);
+
 }
 
 export async function mackolikBulteniniCek({ silent = false } = {}) {
