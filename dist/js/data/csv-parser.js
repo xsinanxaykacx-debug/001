@@ -80,20 +80,39 @@ function futbolBaslikMi(baslik) {
   return true;
 }
 
+function detectCSVDelimiter(source) {
+  const counts = { ",": 0, ";": 0, "\t": 0 };
+  let inQuotes = false;
+  for (let i = 0; i < source.length; i++) {
+    const c = source[i];
+    if (c === '"') {
+      if (inQuotes && source[i + 1] === '"') i++;
+      else inQuotes = !inQuotes;
+    } else if (!inQuotes && (c === "\n" || c === "\r")) break;
+    else if (!inQuotes && Object.prototype.hasOwnProperty.call(counts, c)) counts[c]++;
+  }
+  return Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] > 0
+    ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0]
+    : ",";
+}
+
 function parseCSV(text) {
-  const rows = []; let row = [], field = "", inQuotes = false;
+  const delimiter = detectCSVDelimiter(text);
+  const rows = [];
+  let row = [], field = "", inQuotes = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
     if (inQuotes) {
-      if (c === '"') { if (text[i+1] === '"') { field += '"'; i++; } else inQuotes = false; }
-      else field += c;
-    } else {
-      if (c === '"') inQuotes = true;
-      else if (c === ",") { row.push(field); field = ""; }
-      else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }      else if (c === "\r") {}
-      else field += c;
-    }
-  }  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
+      if (c === '"') {
+        if (text[i + 1] === '"') { field += '"'; i++; }
+        else inQuotes = false;
+      } else field += c;
+    } else if (c === '"') inQuotes = true;
+    else if (c === delimiter) { row.push(field); field = ""; }
+    else if (c === "\n") { row.push(field); rows.push(row); row = []; field = ""; }
+    else if (c !== "\r") field += c;
+  }
+  if (field.length > 0 || row.length > 0) { row.push(field); rows.push(row); }
   return rows;
 }
 
@@ -101,7 +120,36 @@ function parseCSVAsync(source) {
   if (typeof Worker === "undefined" || typeof Blob === "undefined" || typeof URL.createObjectURL !== "function") {
     return Promise.resolve(parseCSV(source));
   }
-  const workerCode = "self.onmessage = function(event) {\n  const source = event.data, rows = [];\n  let row = [], field = \"\", inQuotes = false;\n  for (let i = 0; i < source.length; i++) {\n    const c = source[i];\n    if (inQuotes) {\n      if (c === '\"') {\n        if (source[i + 1] === '\"') { field += '\"'; i++; }\n        else inQuotes = false;\n      } else field += c;\n    } else {\n      if (c === '\"') inQuotes = true;\n      else if (c === ',') { row.push(field); field = \"\"; }\n      else if (c === \"\\n\") { row.push(field); rows.push(row); row = []; field = \"\"; }\n      else if (c !== \"\\r\") field += c;\n    }\n  }\n  if (field.length || row.length) { row.push(field); rows.push(row); }\n  self.postMessage(rows);\n};";
+  const workerCode = String.raw\`self.onmessage = function(event) {
+    const source = event.data, rows = [];
+    const counts = { ",": 0, ";": 0, "\\t": 0 };
+    let quoted = false;
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
+      if (c === '"') {
+        if (quoted && source[i + 1] === '"') i++;
+        else quoted = !quoted;
+      } else if (!quoted && (c === "\\n" || c === "\\r")) break;
+      else if (!quoted && Object.prototype.hasOwnProperty.call(counts, c)) counts[c]++;
+    }
+    const delimiter = Object.entries(counts).sort((a, b) => b[1] - a[1])[0][1] > 0
+      ? Object.entries(counts).sort((a, b) => b[1] - a[1])[0][0] : ",";
+    let row = [], field = "", inQuotes = false;
+    for (let i = 0; i < source.length; i++) {
+      const c = source[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (source[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') inQuotes = true;
+      else if (c === delimiter) { row.push(field); field = ""; }
+      else if (c === "\\n") { row.push(field); rows.push(row); row = []; field = ""; }
+      else if (c !== "\\r") field += c;
+    }
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    self.postMessage(rows);
+  };\`;
   return new Promise(resolve => {
     let worker, workerUrl;
     const fallback = () => resolve(parseCSV(source));
@@ -111,7 +159,8 @@ function parseCSVAsync(source) {
     } catch (e) {
       if (workerUrl) URL.revokeObjectURL(workerUrl);
       fallback();
-      return;    }
+      return;
+    }
     const cleanup = () => { worker.terminate(); URL.revokeObjectURL(workerUrl); };
     worker.onmessage = event => { cleanup(); resolve(event.data); };
     worker.onerror = () => { cleanup(); fallback(); };
@@ -140,8 +189,10 @@ async function parseCSVStream(response, onRow) {
   let quotePending = false;
   let firstCharacter = true;
   let rowCount = 0;
+  let delimiter = null;
+  let probe = "";
 
-  const consume = chunk => {
+  const parseChunk = chunk => {
     for (let i = 0; i < chunk.length; i++) {
       const c = chunk[i];
       if (quotePending) {
@@ -161,7 +212,7 @@ async function parseCSVStream(response, onRow) {
           } else quotePending = true;
         } else field += c;
       } else if (c === '"') inQuotes = true;
-      else if (c === ",") { row.push(field); field = ""; }
+      else if (c === delimiter) { row.push(field); field = ""; }
       else if (c === "\n") {
         row.push(field);
         onRow(row);
@@ -170,7 +221,21 @@ async function parseCSVStream(response, onRow) {
         field = "";
       } else if (c !== "\r") field += c;
     }
-  };;
+  };
+
+  const consume = chunk => {
+    if (delimiter !== null) {
+      parseChunk(chunk);
+      return;
+    }
+    probe += chunk;
+    const newline = probe.indexOf("\n");
+    if (newline < 0) return;
+    delimiter = detectCSVDelimiter(probe.slice(0, newline));
+    const buffered = probe;
+    probe = "";
+    parseChunk(buffered);
+  };
 
   try {
     while (true) {
@@ -180,6 +245,11 @@ async function parseCSVStream(response, onRow) {
     }
     const tail = decoder.decode();
     if (tail) consume(tail);
+    if (delimiter === null && probe) {
+      delimiter = detectCSVDelimiter(probe);
+      parseChunk(probe);
+      probe = "";
+    }
     if (quotePending) { quotePending = false; inQuotes = false; }
     if (field.length || row.length) {
       row.push(field);
