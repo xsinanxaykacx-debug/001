@@ -324,14 +324,37 @@ function selectFitSamples(samples, labels, classCount, maxSamples, seed) {
   const random = makeRandom(seed);
   const buckets = Array.from({ length: classCount }, () => []);
   for (let index = 0; index < labels.length; index++) buckets[labels[index]].push(index);
-  const selected = [];
-  const quota = Math.max(1, Math.floor(maxSamples / classCount));
   for (const bucket of buckets) {
     for (let i = bucket.length - 1; i > 0; i--) {
       const j = Math.floor(random() * (i + 1));
       [bucket[i], bucket[j]] = [bucket[j], bucket[i]];
     }
-    selected.push(...bucket.slice(0, quota));
+  }
+  const exact = buckets.map(bucket => maxSamples * bucket.length / samples.length);
+  const quotas = exact.map((quota, index) => buckets[index].length ? Math.max(1, Math.floor(quota)) : 0);
+  let remaining = maxSamples - quotas.reduce((sum, quota) => sum + quota, 0);
+  const order = buckets.map((bucket, index) => index)
+    .sort((a, b) => (exact[b] - Math.floor(exact[b])) - (exact[a] - Math.floor(exact[a])));
+  while (remaining > 0) {
+    let changed = false;
+    for (const classIndex of order) {
+      if (quotas[classIndex] >= buckets[classIndex].length) continue;
+      quotas[classIndex]++;
+      remaining--;
+      changed = true;
+      if (!remaining) break;
+    }
+    if (!changed) break;
+  }
+  while (remaining < 0) {
+    const classIndex = quotas.findIndex(quota => quota > 1);
+    if (classIndex < 0) break;
+    quotas[classIndex]--;
+    remaining++;
+  }
+  const selected = [];
+  for (let classIndex = 0; classIndex < classCount; classIndex++) {
+    selected.push(...buckets[classIndex].slice(0, quotas[classIndex]));
   }
   selected.sort((a, b) => a - b);
   return selected.map(index => samples[index]);
