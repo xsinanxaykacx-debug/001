@@ -77,6 +77,29 @@ test("multi-market walk-forward evaluates each supported score target on chronol
   }
 });
 
+test("custom fit sample limit is applied to Random Forest and Gradient Boosting", async () => {
+  const fitSampleLimit = 30;
+  const result = await evaluateMultiMarketWalkForward(archive(), {
+    ...testOptions,
+    fitSampleLimit
+  });
+  for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
+    const market = result.markets[id];
+    assert.equal(market.models.randomForest.config.fitSampleLimit, fitSampleLimit, id + " RF config");
+    assert.equal(market.models.gradientBoosting.config.fitSampleLimit, fitSampleLimit, id + " GB config");
+    assert.ok(market.folds.every(fold => fold.fitSamples <= fitSampleLimit), id + " fold cap");
+    assert.ok(market.models.randomForest.fitSamples <= fitSampleLimit, id + " RF average cap");
+    assert.ok(market.models.gradientBoosting.fitSamples <= fitSampleLimit, id + " GB average cap");
+  }
+});
+
+test("fit sample limit must be a positive integer", async () => {
+  await assert.rejects(
+    evaluateMultiMarketWalkForward(archive(), { ...testOptions, fitSampleLimit: 0 }),
+    /pozitif bir tam sayı/
+  );
+});
+
 test("minimum training sample threshold is enforced in every chronological fold", async () => {
   const result = await evaluateMultiMarketWalkForward(archive(), {
     ...testOptions,
