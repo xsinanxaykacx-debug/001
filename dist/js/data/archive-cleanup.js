@@ -152,13 +152,28 @@ export function removeInvalidScores(rows) {
 }
 
 function cloneWithMissingOdds(row, missing) {
+  const missingSet = new Set(missing);
   if (row?.__exorCompact) {
     const clone = Object.create(Object.getPrototypeOf(row));
     Object.defineProperty(clone, "__rowIndex", { value: row.__rowIndex, enumerable: false });
-    Object.defineProperty(clone, "_missing_odds", { value: missing.join(","), enumerable: true, configurable: true, writable: true });
+    for (const aliases of ODDS_COLUMNS) {
+      if (missingSet.has(aliases[0])) {
+        Object.defineProperty(clone, aliases[0], {
+          value: "", enumerable: true, configurable: true, writable: true
+        });
+      }
+    }
+    Object.defineProperty(clone, "_missing_odds", {
+      value: missing.join(","), enumerable: true, configurable: true, writable: true
+    });
     return clone;
   }
-  return { ...row, _missing_odds: missing.join(",") };
+  const clone = { ...row };
+  for (const aliases of ODDS_COLUMNS) {
+    if (missingSet.has(aliases[0]) && clone[aliases[0]] == null) clone[aliases[0]] = "";
+  }
+  clone._missing_odds = missing.join(",");
+  return clone;
 }
 
 export function markMissingOdds(rows) {
