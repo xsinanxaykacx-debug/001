@@ -31,6 +31,7 @@ export function renderOneriler(panel, hesaplamaSonucu, context) {
   const ai = context.multiMarketAIPredictions;
   if (ai?.markets) {
     const marketMap = {
+      ms: { title: "MS · Maç Sonucu", outcomes: ["1", "X", "2"] },
       iy: { title: "İY · İlk Yarı Sonucu", outcomes: ["1", "X", "2"] },
       kg: { title: "KG · Karşılıklı Gol", outcomes: ["Yok", "Var"] },
       au05: { title: "0,5 Alt / Üst", outcomes: ["Alt", "Üst"] },
