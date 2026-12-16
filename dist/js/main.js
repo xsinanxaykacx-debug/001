@@ -14,7 +14,7 @@ import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js?v=20261211-35";
 import * as analysisGroups from "./analysis/groups.js?v=20261216-score-aliases";
 import * as analysisCompare from "./analysis/compare.js";
-import * as analysisMatcher from "./analysis/matcher.js?v=20261211-3";
+import * as analysisMatcher from "./analysis/matcher.js?v=20261216-score-aliases";
 import * as analysisStepped from "./analysis/stepped.js?v=20261209-2";
 import * as analysisRecommendations from "./analysis/recommendations.js";
 import * as mlModel from "./analysis/ml-model.js?v=20261216-data-csv-schema";
