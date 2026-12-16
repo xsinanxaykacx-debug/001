@@ -102,8 +102,7 @@ if ($needsRebuild) {
     Write-Host "Hedef DB: $database"
     & cargo run --release --manifest-path $manifest --bin exor-import -- $csv $database
     if ($LASTEXITCODE -ne 0) { throw "data.csv Rust aktarımı başarısız." }
-    & cargo run --release --manifest-path $manifest --bin exor-normalize -- $database
-    if ($LASTEXITCODE -ne 0) { throw "Rust oran normalizasyonu başarısız." }
+    # exor-import, CSV aktarımı sırasında odds_values tablosunu ve indekslerini zaten oluşturur.
     @{ file = "data.csv"; fingerprint = $sourceFingerprint; size_bytes = $sourceFile.Length } |
         ConvertTo-Json | Set-Content -LiteralPath $sourceMarker -Encoding UTF8
 } else {
