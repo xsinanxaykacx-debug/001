@@ -289,6 +289,32 @@ test("residual walk-forward preserves the four chronological folds and never rea
   assert.deepEqual(result.folds.map(fold => fold.validationSamples), [4, 4, 4, 4]);
   assert.equal(result.weighted.ai.count, 16);
   assert.equal(result.weighted.exor.count, 16);
+  for (const key of ["ai", "exor"]) {
+    const weighted = result.weighted[key];
+    const expectedBins = Array.from({ length: 10 }, (_, binIndex) => {
+      const sourceBins = result.folds.map(fold => fold[key].calibration.bins[binIndex]);
+      const count = sourceBins.reduce((sum, bin) => sum + bin.count, 0);
+      const confidenceSum = sourceBins.reduce((sum, bin) => sum + bin.meanConfidence * bin.count, 0);
+      const correct = sourceBins.reduce((sum, bin) => sum + bin.accuracy * bin.count, 0);
+      const meanConfidence = count ? confidenceSum / count : 0;
+      const accuracy = count ? correct / count : 0;
+      const gap = count ? Math.abs(meanConfidence - accuracy) : 0;
+      return { count, meanConfidence, accuracy, gap };
+    });
+    assert.equal(weighted.calibration.bins.length, 10);
+    assert.equal(weighted.calibration.bins.reduce((sum, bin) => sum + bin.count, 0), weighted.count);
+    for (let index = 0; index < expectedBins.length; index++) {
+      const actual = weighted.calibration.bins[index];
+      const expected = expectedBins[index];
+      assert.equal(actual.count, expected.count);
+      assert.ok(Math.abs(actual.meanConfidence - expected.meanConfidence) < 1e-12);
+      assert.ok(Math.abs(actual.accuracy - expected.accuracy) < 1e-12);
+      assert.ok(Math.abs(actual.gap - expected.gap) < 1e-12);
+    }
+    const expectedEce = expectedBins.reduce((sum, bin) => sum + bin.count / weighted.count * bin.gap, 0);
+    assert.ok(Math.abs(weighted.calibration.ece - expectedEce) < 1e-12);
+    assert.ok(weighted.calibration.ece >= 0 && weighted.calibration.ece <= 1);
+  }
   assert.equal(result.predictionCount, 16);
   assert.equal(result.pairedPredictions.length, 16);
   assert.equal(new Set(result.pairedPredictions.map(item => item.matchKey)).size, 16);
