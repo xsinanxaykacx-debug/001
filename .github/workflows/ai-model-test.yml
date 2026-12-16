@@ -1,19 +1,25 @@
 name: EXOR AI model tests
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'dist/js/analysis/**'
+      - 'dist/js/mackolik/bulletin.js'
+      - 'dist/js/ui/render-bulk-results.js'
+      - 'dist/js/ui/render-recommendations.js'
+      - 'tests/**'
+      - 'package.json'
+      - '.github/workflows/ai-model-test.yml'
   pull_request:
     branches: [main]
     paths:
-      - 'dist/js/analysis/ml-model.js'
-      - 'dist/js/analysis/model-laboratory.js'
-      - 'dist/js/main.js'
-      - 'dist/oran.html'
-      - 'dist/js/analysis/market-targets.js'
-      - 'dist/js/analysis/multi-market-walk-forward.js'
-      - 'tests/multi-market-walk-forward.test.mjs'
-      - 'tests/ml-model.test.mjs'
-      - 'tests/model-laboratory.test.mjs'
-      - 'tests/market-targets.test.mjs'
+      - 'dist/js/analysis/**'
+      - 'dist/js/mackolik/bulletin.js'
+      - 'dist/js/ui/render-bulk-results.js'
+      - 'dist/js/ui/render-recommendations.js'
+      - 'tests/**'
+      - 'package.json'
       - '.github/workflows/ai-model-test.yml'
 
 permissions:
@@ -21,7 +27,7 @@ permissions:
 
 jobs:
   ai-model:
-    name: AI model regression tests
+    name: EXOR regression tests
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -30,11 +36,15 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '20'
-      - name: Check AI module syntax
+      - name: Check production module syntax
         run: |
           node --check dist/js/analysis/ml-model.js
           node --check dist/js/analysis/model-laboratory.js
+          node --check dist/js/analysis/market-targets.js
           node --check dist/js/analysis/multi-market-walk-forward.js
+          node --check dist/js/mackolik/bulletin.js
+          node --check dist/js/ui/render-bulk-results.js
+          node --check dist/js/ui/render-recommendations.js
           node --check dist/js/main.js
-      - name: Run AI model tests
-        run: node --test tests/ml-model.test.mjs tests/market-targets.test.mjs tests/model-laboratory.test.mjs tests/multi-market-walk-forward.test.mjs
+      - name: Run complete test suite
+        run: npm test
