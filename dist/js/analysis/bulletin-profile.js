@@ -87,65 +87,70 @@ function element(tag, className, text) {
   return node;
 }
 
-export function renderBulletinProfile(matches = []) {
-  const list = document.getElementById("bulletinList");
-  if (!list) return;
-  const old = document.getElementById("exorBulletinProfile");
+
+let currentBulletinMatches = [];
+
+export function setBulletinMatches(matches) {
+  currentBulletinMatches = Array.isArray(matches) ? matches.slice() : [];
+}
+
+export function renderBulletinProfileButton(container) {
+  if (!container || !activeProfile) return;
+  const old = document.getElementById("exorBulletinProfileAction");
   if (old) old.remove();
-  if (!activeProfile) return;
 
-  const panel = element("section","recommendation-panel");
-  panel.id = "exorBulletinProfile";
-  const head = element("div","recommendation-head");
-  head.append(
-    element("div","recommendation-title","EXOR AI · Filtre Profiline Uyan Bülten Maçları"),
-    element("div","recommendation-subtitle",
-      "Kullanıcının arşiv filtreleriyle oluşturduğu oran profili güncel bültene uygulanır. Her market grubu bağımsız eşleştirilir; seçili oranların tamamı ±0,05 aralığında bulunmalıdır.")
-  );
-  panel.appendChild(head);
+  const wrap = element("section", "recommendation-panel");
+  wrap.id = "exorBulletinProfileAction";
+  const button = element("button", "btn-primary", "Bültende Eşleşen Maçları Bul");
+  button.type = "button";
+  button.addEventListener("click", () => renderBulletinProfileResults(wrap));
+  wrap.appendChild(button);
+  container.appendChild(wrap);
+}
 
+function renderBulletinProfileResults(container) {
+  const old = container.querySelector("#exorBulletinProfileResults");
+  if (old) old.remove();
+
+  const panel = element("div", "recommendation-list");
+  panel.id = "exorBulletinProfileResults";
   const found = [];
-  for (const match of Array.isArray(matches) ? matches : []) {
+  for (const match of currentBulletinMatches) {
     if (!match || match.finished) continue;
     const groups = evaluateMatch(match);
-    if (groups.length) found.push({ match, groups, difference:Math.min(...groups.map(group=>group.difference)) });
+    if (groups.length) found.push({ match, groups, difference:Math.min(...groups.map(group => group.difference)) });
   }
-  found.sort((a,b)=>a.difference-b.difference);
+  found.sort((a,b) => a.difference - b.difference);
 
-  panel.appendChild(element("div","recommendation-subtitle",
-    "Tarihsel referans: " + activeProfile.matchedCount.toLocaleString("tr-TR") +
-    " eşleşen arşiv maçı · Güncel bülten: " + found.length.toLocaleString("tr-TR") + " uygun maç"));
+  panel.appendChild(element("div", "recommendation-subtitle",
+    "Arşiv filtresinde " + activeProfile.matchedCount.toLocaleString("tr-TR") +
+    " maç eşleşti · Güncel bültende " + found.length.toLocaleString("tr-TR") + " maç bulundu"));
 
   if (!found.length) {
-    panel.appendChild(element("div","recommendation-empty",
-      "Bu tarihsel oran profiline ±0,05 toleransla uyan güncel bülten maçı bulunamadı."));
+    panel.appendChild(element("div", "recommendation-empty",
+      "Seçili oranların tamamı ±0,05 aralığında eşleşen güncel bülten maçı bulunamadı. Eksik oranlar eşleşme sayılmaz."));
   } else {
-    const cards = element("div","recommendation-list");
     for (const item of found) {
-      const card = element("article","recommendation-item");
+      const card = element("article", "recommendation-item");
       card.append(
-        element("div","recommendation-market",(item.match.league || "Lig") + " · " + (item.match.date || "") + " " + (item.match.time || "")),
-        element("div","recommendation-choice",item.match.home + " – " + item.match.away),
-        element("div","recommendation-meta","Eşleşen market: " + item.groups.map(group=>group.title).join(" / "))
+        element("div", "recommendation-market", (item.match.league || "Lig") + " · " + (item.match.date || "") + " " + (item.match.time || "")),
+        element("div", "recommendation-choice", (item.match.home || "Ev sahibi") + " – " + (item.match.away || "Deplasman")),
+        element("div", "recommendation-meta", "Eşleşen market: " + item.groups.map(group => group.title).join(" / "))
       );
       for (const group of item.groups) {
-        const oddsText = group.keys.map(key=>ODDS_LABELS[key] + " " + item.match.odds[key]).join(" · ");
-        card.appendChild(element("div","recommendation-meta",oddsText));
+        const oddsText = group.keys.map(key => (ODDS_LABELS[key] || key) + " " + item.match.odds[key]).join(" · ");
+        card.appendChild(element("div", "recommendation-meta", oddsText));
         if (group.distribution?.valid) {
-          const resultText = group.distribution.labels.map(label=>{
-            const count=group.distribution.counts[label];
-            const pct=count/group.distribution.valid*100;
-            return label + " %" + pct.toFixed(1).replace(".",",");
+          const resultText = group.distribution.labels.map(label => {
+            const count = group.distribution.counts[label];
+            return label + " %" + (count / group.distribution.valid * 100).toFixed(1).replace(".", ",");
           }).join(" · ");
-          card.appendChild(element("div","recommendation-meta",
+          card.appendChild(element("div", "recommendation-meta",
             "Arşiv gerçekleşmesi (" + group.distribution.valid.toLocaleString("tr-TR") + " geçerli skor): " + resultText));
         }
       }
-      cards.appendChild(card);
+      panel.appendChild(card);
     }
-    panel.appendChild(cards);
   }
-  panel.appendChild(element("div","recommendation-subtitle",
-    "Eşleşme, geçmişteki filtre profiline benzer oranların bulunduğunu gösterir; gelecek maç sonucu veya kazanç garantisi değildir."));
-  list.parentNode.insertBefore(panel,list);
+  container.appendChild(panel);
 }
