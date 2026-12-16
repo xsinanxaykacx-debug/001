@@ -45,9 +45,11 @@ test("multi-market walk-forward evaluates each supported score target on chronol
   for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
     const market = result.markets[id];
     assert.equal(market.status, "evaluated", id);
-    assert.equal(market.trainingSamples, 90, id);
-    assert.equal(market.testSamples, 72, id);
     assert.equal(market.eligibleSamples, 90, id);
+    assert.equal(market.trainingSamples,
+      Math.max(...market.folds.map(fold => fold.trainingSamples)), id);
+    assert.ok(market.trainingSamples < market.eligibleSamples, id);
+    assert.equal(market.testSamples, 72, id);
     for (const key of ["accuracy", "logLoss", "brier", "ece"]) {
       assert.ok(Number.isFinite(market.metrics[key]), id + " " + key);
     }
@@ -79,10 +81,12 @@ test("missing half-time score excludes only half-time target samples", async () 
   const rows = archive();
   rows[0]["1y Skor"] = "";
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
-  assert.equal(result.markets.iy.trainingSamples, 89);
+  assert.equal(result.markets.iy.eligibleSamples, 89);
+  assert.equal(result.markets.iy.trainingSamples,
+    Math.max(...result.markets.iy.folds.map(fold => fold.trainingSamples)));
   assert.equal(result.markets.iy.testSamples, 72);
-  assert.equal(result.markets.kg.trainingSamples, 90);
-  assert.equal(result.markets.au25.trainingSamples, 90);
+  assert.equal(result.markets.kg.eligibleSamples, 90);
+  assert.equal(result.markets.au25.eligibleSamples, 90);
   assert.equal(result.markets.iy.missingTargetRows, 1);
 });
 
@@ -90,9 +94,11 @@ test("missing full-time score does not fabricate full-time labels and does not r
   const rows = archive();
   rows[0]["Ms Skor"] = "";
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
-  assert.equal(result.markets.iy.trainingSamples, 90);
-  assert.equal(result.markets.kg.trainingSamples, 89);
-  assert.equal(result.markets.au05.trainingSamples, 89);
+  assert.equal(result.markets.iy.eligibleSamples, 90);
+  assert.equal(result.markets.kg.eligibleSamples, 89);
+  assert.equal(result.markets.au05.eligibleSamples, 89);
+  assert.equal(result.markets.iy.trainingSamples,
+    Math.max(...result.markets.iy.folds.map(fold => fold.trainingSamples)));
   assert.equal(result.markets.iy.testSamples, 66);
   assert.equal(result.markets.kg.testSamples, 66);
   assert.equal(result.markets.kg.missingTargetRows, 1);
@@ -106,7 +112,9 @@ test("multi-market evaluator reads EXOR compact archive rows", async () => {
   });
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
   assert.equal(result.markets.iy.status, "evaluated");
-  assert.equal(result.markets.iy.trainingSamples, 90);
+  assert.equal(result.markets.iy.eligibleSamples, 90);
+  assert.equal(result.markets.iy.trainingSamples,
+    Math.max(...result.markets.iy.folds.map(fold => fold.trainingSamples)));
   assert.equal(result.markets.iy.testSamples, 72);
   assert.equal(result.markets.kg.status, "evaluated");
 });
@@ -116,8 +124,10 @@ test("second-half score is never substituted for a missing full-time score", asy
   rows[0]["Ms Skor"] = "";
   rows[0]["2y Skor"] = "2-0";
   const result = await evaluateMultiMarketWalkForward(rows, testOptions);
-  assert.equal(result.markets.iy.trainingSamples, 90);
-  assert.equal(result.markets.kg.trainingSamples, 89);
-  assert.equal(result.markets.au25.trainingSamples, 89);
+  assert.equal(result.markets.iy.eligibleSamples, 90);
+  assert.equal(result.markets.kg.eligibleSamples, 89);
+  assert.equal(result.markets.au25.eligibleSamples, 89);
+  assert.equal(result.markets.iy.trainingSamples,
+    Math.max(...result.markets.iy.folds.map(fold => fold.trainingSamples)));
   assert.equal(result.markets.kg.missingTargetRows, 1);
 });
