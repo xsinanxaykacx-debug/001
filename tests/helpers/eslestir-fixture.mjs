@@ -14,7 +14,7 @@ const matcher = await import("../../dist/js/analysis/matcher.js");
 const stepped = await import("../../dist/js/analysis/stepped.js");
 const recommendations = await import("../../dist/js/analysis/recommendations.js");
 const groups = await import("../../dist/js/analysis/groups.js");
-const loader = await import("../../dist/js/data/csv-loader.js?v=20261211-12");
+const loader = await import("../../dist/js/data/csv-loader.js?v=20261216-delimiter-auto2");
 const { eslestir, onerileriOlustur } = await import("../../dist/js/analysis/eslestir.js");
 window.EXOR = { score, stats, analysisMatcher: matcher, analysisStepped: stepped, analysisRecommendations: recommendations };
 window.gruplar = groups.gruplar;
