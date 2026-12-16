@@ -1,6 +1,7 @@
 // Faz 6: dashboard ve istatistik render katman?.
 import { veriKapsaminiGoster } from "../data/csv-loader.js?v=20261211-12";
 import { h } from "../core/dom.js";
+import { satirSkorunuAl } from "../core/score.js";
 import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } from "./charts.js";
 export function drawBars(id,items,denominator,emptyText){
     const fmt=n=>Number(n).toLocaleString("tr-TR");
@@ -46,8 +47,8 @@ export function hesaplaIstatistik(rows) {
   const sonucKodu = window.EXOR.score.skorSonucKodu;
 
   for (const row of rows) {
-    const msSkor = skorParcala(row["Skor"]);
-    const iySkor = skorParcala(row["İY Skor"]);
+    const msSkor = skorParcala(satirSkorunuAl(row, "ms"));
+    const iySkor = skorParcala(satirSkorunuAl(row, "iy"));
 
     let iyKod = "";
     if (iySkor) {
@@ -209,8 +210,8 @@ export function analizPaneliniGuncelle(rows) {
     return {n,total,over,home,draw,away};
   };
   for(const row of liste) {
-    const ms=parseSkor(row["Skor"]);
-    const iy=parseSkor(row["İY Skor"]);
+    const ms=parseSkor(satirSkorunuAl(row, "ms"));
+    const iy=parseSkor(satirSkorunuAl(row, "iy"));
     if(iy) { iySonuc[sonucKodu(iy[0],iy[1])]++; gecerliIY++; }
     if(!ms) continue;
     const [ev,dep]=ms, toplam=ev+dep;
@@ -280,7 +281,7 @@ export function analizPaneliniGuncelle(rows) {
   for(const market of oranGruplari) {
     const gruplar=new Map();
     for(const row of liste) {
-      const score=parseSkor(row["Skor"]);
+      const score=parseSkor(satirSkorunuAl(row, "ms"));
       const odd=sayisal(row[market.key]);
       if(!score||odd===null||odd<=1) continue;
       const bandAlt=Math.floor((odd+1e-9)*4)/4;
@@ -327,7 +328,7 @@ export function analizPaneliniGuncelle(rows) {
     if(!yilAy) continue;
     if(!aylikGruplar.has(yilAy)) aylikGruplar.set(yilAy,{n:0,skorN:0,ev:0,ber:0,dep:0,gol:0,evGol:0,depGol:0});
     const g=aylikGruplar.get(yilAy);g.n++;
-    const score=parseSkor(row["Skor"]);
+    const score=parseSkor(satirSkorunuAl(row, "ms"));
     if(score) {
       g.skorN++;g.gol+=score[0]+score[1];g.evGol+=score[0];g.depGol+=score[1];
       const code=sonucKodu(score[0],score[1]);
@@ -374,7 +375,7 @@ export function exorPerformansRaporunuGuncelle(rows){
   const leagues=new Map(),teams=new Map();let valid=0,missing=0;
   const ensure=(map,key)=>{if(!map.has(key))map.set(key,{name:key,matches:0,wins:0,draws:0,losses:0,goalsFor:0,goalsAgainst:0});return map.get(key);};
   for(const row of (Array.isArray(rows)?rows:[])){
-    const league=String(row["Lig/Sezon"]||"").trim(),home=String(row["Ev Sahibi"]||"").trim(),away=String(row["Deplasman"]||"").trim(),score=parse(row["Skor"]);
+    const league=String(row["Lig/Sezon"]||"").trim(),home=String(row["Ev Sahibi"]||"").trim(),away=String(row["Deplasman"]||"").trim(),score=parse(satirSkorunuAl(row, "ms"));
     if(!score){missing++;continue;}valid++;
     const [hg,ag]=score;
     if(league){const g=ensure(leagues,league);g.matches++;g.goalsFor+=hg+ag;}
