@@ -59,10 +59,11 @@ $csv = $csvCandidates | Where-Object { Test-Path -LiteralPath $_ -PathType Leaf 
 if (-not $csv) { throw "data.csv bulunamadı. Düzenlenmiş data.csv dosyasını proje köküne veya dist klasörüne koy." }
 
 # Kaynak değişimini hızlı ve deterministik biçimde algıla; CSV dosyasına yazılmaz.
-$sourceBytes = [System.IO.File]::ReadAllBytes($csv)
+$sourceFile = Get-Item -LiteralPath $csv
+$sourceStream = [System.IO.File]::OpenRead($csv)
 $sha256 = [System.Security.Cryptography.SHA256]::Create()
-try { $sourceFingerprint = ([BitConverter]::ToString($sha256.ComputeHash($sourceBytes))).Replace("-", "").ToLowerInvariant() }
-finally { $sha256.Dispose() }
+try { $sourceFingerprint = ([BitConverter]::ToString($sha256.ComputeHash($sourceStream))).Replace("-", "").ToLowerInvariant() }
+finally { $sourceStream.Dispose(); $sha256.Dispose() }
 $sourceMarker = "$database.source.json"
 $needsRebuild = $RebuildDatabase -or -not (Test-Path -LiteralPath $database -PathType Leaf)
 if (-not $needsRebuild -and (Test-Path -LiteralPath $sourceMarker -PathType Leaf)) {
@@ -103,7 +104,7 @@ if ($needsRebuild) {
     if ($LASTEXITCODE -ne 0) { throw "data.csv Rust aktarımı başarısız." }
     & cargo run --release --manifest-path $manifest --bin exor-normalize -- $database
     if ($LASTEXITCODE -ne 0) { throw "Rust oran normalizasyonu başarısız." }
-    @{ file = "data.csv"; fingerprint = $sourceFingerprint; size_bytes = $sourceBytes.LongLength } |
+    @{ file = "data.csv"; fingerprint = $sourceFingerprint; size_bytes = $sourceFile.Length } |
         ConvertTo-Json | Set-Content -LiteralPath $sourceMarker -Encoding UTF8
 } else {
     Write-Host "data.csv ile eşleşen Rust aday veritabanı kullanılacak: $database" -ForegroundColor Green
