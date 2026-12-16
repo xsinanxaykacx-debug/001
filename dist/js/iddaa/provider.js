@@ -2,6 +2,11 @@ const API = "/iddaa-api?path=";
 const BASE = "/sportsbook";
 const cache = new Map();
 let competitionsPromise = null;
+let currentBulletin = [];
+
+export function getCurrentBulletin() {
+  return currentBulletin.slice();
+}
 
 function countryName(code) {
   const value = String(code || "").trim().toUpperCase();
@@ -210,9 +215,10 @@ export async function fetchBulletin({ date } = {}) {
     const previous = unique.get(match.id);
     if (!previous || match.live) unique.set(match.id, match);
   }
-  return [...unique.values()].sort((a, b) =>
+  currentBulletin = [...unique.values()].sort((a, b) =>
     a.league.localeCompare(b.league, "tr") || a.timestamp - b.timestamp
   );
+  return currentBulletin;
 }
 
 export async function fetchEvent(id) {
