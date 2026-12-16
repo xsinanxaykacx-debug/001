@@ -138,8 +138,9 @@ function buildRows(rows, cutoffDate, marketIds) {
     // Keep fold boundaries aligned with the existing MS dataset: valid FT-score archive rows.
     if (fullScore) dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
     const targets = Object.create(null);
+    const targetRow = targetSource(row);
     for (const id of marketIds) {
-      const target = getMarketTarget(targetSource(row), id);
+      const target = getMarketTarget(targetRow, id);
       targets[id] = target;
       if (target == null) diagnostics[id].missingTarget++;
       else diagnostics[id].eligible++;
