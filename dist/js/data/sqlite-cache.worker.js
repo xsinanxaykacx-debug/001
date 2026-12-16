@@ -1,4 +1,4 @@
-const CACHE_DB = "exor-sqlite-cache";
+const CACHE_DB = "exor-sqlite-cache-data-csv";
 const CACHE_STORE = "databases";
 const CACHE_KEY = "archive";
 
