@@ -63,7 +63,7 @@ function runArchiveCacheWorker(type, payload = {}, transfer = []) {
   return new Promise((resolve, reject) => {
     let worker;
     try {
-      worker = new Worker(new URL("./sqlite-cache.worker.js?v=20261211-1", import.meta.url));
+      worker = new Worker(new URL("./sqlite-cache.worker.js?v=20261216-data-csv-cache", import.meta.url));
     } catch (error) {
       reject(error);
       return;
