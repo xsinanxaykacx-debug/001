@@ -236,38 +236,50 @@ function renderMultiMarketWalkForward(host, result) {
   table.className = "ai-backtest-table";
   const head = document.createElement("thead");
   const header = document.createElement("tr");
-  for (const label of ["Market", "Eğitim", "Doğrulama", "Accuracy", "Log Loss", "Brier", "ECE", "Durum"]) {
+  for (const label of ["Market", "Model", "Eğitim havuzu", "Kat başına fit", "Doğrulama", "Accuracy", "Log Loss", "Brier", "ECE", "Durum"]) {
     const cell = document.createElement("th");
     cell.textContent = label;
     header.appendChild(cell);
   }
   head.appendChild(header);
   const body = document.createElement("tbody");
+  const modelLabels = {
+    logistic: "Lojistik Regresyon",
+    randomForest: "Random Forest",
+    gradientBoosting: "Gradient Boosting"
+  };
   for (const market of Object.values(result.markets)) {
-    const row = document.createElement("tr");
-    const values = [
-      market.title,
-      Number(market.trainingSamples).toLocaleString("tr-TR"),
-      Number(market.testSamples).toLocaleString("tr-TR"),
-      market.metrics ? formatMetric(market.metrics.accuracy, "accuracy") : "—",
-      market.metrics ? formatMetric(market.metrics.logLoss, "logLoss") : "—",
-      market.metrics ? formatMetric(market.metrics.brier, "brier") : "—",
-      market.metrics ? formatMetric(market.metrics.ece, "ece") : "—",
-      market.status === "evaluated" ? "Değerlendirildi" : "Yetersiz veri"
-    ];
-    for (const value of values) {
-      const cell = document.createElement("td");
-      cell.textContent = value;
-      row.appendChild(cell);
+    const modelKeys = market.models ? Object.keys(modelLabels) : [null];
+    for (const modelKey of modelKeys) {
+      const model = modelKey ? market.models[modelKey] : null;
+      const metrics = model?.metrics;
+      const row = document.createElement("tr");
+      const values = [
+        market.title,
+        modelKey ? modelLabels[modelKey] : "—",
+        Number(market.trainingSamples).toLocaleString("tr-TR"),
+        model ? Number(model.fitSamples).toLocaleString("tr-TR") : "—",
+        Number(market.testSamples).toLocaleString("tr-TR"),
+        metrics ? formatMetric(metrics.accuracy, "accuracy") : "—",
+        metrics ? formatMetric(metrics.logLoss, "logLoss") : "—",
+        metrics ? formatMetric(metrics.brier, "brier") : "—",
+        metrics ? formatMetric(metrics.ece, "ece") : "—",
+        market.status === "evaluated" ? "Değerlendirildi" : "Yetersiz veri"
+      ];
+      for (const value of values) {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        row.appendChild(cell);
+      }
+      body.appendChild(row);
     }
-    body.appendChild(row);
   }
   table.append(head, body);
   output.appendChild(table);
+
   const note = document.createElement("div");
   note.className = "ai-model-status";
-  note.textContent = "Her market yalnızca kendi gerçek skor etiketleri ve geçerli oranlarıyla eğitildi. " +
-    "Eksik skor ilgili marketten çıkarıldı; doğrulama örnekleri dört Walk-Forward katının toplamıdır.";
+  note.textContent = "Üç model aynı kronolojik doğrulama maçlarında ölçülür. Random Forest ve Gradient Boosting hesaplama süresini sınırlamak için her katta sınıf dengeli en fazla 3.000 örnekle eğitilir; eğitim havuzu ve gerçek fit sayısı ayrı gösterilir. Holdout verisi kullanılmaz.";
   output.appendChild(note);
 }
 
