@@ -515,19 +515,18 @@ function renderArchiveBulletinAction() {
   section.appendChild(button);
 }
 
-function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
+function renderArchiveBulletinMatches(section, found, marketCount, archiveCount) {
   const results = document.createElement("div");
   results.className = "recommendation-list";
   const summary = document.createElement("div");
   summary.className = "recommendation-subtitle";
   summary.textContent = "Arşiv filtresinde " + formatNumber(archiveCount) +
-    " maç · Oran profili karşılaştırmasında " + keys.length +
-    " market · Bülten eşleşmesi " + found.length;
+    " maç · " + marketCount + " market · Bülten eşleşmesi " + found.length;
   results.appendChild(summary);
   if (!found.length) {
     const empty = document.createElement("div");
     empty.className = "recommendation-empty";
-    empty.textContent = "±0,05 toleransla aynı oran profiline uyan bülten maçı bulunamadı. Eşleşme için en az iki ortak market oranının bulunması gerekir.";
+    empty.textContent = "Birebir veya ±0,03 toleransında eşleşen bülten maçı bulunamadı.";
     results.appendChild(empty);
   } else {
     for (const item of found) {
@@ -541,11 +540,15 @@ function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
       teams.textContent = item.match.home + " – " + item.match.away;
       const odds = document.createElement("div");
       odds.className = "recommendation-meta";
-      odds.textContent = item.values.map(value => value.key + " " + value.odd).join(" · ");
+      odds.textContent = item.values.map(value =>
+        value.key + " " + value.odd + (value.exact ? " ✓" : " (Δ" + value.difference.toFixed(2).replace(".", ",") + ")")
+      ).join(" · ");
       const historical = document.createElement("div");
       historical.className = "recommendation-meta";
-      historical.textContent = "En yakın arşiv oran profili farkı: " +
-        item.difference.toFixed(3).replace(".", ",");
+      historical.textContent = item.exactCount === item.totalCount
+        ? "Birebir eşleşme · " + item.matchedCount + "/" + item.totalCount + " market"
+        : "Oran benzerliği · " + item.matchedCount + "/" + item.totalCount + " market · " +
+          item.exactCount + " birebir";
       card.append(heading, teams, odds, historical);
       results.appendChild(card);
     }
@@ -557,10 +560,20 @@ async function runArchiveBulletinMatch(section, button) {
   button.disabled = true;
   button.textContent = "Arşiv ve bülten oranları taranıyor…";
   try {
-    const columns = getArchiveOddsColumns();
-    if (columns.length < 2) {
-      throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunları bulunamadı.");
+    const allColumns = getArchiveOddsColumns();
+    const selectedOrdinals = new Set(
+      Object.entries(state.columnFilters)
+        .filter(([ordinal, value]) => value && /^[-+]?\\d+(?:[.,]\\d+)?$/.test(String(value).trim()))
+        .map(([ordinal]) => Number(ordinal))
+    );
+    const selectedColumns = allColumns.filter(column =>
+      selectedOrdinals.has(Number(state.sourceColumns[column.index]?.ordinal))
+    );
+    const columns = selectedColumns.length ? selectedColumns : allColumns;
+    if (!columns.length) {
+      throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunu bulunamadı.");
     }
+
     const archiveProfiles = [];
     const pageSize = 500;
     let offset = 0;
@@ -578,7 +591,7 @@ async function runArchiveBulletinMatch(section, button) {
           const value = Number(String(row.values?.[column.index] ?? "").replace(",", "."));
           if (Number.isFinite(value) && value > 1) profile[column.key] = value;
         }
-        if (Object.keys(profile).length >= 2) archiveProfiles.push(profile);
+        if (Object.keys(profile).length) archiveProfiles.push(profile);
       }
       offset += rows.length;
       if (!rows.length) break;
@@ -598,21 +611,46 @@ async function runArchiveBulletinMatch(section, button) {
           const actual = Number(String(odds[key] ?? "").replace(",", "."));
           return Number.isFinite(actual) && actual > 1;
         });
-        if (common.length < 2) continue;
-        const differences = common.map(key => Math.abs(Number(odds[key]) - profile[key]));
-        if (differences.some(value => value > 0.0500001)) continue;
-        const average = differences.reduce((sum, value) => sum + value, 0) / differences.length;
-        if (!best || average < best.difference) {
-          best = {
-            difference: average,
-            values: common.map(key => ({ key, odd: odds[key] }))
-          };
+        if (!common.length) continue;
+        let exactCount = 0;
+        const values = [];
+        for (const key of common) {
+          const actual = Number(String(odds[key]).replace(",", "."));
+          const difference = Math.abs(actual - profile[key]);
+          const exact = difference < 0.0000001;
+          if (exact) exactCount++;
+          if (exact || difference <= 0.0300001) {
+            values.push({ key, odd: odds[key], exact, difference });
+          }
+        }
+        const matchedCount = values.length;
+        if (!matchedCount) continue;
+        const candidate = {
+          matchedCount,
+          totalCount: common.length,
+          exactCount,
+          values,
+          exactProfile: matchedCount === common.length && exactCount === common.length,
+          ratio: matchedCount / common.length,
+          averageDifference: values.reduce((sum, value) => sum + value.difference, 0) / matchedCount
+        };
+        if (!best ||
+          Number(candidate.exactProfile) > Number(best.exactProfile) ||
+          (candidate.exactProfile === best.exactProfile && candidate.ratio > best.ratio) ||
+          (candidate.exactProfile === best.exactProfile && candidate.ratio === best.ratio && candidate.exactCount > best.exactCount) ||
+          (candidate.exactProfile === best.exactProfile && candidate.ratio === best.ratio && candidate.exactCount === best.exactCount && candidate.averageDifference < best.averageDifference)) {
+          best = candidate;
         }
       }
       if (best) found.push({ match, ...best });
     }
-    found.sort((a, b) => a.difference - b.difference);
-    renderArchiveBulletinMatches(section, found, columns, total);
+    found.sort((a, b) =>
+      Number(b.exactProfile) - Number(a.exactProfile) ||
+      b.ratio - a.ratio ||
+      b.exactCount - a.exactCount ||
+      a.averageDifference - b.averageDifference
+    );
+    renderArchiveBulletinMatches(section, found, columns.length, total);
     const summary = section.querySelector(".recommendation-subtitle");
     if (summary) summary.textContent = "Arşiv filtresinde " + formatNumber(total) +
       " maçın tamamı tarandı · " + formatNumber(archiveProfiles.length) +
