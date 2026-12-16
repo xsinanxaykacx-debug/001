@@ -49,10 +49,11 @@ export function renderOneriler(panel, hesaplamaSonucu, context) {
           item.market === config.title && item.choice === outcome.label
         );
         const aiPercent = outcome.probability * 100;
-        const archivePercent = archive ? archive.percent : null;
-        const averagePercent = archive
-          ? (archivePercent + aiPercent) / 2
-          : null;
+        // The combined ranking is valid only when both probability sources exist.
+        // AI-only outcomes remain visible in neither the average nor the top-five ranking.
+        if (!archive || !Number.isFinite(Number(archive.percent))) continue;
+        const archivePercent = Number(archive.percent);
+        const averagePercent = (archivePercent + aiPercent) / 2;
 
         candidates.push({
           market: config.title,
@@ -60,8 +61,8 @@ export function renderOneriler(panel, hesaplamaSonucu, context) {
           aiPercent,
           archivePercent,
           averagePercent,
-          score: averagePercent ?? aiPercent,
-          count: archive?.count ?? 0
+          score: averagePercent,
+          count: archive.count ?? 0
         });
       }
     }
@@ -86,6 +87,13 @@ export function renderOneriler(panel, hesaplamaSonucu, context) {
 
     const list = document.createElement("div");
     list.className = "recommendation-list";
+
+    if (!candidates.length) {
+      const empty = document.createElement("div");
+      empty.className = "recommendation-empty";
+      empty.textContent = "Arşiv ve EXOR AI verisi birlikte bulunan tercih yok.";
+      list.appendChild(empty);
+    }
 
     for (const [index, item] of candidates.slice(0, 5).entries()) {
       const card = document.createElement("article");
