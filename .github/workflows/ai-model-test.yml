@@ -1,0 +1,28 @@
+name: EXOR AI model tests
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'dist/js/analysis/ml-model.js'
+      - 'tests/ml-model.test.mjs'
+      - '.github/workflows/ai-model-test.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  ai-model:
+    name: AI model regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check AI module syntax
+        run: node --check dist/js/analysis/ml-model.js
+      - name: Run AI model tests
+        run: node --test tests/ml-model.test.mjs
