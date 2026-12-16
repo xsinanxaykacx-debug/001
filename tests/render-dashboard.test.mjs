@@ -27,6 +27,20 @@ test("hesaplaIstatistik İY/MS, gol ortalaması ve market sayılarını hesaplar
  assert.equal(document.getElementById("istatistikler").hidden,true);
  assert.equal(document.getElementById("istatistikler").style.display,"none");
 });
+test("archive-native score headers feed dashboard statistics and summary", () => {
+ const rows = [
+  {"Tarih":"2025-05-01","Lig/Sezon":"Lig A","Ev Sahibi":"Ev A","Deplasman":"Dep A","Ms Skor":"2-1","1y Skor":"1-0"},
+  {"Tarih":"2025-05-02","Lig/Sezon":"Lig A","Ev Sahibi":"Ev B","Deplasman":"Dep B","Ms Skor":"1-1","1y Skor":"0-0"},
+  {"Tarih":"2025-05-03","Lig/Sezon":"Lig A","Ev Sahibi":"Ev C","Deplasman":"Dep C","Ms Skor":"0-2","1y Skor":"0-1"}
+ ];
+ dashboard.hesaplaIstatistik(rows);
+ assert.equal(document.getElementById("ortMSGol").textContent,"2.33");
+ assert.equal(document.getElementById("ortIYGol").textContent,"0.67");
+ dashboard.analizPaneliniGuncelle(rows);
+ assert.equal(document.getElementById("ovSkor").textContent,"3");
+ assert.equal(document.getElementById("ovGol").textContent,"2,33");
+ assert.equal(document.getElementById("ovIYDagilim").textContent.includes("İlk yarı skor verisi bulunamadı"),false);
+});
 test("analizPaneliniGuncelle overview, dağılımlar, aylık grafik ve oran bandı üretir", () => {
  const rows = [
  {"Tarih":"2026-01-03","Lig/Sezon":"Lig A","Ev Sahibi":"Ev A","Deplasman":"Dep A","Skor":"2-1","İY Skor":"1-0","Maç Sonucu | 1":"1.80","Maç Sonucu | X":"3.20","Maç Sonucu | 2":"4.00","MS Korner":"5-3","Sarı Kart":"2-1"},
