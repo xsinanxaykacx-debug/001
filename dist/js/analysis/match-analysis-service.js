@@ -13,7 +13,7 @@ import { renderSummary, renderProgress } from "../ui/render-summary.js";
 import { firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { resetMatchResultsUI } from "../ui/render-reset.js";
 import { renderSteppedAnalysis, saveSteppedHistory } from "../ui/render-stepped-analysis.js";
-import { renderMarketResults, renderMatchTableHeader, renderEmptyMatchTable } from "../ui/render-match-results.js?v=20261216-3";
+import { renderMarketResults, renderMatchTableHeader, renderEmptyMatchTable } from "../ui/render-match-results.js?v=20261216-score-autofit";
 import { trLower, skorNormalize } from "../core/score.js";
 import { aktifCsvKutulariniAl, oranUygunMu, sayiAl, altSinir, ustSinir, oranFarki as matcherOranFarki, marjdanArindirilmisOlasiliklar as matcherMarjdanArindirilmisOlasiliklar, temelUygun as matcherTemelUygun, ortakOranAnalizi as matcherOrtakOranAnalizi, macKimligi } from "./matcher.js?v=20261211-3";
 import { setArsivSatirlari, setGrupByKey, hazirlaOranIndeksleri, resetKademeliSonuclar, altKombinasyonlariTara as steppedAltKombinasyonlariTara, taraMarketKombinasyonlari as steppedTaraMarketKombinasyonlari } from "./stepped.js?v=20261209-2";
