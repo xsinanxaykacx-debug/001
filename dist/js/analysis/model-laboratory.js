@@ -1,7 +1,7 @@
 import {
   evaluateWalkForward,
   evaluateResidualWalkForward
-} from "./ml-model.js";
+} from "./ml-model.js?v=20261216-data-csv-schema";
 
 const METRICS = [
   { key: "accuracy", label: "Accuracy", higherIsBetter: true },
