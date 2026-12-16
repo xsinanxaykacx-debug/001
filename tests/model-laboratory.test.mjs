@@ -1,6 +1,5 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { JSDOM } from "jsdom";
 import {
   evaluateModelLaboratory,
   initModelLaboratoryPanel
@@ -78,39 +77,49 @@ test("Model Laboratuvarı rejects invalid chronological cutoff", async () => {
 });
 
 test("Model Laboratuvarı UI runs only on request and displays all three references", async () => {
-  const dom = new JSDOM(`
-    <section id="lab">
-      <button id="runModelLaboratory">Run</button>
-      <div id="modelLaboratoryStatus"></div>
-      <div id="modelLaboratoryResults"></div>
-    </section>
-  `);
+  const makeNode = tagName => ({
+    tagName,
+    children: [],
+    dataset: {},
+    listeners: {},
+    textContent: "",
+    disabled: false,
+    className: "",
+    appendChild(child) { this.children.push(child); return child; },
+    append(...children) { this.children.push(...children); },
+    replaceChildren(...children) { this.children = children; },
+    addEventListener(name, callback) { this.listeners[name] = callback; },
+    querySelector(selector) { return this.selectors?.[selector] || null; }
+  });
+  const collectText = node => [node.textContent, ...(node.children || []).map(collectText)].join(" ");
   const originalDocument = globalThis.document;
-  globalThis.document = dom.window.document;
+  globalThis.document = { createElement: makeNode };
   let loaded = false;
   try {
-    const host = document.getElementById("lab");
+    const button = makeNode("button");
+    const status = makeNode("div");
+    const output = makeNode("div");
+    const host = makeNode("section");
+    host.selectors = {
+      "#runModelLaboratory": button,
+      "#modelLaboratoryStatus": status,
+      "#modelLaboratoryResults": output
+    };
     initModelLaboratoryPanel(host, {
       loadRows: async () => { loaded = true; },
       getRows: archive,
       trainingCutoffDate: "2024-01-11"
     });
-    assert.equal(host.querySelector("#modelLaboratoryStatus").textContent, "");
-    host.querySelector("#runModelLaboratory").click();
-    for (let attempt = 0; attempt < 100; attempt++) {
-      await new Promise(resolve => setTimeout(resolve, 5));
-      const status = host.querySelector("#modelLaboratoryStatus").textContent;
-      if (status === "Model karşılaştırması tamamlandı." || status.startsWith("Model karşılaştırması başarısız:")) break;
-    }
+    assert.equal(status.textContent, "");
+    await button.listeners.click();
     assert.equal(loaded, true);
-    assert.equal(host.querySelector("#modelLaboratoryStatus").textContent, "Model karşılaştırması tamamlandı.");
-    const output = host.querySelector("#modelLaboratoryResults").textContent;
-    assert.match(output, /Lojistik Regresyon/);
-    assert.match(output, /Residual Model/);
-    assert.match(output, /EXOR Oran Referansı/);
+    assert.equal(status.textContent, "Model karşılaştırması tamamlandı.");
+    const rendered = collectText(output);
+    assert.match(rendered, /Lojistik Regresyon/);
+    assert.match(rendered, /Residual Model/);
+    assert.match(rendered, /EXOR Oran Referansı/);
   } finally {
     if (originalDocument === undefined) delete globalThis.document;
     else globalThis.document = originalDocument;
-    dom.window.close();
   }
 });
