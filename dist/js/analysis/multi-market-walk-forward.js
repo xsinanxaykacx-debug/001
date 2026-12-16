@@ -349,7 +349,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
       const metrics = evaluate(validationSamples, model);
       foldMetrics.push({
         fold, trainingStartDate: boundaries.trainingStartDate,
-        trainingEndDate: validationStart,
+        trainingEndDate: trainingSamples.at(-1).dateKey,
         validationStartDate: validationStart,
         validationEndDate: validationEnd,
         trainingSamples: trainingSamples.length,
