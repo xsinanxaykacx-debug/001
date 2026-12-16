@@ -164,3 +164,39 @@ test("second-half score is never substituted for a missing full-time score", asy
     Math.max(...result.markets.iy.folds.map(fold => fold.trainingSamples)));
   assert.equal(result.markets.kg.missingTargetRows, 1);
 });
+
+test("production multi-market predictor exports ready probabilities for all supported markets", async () => {
+  const { predictMultiMarketMatch } = await import("../dist/js/analysis/multi-market-walk-forward.js");
+  const result = await predictMultiMarketMatch(archive(), {
+    home: "Upcoming Home",
+    away: "Upcoming Away",
+    odds: { MS1: "2.10", MSX: "3.20", MS2: "3.60" }
+  }, {
+    trainingCutoffDate: "2024-01-21",
+    minTrainingSamples: 1,
+    minClassSamples: 1
+  });
+
+  assert.equal(result.status, "ready");
+  for (const id of ["iy", "kg", "au05", "au15", "au25", "au35"]) {
+    const market = result.markets[id];
+    assert.equal(market.status, "ready", id);
+    assert.equal(market.outcomes.length, id === "iy" ? 3 : 2, id);
+    assert.ok(market.outcomes.every(item =>
+      Number.isFinite(item.probability) && item.probability >= 0 && item.probability <= 1
+    ), id);
+    assert.ok(Math.abs(market.outcomes.reduce((sum, item) => sum + item.probability, 0) - 1) < 1e-9, id);
+  }
+});
+
+test("production multi-market predictor rejects missing 1X2 fixture odds", async () => {
+  const { predictMultiMarketMatch } = await import("../dist/js/analysis/multi-market-walk-forward.js");
+  await assert.rejects(
+    predictMultiMarketMatch(archive(), {
+      home: "Upcoming Home",
+      away: "Upcoming Away",
+      odds: { MS1: "2.10", MSX: "", MS2: "3.60" }
+    }, { minTrainingSamples: 1, minClassSamples: 1 }),
+    /geçerli MS 1-X-2 oranları/
+  );
+});
