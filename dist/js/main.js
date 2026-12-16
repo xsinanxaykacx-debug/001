@@ -8,7 +8,7 @@ import * as csvParser from "./data/csv-parser.js";
 import * as csvLoader from "./data/csv-loader.js?v=20261216-persist-clean-cache";
 import { buildIndexes, queryCandidates } from "./data/indexes.js";
 import * as archive from "./data/archive.js?v=20261211-46";
-import * as filterMatrix from "./filters/matrix.js?v=20261216-data-csv";
+import * as filterMatrix from "./filters/matrix.js?v=20261216-persist-clean-cache";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
 import * as bulletin from "./mackolik/bulletin.js?v=20261211-35";
@@ -33,6 +33,8 @@ import { initRustArchivePanel } from "./data/rust-archive.js?v=20261216-summary-
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations, mlModel };
+window.temaUygula = uiTheme.temaUygula;
+window.temaDegistir = uiTheme.temaDegistir;
 
 // Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
