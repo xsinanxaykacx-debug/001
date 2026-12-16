@@ -33,6 +33,15 @@ test("statistics are isolated to the exact league-season scope", () => {
   assert.equal(result.segments.leagueSeason.sampleStatus, "SUFFICIENT");
 });
 
+test("competition performance reads archive-native Ms Skor header", () => {
+ const archiveRows = [
+  {"Lig/Sezon":"Lig A 2025","Ev Sahibi":"A","Deplasman":"B","Ms Skor":"2-1"},
+  {"Lig/Sezon":"Lig A 2025","Ev Sahibi":"B","Deplasman":"A","Ms Skor":"0-0"}
+ ];
+ const result = calculateCompetitionPerformance({rows:archiveRows,leagueSeason:"Lig A 2025",homeTeam:"A",awayTeam:"B"});
+ assert.equal(result.segments.leagueSeason.validScoreCount,2);
+ assert.equal(result.segments.headToHead.validScoreCount,2);
+});
 test("same competition in another season and another league are excluded", () => {
   const result = calculateCompetitionPerformance({
     rows, leagueSeason: "Türkiye Süper Lig 2024/25", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe"
