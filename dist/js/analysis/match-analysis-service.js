@@ -8,7 +8,7 @@ import { cizSayfa } from "../ui/render-table.js";
 import { eslesenSkorIsiHaritasiniGuncelle } from "../ui/render-dashboard.js";
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
 import { durumMesajiGoster } from "../mackolik/scraper.js";
-import { ensureMLModel, predictMatch, renderAIPrediction, renderMLBacktest } from "./ml-model.js?v=20261211-1";
+import { ensureMLModel, predictMatch, renderAIPrediction, renderMLBacktest } from "./ml-model.js?v=20261216-score-header";
 import { renderSummary, renderProgress } from "../ui/render-summary.js";
 import { firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { resetMatchResultsUI } from "../ui/render-reset.js";
