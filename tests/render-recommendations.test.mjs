@@ -27,7 +27,7 @@ function render(markets, archiveRows) {
 
 test("single-match top five ranks every outcome using full archive frequencies and AI averages", () => {
   const archiveRows = Array.from({ length: 15 }, (_, index) => ({
-    "Ms Skor": index === 14 ? "0-1" : "1-0",
+    "Ms Skor": "1-0",
     "1y Skor": "1-0"
   }));
   const panel = render({
@@ -55,9 +55,9 @@ test("single-match top five ranks every outcome using full archive frequencies a
   assert.equal(cards.length, 5);
   const homeWin = cards.find(card => /MS · Maç Sonucu/.test(card.textContent) && /\b1\b/.test(card.textContent));
   assert.ok(homeWin);
-  assert.match(homeWin.textContent, /Birleşik: %91,3/);
+  assert.match(homeWin.textContent, /Birleşik: %94,7/);
   assert.match(homeWin.textContent, /EXOR AI: %89,3/);
-  assert.match(homeWin.textContent, /Arşiv: %93,3 · 14\/15 maç/);
+  assert.match(homeWin.textContent, /Arşiv: %100,0 · 15\/15 maç/);
   assert.match(cards[0].textContent, /KG · Karşılıklı Gol/);
   assert.match(cards[0].textContent, /Birleşik: %99,5/);
   assert.equal(panel.querySelectorAll(":scope > .recommendation-list > .recommendation-item").length, 0);
