@@ -1,3 +1,5 @@
+import { satirSkorunuAl } from "../core/score.js";
+
 const normalize = value => String(value ?? "").normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
   .toLocaleLowerCase("tr-TR")
@@ -25,8 +27,8 @@ function summarizeTeamRows(rows, teamName, minimumSampleSize) {
   const fullTime = [];
   const halfTime = [];
   for (const row of rows) {
-    const ft = parseScore(row?.["Skor"]);
-    const ht = parseScore(row?.["İY Skor"]);
+    const ft = parseScore(satirSkorunuAl(row, "ms"));
+    const ht = parseScore(satirSkorunuAl(row, "iy"));
     if (ft) fullTime.push({ row, score: ft });
     if (ht) halfTime.push({ row, score: ht });
   }
