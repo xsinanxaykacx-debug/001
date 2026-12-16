@@ -319,6 +319,36 @@ function aktifCsvKutulariniAl() {
   return aktifler;
 }
 
+function parseArchiveDate(value) {
+  const raw = String(value ?? "").trim();
+  let match = /^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/.exec(raw);
+  let year, month, day;
+  if (match) {
+    year = Number(match[1]); month = Number(match[2]); day = Number(match[3]);
+  } else {
+    match = /^(\d{1,2})[./-](\d{1,2})[./-](\d{4})$/.exec(raw);
+    if (!match) return null;
+    day = Number(match[1]); month = Number(match[2]); year = Number(match[3]);
+  }
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day
+    ? date : null;
+}
+
+export function getArchiveDateRange(rows) {
+  let first = null, last = null;
+  for (const row of Array.isArray(rows) ? rows : []) {
+    const date = parseArchiveDate(row?.["Tarih"]);
+    if (!date) continue;
+    if (!first || date < first) first = date;
+    if (!last || date > last) last = date;
+  }
+  const format = date => date
+    ? [date.getUTCFullYear(), String(date.getUTCMonth() + 1).padStart(2, "0"), String(date.getUTCDate()).padStart(2, "0")].join("-")
+    : "-";
+  return { first: format(first), last: format(last) };
+}
+
 function veriKapsaminiGoster() {
   const el = document.getElementById("veriKapsami");
   if (!el || !CSV_META) return;
@@ -385,14 +415,15 @@ async function csvYukle({ cacheOnly = false } = {}) {
         window.filtreMatrisiniKur(CSV_COLS);
         setCSVRows(restoredRows, restoredStore);
         const savedMeta = cached.archiveMeta || {};
+        const dateRange = getArchiveDateRange(CSV_ROWS);
         setCSVMeta({
           ...savedMeta,
           toplam: CSV_ROWS.length,
           kaynakToplam: CSV_ROWS.length,
           futbolDisiKayit: savedMeta.futbolDisiKayit || 0,
           gecerliSkor: savedMeta.gecerliSkor || CSV_ROWS.length,
-          ilkTarih: savedMeta.ilkTarih || "-",
-          sonTarih: savedMeta.sonTarih || "-",
+          ilkTarih: savedMeta.ilkTarih && savedMeta.ilkTarih !== "-" ? savedMeta.ilkTarih : dateRange.first,
+          sonTarih: savedMeta.sonTarih && savedMeta.sonTarih !== "-" ? savedMeta.sonTarih : dateRange.last,
           guncelleme: savedMeta.guncelleme || "Yerel SQLite önbelleği"
         });
         window.exorArchiveCleanupReport = savedMeta.cleanup || null;
