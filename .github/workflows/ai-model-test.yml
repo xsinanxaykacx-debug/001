@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'dist/js/analysis/**'
+      - 'dist/js/data/archive-cleanup.js'
       - 'dist/js/mackolik/bulletin.js'
       - 'dist/js/ui/render-bulk-results.js'
       - 'dist/js/ui/render-recommendations.js'
