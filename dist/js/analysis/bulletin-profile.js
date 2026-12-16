@@ -1,4 +1,5 @@
 import { satirSkorunuAl, skorParcala, skorSonucKodu } from "../core/score.js";
+import { getCurrentBulletin } from "../iddaa/provider.js";
 
 let activeProfile = null;
 
@@ -56,7 +57,6 @@ export function setBulletinProfile({ targets, marketResults, matchedCount, filte
   activeProfile = groups.length ? {
     targets:{...targets}, groups, matchedCount:Number(matchedCount)||0, filterSummary
   } : null;
-  window.dispatchEvent(new Event("exor:bulletin-profile-updated"));
   return activeProfile;
 }
 
@@ -88,12 +88,6 @@ function element(tag, className, text) {
 }
 
 
-let currentBulletinMatches = [];
-
-export function setBulletinMatches(matches) {
-  currentBulletinMatches = Array.isArray(matches) ? matches.slice() : [];
-}
-
 export function renderBulletinProfileButton(container) {
   if (!container || !activeProfile) return;
   const old = document.getElementById("exorBulletinProfileAction");
@@ -115,7 +109,7 @@ function renderBulletinProfileResults(container) {
   const panel = element("div", "recommendation-list");
   panel.id = "exorBulletinProfileResults";
   const found = [];
-  for (const match of currentBulletinMatches) {
+  for (const match of getCurrentBulletin()) {
     if (!match || match.finished) continue;
     const groups = evaluateMatch(match);
     if (groups.length) found.push({ match, groups, difference:Math.min(...groups.map(group => group.difference)) });
