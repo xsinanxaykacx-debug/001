@@ -1,10 +1,12 @@
 import { aktifCsvKutulariniAl, CSV_COLS } from "../data/csv-loader.js?v=20261211-12";
 import { skorParcala, skorSonucKodu, skorNormalize, skorGolBilgisi, trLower } from "../core/score.js";
 export { aktifCsvKutulariniAl };
+const fullTimeScore=row=>row["Ms Skor"]??row["MS Skor"]??fullTimeScore(row)??row["FT Skor"]??"";
+const halfTimeScore=row=>row["1y Skor"]??halfTimeScore(row)??row["1. Yarı Skor"]??row["HT Skor"]??"";
 export const oranUygunMu=(v,h)=>Number.isFinite(v)&&h!==null&&Number.isFinite(h)&&Math.abs(v-h)<1e-9;
 export const sayiAl=v=>{const n=Number(String(v??"").trim().replace(",","."));return String(v??"").trim()!==""&&Number.isFinite(n)?n:null;};
 export function normMacKey(value){let normalized=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR").replace(/ı/g,"i"),plain="";for(const character of normalized){const code=character.charCodeAt(0);if(code<768||code>879)plain+=character;}return plain.trim().replace(/\s+/g," ");}
-export function macKimligi(row){const id=String(row?.["Maç ID"]||row?.["Maç Id"]||"").trim();return id?"id:"+normMacKey(id):"match:"+[row?.["Tarih"],row?.["Saat"],row?.["Lig/Sezon"],row?.["Ev Sahibi"],row?.["Deplasman"],row?.["İY Skor"],row?.["Skor"]].map(normMacKey).join("|");}
+export function macKimligi(row){const id=String(row?.["Maç ID"]||row?.["Maç Id"]||"").trim();return id?"id:"+normMacKey(id):"match:"+[row?.["Tarih"],row?.["Saat"],row?.["Lig/Sezon"],row?.["Ev Sahibi"],row?.["Deplasman"],halfTimeScore(row),fullTimeScore(row)].map(normMacKey).join("|");}
 export const skorAl=skorParcala, sonucKodu=skorSonucKodu;
 export const golAraligi=t=>t<=1?"0-1":t<=3?"2-3":t<=5?"4-5":"6+";
 export const altSinir=o=>Number((o-0.05).toFixed(2)),ustSinir=o=>Number((o+0.05).toFixed(2));
@@ -17,15 +19,15 @@ if(filterLig&&!trLower(row["Lig/Sezon"]||"").includes(filterLig))return false;
 if(filterMinOdds){const minimum=sayiAl(filterMinOdds);if(minimum!==null&&minimum>1){const headers=row?.__exorCompact?(CSV_COLS||[]):Object.keys(row);const hasHighOdds=headers.some(header=>header.includes("|")&&sayiAl(row[header])!==null&&sayiAl(row[header])>=minimum&&sayiAl(row[header])<10000);if(!hasHighOdds)return false;}}
 if(filterEvSahibi&&!trLower(row["Ev Sahibi"]||"").includes(filterEvSahibi))return false;
 if(filterDeplasman&&!trLower(row["Deplasman"]||"").includes(filterDeplasman))return false;
-if(filterIYSKor&&skorNormalize(row["İY Skor"])!==filterIYSKor)return false;
-if(filterMSSkor&&skorNormalize(row["Skor"])!==filterMSSkor)return false;
-if(filterIYSonuc&&skorSonucKodu(row["İY Skor"])!==filterIYSonuc)return false;
-if(filterMSSonuc&&skorSonucKodu(row["Skor"])!==filterMSSonuc)return false;
+if(filterIYSKor&&skorNormalize(halfTimeScore(row))!==filterIYSKor)return false;
+if(filterMSSkor&&skorNormalize(fullTimeScore(row))!==filterMSSkor)return false;
+if(filterIYSonuc&&skorSonucKodu(halfTimeScore(row))!==filterIYSonuc)return false;
+if(filterMSSonuc&&skorSonucKodu(fullTimeScore(row))!==filterMSSonuc)return false;
 if(!alanEslesiyorMu(row,["İY Korner","1. Yarı Korner","1.Yarı Korner"],filterIYKorner,satirSutunDegeriAl))return false;
 if(!alanEslesiyorMu(row,["MS Korner","Korner","Toplam Korner"],filterMSKorner,satirSutunDegeriAl))return false;
 if(!alanEslesiyorMu(row,["Sarı Kart","Sarı Kartlar"],filterSariKart,satirSutunDegeriAl))return false;
 if(!alanEslesiyorMu(row,["Kırmızı Kart","Kırmızı Kartlar"],filterKirmiziKart,satirSutunDegeriAl))return false;
-if(filter25AU||filterKG||filterToplamGol){const g=skorGolBilgisi(row["Skor"]);if(!g)return false;if(filter25AU&&g.au25!==filter25AU)return false;if(filterKG&&g.kg!==filterKG)return false;if(filterToplamGol&&g.tga!==filterToplamGol)return false;}
+if(filter25AU||filterKG||filterToplamGol){const g=skorGolBilgisi(fullTimeScore(row));if(!g)return false;if(filter25AU&&g.au25!==filter25AU)return false;if(filterKG&&g.kg!==filterKG)return false;if(filterToplamGol&&g.tga!==filterToplamGol)return false;}
 for(const k of aktifCsvKutular){const raw=String(row[k.baslik]??"").trim().replace(",",".");if(!isNaN(k.sayi)&&raw!==""){const n=parseFloat(raw);if(!isNaN(n)&&oranUygunMu(n,k.sayi))continue;}if(!trLower(raw).includes(k.deger))return false;}
 return true;}
 export const oranFarki=(row,keys,cols,targets)=>{let sum=0;for(const k of keys){const v=sayiAl(row[cols[k]]);if(v===null)return null;sum+=Math.abs(v-targets[k]);}return sum/keys.length;};
