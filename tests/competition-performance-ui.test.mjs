@@ -14,17 +14,17 @@ const { renderMarketResults } = await import("../dist/js/ui/render-match-results
 const { calculateCompetitionPerformance } = await import("../dist/js/analysis/competition-performance.js");
 
 const rows = [
-  { "Lig/Sezon": "Türkiye Süper Lig 2024/25", "Ev Sahibi": "Beşiktaş", "Deplasman": "Fenerbahçe", "Skor": "2-1" },
-  { "Lig/Sezon": "Türkiye Süper Lig 2024/25", "Ev Sahibi": "Beşiktaş", "Deplasman": "Galatasaray", "Skor": "1-0" },
-  { "Lig/Sezon": "Türkiye Süper Lig 2024/25", "Ev Sahibi": "Trabzonspor", "Deplasman": "Fenerbahçe", "Skor": "2-2" },
-  { "Lig/Sezon": "Türkiye Süper Lig 2023/24", "Ev Sahibi": "Beşiktaş", "Deplasman": "Fenerbahçe", "Skor": "4-1" }
+  { "Lig": "Türkiye Süper Lig", "Ev Sahibi": "Beşiktaş", "Deplasman": "Fenerbahçe", "Skor": "2-1" },
+  { "Lig": "Türkiye Süper Lig", "Ev Sahibi": "Beşiktaş", "Deplasman": "Galatasaray", "Skor": "1-0" },
+  { "Lig": "Türkiye Süper Lig", "Ev Sahibi": "Trabzonspor", "Deplasman": "Fenerbahçe", "Skor": "2-2" },
+  { "Lig": "Türkiye Süper Lig", "Ev Sahibi": "Beşiktaş", "Deplasman": "Fenerbahçe", "Skor": "4-1" }
 ];
 
-test("analysis cards render exact league-season historical goal and BTTS frequencies", () => {
+test("analysis cards render exact league historical goal and BTTS frequencies", () => {
   const host = document.getElementById("cards");
   const performance = {
     ...calculateCompetitionPerformance({
-      rows, leagueSeason: "Türkiye Süper Lig 2024/25", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe"
+      rows, leagueName: "Türkiye Süper Lig", homeTeam: "Beşiktaş", awayTeam: "Fenerbahçe"
     }),
     homeTeam: "Beşiktaş",
     awayTeam: "Fenerbahçe"
@@ -48,7 +48,7 @@ test("cards explain when exact league-season and team context is missing", () =>
     marketSonuclari: [], gruplar: [], marketCardsEl: host,
     marjdanArindirilmisOlasiliklar: null, targets: {}, aktifKeys: [],
     adaylar: [], tekilMap: new Map(), ortakOranAnalizi: () => null,
-    competitionPerformance: { status: "MISSING_CONTEXT", reason: "Tam Lig/Sezon bilgisi gerekli." }
+    competitionPerformance: { status: "MISSING_CONTEXT", reason: "Tam Lig bilgisi gerekli." }
   });
   assert.match(host.textContent, /Tam Lig\/Sezon bilgisi gerekli/);
 });
