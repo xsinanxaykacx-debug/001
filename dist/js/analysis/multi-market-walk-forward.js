@@ -113,7 +113,7 @@ function buildRows(rows, cutoffDate, marketIds) {
   const records = [];
   const dateCounts = new Map();
   const diagnostics = Object.fromEntries(marketIds.map(id => [id, {
-    eligible: 0, missingTarget: 0, invalidDateOrTeams: 0
+    eligible: 0, missingTarget: 0, missingOdds: 0, invalidDateOrTeams: 0
   }]));
   for (let index = 0; index < rows.length; index++) {
     const row = rows[index];
@@ -140,10 +140,12 @@ function buildRows(rows, cutoffDate, marketIds) {
       if (target == null) diagnostics[id].missingTarget++;
       else diagnostics[id].eligible++;
     }
+    const odds = parseOdds(row);
+    if (!odds) for (const id of marketIds) diagnostics[id].missingOdds++;
     records.push({
       index, row, dateKey, timeMinutes: parseTime(readField(row, ["Saat"])),
       home: normalizeTeam(homeName), away: normalizeTeam(awayName),
-      fullScore, targets, odds: parseOdds(row),
+      fullScore, targets, odds,
       matchKey: readField(row, ["Maç ID"]) || [dateKey, homeName, awayName, index].join("|")
     });
   }
@@ -207,8 +209,8 @@ function makeMarketSamples(records, marketId, cutoffDate) {
   return samples;
 }
 
-function trainLogistic(features, labels, classCount, {
-  epochs = 8, learningRate = 0.018, l2 = 0.00005
+async function trainLogistic(features, labels, classCount, {
+  epochs = 10, learningRate = 0.018, l2 = 0.00005
 } = {}) {
   const count = labels.length;
   if (!count || features.length !== count * FEATURE_COUNT) throw new Error("Eğitim verisi boş veya hatalı.");
@@ -248,6 +250,9 @@ function trainLogistic(features, labels, classCount, {
           const wi = c * FEATURE_COUNT + j;
           weights[wi] -= rate * (error * normalized[j] + l2 * weights[wi]);
         }
+      }
+      if (position > 0 && position % 8192 === 0) {
+        await new Promise(resolve => setTimeout(resolve, 0));
       }
     }
   }
@@ -337,7 +342,8 @@ export async function evaluateMultiMarketWalkForward(rows, {
       testSamples: 0,
       trainingClassCounts: trainCounts,
       testClassCounts: Array(classes).fill(0),
-      missingTargetRows: built.diagnostics[marketId].missingTarget,\n      missingOddsRows: built.diagnostics[marketId].missingOdds,
+      missingTargetRows: built.diagnostics[marketId].missingTarget,
+      missingOddsRows: built.diagnostics[marketId].missingOdds,\n      missingOddsRows: built.diagnostics[marketId].missingOdds,
       folds: [], metrics: null, status: "insufficient-data"
     };
     if (!boundaries || samples.length < minTrainingSamples ||
