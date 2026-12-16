@@ -147,7 +147,7 @@ function loadCSVWithWorker(onProgress) {
   const requestId = ++nextCsvRequestId;
   let worker;
   try {
-    worker = new Worker(new URL("./csv-load.worker.js?v=20261216-ms-score-cleanup", import.meta.url), { type: "module" });
+    worker = new Worker(new URL("./csv-load.worker.js?v=20261216-all-football-rows", import.meta.url), { type: "module" });
   } catch (error) {
     return Promise.reject(error);
   }
