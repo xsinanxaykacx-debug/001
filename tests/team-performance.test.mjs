@@ -30,6 +30,16 @@ test("missing half-time and full-time scores have separate denominators", () => 
   assert.equal(result.missingFullTimeScoreCount, 1);
 });
 
+test("team performance reads archive-native Ms Skor and 1y Skor headers", () => {
+ const archiveRows = [
+  {"Lig/Sezon":"Lig A 2025","Ev Sahibi":"A","Deplasman":"B","1y Skor":"1-0","Ms Skor":"2-1"},
+  {"Lig/Sezon":"Lig A 2025","Ev Sahibi":"B","Deplasman":"A","1y Skor":"0-0","Ms Skor":"1-1"}
+ ];
+ const result = calculateTeamPerformance({rows:archiveRows,leagueSeason:"Lig A 2025",teamName:"A"});
+ assert.equal(result.fullTimeScoreCount,2);
+ assert.equal(result.halfTimeScoreCount,2);
+ assert.equal(result.btts.yes.count,2);
+});
 test("partial team filter resolves only a unique team name", () => {
   assert.deepEqual(resolveFilteredTeams(rows, "Türkiye Süper Lig 2024/25", "Beşik", "").teams, ["Beşiktaş"]);
   assert.equal(resolveFilteredTeams(rows, "Türkiye Süper Lig 2024/25", "Baş", "").status, "TEAM_NOT_FOUND");
