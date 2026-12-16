@@ -110,10 +110,11 @@ function buildRows(rows, cutoffDate, marketIds) {
       for (const id of marketIds) diagnostics[id].invalidDateOrTeams++;
       continue;
     }
-    dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
     const fullScore = parseScore(readField(row, [
       "Ms Skor", "MS Skor", "Maç Sonucu Skor", "Skor", "FT Skor", "2Y Skor"
     ]));
+    // Keep fold boundaries aligned with the existing MS dataset: valid FT-score archive rows.
+    if (fullScore) dateCounts.set(dateKey, (dateCounts.get(dateKey) || 0) + 1);
     const targets = Object.create(null);
     for (const id of marketIds) {
       const target = getMarketTarget(row, id);
@@ -319,8 +320,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
       folds: [], metrics: null, status: "insufficient-data"
     };
     if (!boundaries || train.length < minTrainingSamples || test.length < minTestSamples ||
-        trainCounts.some(count => count < minClassSamples) ||
-        testCounts.some(count => count === 0)) {
+        trainCounts.some(count => count < minClassSamples)) {
       result.reason = "Bu market için yeterli ve sınıfları temsil eden gerçek sonuç verisi yok.";
       results[marketId] = result;
       continue;
