@@ -21,8 +21,8 @@ function value(row, key) {
 function normalizeHeader(input) {
   return String(input ?? "")
     .normalize("NFD")
-    .replace(/[\\u0300-\\u036f]/g, "")
-    .toLocaleLowerCase("tr-TR")
+    .replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
     .replace(/[^a-z0-9]/g, "");
 }
 
