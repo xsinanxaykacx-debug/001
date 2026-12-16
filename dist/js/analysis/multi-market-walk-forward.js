@@ -620,8 +620,12 @@ export async function evaluateMultiMarketWalkForward(rows, {
   minTrainingSamples = 1000,
   minTestSamples = 100,
   minClassSamples = 50,
+  fitSampleLimit = 3000,
   onProgress = null
 } = {}) {
+  if (!Number.isSafeInteger(fitSampleLimit) || fitSampleLimit < 1) {
+    throw new Error("Random Forest ve Gradient Boosting eğitim örneği sınırı pozitif bir tam sayı olmalı.");
+  }
   const cutoffDate = parseDate(trainingCutoffDate);
   if (!cutoffDate) throw new Error("Çok marketli değerlendirme için geçerli eğitim bitiş tarihi gerekli.");
   if (!Array.isArray(rows) || !rows.length) throw new Error("Arşiv verisi boş.");
@@ -675,7 +679,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
       const logisticMetrics = await evaluate(validationSamples, logisticModel);
       const seedBase = (fold * 1009) + marketId.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
       const fitSamples = selectFitSamples(trainingSamples,
-        trainingSamples.map(sample => sample.label), classes, 3000, seedBase);
+        trainingSamples.map(sample => sample.label), classes, fitSampleLimit, seedBase);
       const forest = await trainRandomForest(fitSamples, classes, seedBase + 17,
         (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Random Forest " + done + "/" + total }));
       const forestMetrics = await evaluate(validationSamples, forest, predictTreeEnsemble);
@@ -730,10 +734,10 @@ export async function evaluateMultiMarketWalkForward(rows, {
         logistic: { metrics: aggregateFoldMetrics(foldMetrics, "logistic"),
           fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.trainingSamples, 0) / foldMetrics.length) },
         randomForest: { metrics: aggregateFoldMetrics(foldMetrics, "randomForest"),
-          config: { trees: 12, maxDepth: 3, fitSampleLimit: 3000 },
+          config: { trees: 12, maxDepth: 3, fitSampleLimit }, 
           fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) },
         gradientBoosting: { metrics: aggregateFoldMetrics(foldMetrics, "gradientBoosting"),
-          config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit: 3000 },
+          config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit }, 
           fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) }
       };
       result.status = "evaluated";
