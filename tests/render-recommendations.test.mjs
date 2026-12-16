@@ -57,14 +57,14 @@ test("single-match top five ranks only outcomes with both archive and AI probabi
   assert.match(cards[0].textContent, /Birleşik: %91,3/);
   assert.match(cards[0].textContent, /EXOR AI: %89,3/);
   assert.match(cards[0].textContent, /Arşiv: %93,3/);
-  assert.match(cards[0].textContent, /İY · İlk Yarı Sonucu/);
-  assert.match(cards[0].textContent, /Birleşik: %65,0/);
-  assert.match(cards[0].textContent, /EXOR AI: %60,0/);
-  assert.match(cards[0].textContent, /Arşiv: %70,0/);
-  assert.match(cards[1].textContent, /2,5 Alt \/ Üst/);
-  assert.match(cards[1].textContent, /Birleşik: %60,0/);
-  assert.match(cards[2].textContent, /KG · Karşılıklı Gol/);
-  assert.match(cards[2].textContent, /Birleşik: %55,0/);
+  assert.match(cards[1].textContent, /İY · İlk Yarı Sonucu/);
+  assert.match(cards[1].textContent, /Birleşik: %65,0/);
+  assert.match(cards[1].textContent, /EXOR AI: %60,0/);
+  assert.match(cards[1].textContent, /Arşiv: %70,0/);
+  assert.match(cards[2].textContent, /2,5 Alt \/ Üst/);
+  assert.match(cards[2].textContent, /Birleşik: %60,0/);
+  assert.match(cards[3].textContent, /KG · Karşılıklı Gol/);
+  assert.match(cards[3].textContent, /Birleşik: %55,0/);
 });
 
 test("single-match top five does not rank AI-only outcomes without archive data", () => {
