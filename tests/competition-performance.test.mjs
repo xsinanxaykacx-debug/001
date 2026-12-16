@@ -26,7 +26,7 @@ test("statistics are isolated to the exact league scope", () => {
   assert.equal(result.segments.league.matchCount, 6);
   assert.equal(result.segments.league.validScoreCount, 5);
   assert.equal(result.segments.homeAtHome.matchCount, 3);
-  assert.equal(result.segments.awayAway.matchCount, 2);
+  assert.equal(result.segments.awayAway.matchCount, 3);
   assert.equal(result.segments.headToHead.matchCount, 3);
   assert.equal(result.segments.league.markets["1_5"].over.count, 3);
   assert.equal(result.segments.league.markets["3_5"].under.count, 3);
