@@ -734,7 +734,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
           fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) },
         gradientBoosting: { metrics: aggregateFoldMetrics(foldMetrics, "gradientBoosting"),
           config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit: 3000 },
-          fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) }
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) }
       };
       result.status = "evaluated";
       result.reason = "";
