@@ -4,7 +4,7 @@ import { calculateCompetitionPerformance } from "./competition-performance.js?v=
 import { calculateTeamPerformance, resolveFilteredTeams } from "./team-performance.js?v=20261216-1";
 import { CSV_ROWS, CSV_COLS, csvYukle, satirSutunDegeriAl } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { gruplar, cols, setAktifGruplar } from "./groups.js";
-import { cizSayfa } from "../ui/render-table.js";
+import { cizSayfa } from "../ui/render-table.js?v=20261216-score-autofit";
 import { eslesenSkorIsiHaritasiniGuncelle } from "../ui/render-dashboard.js";
 import { exorAnalizGecmisineEkle } from "../ui/render-history.js";
 import { durumMesajiGoster } from "../mackolik/scraper.js";
