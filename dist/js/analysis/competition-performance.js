@@ -1,3 +1,5 @@
+import { satirSkorunuAl } from "../core/score.js";
+
 const normalize = value => String(value ?? "").normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "")
   .toLocaleLowerCase("tr-TR")
@@ -16,7 +18,7 @@ function parseScore(value) {
 function summarize(rows, minimumSampleSize) {
   const valid = [];
   for (const row of rows) {
-    const score = parseScore(row?.["Skor"]);
+    const score = parseScore(satirSkorunuAl(row, "ms"));
     if (score) valid.push({ row, score });
   }
   const count = valid.length;
