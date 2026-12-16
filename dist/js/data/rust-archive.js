@@ -477,13 +477,47 @@ function getArchiveOddsColumns() {
   return found;
 }
 
-function resolveBulletinOdd(odds, column) {
+function resolveBulletinOdd(odds, column, markets = []) {
   if (odds[column.key] != null) return odds[column.key];
   const columnName = normalizeOddsColumnName(column.name);
+  const aliases = BULLETIN_ODDS_KEYS[column.key] || [];
+  for (const alias of aliases) {
+    const value = odds[alias] ?? odds[normalizeOddsColumnName(alias)];
+    if (value != null) return value;
+  }
   for (const [key, value] of Object.entries(odds || {})) {
     if (!key.startsWith("MKT_")) continue;
     const parts = key.split("_").slice(1).filter(Boolean);
     if (parts.length >= 2 && parts.every(part => columnName.includes(part))) return value;
+  }
+  const token = value => normalizeOddsColumnName(value);
+  for (const market of Array.isArray(markets) ? markets : []) {
+    const t = Number(market.t), st = Number(market.st);
+    const line = String(market.sov ?? "").replace(/\\.0$/, "").replace(",", ".");
+    const label = market.marketName || market.mn || market.name || market.n || market.label || market.desc || market.d || "";
+    for (const outcome of Array.isArray(market.o) ? market.o : []) {
+      const outcomeName = String(outcome.n || "").trim();
+      const outcomeToken = token(outcomeName);
+      const lineToken = token(line);
+      const labelToken = token(label);
+      const candidates = [];
+      if (labelToken) {
+        candidates.push(labelToken + lineToken + outcomeToken, labelToken + outcomeToken);
+      }
+      if (t === 1 && st === 1) {
+        const result = ({ "1":"ms1", "0":"msx", "2":"ms2" })[outcomeName];
+        if (result) candidates.push(result, "macsonucu" + (outcomeName === "0" ? "x" : outcomeName));
+      }
+      if (t === 2 && st === 89) candidates.push("karsilikligol" + outcomeToken, "kg" + outcomeToken);
+      if (t === 2 && st === 88) candidates.push("iy" + outcomeToken, "ilkyari" + outcomeToken);
+      if (t === 2 && st === 60) candidates.push("iy" + token(line) + outcomeToken, "ilkyari" + token(line) + outcomeToken);
+      if (t === 4 && (st === 14 || st === 203)) candidates.push(token(line) + outcomeToken, "ms" + token(line) + outcomeToken, "toplamgol" + token(line) + outcomeToken);
+      if (t === 2 && st === 90) candidates.push("iyms" + token(outcomeName).replace(/x/g, "x"));
+      if (t === 2 && st === 4) candidates.push("tga" + token(outcomeName).replace(/gol/g, ""));
+      if (candidates.some(candidate => candidate && (columnName === candidate || columnName.includes(candidate) || candidate.includes(columnName)))) {
+        return outcome.odd;
+      }
+    }
   }
   return undefined;
 }
@@ -538,7 +572,7 @@ function renderArchiveBulletinMatches(section, found, marketCount, archiveCount)
       const odds = document.createElement("div");
       odds.className = "recommendation-meta";
       odds.textContent = item.values.map(value =>
-        value.key + " " + value.odd + (value.exact ? " ✓" : " (Δ" + value.difference.toFixed(2).replace(".", ",") + ")")
+        value.key + " " + value.odd + (value.matched ? (value.exact ? " ✓" : " ≈ Δ" + value.difference.toFixed(2).replace(".", ",")) : " ✕ Δ" + value.difference.toFixed(2).replace(".", ","))
       ).join(" · ");
       const historical = document.createElement("div");
       historical.className = "recommendation-meta";
@@ -598,7 +632,7 @@ async function runArchiveBulletinMatch(section, button) {
       for (const profile of archiveProfiles) {
         const common = Object.keys(profile).filter(key => {
           const column = columnByKey.get(key);
-          const actual = Number(String(column ? resolveBulletinOdd(odds, column) ?? "" : odds[key] ?? "").replace(",", "."));
+          const actual = Number(String(column ? resolveBulletinOdd(odds, column, match.markets) ?? "" : odds[key] ?? "").replace(",", "."));
           return Number.isFinite(actual) && actual > 1;
         });
         if (!common.length) continue;
@@ -606,16 +640,15 @@ async function runArchiveBulletinMatch(section, button) {
         const values = [];
         for (const key of common) {
           const column = columnByKey.get(key);
-          const actualOdd = column ? resolveBulletinOdd(odds, column) : odds[key];
+          const actualOdd = column ? resolveBulletinOdd(odds, column, match.markets) : odds[key];
           const actual = Number(String(actualOdd).replace(",", "."));
           const difference = Math.abs(actual - profile[key]);
           const exact = difference < 0.0000001;
           if (exact) exactCount++;
-          if (exact || difference <= 0.0300001) {
-            values.push({ key: columnByKey.get(key)?.name || key, odd: actualOdd, exact, difference });
-          }
+          const matched = exact || difference <= 0.0300001;
+          values.push({ key: columnByKey.get(key)?.name || key, odd: actualOdd, exact, difference, matched });
         }
-        const matchedCount = values.length;
+        const matchedCount = values.filter(value => value.matched).length;
         if (!matchedCount) continue;
         const candidate = {
           matchedCount,
