@@ -2,6 +2,7 @@ import { getMarketTarget } from "./market-targets.js?v=20261216-1";
 
 const FEATURE_COUNT = 12;
 const DEFAULT_MARKETS = ["iy", "kg", "au05", "au15", "au25", "au35"];
+const PRODUCTION_TRAINING_CUTOFF = "2025-04-12";
 const MARKET_TITLES = {
   iy: "İY 1X2",
   kg: "KG Var/Yok",
@@ -1198,7 +1199,7 @@ function fixtureFeatures(home, away, odds, historyMap) {
 }
 
 async function trainProductionMarketModels(rows, {
-  trainingCutoffDate = "2099-12-31",
+  trainingCutoffDate = PRODUCTION_TRAINING_CUTOFF,
   marketIds = DEFAULT_MARKETS,
   minTrainingSamples = 1000,
   minClassSamples = 50
@@ -1262,7 +1263,7 @@ export async function predictMultiMarketMatch(rows, fixture, options = {}) {
   if (!odds) throw new Error("Çok marketli EXOR AI tahmini için geçerli MS 1-X-2 oranları gerekli.");
 
   const cacheKey = [
-    options.trainingCutoffDate || "2099-12-31",
+    options.trainingCutoffDate || PRODUCTION_TRAINING_CUTOFF,
     (options.marketIds || DEFAULT_MARKETS).join(","),
     options.minTrainingSamples ?? 1000,
     options.minClassSamples ?? 50
