@@ -269,7 +269,10 @@ function evaluate(samples, model) {
     (bin.count ? Math.abs(bin.confidence / bin.count - bin.correct / bin.count) : 0), 0);
   return {
     count, accuracy: correct / count, logLoss: logLoss / count,
-    brier: brier / count, ece
+    brier: brier / count, ece,
+    calibrationBins: bins.map(bin => ({
+      count: bin.count, confidenceSum: bin.confidence, correct: bin.correct
+    }))
   };
 }
 
@@ -364,10 +367,24 @@ export async function evaluateMultiMarketWalkForward(rows, {
       const total = foldMetrics.reduce((sum, fold) => sum + fold.metrics.count, 0);
       const weighted = key => foldMetrics.reduce((sum, fold) =>
         sum + fold.metrics[key] * fold.metrics.count, 0) / total;
+      const pooledBins = Array.from({ length: 10 }, () => ({
+        count: 0, confidenceSum: 0, correct: 0
+      }));
+      for (const fold of foldMetrics) {
+        for (let index = 0; index < pooledBins.length; index++) {
+          const source = fold.metrics.calibrationBins[index];
+          const target = pooledBins[index];
+          target.count += source.count;
+          target.confidenceSum += source.confidenceSum;
+          target.correct += source.correct;
+        }
+      }
+      const ece = pooledBins.reduce((sum, bin) => sum + (bin.count / total) *
+        (bin.count ? Math.abs(bin.confidenceSum / bin.count - bin.correct / bin.count) : 0), 0);
       result.folds = foldMetrics;
       result.metrics = {
         count: total, accuracy: weighted("accuracy"),
-        logLoss: weighted("logLoss"), brier: weighted("brier"), ece: weighted("ece")
+        logLoss: weighted("logLoss"), brier: weighted("brier"), ece
       };
       result.status = "evaluated";
       result.reason = "";
