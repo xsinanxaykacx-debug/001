@@ -318,7 +318,6 @@ fn archive_metadata(
     Ok(HttpResponse::json(200, body, origin))
 }
 
-#[rustfmt::skip]
 fn odds_explorer_frequency(
     connection: &Connection,
     parameters: &HashMap<String, String>,
@@ -380,7 +379,6 @@ fn odds_explorer_frequency(
     ))
 }
 
-#[rustfmt::skip]
 fn odds_explorer_sample(
     connection: &Connection,
     parameters: &HashMap<String, String>,
@@ -2524,10 +2522,25 @@ fn handle_request_with_memory(
                 Err(e) => error_response(400, &e, allowed_origin),
             }
         }
-        "/api/oran-kesif/frequency" | "/api/oran-kesif/sample" => {
-            let parameters = match parse_query_parameters(target) { Ok(value)=>value, Err(error)=>return error_response(400,&error,allowed_origin) };
-            let result = if path.ends_with("/frequency") { odds_explorer_frequency(connection,&parameters,allowed_origin.clone()) } else { odds_explorer_sample(connection,&parameters,allowed_origin.clone()) };
-            match result { Ok(response)=>response, Err(error)=>error_response(400,&error,allowed_origin) }
+        "/api/oran-kesif/frequency" => {
+            let parameters = match parse_query_parameters(target) {
+                Ok(value) => value,
+                Err(error) => return error_response(400, &error, allowed_origin),
+            };
+            match odds_explorer_frequency(connection, &parameters, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(400, &error, allowed_origin),
+            }
+        }
+        "/api/oran-kesif/sample" => {
+            let parameters = match parse_query_parameters(target) {
+                Ok(value) => value,
+                Err(error) => return error_response(400, &error, allowed_origin),
+            };
+            match odds_explorer_sample(connection, &parameters, allowed_origin.clone()) {
+                Ok(response) => response,
+                Err(error) => error_response(400, &error, allowed_origin),
+            }
         }
         "/api/markets" => match market_list(connection, allowed_origin.clone()) {
             Ok(response) => response,
