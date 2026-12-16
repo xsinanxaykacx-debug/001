@@ -597,3 +597,42 @@
   .bulletin-match .compare-match-button { grid-area: compare; justify-self: end; width: 90px; }
   .bulletin-no-odds { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* Toplu analiz: Excel benzeri, kaynakları renkle ayıran sonuç matrisi */
+.bulk-results-table-host{min-width:0;margin-top:12px}
+.bulk-results-table-wrap{max-width:100%;max-height:680px;overflow:auto;border:1px solid var(--border);border-radius:10px;background:var(--surface);overscroll-behavior:contain}
+.bulk-results-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;font-size:11px;font-variant-numeric:tabular-nums}
+.bulk-results-table th,.bulk-results-table td{height:40px;padding:7px 9px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);text-align:center;white-space:nowrap}
+.bulk-results-table thead th{font-weight:800}
+.bulk-results-table thead tr:first-child th{position:sticky;top:0;z-index:5;height:36px;color:#fff}
+.bulk-results-table thead tr:nth-child(2) th{position:sticky;top:36px;z-index:4;height:34px}
+.bulk-results-table .bulk-results-info-head{background:#172554;color:#fff;text-align:left}
+.bulk-results-table .bulk-results-group-head{font-size:12px;letter-spacing:.06em}
+.bulk-results-table .bulk-results-analysis.bulk-results-group-head{background:#2563EB}
+.bulk-results-table .bulk-results-ai.bulk-results-group-head{background:#F97316}
+.bulk-results-table .bulk-results-average.bulk-results-group-head{background:#16A34A}
+.bulk-results-table .bulk-results-market-head.bulk-results-analysis{background:rgba(37,99,235,.18);color:#60A5FA}
+.bulk-results-table .bulk-results-market-head.bulk-results-ai{background:rgba(249,115,22,.2);color:#FB923C}
+.bulk-results-table .bulk-results-market-head.bulk-results-average{background:rgba(22,163,74,.18);color:#4ADE80}
+.bulk-results-table .bulk-results-sticky-date{left:0;width:100px;min-width:100px;max-width:100px}
+.bulk-results-table .bulk-results-sticky-time{left:100px;width:64px;min-width:64px;max-width:64px}
+.bulk-results-table .bulk-results-sticky-league{left:164px;width:180px;min-width:180px;max-width:180px}
+.bulk-results-table .bulk-results-sticky-home{left:344px;width:140px;min-width:140px;max-width:140px}
+.bulk-results-table .bulk-results-sticky-away{left:484px;width:140px;min-width:140px;max-width:140px}
+.bulk-results-table .bulk-results-info-head,.bulk-results-table .bulk-results-info-cell{position:sticky;text-align:left;overflow:hidden;text-overflow:ellipsis}
+.bulk-results-table .bulk-results-info-head{z-index:8}
+.bulk-results-table .bulk-results-info-cell{z-index:2;background:var(--surface);font-weight:600}
+.bulk-results-table tbody tr:nth-child(even) .bulk-results-info-cell{background:var(--surface-2)}
+.bulk-results-table .bulk-results-value-cell{min-width:116px;font-weight:700}
+.bulk-results-table .bulk-results-value-cell.bulk-results-analysis{background:rgba(37,99,235,.075);color:var(--text)}
+.bulk-results-table .bulk-results-value-cell.bulk-results-ai{background:rgba(249,115,22,.09);color:var(--text)}
+.bulk-results-table .bulk-results-value-cell.bulk-results-average{background:rgba(22,163,74,.075);color:var(--text)}
+.bulk-results-table tbody tr:nth-child(even) .bulk-results-value-cell.bulk-results-analysis{background:rgba(37,99,235,.13)}
+.bulk-results-table tbody tr:nth-child(even) .bulk-results-value-cell.bulk-results-ai{background:rgba(249,115,22,.15)}
+.bulk-results-table tbody tr:nth-child(even) .bulk-results-value-cell.bulk-results-average{background:rgba(22,163,74,.13)}
+.bulk-results-table tbody tr:hover .bulk-results-value-cell{filter:brightness(1.12)}
+.bulk-results-table .bulk-results-row-failed .bulk-results-info-cell{color:var(--muted)}
+.bulk-results-table .bulk-results-empty{padding:24px;text-align:center;color:var(--muted)}
+.bulk-results-table tr:last-child td{border-bottom:0}
+.bulk-results-note{margin:9px 2px 0;color:var(--muted);font-size:11px;line-height:1.5}
+@media(max-width:700px){.bulk-results-table-wrap{max-height:560px}.bulk-results-table{font-size:10px}.bulk-results-table th,.bulk-results-table td{padding:6px 7px}.bulk-results-table .bulk-results-value-cell{min-width:105px}}
