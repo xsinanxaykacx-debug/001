@@ -40,6 +40,17 @@ function validScore(value) {
   return parts && gecerliGolSkoruMu(parts[0], parts[1]) ? parts : null;
 }
 
+function scoreValue(row, column = SCORE_COLUMN) {
+  const direct = row?.[column];
+  if (validScore(direct)) return direct;
+  for (const alias of ["Skor", "Ms Skor", "MS Skor", "Maç Skoru"]) {
+    if (alias === column) continue;
+    const value = row?.[alias];
+    if (validScore(value)) return value;
+  }
+  return direct ?? "";
+}
+
 export function buildOddsFrequencyRows(groupedRows) {
   const byOdds = new Map();
   for (const row of groupedRows || []) {
@@ -135,7 +146,7 @@ export function buildSelectedMarketResult(rows, column, scoreColumn = SCORE_COLU
     const target = validScore(selection);
     if (!target) return result;
     for (const row of rows || []) {
-      const parts = validScore(row[scoreColumn]);
+      const parts = validScore(scoreValue(row, scoreColumn));
       if (!parts) continue;
       result.scored++;
       if (parts[0] === target[0] && parts[1] === target[1]) result.wins++;
@@ -197,7 +208,7 @@ function buildMarketOutcomeBreakdown(rows, column, availableColumns = []) {
   if (isHalfMatch && availableColumns.includes("İY Skor")) {
     labels = ["1/1", "1/X", "1/2", "X/1", "X/X", "X/2", "2/1", "2/X", "2/2"];
     classify = row => {
-      const ht = validScore(row["İY Skor"]), ft = validScore(row[SCORE_COLUMN]);
+      const ht = validScore(row["İY Skor"]), ft = validScore(scoreValue(row, SCORE_COLUMN));
       if (!ht || !ft) return null;
       return skorSonucKodu(ht) + "/" + skorSonucKodu(ft);
     };
