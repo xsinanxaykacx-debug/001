@@ -638,9 +638,9 @@ export async function evaluateMultiMarketWalkForward(rows, {
     const result = {
       id: marketId, title: MARKET_TITLES[marketId],
       eligibleSamples: samples.length,
-      trainingSamples: samples.length,
+      trainingSamples: 0,
       testSamples: 0,
-      trainingClassCounts: trainCounts,
+      eligibleClassCounts: trainCounts,
       testClassCounts: Array(classes).fill(0),
       missingTargetRows: built.diagnostics[marketId].missingTarget,
       missingOddsRows: built.diagnostics[marketId].missingOdds,
@@ -663,12 +663,13 @@ export async function evaluateMultiMarketWalkForward(rows, {
       );
       const trainingClassCounts = classCounts(trainingSamples, classes);
       if (!trainingSamples.length || !validationSamples.length ||
-          trainingClassCounts.some(count => count === 0)) {
+          trainingClassCounts.some(count => count < minClassSamples)) {
         result.status = "insufficient-data";
         result.reason = "Bir kronolojik katta eğitim veya doğrulama sınıfı eksik.";
         result.folds = [];
         break;
       }
+      result.trainingSamples = Math.max(result.trainingSamples, trainingSamples.length);
       const data = flatten(trainingSamples);
       const logisticModel = await trainLogistic(data.x, data.y, classes);
       const logisticMetrics = await evaluate(validationSamples, logisticModel);
@@ -730,7 +731,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
           fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.trainingSamples, 0) / foldMetrics.length) },
         randomForest: { metrics: aggregateFoldMetrics(foldMetrics, "randomForest"),
           config: { trees: 12, maxDepth: 3, fitSampleLimit: 3000 },
-          fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) },
+          fitSamples: Math.round(foldMetrics.reduce((sum, item) => sum + item.fitSamples, 0) / foldMetrics.length) },
         gradientBoosting: { metrics: aggregateFoldMetrics(foldMetrics, "gradientBoosting"),
           config: { rounds: 8, learningRate: 0.08, maxDepth: 2, fitSampleLimit: 3000 },
           fitSamples: Math.max(...foldMetrics.map(item => item.fitSamples)) }
