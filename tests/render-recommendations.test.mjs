@@ -26,10 +26,16 @@ function render(oneriler, markets) {
 
 test("single-match top five ranks only outcomes with both archive and AI probabilities", () => {
   const panel = render([
+    { market: "MS · Maç Sonucu", choice: "1", percent: 93.3, count: 15 },
     { market: "İY · İlk Yarı Sonucu", choice: "1", percent: 70, count: 100 },
     { market: "KG · Karşılıklı Gol", choice: "Var", percent: 20, count: 100 },
     { market: "2,5 Alt / Üst", choice: "Üst", percent: 40, count: 100 }
   ], {
+    ms: { status: "ready", outcomes: [
+      { label: "1", probability: 0.893 },
+      { label: "X", probability: 0.078 },
+      { label: "2", probability: 0.029 }
+    ] },
     iy: { status: "ready", outcomes: [
       { label: "1", probability: 0.60 },
       { label: "X", probability: 0.99 },
@@ -46,7 +52,11 @@ test("single-match top five ranks only outcomes with both archive and AI probabi
   });
 
   const cards = Array.from(panel.querySelectorAll(".recommendation-ai-section .recommendation-item"));
-  assert.equal(cards.length, 3);
+  assert.equal(cards.length, 4);
+  assert.match(cards[0].textContent, /MS · Maç Sonucu/);
+  assert.match(cards[0].textContent, /Birleşik: %91,2/);
+  assert.match(cards[0].textContent, /EXOR AI: %89,3/);
+  assert.match(cards[0].textContent, /Arşiv: %93,3/);
   assert.match(cards[0].textContent, /İY · İlk Yarı Sonucu/);
   assert.match(cards[0].textContent, /Birleşik: %65,0/);
   assert.match(cards[0].textContent, /EXOR AI: %60,0/);
