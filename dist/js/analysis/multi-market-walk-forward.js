@@ -60,12 +60,12 @@ function parseScore(input) {
 
 function parseOdds(row) {
   const aliases = [
-    ["Maç Sonucu | 1", "Maç Sonucu 1", "MS1", "MS 1", "MS 1 Oranı"],
-    ["Maç Sonucu | X", "Maç Sonucu X", "MSX", "MS X", "MS X Oranı"],
-    ["Maç Sonucu | 2", "Maç Sonucu 2", "MS2", "MS 2", "MS 2 Oranı"]
+    ["Maç Sonucu | 1", "Maç Sonucu 1", "MS1", "MS 1", "MS 1 Oranı", "Maç Sonucu Oran 1"],
+    ["Maç Sonucu | X", "Maç Sonucu X", "MSX", "MS X", "MS X Oranı", "Maç Sonucu Oran X"],
+    ["Maç Sonucu | 2", "Maç Sonucu 2", "MS2", "MS 2", "MS 2 Oranı", "Maç Sonucu Oran 2"]
   ];
   const values = aliases.map(keys => Number(readField(row, keys).replace(",", ".")));
-  if (values.some(value => !Number.isFinite(value) || value <= 1)) return [1 / 3, 1 / 3, 1 / 3];
+  if (values.some(value => !Number.isFinite(value) || value <= 1)) return null;
   const inverse = values.map(value => 1 / value);
   const total = inverse.reduce((sum, value) => sum + value, 0);
   return inverse.map(value => value / total);
@@ -185,6 +185,7 @@ function makeMarketSamples(records, marketId, cutoffDate) {
       const record = records[index];
       const label = record.targets[marketId];
       if (label == null) continue;
+      if (!record.odds) continue;
       samples.push({
         dateKey, matchKey: record.matchKey, label,
         features: makeFeatures(
@@ -231,7 +232,7 @@ function trainLogistic(features, labels, classCount, {
       [order[i], order[j]] = [order[j], order[i]];
     }
     const rate = learningRate / (1 + epoch * 0.12);
-    for (const sampleIndex of order) {
+    for (let position = 0; position < count; position++) {\n      const sampleIndex = order[position];
       const offset = sampleIndex * FEATURE_COUNT;
       for (let j = 0; j < FEATURE_COUNT; j++) normalized[j] = (features[offset + j] - means[j]) / scales[j];
       const logits = new Array(classCount).fill(0);
@@ -326,7 +327,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
   const results = Object.create(null);
 
   for (const marketId of ids) {
-    const samples = makeMarketSamples(built.records, marketId, cutoffDate);
+    const samples = await makeMarketSamples(built.records, marketId, cutoffDate);
     const classes = marketId === "iy" ? 3 : 2;
     const trainCounts = classCounts(samples, classes);
     const result = {
@@ -336,7 +337,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
       testSamples: 0,
       trainingClassCounts: trainCounts,
       testClassCounts: Array(classes).fill(0),
-      missingTargetRows: built.diagnostics[marketId].missingTarget,
+      missingTargetRows: built.diagnostics[marketId].missingTarget,\n      missingOddsRows: built.diagnostics[marketId].missingOdds,
       folds: [], metrics: null, status: "insufficient-data"
     };
     if (!boundaries || samples.length < minTrainingSamples ||
@@ -363,7 +364,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
         break;
       }
       const data = flatten(trainingSamples);
-      const model = trainLogistic(data.x, data.y, classes);
+      const model = await trainLogistic(data.x, data.y, classes);
       const metrics = evaluate(validationSamples, model);
       const validationCounts = classCounts(validationSamples, classes);
       for (let index = 0; index < classes; index++) result.testClassCounts[index] += validationCounts[index];
