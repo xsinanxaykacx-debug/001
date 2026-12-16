@@ -318,6 +318,7 @@ fn archive_metadata(
     Ok(HttpResponse::json(200, body, origin))
 }
 
+#[rustfmt::skip]
 fn odds_explorer_frequency(
     connection: &Connection,
     parameters: &HashMap<String, String>,
@@ -379,6 +380,7 @@ fn odds_explorer_frequency(
     ))
 }
 
+#[rustfmt::skip]
 fn odds_explorer_sample(
     connection: &Connection,
     parameters: &HashMap<String, String>,
