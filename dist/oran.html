@@ -189,7 +189,6 @@ body.dark-mode a:focus-visible {
     <a href="#bulten" title="Bülten">Bülten</a>
     <a href="#filtrePaneli" title="Filtreler">Filtreler</a>
     <a href="#macSonuclari" title="Analiz">Analiz</a>
-    <a href="#backtestPanel" title="Back-Forward-Test">Maç Test</a>
     <a href="#exorAnalysisHistory" title="Analiz Geçmişi">Analiz Depo</a>
     <a href="oran-kesif.html" target="_blank" rel="noopener" title="Oran Keşfi">Oran Keşfi</a>
     <a href="oran-merkezi.html" target="_blank" rel="noopener" title="Maç Merkezi">Maç Merkezi</a>
@@ -424,7 +423,7 @@ body.dark-mode a:focus-visible {
 
   </section>
 
-  <section class="card backtest-panel" id="backtestPanel">
+  <section class="card backtest-panel" id="backtestPanel" hidden style="display:none;">
     <div class="card-head">
       <h2 class="card-title">Backtesting · Performans Merkezi</h2>
     </div>
@@ -505,7 +504,7 @@ body.dark-mode a:focus-visible {
     </section>
     <section id="exorAnalysisHistory" class="exor-history" aria-label="Analiz geçmişi"><div class="exor-history-head"><div class="exor-history-title">Analiz Geçmişi</div><button type="button" class="btn-secondary btn-sm" onclick="exorAnalizGecmisiniTemizle()">Geçmişi Temizle</button></div><div id="exorAnalysisHistoryList" class="exor-history-list"><div class="analysis-empty">Henüz kaydedilmiş analiz yok. Başarılı analizler burada otomatik saklanır.</div></div></section>
     <section id="commonMarketMatches" class="recommendation-panel" style="display:none;" aria-live="polite"></section>
-    <section id="aiPredictionPanel" class="analysis-detail-card ai-model-panel" aria-live="polite" style="margin:12px 0;"><h3 class="ai-model-heading">Yapay Zekâ Tahmini · Lojistik Regresyon</h3><div class="ai-model-status">Maç analizi sırasında model hazırlanır.</div></section>
+    <section id="aiPredictionPanel" class="analysis-detail-card ai-model-panel" aria-live="polite" hidden style="display:none;"><h3 class="ai-model-heading">Yapay Zekâ Tahmini · Lojistik Regresyon</h3><div class="ai-model-status">Maç analizi sırasında model hazırlanır.</div></section>
     <div id="marketAnalysisCards" class="market-analysis-grid" style="display:none;"></div>
     <div id="istatistikler" hidden></div>
 
