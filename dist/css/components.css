@@ -567,3 +567,31 @@ tbody tr:hover td { background:color-mix(in srgb,var(--primary) 8%,var(--surface
 @layer r540 {
 #filtreKategorileri .fcell-market-check input {width:13px;height:13px;margin:0;accent-color:var(--primary);cursor:pointer}
 }
+
+
+/* EXOR match-results table: content-driven column sizing */
+#sonucTablosu {
+  width: max-content;
+  min-width: 100%;
+  table-layout: auto;
+}
+#sonucTablosu th,
+#sonucTablosu td {
+  width: 1%;
+  max-width: 210px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#sonucTablosu [data-column="Eşleşme"] {
+  min-width: 76px;
+  max-width: 124px;
+}
+#sonucTablosu [data-column="Ortalama Oran Farkı"] {
+  max-width: 118px;
+}
+#sonucTablosu [data-column="İY Skor"],
+#sonucTablosu [data-column="MS Skor"] {
+  min-width: 66px;
+  max-width: 82px;
+}
