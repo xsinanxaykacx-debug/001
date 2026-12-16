@@ -576,9 +576,10 @@ function renderArchiveBulletinMatches(section, found, marketCount, archiveCount)
       ).join(" · ");
       const historical = document.createElement("div");
       historical.className = "recommendation-meta";
+      const matchPercent = Math.round(item.ratio * 100);
       historical.textContent = item.exactCount === item.totalCount
-        ? "Birebir eşleşme · " + item.matchedCount + "/" + item.totalCount + " market"
-        : "Oran benzerliği · " + item.matchedCount + "/" + item.totalCount + " market · " +
+        ? "Birebir eşleşme · %" + matchPercent + " · " + item.matchedCount + "/" + item.totalCount + " market"
+        : "Oran benzerliği · %" + matchPercent + " · " + item.matchedCount + "/" + item.totalCount + " market · " +
           item.exactCount + " birebir";
       card.append(heading, teams, odds, historical);
       results.appendChild(card);
