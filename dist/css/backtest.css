@@ -81,3 +81,22 @@
 .ai-backtest-table th:first-child,.ai-backtest-table td:first-child{text-align:left}
 .ai-backtest-table thead th{color:var(--muted);font-weight:650;background:var(--surface-2)}
 @media(max-width:600px){.ai-probability-grid{grid-template-columns:1fr}.ai-backtest-table{font-size:10px}.ai-backtest-table th,.ai-backtest-table td{padding:7px 5px}}
+
+
+/* AI backtest: simple visual comparison */
+.ai-backtest-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}
+.ai-backtest-metric-card{min-width:0;padding:13px;border:1px solid var(--border);border-radius:11px;background:var(--surface)}
+.ai-backtest-metric-heading{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.ai-backtest-metric-heading h4{margin:0;font-size:13px;font-weight:700;color:var(--text)}
+.ai-backtest-winner{flex:0 0 auto;padding:4px 8px;border:1px solid var(--border-strong);border-radius:99px;font-size:10px;font-weight:700;color:var(--muted)}
+.ai-backtest-winner.is-ai{color:var(--success);border-color:var(--success)}
+.ai-backtest-winner.is-exor{color:var(--accent);border-color:var(--accent)}
+.ai-backtest-description{min-height:34px;margin:7px 0 12px;color:var(--muted);font-size:11px;line-height:1.45}
+.ai-backtest-value-row{display:grid;grid-template-columns:36px 66px minmax(0,1fr);align-items:center;gap:8px;margin:8px 0}
+.ai-backtest-value-label{font-size:11px;font-weight:650;color:var(--muted)}
+.ai-backtest-value{font-size:12px;font-variant-numeric:tabular-nums;color:var(--text);text-align:right}
+.ai-backtest-bar-track{height:8px;overflow:hidden;border-radius:99px;background:var(--surface-2)}
+.ai-backtest-bar-fill{display:block;height:100%;min-width:2px;border-radius:99px;transition:width .2s ease}
+.ai-backtest-bar-ai{background:var(--success)}
+.ai-backtest-bar-exor{background:var(--accent)}
+@media(max-width:600px){.ai-backtest-metrics{grid-template-columns:1fr}.ai-backtest-description{min-height:0}}
