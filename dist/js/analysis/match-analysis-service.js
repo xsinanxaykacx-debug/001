@@ -21,7 +21,7 @@ import { mackolikTopluOranOku } from "../mackolik/bulletin.js?v=20261211-35";
 import { TUM_ESLESENLER, SON_ARAMA_ORAN_ESLESTIRMESI, setTUM_ESLESENLER, setGORUNEN_ESLESENLER, setSON_ARAMA_ORAN_ESLESTIRMESI, setAKTIF_KART_FILTRE, setSIRALAMA_SUTUN, setSIRALAMA_YON, setGUNCEL_SAYFA } from "./state.js";
 import { getBulkFilterKeys, isBulkAnalysisActive, getDynamicOdds, getGlobalGroups, isIndexCorrectnessChecked, setIndexCorrectnessChecked } from "./runtime.js";
 import { predictMultiMarketMatch } from "./multi-market-walk-forward.js?v=20261216-production-ai";
-import { setBulletinProfile } from "./bulletin-profile.js";
+import { setBulletinProfile, renderBulletinProfileButton } from "./bulletin-profile.js";
 
 export function arsivSatiriniNesneyeCevir(row) {
  if (!row || typeof row !== "object") return {};
@@ -318,7 +318,7 @@ const MAX_KADEMELI_ORAN=10;
       renderSteppedAnalysis({kademeliPanel,kademeliSonuclar,aktifKeys,kademeliLimitAsildi,MAX_KADEMELI_ORAN,oranIndeksleri,grupByKey,targets});
     }
     await updateProgress(80, 100, "Öneriler oluşturuluyor...");
-    setBulletinProfile({ targets, marketResults: marketSonuclari, matchedCount: eslesenler.length });
+    setBulletinProfile({ targets, marketResults: marketSonuclari, matchedCount: eslesenler.length });\n    renderBulletinProfileButton(marketCardsEl);
     const tercihPanel=document.getElementById("matchRecommendations");
     onerileriOlustur({ tercihPanel, aktifGruplar, eslesenler, aktifKeys, kademeliSonuclar, grupByKey, marketSonuclari, targets, adaylar, cols, mackolikTopluOranOku: mackolikTopluOranOku, firoMarketTone, multiMarketAIPredictions, archiveRows: eslesenler });
 
