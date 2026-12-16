@@ -1,6 +1,39 @@
 import "../analysis/state.js";
 // Faz 6: sonu? tablosu, filtre ve d??a aktarma render katman?.
 let SINIR_CACHE_LISTE=null, SINIR_CACHE_BASLIKLAR="", SINIR_CACHE={};
+function normalizeScoreHeader(value) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("tr-TR").replace(/[^a-z0-9]/g, "");
+}
+const SCORE_HEADER_ALIASES = {
+  "İY Skor": ["İY Skor", "1y Skor", "1. Yarı Skor", "Ilk Yari Skor", "HT Skor"],
+  "MS Skor": ["Ms Skor", "MS Skor", "Skor", "FT Skor", "Mac Sonucu Skor"]
+};
+function scoreSourceColumn(canonical) {
+  const headers = window.CSV_COLS || [];
+  for (const alias of SCORE_HEADER_ALIASES[canonical] || []) {
+    const found = headers.find(header => normalizeScoreHeader(header) === normalizeScoreHeader(alias));
+    if (found) return found;
+  }
+  return "";
+}
+function scoreDisplayColumns() {
+  return ["İY Skor", "MS Skor"].filter(canonical => Boolean(scoreSourceColumn(canonical)));
+}
+function resultCellValue(row, column) {
+  if (column === "İY Skor" || column === "MS Skor") {
+    const source = scoreSourceColumn(column);
+    return source ? (row[source] ?? "") : "";
+  }
+  return row[column] ?? "";
+}
+function resultColumns(sourceColumns) {
+  const scoreAliases = new Set(Object.values(SCORE_HEADER_ALIASES).flat().map(normalizeScoreHeader));
+  const base = sourceColumns.filter(column => !scoreAliases.has(normalizeScoreHeader(column)));
+  const scores = scoreDisplayColumns();
+  const fixed = ["Tarih", "Saat", "Lig/Sezon", "Ev Sahibi", "Deplasman"];
+  const selected = base.filter(column => fixed.includes(column) || window.ORAN_SUTUNLARI.includes(column) || window.aktifCsvKutulariniAl().some(item => item.baslik === column));
+  return [...base.filter(column => fixed.includes(column)), ...scores, ...selected.filter(column => !fixed.includes(column))];
+}
 function statChipDurumunuGuncelle(aktifChip = null) {
   document.querySelectorAll(".stat-chip.clickable").forEach(chip => {
     const aktif = chip === aktifChip;
@@ -112,8 +145,8 @@ export function sutunSirala(kolon) {
     window.SIRALAMA_YON = 1;
   }
   window.GORUNEN_ESLESENLER.sort((a, b) => {
-    const va = kolon === "Eşleşme" ? (a["__eslesmeEtiketi"] ?? "") : (a[kolon] ?? "");
-    const vb = kolon === "Eşleşme" ? (b["__eslesmeEtiketi"] ?? "") : (b[kolon] ?? "");
+    const va = kolon === "Eşleşme" ? (a["__eslesmeEtiketi"] ?? "") : resultCellValue(a, kolon);
+    const vb = kolon === "Eşleşme" ? (b["__eslesmeEtiketi"] ?? "") : resultCellValue(b, kolon);
     const na = parseFloat(String(va).replace(",", "."));
     const nb = parseFloat(String(vb).replace(",", "."));
     if (!isNaN(na) && !isNaN(nb) && String(va).trim() !== "" && String(vb).trim() !== "") {
@@ -167,11 +200,7 @@ export function cizSayfa() {
   const sayfaVerisi = window.GORUNEN_ESLESENLER.slice(start, end);
 
   const aktifBaslikAdlari = window.aktifCsvKutulariniAl().map(k => k.baslik);
-  const temelGoster = window.CSV_COLS.filter(c =>
-    ["Tarih","Saat","Lig/Sezon","Ev Sahibi","Deplasman","İY Skor","Skor"].includes(c) ||
-    window.ORAN_SUTUNLARI.includes(c) ||
-    aktifBaslikAdlari.includes(c)
-  );
+  const temelGoster = resultColumns(window.CSV_COLS || []);
   const goster = window.SON_ARAMA_ORAN_ESLESTIRMESI ? ["Eşleşme", "Ortalama Oran Farkı", ...temelGoster] : temelGoster;
 
   const cacheBasliklari = [...window.ORAN_SUTUNLARI, ...aktifBaslikAdlari].join("|");
@@ -192,8 +221,10 @@ export function cizSayfa() {
     const tr = tbody.insertRow();
     for (const c of goster) {
       const td = tr.insertCell();
-      const hamDeger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : (row[c] ?? "");
+      const hamDeger = c === "Eşleşme" ? (row["__eslesmeEtiketi"] ?? "") : c === "Ortalama Oran Farkı" ? (Number.isFinite(row["__oranFarki"]) ? row["__oranFarki"].toFixed(3) : "—") : resultCellValue(row, c);
       td.textContent = hamDeger;
+      td.dataset.column = c;
+      if (String(hamDeger).length > 0) td.title = String(hamDeger);
       if (window.ORAN_SUTUNLARI.includes(c) || aktifBaslikAdlari.includes(c)) {
         const sayisal = parseFloat(String(hamDeger).replace(",", "."));
         const sinir = sutunSinirlari[c];
