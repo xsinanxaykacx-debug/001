@@ -40,10 +40,14 @@ fn main() -> Result<(), Box<dyn Error>> {
     let mut project_root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     project_root.pop();
 
-    let csv_path = args
-        .get(1)
-        .map(PathBuf::from)
-        .unwrap_or_else(|| project_root.join("data.csv"));
+    let csv_path = args.get(1).map(PathBuf::from).unwrap_or_else(|| {
+        let root_csv = project_root.join("data.csv");
+        if root_csv.is_file() {
+            root_csv
+        } else {
+            project_root.join("dist").join("data.csv")
+        }
+    });
 
     // Never default to the application's live database.
     let db_path = args.get(2).map(PathBuf::from).unwrap_or_else(|| {
