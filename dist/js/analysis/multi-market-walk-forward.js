@@ -109,7 +109,7 @@ function addResult(historyMap, team, gf, ga) {
   historyMap.set(team, history);
 }
 
-function buildRows(rows, cutoffDate, marketIds) {
+async function buildRows(rows, cutoffDate, marketIds, onProgress = null) {
   const records = [];
   const dateCounts = new Map();
   const diagnostics = Object.fromEntries(marketIds.map(id => [id, {
@@ -148,6 +148,10 @@ function buildRows(rows, cutoffDate, marketIds) {
       fullScore, targets, odds,
       matchKey: readField(row, ["Maç ID"]) || [dateKey, homeName, awayName, index].join("|")
     });
+    if (index > 0 && index % 12000 === 0) {
+      onProgress?.({ stage: "Arşiv kayıtları hazırlanıyor", processed: index, total: rows.length });
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
   records.sort((a, b) => a.dateKey.localeCompare(b.dateKey) ||
     a.timeMinutes - b.timeMinutes || a.index - b.index);
@@ -176,7 +180,7 @@ function makeFoldBoundaries(dateCounts, cutoffDate, foldCount) {
   };
 }
 
-function makeMarketSamples(records, marketId, cutoffDate) {
+async function makeMarketSamples(records, marketId, cutoffDate, onProgress = null) {
   const history = new Map();
   const samples = [];
   for (let start = 0; start < records.length;) {
@@ -205,6 +209,10 @@ function makeMarketSamples(records, marketId, cutoffDate) {
       addResult(history, record.away, record.fullScore.away, record.fullScore.home);
     }
     start = end;
+    if (Math.floor(start / 8000) !== Math.floor(end / 8000) || end === records.length) {
+      onProgress?.({ stage: MARKET_TITLES[marketId] + " · Özellikler hazırlanıyor", processed: start, total: records.length });
+      await new Promise(resolve => setTimeout(resolve, 0));
+    }
   }
   return samples;
 }
@@ -271,7 +279,7 @@ function predict(model, features) {
   return exp.map(value => value / total);
 }
 
-function evaluate(samples, model, predictFunction = predict) {
+async function evaluate(samples, model, predictFunction = predict) {
   const count = samples.length;
   if (!count) return { count: 0, accuracy: null, logLoss: null, brier: null, ece: null };
   const bins = Array.from({ length: 10 }, () => ({ count: 0, confidence: 0, correct: 0 }));
@@ -288,6 +296,9 @@ function evaluate(samples, model, predictFunction = predict) {
     for (let c = 0; c < probabilities.length; c++) {
       const difference = probabilities[c] - (sample.label === c ? 1 : 0);
       brier += difference * difference;
+    }
+    if (count > 8192 && (correct + (count - correct)) % 8192 === 0) {
+      await new Promise(resolve => setTimeout(resolve, 0));
     }
   }
   const ece = bins.reduce((sum, bin) => sum + (bin.count / count) *
@@ -563,10 +574,13 @@ function aggregateFoldMetrics(folds, modelKey) {
 }
 
 function flatten(samples) {
-  return {
-    x: Float32Array.from(samples.flatMap(sample => sample.features)),
-    y: Uint8Array.from(samples.map(sample => sample.label))
-  };
+  const x = new Float32Array(samples.length * FEATURE_COUNT);
+  const y = new Uint8Array(samples.length);
+  for (let index = 0; index < samples.length; index++) {
+    x.set(samples[index].features, index * FEATURE_COUNT);
+    y[index] = samples[index].label;
+  }
+  return { x, y };
 }
 
 function classCounts(samples, classCount) {
@@ -589,12 +603,12 @@ export async function evaluateMultiMarketWalkForward(rows, {
   if (!Array.isArray(rows) || !rows.length) throw new Error("Arşiv verisi boş.");
   const ids = marketIds.filter(id => Object.hasOwn(MARKET_TITLES, id));
   if (!ids.length) throw new Error("Değerlendirilecek market bulunamadı.");
-  const built = buildRows(rows, cutoffDate, ids);
+  const built = await buildRows(rows, cutoffDate, ids, onProgress);
   const boundaries = makeFoldBoundaries(built.dateCounts, cutoffDate, foldCount);
   const results = Object.create(null);
 
   for (const marketId of ids) {
-    const samples = await makeMarketSamples(built.records, marketId, cutoffDate);
+    const samples = await makeMarketSamples(built.records, marketId, cutoffDate, onProgress);
     const classes = marketId === "iy" ? 3 : 2;
     const trainCounts = classCounts(samples, classes);
     const result = {
@@ -633,16 +647,16 @@ export async function evaluateMultiMarketWalkForward(rows, {
       }
       const data = flatten(trainingSamples);
       const logisticModel = await trainLogistic(data.x, data.y, classes);
-      const logisticMetrics = evaluate(validationSamples, logisticModel);
+      const logisticMetrics = await evaluate(validationSamples, logisticModel);
       const seedBase = (fold * 1009) + marketId.split("").reduce((sum, char) => sum + char.charCodeAt(0), 0);
       const fitSamples = selectFitSamples(trainingSamples,
         trainingSamples.map(sample => sample.label), classes, 3000, seedBase);
       const forest = await trainRandomForest(fitSamples, classes, seedBase + 17,
         (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Random Forest " + done + "/" + total }));
-      const forestMetrics = evaluate(validationSamples, forest, predictTreeEnsemble);
+      const forestMetrics = await evaluate(validationSamples, forest, predictTreeEnsemble);
       const boosting = await trainGradientBoosting(fitSamples, classes, seedBase + 31,
         (done, total) => onProgress?.({ marketId, fold, totalFolds: foldCount, stage: MARKET_TITLES[marketId] + " · Gradient Boosting " + done + "/" + total }));
-      const boostingMetrics = evaluate(validationSamples, boosting, predictGradientBoosting);
+      const boostingMetrics = await evaluate(validationSamples, boosting, predictGradientBoosting);
       const validationCounts = classCounts(validationSamples, classes);
       for (let index = 0; index < classes; index++) result.testClassCounts[index] += validationCounts[index];
       result.testSamples += validationSamples.length;
