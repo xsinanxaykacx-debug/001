@@ -1,8 +1,8 @@
 import { aktifCsvKutulariniAl, CSV_COLS } from "../data/csv-loader.js?v=20261211-12";
 import { skorParcala, skorSonucKodu, skorNormalize, skorGolBilgisi, trLower } from "../core/score.js";
 export { aktifCsvKutulariniAl };
-const fullTimeScore=row=>row["Ms Skor"]??row["MS Skor"]??fullTimeScore(row)??row["FT Skor"]??"";
-const halfTimeScore=row=>row["1y Skor"]??halfTimeScore(row)??row["1. Yarı Skor"]??row["HT Skor"]??"";
+const fullTimeScore=row=>row["Ms Skor"]??row["MS Skor"]??row["Skor"]??row["FT Skor"]??"";
+const halfTimeScore=row=>row["1y Skor"]??row["İY Skor"]??row["1. Yarı Skor"]??row["HT Skor"]??"";
 export const oranUygunMu=(v,h)=>Number.isFinite(v)&&h!==null&&Number.isFinite(h)&&Math.abs(v-h)<1e-9;
 export const sayiAl=v=>{const n=Number(String(v??"").trim().replace(",","."));return String(v??"").trim()!==""&&Number.isFinite(n)?n:null;};
 export function normMacKey(value){let normalized=String(value??"").normalize("NFD").toLocaleLowerCase("tr-TR").replace(/ı/g,"i"),plain="";for(const character of normalized){const code=character.charCodeAt(0);if(code<768||code>879)plain+=character;}return plain.trim().replace(/\s+/g," ");}
