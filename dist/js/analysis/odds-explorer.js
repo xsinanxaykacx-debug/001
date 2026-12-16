@@ -450,7 +450,7 @@ function renderSelection(analysis, selectedResult, marketBreakdown) {
         '<div class="legend-item"><i class="legend-dot" style="background:var(--green)"></i>MS 1<strong>' + formatNumber(analysis.ms1) + ' · %' + percentages.ms1.toFixed(1).replace(".", ",") + '</strong></div>' +
         '<div class="legend-item"><i class="legend-dot" style="background:var(--orange)"></i>MS X<strong>' + formatNumber(analysis.msx) + ' · %' + percentages.msx.toFixed(1).replace(".", ",") + '</strong></div>' +
         '<div class="legend-item"><i class="legend-dot" style="background:var(--blue)"></i>MS 2<strong>' + formatNumber(analysis.ms2) + ' · %' + percentages.ms2.toFixed(1).replace(".", ",") + '</strong></div>' +
-      '</div></div>
+      '</div></div>';
 }
 
 function renderMarketDistributions(analysis) {
