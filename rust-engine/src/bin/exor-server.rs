@@ -318,35 +318,162 @@ fn archive_metadata(
     Ok(HttpResponse::json(200, body, origin))
 }
 
-fn odds_explorer_frequency(connection: &Connection, parameters: &HashMap<String, String>, origin: Option<String>) -> Result<HttpResponse, String> {
-    let ordinal = parameters.get("ordinal").ok_or("ordinal zorunludur.")?.parse::<i64>().map_err(|_| "ordinal geçersiz.")?;
-    if !(0..256).contains(&ordinal) { return Err("Market ordinal aralık dışında.".into()); }
-    let exists: bool = connection.query_row("SELECT EXISTS(SELECT 1 FROM market_columns WHERE ordinal=?1)", [ordinal], |r| r.get(0)).map_err(|e| e.to_string())?;
-    if !exists { return Err("Market bulunamadı.".into()); }
-    let mut st = connection.prepare("SELECT ov.value, COALESCE(m.score,''), COUNT(*) FROM odds_values ov JOIN matches m ON m.id=ov.match_id WHERE ov.ordinal=?1 AND ov.value>1 GROUP BY ov.value, m.score ORDER BY ov.value").map_err(|e| e.to_string())?;
-    let rows = st.query_map([ordinal], |r| Ok((r.get::<_, f64>(0)?, r.get::<_, String>(1)?, r.get::<_, i64>(2)?))).map_err(|e| e.to_string())?;
-    let mut items=Vec::new();
-    for row in rows { let (odds,score,count)=row.map_err(|e|e.to_string())?; items.push(format!("{{\"odds\":{odds:.8},\"score\":{},\"matches\":{count}}}",json_string(&score))); }
-    Ok(HttpResponse::json(200,format!("[{}]",items.join(",")),origin))
+fn odds_explorer_frequency(
+    connection: &Connection,
+    parameters: &HashMap<String, String>,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let ordinal = parameters
+        .get("ordinal")
+        .ok_or("ordinal zorunludur.")?
+        .parse::<i64>()
+        .map_err(|_| "ordinal geçersiz.")?;
+    if !(0..256).contains(&ordinal) {
+        return Err("Market ordinal aralık dışında.".into());
+    }
+
+    let exists: bool = connection
+        .query_row(
+            "SELECT EXISTS(SELECT 1 FROM market_columns WHERE ordinal=?1)",
+            [ordinal],
+            |row| row.get(0),
+        )
+        .map_err(|error| error.to_string())?;
+    if !exists {
+        return Err("Market bulunamadı.".into());
+    }
+
+    let mut statement = connection
+        .prepare(
+            "SELECT odds.value, COALESCE(matches.score,''), COUNT(*)
+             FROM odds_values AS odds
+             JOIN matches ON matches.id=odds.match_id
+             WHERE odds.ordinal=?1 AND odds.value>1
+             GROUP BY odds.value, matches.score
+             ORDER BY odds.value",
+        )
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([ordinal], |row| {
+            Ok((
+                row.get::<_, f64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })
+        .map_err(|error| error.to_string())?;
+
+    let mut items = Vec::new();
+    for row in rows {
+        let (odds, score, count) = row.map_err(|error| error.to_string())?;
+        items.push(format!(
+            "{{\"odds\":{odds:.8},\"score\":{},\"matches\":{count}}}",
+            json_string(&score)
+        ));
+    }
+
+    Ok(HttpResponse::json(
+        200,
+        format!("[{}]", items.join(",")),
+        origin,
+    ))
 }
 
-fn odds_explorer_sample(connection: &Connection, parameters: &HashMap<String, String>, origin: Option<String>) -> Result<HttpResponse, String> {
-    let ordinal = parameters.get("ordinal").ok_or("ordinal zorunludur.")?.parse::<i64>().map_err(|_| "ordinal geçersiz.")?;
-    let odds = parameters.get("odds").ok_or("odds zorunludur.")?.replace(',', ".").parse::<f64>().map_err(|_| "odds geçersiz.")?;
-    if !(0..256).contains(&ordinal) || !odds.is_finite() || odds<=1.0 { return Err("Market veya oran değeri geçersiz.".into()); }
-    let mut st=connection.prepare("SELECT m.id, COALESCE(m.score,''), COALESCE(m.ht_score,''), mc.ordinal, mc.name, ov.value FROM matches m JOIN odds_values selected ON selected.match_id=m.id AND selected.ordinal=?1 AND ABS(selected.value-?2)<0.000001 LEFT JOIN odds_values ov ON ov.match_id=m.id LEFT JOIN market_columns mc ON mc.ordinal=ov.ordinal ORDER BY m.id, ov.ordinal").map_err(|e|e.to_string())?;
-    let rows=st.query_map(rusqlite::params![ordinal,odds],|r|Ok((r.get::<_,i64>(0)?,r.get::<_,String>(1)?,r.get::<_,String>(2)?,r.get::<_,Option<i64>>(3)?,r.get::<_,Option<String>>(4)?,r.get::<_,Option<f64>>(5)?))).map_err(|e|e.to_string())?;
-    let mut matches:Vec<(i64,String,String,Vec<String>)>=Vec::new();
+fn odds_explorer_sample(
+    connection: &Connection,
+    parameters: &HashMap<String, String>,
+    origin: Option<String>,
+) -> Result<HttpResponse, String> {
+    let ordinal = parameters
+        .get("ordinal")
+        .ok_or("ordinal zorunludur.")?
+        .parse::<i64>()
+        .map_err(|_| "ordinal geçersiz.")?;
+    let odds = parameters
+        .get("odds")
+        .ok_or("odds zorunludur.")?
+        .replace(',', ".")
+        .parse::<f64>()
+        .map_err(|_| "odds geçersiz.")?;
+
+    if !(0..256).contains(&ordinal) || !odds.is_finite() || odds <= 1.0 {
+        return Err("Market veya oran değeri geçersiz.".into());
+    }
+
+    let mut statement = connection
+        .prepare(
+            "SELECT
+                matches.id,
+                COALESCE(matches.score,''),
+                COALESCE(matches.ht_score,''),
+                market_columns.ordinal,
+                market_columns.name,
+                odds_values.value
+             FROM matches
+             JOIN odds_values AS selected
+                ON selected.match_id=matches.id
+                AND selected.ordinal=?1
+                AND ABS(selected.value-?2)<0.000001
+             LEFT JOIN odds_values
+                ON odds_values.match_id=matches.id
+             LEFT JOIN market_columns
+                ON market_columns.ordinal=odds_values.ordinal
+             ORDER BY matches.id, odds_values.ordinal",
+        )
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map(rusqlite::params![ordinal, odds], |row| {
+            Ok((
+                row.get::<_, i64>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, Option<i64>>(3)?,
+                row.get::<_, Option<String>>(4)?,
+                row.get::<_, Option<f64>>(5)?,
+            ))
+        })
+        .map_err(|error| error.to_string())?;
+
+    let mut matches: Vec<(i64, String, String, Vec<String>)> = Vec::new();
     for row in rows {
-        let (id,score,ht,market_ordinal,market_name,value)=row.map_err(|e|e.to_string())?;
-        if matches.last().is_none_or(|item|item.0!=id) { matches.push((id,score,ht,Vec::new())); }
-        if let (Some(ord),Some(name),Some(value))=(market_ordinal,market_name,value) {
-            matches.last_mut().unwrap().3.push(format!("{{\"ordinal\":{ord},\"market\":{},\"value\":{value:.8}}}",json_string(&name)));
+        let (id, score, ht_score, market_ordinal, market_name, value) =
+            row.map_err(|error| error.to_string())?;
+
+        if matches.last().is_none_or(|item| item.0 != id) {
+            matches.push((id, score, ht_score, Vec::new()));
+        }
+
+        if let (Some(ordinal), Some(name), Some(value)) =
+            (market_ordinal, market_name, value)
+        {
+            matches.last_mut().unwrap().3.push(format!(
+                "{{\"ordinal\":{ordinal},\"market\":{},\"value\":{value:.8}}}",
+                json_string(&name)
+            ));
         }
     }
-    let total=matches.len();
-    let items=matches.into_iter().map(|(id,score,ht,odds)|format!("{{\"id\":{id},\"score\":{},\"ht_score\":{},\"odds\":[{}]}}",json_string(&score),json_string(&ht),odds.join(","))).collect::<Vec<_>>();
-    Ok(HttpResponse::json(200,format!("{{\"total\":{total},\"matches\":[{}]}}",items.join(",")),origin))
+
+    let total = matches.len();
+    let items = matches
+        .into_iter()
+        .map(|(id, score, ht_score, odds)| {
+            format!(
+                "{{\"id\":{id},\"score\":{},\"ht_score\":{},\"odds\":[{}]}}",
+                json_string(&score),
+                json_string(&ht_score),
+                odds.join(",")
+            )
+        })
+        .collect::<Vec<_>>();
+
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"total\":{total},\"matches\":[{}]}}",
+            items.join(",")
+        ),
+        origin,
+    ))
 }
 
 fn market_list(
