@@ -1,7 +1,7 @@
 const MARKET_COLUMNS = [
   { id: "ms", title: "MS", market: "MS · Maç Sonucu", choices: ["1", "X", "2"] },
   { id: "iy", title: "İY", market: "İY · İlk Yarı Sonucu", choices: ["1", "X", "2"] },
-  { id: "kg", title: "KG", market: "KG · Karşılıklı Gol", choices: ["Yok", "Var"] },
+  { id: "kg", title: "KG", market: "KG · Karşılıklı Gol", choices: ["Var", "Yok"] },
   { id: "au05", title: "0,5 AÜ", market: "0,5 Alt / Üst", choices: ["Alt", "Üst"] },
   { id: "au15", title: "1,5 AÜ", market: "1,5 Alt / Üst", choices: ["Alt", "Üst"] },
   { id: "au25", title: "2,5 AÜ", market: "2,5 Alt / Üst", choices: ["Alt", "Üst"] },
@@ -51,11 +51,31 @@ function aiMarketOutcomes(prediction, market) {
   if (!source && market.id === "ms" && Array.isArray(prediction.probabilities)) {
     source = { choices: ["1", "X", "2"], probabilities: prediction.probabilities };
   }
-  if (!source || !Array.isArray(source.probabilities) ||
+  if (!source) return new Map();
+
+  if (Array.isArray(source.outcomes)) {
+    const values = new Map(source.outcomes.map(item => [
+      String(item?.label ?? item?.choice ?? ""),
+      Number(item?.probability)
+    ]));
+    return new Map(market.choices.map(choice => {
+      const probability = values.get(choice);
+      return [choice, Number.isFinite(probability) && probability >= 0 && probability <= 1
+        ? probability * 100 : NaN];
+    }));
+  }
+
+  if (!Array.isArray(source.probabilities) ||
       source.probabilities.length !== market.choices.length) return new Map();
-  const probabilities = source.probabilities.map(Number);
-  if (probabilities.some(value => !Number.isFinite(value) || value < 0 || value > 1)) return new Map();
-  return new Map(market.choices.map((choice, index) => [choice, probabilities[index] * 100]));
+  const labels = Array.isArray(source.choices) &&
+    source.choices.length === source.probabilities.length
+    ? source.choices.map(String) : market.choices;
+  const values = new Map(labels.map((choice, index) => [choice, Number(source.probabilities[index])]));
+  return new Map(market.choices.map(choice => {
+    const probability = values.get(choice);
+    return [choice, Number.isFinite(probability) && probability >= 0 && probability <= 1
+      ? probability * 100 : NaN];
+  }));
 }
 
 export function buildBulkResultRow(group) {
