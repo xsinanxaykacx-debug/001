@@ -1,9 +1,10 @@
 import { getMarketTarget } from "./market-targets.js?v=20261216-1";
 
 const FEATURE_COUNT = 12;
-const DEFAULT_MARKETS = ["iy", "kg", "au05", "au15", "au25", "au35"];
+const DEFAULT_MARKETS = ["ms", "iy", "kg", "au05", "au15", "au25", "au35"];
 const PRODUCTION_TRAINING_CUTOFF = "2025-04-12";
 const MARKET_TITLES = {
+  ms: "MS 1X2",
   iy: "İY 1X2",
   kg: "KG Var/Yok",
   au05: "Maç 0,5 Alt/Üst",
@@ -638,7 +639,7 @@ export async function evaluateMultiMarketWalkForward(rows, {
 
   for (const marketId of ids) {
     const samples = await makeMarketSamples(built.records, marketId, cutoffDate, onProgress);
-    const classes = marketId === "iy" ? 3 : 2;
+    const classes = marketId === "iy" || marketId === "ms" ? 3 : 2;
     const trainCounts = classCounts(samples, classes);
     const result = {
       id: marketId, title: MARKET_TITLES[marketId],
@@ -973,7 +974,7 @@ export async function evaluateMultiMarketCalibrationWalkForward(rows, {
 
   for (const marketId of ids) {
     const samples = await makeMarketSamples(built.records, marketId, cutoffDate, onProgress);
-    const classes = marketId === "iy" ? 3 : 2;
+    const classes = marketId === "iy" || marketId === "ms" ? 3 : 2;
     const eligibleCounts = classCounts(samples, classes);
     const result = {
       id: marketId,
@@ -1219,7 +1220,7 @@ async function trainProductionMarketModels(rows, {
 
   const markets = Object.create(null);
   for (const marketId of ids) {
-    const classes = marketId === "iy" ? 3 : 2;
+    const classes = marketId === "iy" || marketId === "ms" ? 3 : 2;
     const samples = await makeMarketSamples(built.records, marketId, cutoffDate);
     const counts = classCounts(samples, classes);
     if (samples.length < minTrainingSamples || counts.some(count => count < minClassSamples)) {
@@ -1239,7 +1240,7 @@ async function trainProductionMarketModels(rows, {
       model,
       samples: samples.length,
       classCounts: counts,
-      labels: marketId === "iy" ? ["1", "X", "2"] :
+      labels: marketId === "iy" || marketId === "ms" ? ["1", "X", "2"] :
         marketId === "kg" ? ["Var", "Yok"] : ["Alt", "Üst"]
     };
   }
