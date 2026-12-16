@@ -1266,6 +1266,33 @@ export function renderMLBacktest(host, model) {
       : (metric.higherIsBetter ? difference > 0 : difference < 0) ? 1 : -1;
     return { ...metric, outcome };
   });
+  const comparisonTable = element("table", "ai-backtest-comparison-table");
+  const comparisonHead = element("thead");
+  const comparisonHeader = element("tr");
+  ["Metrik", "AI", "EXOR", "Fark (AI − EXOR)", "Daha iyi"].forEach(label =>
+    comparisonHeader.appendChild(element("th", "", label)));
+  comparisonHead.appendChild(comparisonHeader);
+  const comparisonBody = element("tbody");
+  for (const metric of comparisons) {
+    const row = element("tr");
+    const formatValue = value => metric.label === "Accuracy"
+      ? "%" + (value * 100).toFixed(2).replace(".", ",")
+      : value.toFixed(4);
+    row.appendChild(element("th", "", metric.label));
+    row.appendChild(element("td", "", metric.outcome === null ? "—" : formatValue(metric.ai)));
+    row.appendChild(element("td", "", metric.outcome === null ? "—" : formatValue(metric.baseline)));
+    const difference = metric.outcome === null ? null : metric.ai - metric.baseline;
+    const formattedDifference = difference === null ? "—" : metric.label === "Accuracy"
+      ? (difference > 0 ? "+" : "") + (difference * 100).toFixed(2).replace(".", ",") + " yp"
+      : (difference > 0 ? "+" : "") + difference.toFixed(4);
+    row.appendChild(element("td", "", formattedDifference));
+    row.appendChild(element("td", "", metric.outcome === null
+      ? "Veri yok"
+      : metric.outcome > 0 ? "AI" : metric.outcome < 0 ? "EXOR" : "Eşit"));
+    comparisonBody.appendChild(row);
+  }
+  comparisonTable.append(comparisonHead, comparisonBody);
+  host.appendChild(comparisonTable);
   const invalidMetrics = comparisons.filter(metric => metric.outcome === null);
   let verdict;
   if (invalidMetrics.length) {
