@@ -120,7 +120,7 @@ function parseCSVAsync(source) {
   if (typeof Worker === "undefined" || typeof Blob === "undefined" || typeof URL.createObjectURL !== "function") {
     return Promise.resolve(parseCSV(source));
   }
-  const workerCode = String.raw\`self.onmessage = function(event) {
+  const workerCode = String.raw`self.onmessage = function(event) {
     const source = event.data, rows = [];
     const counts = { ",": 0, ";": 0, "\\t": 0 };
     let quoted = false;
@@ -149,7 +149,7 @@ function parseCSVAsync(source) {
     }
     if (field.length || row.length) { row.push(field); rows.push(row); }
     self.postMessage(rows);
-  };\`;
+  };`;
   return new Promise(resolve => {
     let worker, workerUrl;
     const fallback = () => resolve(parseCSV(source));
