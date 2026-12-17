@@ -600,7 +600,7 @@
   .bulletin-match .bulletin-odd:nth-child(3) { grid-area: odd2; }
   .bulletin-select-wrap > button:first-child { grid-area: select; width: 92px; }
   .bulletin-pick { grid-area: pick; justify-self: center; }
-  .bulletin-match .compare-match-button { grid-area: compare; justify-self: end; width: 90px; }
+  .bulletin-match .compare-match-button { grid-area: compare; justify-self: end; width: 106px; }
   .bulletin-no-odds { grid-column: 1 / -1; grid-row: 2; }
 }
 
