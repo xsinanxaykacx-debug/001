@@ -364,7 +364,7 @@ test("bulk Excel export refuses to write when the EXOR folder is not connected",
 
 
 test("bulletin fetch fills today's date, loads matches and starts live refresh", async () => {
-  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn","bulletinLastUpdated","bulletinLiveToggle","bulletinLiveBadge"]) document.getElementById(id)?.remove();
+  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn","bulletinLastUpdated","bulletinLiveToggle","bulletinLiveBadge","bulletinLeagueFilter","bulletinLeagueOptions"]) document.getElementById(id)?.remove();
   const list = document.createElement("div");
   list.id = "bulletinList";
   const status = document.createElement("div");
