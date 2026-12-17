@@ -520,12 +520,12 @@ export function initArchiveTools() {
       const result = await mergeArchiveFile(file);
       renderArchiveAudit(auditHost, CSV_ROWS);
       if (typeof window.arsivTablosunuYukle === "function") await window.arsivTablosunuYukle();
-      alert(`Arşiv güncellendi. Yeni maç: ${result.imported.toLocaleString("tr-TR")} · Eksik alanı tamamlanan tekrar: ${result.enriched.toLocaleString("tr-TR")} · Atlanan: ${result.ignored.toLocaleString("tr-TR")} · Veri eklemeyen tekrar: ${result.duplicateIncoming.toLocaleString("tr-TR")} · Toplam: ${result.total.toLocaleString("tr-TR")}. Birleşik CSV'yi indirmek için "Birleşik arşivi indir" düğmesini kullan.`);
+      alert(`Arşiv güncellendi. Yeni maç: ${result.imported.toLocaleString("tr-TR")} · Eksik alanı tamamlanan tekrar: ${result.enriched.toLocaleString("tr-TR")} · Atlanan: ${result.ignored.toLocaleString("tr-TR")} · Veri eklemeyen tekrar: ${result.duplicateIncoming.toLocaleString("tr-TR")} · Toplam: ${result.total.toLocaleString("tr-TR")}. Birleşik CSV'yi indirmek için "Arşiv İndir" düğmesini kullan.`);
     } catch (error) {
       alert(error?.message || String(error));
     } finally {
       importButton.disabled = false;
-      importButton.textContent = "CSV ile Arşivi Genişlet";
+      importButton.textContent = "Arşiv Güncelle";
       input.value = "";
     }
   });
@@ -536,7 +536,7 @@ export function initArchiveTools() {
     catch (error) { alert(error?.message || String(error)); }
     finally {
       exportButton.disabled = false;
-      exportButton.textContent = "Birleşik Arşivi İndir";
+      exportButton.textContent = "Arşiv İndir";
     }
   });
   refresh();
