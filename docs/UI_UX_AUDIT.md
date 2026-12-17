@@ -115,3 +115,13 @@ EXOR'un mevcut arayüzü modüler HTML/CSS/JS yapısında. Framework değişikli
 ## Sınırlamalar
 
 Bu rapor GitHub `main` kaynak dosyalarının statik incelemesine dayanır. Tarayıcıda gerçek ekran görüntüsü, Lighthouse, klavye testi ve ağ profili alınmadı. Dolayısıyla performans kazanımı veya görsel kusur iddiaları ölçülmüş sonuç olarak sunulmamaktadır.
+
+
+## Test altyapısı — ek doğrulama
+
+- `package.json` içinde `npm test` ve `npm run test:coverage` komutları mevcut; test altyapısı Node.js `node:test` ve jsdom kullanıyor.
+- `tests/accessibility.test.mjs` navigasyon, focus-visible, yüksek kontrast ve bazı ARIA durumları için kaynak-kodu kontrolleri içeriyor.
+- `tests/competition-performance-ui.test.mjs` jsdom üzerinde belirli UI render davranışlarını doğruluyor.
+- `.github/workflows/test.yml` Node testlerini ve coverage eşiklerini CI'da çalıştırıyor.
+- Bu testler değerlidir ancak gerçek Chromium/Firefox ekran görüntüsü, CSS computed-style, responsive layout veya gerçek etkileşim performansı ölçümü yerine geçmez. Playwright yapılandırması ve browser-based visual regression akışı kökte bulunamadı.
+- Sonraki güvenli adım: mevcut Node/jsdom testlerini koruyup, yalnızca ihtiyaç duyulan kritik UI akışları için hafif bir gerçek tarayıcı doğrulaması ekleme seçeneğini değerlendirmek. Yeni bağımlılık eklemeden önce CI maliyeti ve yerel EXOR kullanım şekli dikkate alınmalı.
