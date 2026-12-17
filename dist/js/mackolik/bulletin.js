@@ -3,7 +3,7 @@ import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 import { startLiveUpdate, stopLiveUpdate, isLiveUpdateActive, compareOddsChanges } from "./live-update.js";
-import { applyBulletinMatchOdds } from "../data/rust-archive.js?v=20261217-exact-match-breakdown";
+import { applyBulletinMatchOdds } from "../data/rust-archive.js?v=20261217-combo-filter";
 import { buildBulkResultRow, buildBulkResultsExportRows, renderBulkResultsTable } from "../ui/render-bulk-results.js";
 import { CSV_ROWS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { predictMultiMarketMatch } from "../analysis/multi-market-walk-forward.js?v=20261216-production-ai";
