@@ -714,7 +714,7 @@ function renderArchiveBulletinAction() {
   button.type = "button";
   button.className = "btn-primary";
   button.textContent = "Bültende Eşleşen Maçları Bul";
-  button.addEventListener("click", () => runArchiveBulletinMatch(section, button));
+  button.addEventListener("click", () => runArchiveBulletinProfileMatch(section, button));
   section.appendChild(button);
 }
 
@@ -756,7 +756,7 @@ function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
   section.appendChild(results);
 }
 
-function runArchiveBulletinMatch(section, button) {
+function runArchiveBulletinProfileMatch(section, button) {
   button.disabled = true;
   button.textContent = "Bülten oranları karşılaştırılıyor…";
   try {
