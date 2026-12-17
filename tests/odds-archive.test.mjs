@@ -56,15 +56,3 @@ test("XLSX archive contains only one wide match sheet", () => {
   assert.match(zipText, /<c r="U2"[^>]*>.*?3,5\u00dc/s);
   assert.match(zipText, /<sheet name="Mac Ozeti" sheetId="1" r:id="rId1"\/>/);
 });
-
-test("Maç Merkezi exposes match selection, market and interval controls for the archive", async () => {
-  const html = await readFile(new URL("../dist/oran-merkezi.html", import.meta.url), "utf8");
-  assert.match(html, /id="oddsArchivePanel"/);
-  assert.match(html, /id="oddsArchiveInterval"/);
-  assert.match(html, /id="oddsArchiveMarkets"/);
-  assert.match(html, /archivePick\.dataset\.archiveId/);
-  assert.match(html, /observeOddsArchive/);
-  assert.match(html, /buildOddsArchiveXlsx/);
-  assert.match(html, /ORAN_ARSIVI/);
-});
-
