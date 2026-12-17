@@ -196,7 +196,7 @@ function measureSourceColumnWidths() {
   });
 }
 
-function renderFilterHistory() {
+export function renderFilterHistory() {
   const host = byId("rustArchiveFilterHistory");
   const list = byId("rustArchiveFilterList");
   const count = byId("rustArchiveFilterCount");
@@ -234,7 +234,7 @@ function renderFilterHistory() {
   }
 }
 
-function renderVirtualGrid() {
+export function renderVirtualGrid() {
   const { canvas, rowVirtualizer, columnVirtualizer, sourceRows, sourceColumns } = state;
   if (!canvas || !rowVirtualizer || !columnVirtualizer) return;
 
@@ -704,7 +704,7 @@ export function summarizeBulletinRows(rows, columns) {
   return summary;
 }
 
-function renderArchiveBulletinAction() {
+export function renderArchiveBulletinAction() {
   const pager = byId("rustArchiveCount")?.closest(".rust-archive-pager");
   if (!pager) return;
   let section = byId("rustArchiveBulletinProfile");
@@ -728,7 +728,7 @@ function renderArchiveBulletinAction() {
   section.appendChild(button);
 }
 
-function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
+export function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
   const results = document.createElement("div");
   results.className = "recommendation-list";
   const summary = document.createElement("div");
@@ -1031,7 +1031,7 @@ function renderDistribution(containerId, items, total) {
   }
 }
 
-function renderSummary(summary = {}) {
+export function renderSummary(summary = {}) {
   text("rustArchiveSummaryMatches", formatNumber(summary.matches ?? state.total));
   text("rustArchiveSummaryLeagues", formatNumber(summary.leagues ?? 0));
   text("rustArchiveSummarySeasons", formatNumber(summary.seasons ?? 0));
@@ -1169,7 +1169,7 @@ function clearSourceBenchmark() {
   if (panel) panel.hidden = true;
 }
 
-async function prepareMemoryEngine() {
+export async function prepareMemoryEngine() {
   const button = byId("rustArchivePrepareMemory");
   if (button) button.disabled = true;
   setStatus("RAM motoru hazırlanıyor · arşiv bir kez okunuyor…");
@@ -1194,7 +1194,7 @@ async function prepareMemoryEngine() {
   }
 }
 
-async function runSourceBenchmark() {
+export async function runSourceBenchmark() {
   if (state.busy || state.benchmarkBusy) return;
   const button = byId("rustArchiveBenchmark");
   const panel = byId("rustArchiveBenchmarkPanel");
