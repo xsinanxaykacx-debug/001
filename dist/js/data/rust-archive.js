@@ -323,7 +323,9 @@ export function renderVirtualGrid() {
           state.page = 1;
           if (state.scrollElement) state.scrollElement.scrollTop = 0;
           renderVirtualGrid();
-          const filterInput = state.canvas?.querySelector('.rust-source-filter-cell input[aria-label="' + CSS.escape(column.name + " filtresi") + '"]');
+          const filterLabel = column.name + " filtresi";
+          const filterInput = Array.from(state.canvas?.querySelectorAll(".rust-source-filter-cell input") || [])
+            .find(input => input.getAttribute("aria-label") === filterLabel);
           filterInput?.focus({ preventScroll: true });
           void runQuery();
         };
