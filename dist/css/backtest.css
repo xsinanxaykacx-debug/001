@@ -100,3 +100,49 @@
 .ai-backtest-bar-ai{background:var(--success)}
 .ai-backtest-bar-exor{background:var(--accent)}
 @media(max-width:600px){.ai-backtest-metrics{grid-template-columns:1fr}.ai-backtest-description{min-height:0}}
+
+
+/* EXOR AI: five markets in one compact prediction card */
+.ai-prediction-card{
+  margin-top:10px;padding:12px;border:1px solid var(--border);
+  border-radius:12px;background:linear-gradient(145deg,var(--surface-2),var(--surface));
+  min-width:0;box-shadow:0 5px 18px rgba(0,0,0,.12)
+}
+.ai-prediction-match{margin:0 0 11px;font-size:14px;font-weight:750;color:var(--text);letter-spacing:.1px}
+.ai-market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.ai-market-prediction{
+  min-width:0;padding:9px;border:1px solid var(--border);border-radius:9px;
+  background:var(--surface);display:flex;flex-direction:column;gap:8px
+}
+.ai-market-prediction:last-child:nth-child(odd){grid-column:1/-1}
+.ai-market-prediction-title{margin:0;font-size:11px;font-weight:750;color:var(--muted);letter-spacing:.25px}
+.ai-outcome-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(58px,1fr));gap:6px}
+.ai-outcome-chip{min-width:0;padding:6px 7px;border:1px solid var(--border);border-radius:7px;background:var(--surface-2)}
+.ai-outcome-line{display:flex;align-items:center;justify-content:space-between;gap:4px;white-space:nowrap}
+.ai-outcome-label{font-size:10px;font-weight:700;color:var(--muted)}
+.ai-outcome-percent{font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--text)}
+.ai-outcome-track{height:3px;margin-top:5px;overflow:hidden;border-radius:99px;background:var(--border)}
+.ai-outcome-fill{display:block;height:100%;border-radius:99px;background:var(--primary)}
+.ai-outcome-chip.is-home .ai-outcome-percent,.ai-outcome-chip.is-home .ai-outcome-label{color:#00C58A}
+.ai-outcome-chip.is-home .ai-outcome-fill{background:#00C58A}
+.ai-outcome-chip.is-draw .ai-outcome-percent,.ai-outcome-chip.is-draw .ai-outcome-label{color:#E6AE42}
+.ai-outcome-chip.is-draw .ai-outcome-fill{background:#E6AE42}
+.ai-outcome-chip.is-away .ai-outcome-percent,.ai-outcome-chip.is-away .ai-outcome-label{color:#4EA8DE}
+.ai-outcome-chip.is-away .ai-outcome-fill{background:#4EA8DE}
+.ai-outcome-chip.is-under .ai-outcome-percent,.ai-outcome-chip.is-under .ai-outcome-label{color:#4EA8DE}
+.ai-outcome-chip.is-under .ai-outcome-fill{background:#4EA8DE}
+.ai-outcome-chip.is-over .ai-outcome-percent,.ai-outcome-chip.is-over .ai-outcome-label{color:#F0A52B}
+.ai-outcome-chip.is-over .ai-outcome-fill{background:#F0A52B}
+.ai-outcome-chip.is-yes .ai-outcome-percent,.ai-outcome-chip.is-yes .ai-outcome-label{color:#00C58A}
+.ai-outcome-chip.is-yes .ai-outcome-fill{background:#00C58A}
+.ai-outcome-chip.is-no .ai-outcome-percent,.ai-outcome-chip.is-no .ai-outcome-label{color:#D18BE8}
+.ai-outcome-chip.is-no .ai-outcome-fill{background:#D18BE8}
+.ai-market-unavailable{font-size:10px;color:var(--muted)}
+.ai-card-note{margin:9px 1px 0;padding-top:8px;border-top:1px solid var(--border);font-size:10px;line-height:1.4}
+.ai-accuracy-note{color:var(--muted)}
+@media(max-width:600px){
+  .ai-prediction-card{padding:9px}
+  .ai-market-grid{grid-template-columns:minmax(0,1fr);gap:7px}
+  .ai-market-prediction:last-child:nth-child(odd){grid-column:auto}
+  .ai-market-prediction{padding:8px}
+}
