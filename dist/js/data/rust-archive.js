@@ -563,7 +563,25 @@ export async function applyBulletinMatchOdds(match) {
   setStatus(match.home + " – " + match.away + " oranları filtrelere aktarıldı · " +
     updates.map(item => item.name + " " + item.value).join(" · "), "success");
   byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  await runQuery();
+  // Load the archive without applying the transferred odds as AND filters.
+  // Those odds are evaluated progressively by runArchiveBulletinMatch (5/5 → 1/5).
+  const savedColumnFilters = state.columnFilters;
+  const savedExactColumnFilters = state.exactColumnFilters;
+  const oddsOrdinals = new Set(columns.map(column => Number(column.ordinal)));
+  state.columnFilters = Object.assign(Object.create(null), savedColumnFilters);
+  state.exactColumnFilters = new Set(savedExactColumnFilters);
+  for (const ordinal of oddsOrdinals) {
+    delete state.columnFilters[ordinal];
+    state.exactColumnFilters.delete(ordinal);
+  }
+  try {
+    await runQuery();
+  } finally {
+    state.columnFilters = savedColumnFilters;
+    state.exactColumnFilters = savedExactColumnFilters;
+    renderFilterHistory();
+    renderVirtualGrid();
+  }
   return true;
 }
 
