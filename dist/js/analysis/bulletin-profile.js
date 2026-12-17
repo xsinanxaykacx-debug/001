@@ -12,7 +12,8 @@ const ODDS_LABELS = {
   A25Alt:"2,5 Alt", A25Ust:"2,5 Üst",
   A35Alt:"3,5 Alt", A35Ust:"3,5 Üst",
   IY05Alt:"İY 0,5 Alt", IY05Ust:"İY 0,5 Üst",
-  IY15Alt:"İY 1,5 Alt", IY15Ust:"İY 1,5 Üst"
+  IY15Alt:"İY 1,5 Alt", IY15Ust:"İY 1,5 Üst",
+  TGA01:"0-1 Gol", TGA23:"2-3 Gol", TGA45:"4-5 Gol", TGA6:"6+ Gol"
 };
 
 function outcomeConfig(keys) {
