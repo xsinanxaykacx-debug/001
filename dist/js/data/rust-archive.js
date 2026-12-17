@@ -743,9 +743,11 @@ async function runArchiveBulletinMatch(match) {
     for (let level = count; level >= 2; level--) {
       const combinations = makeCombinations(odds, level);
       const rowMap = new Map();
-      const levelMatchedOrdinals = new Set();
+      let bestCombinationCount = 0;
+      let bestCombinationOrdinals = new Set();
 
       for (const combination of combinations) {
+        const combinationRows = new Map();
         const params = new URLSearchParams(baseParams);
         for (const item of combination) {
           params.set("filter." + item.ordinal, "=" + item.odd.toFixed(2));
@@ -760,9 +762,12 @@ async function runArchiveBulletinMatch(match) {
           total = Number(result.total || 0);
           if (Array.isArray(result.columns) && result.columns.length) columns = result.columns;
           const rows = Array.isArray(result.rows) ? result.rows : [];
-          if (rows.length) for (const item of combination) levelMatchedOrdinals.add(Number(item.ordinal));
           for (const row of rows) {
-            if (row && row.id != null) rowMap.set(String(row.id), row);
+            if (row && row.id != null) {
+              const id = String(row.id);
+              combinationRows.set(id, row);
+              rowMap.set(id, row);
+            }
           }
           offset += rows.length;
           checkedQueries++;
@@ -773,12 +778,19 @@ async function runArchiveBulletinMatch(match) {
           );
           if (!rows.length) break;
         } while (offset < total);
+
+        // Highlight only the strongest individual combination, not the union
+        // of every combination that happened to return a match.
+        if (combinationRows.size > bestCombinationCount) {
+          bestCombinationCount = combinationRows.size;
+          bestCombinationOrdinals = new Set(combination.map(item => Number(item.ordinal)));
+        }
       }
 
       if (rowMap.size) {
         matchedRows = Array.from(rowMap.values());
         matchedLevel = level;
-        state.bulletinMatchedOrdinals = levelMatchedOrdinals;
+        state.bulletinMatchedOrdinals = bestCombinationOrdinals;
         break;
       }
     }
