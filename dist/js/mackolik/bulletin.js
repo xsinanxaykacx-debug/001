@@ -316,6 +316,10 @@ export function mackolikBulteniniGoster() {
   });
 
   list.replaceChildren();
+  const bulkHint = document.createElement("div");
+  bulkHint.className = "bulk-selection-hint";
+  bulkHint.textContent = "Toplu analiz için maç kutularını seçin.";
+  list.appendChild(bulkHint);
   if (!visible.length) {
     const empty = document.createElement("div");
     empty.className = "bulletin-empty";
