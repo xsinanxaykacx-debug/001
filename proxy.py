@@ -165,7 +165,6 @@ if __name__ == "__main__":
     print("İddaa API proxy: /iddaa-api?path=...")
     print("Maçkolik proxy (eski arşiv bağlantısı): /proxy?url=...")
     print("Durdurmak için Ctrl+C")
-    tarayiciyi_ac(adres)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -110,7 +110,7 @@ test("async cleanup matches sync cleanup and keeps duplicate identity groups acr
   assert.deepEqual(asyncResult.report.backtestSamples, sync.report.backtestSamples);
   assert.equal(asyncResult.rows.length, 5001);
   assert.equal(asyncResult.rows.length, sync.rows.length);
-  assert.equal(asyncResult.rows[0]["Maç Sonucu | X"], "");
+  assert.equal(asyncResult.rows[0]["Maç Sonucu | X"], undefined);
   assert.equal(asyncResult.rows[5000]["Maç Sonucu | X"], "3.20");
   assert.equal(asyncResult.rows[5000]["Maç Sonucu | 2"], "4.10");
   assert.deepEqual(asyncResult.rows.map(row => row["Maç ID"]), sync.rows.map(row => row["Maç ID"]));
