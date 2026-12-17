@@ -481,3 +481,140 @@ test("bulk analysis exits without touching the UI when no matches are selected",
   await bulletin.mackolikSecilenleriTopluAnalizEt();
   assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI, previousResults);
 });
+
+
+function prepareBulkAnalysisDom() {
+  for (const id of ["bulkAnalyzeBtn", "bulkStatus", "bulkRecommendations", "matchRecommendations", "bulkProgress", "bulkProgressBar", "bulkProgressText", "bulkProgressPercent", "refMS1", "refEvSahibi", "refDeplasman", "url"]) {
+    document.getElementById(id)?.remove();
+  }
+  const runButton = document.createElement("button");
+  runButton.id = "bulkAnalyzeBtn";
+  const status = document.createElement("div");
+  status.id = "bulkStatus";
+  const output = document.createElement("div");
+  output.id = "bulkRecommendations";
+  const recommendations = document.createElement("div");
+  recommendations.id = "matchRecommendations";
+  const progress = document.createElement("div");
+  progress.id = "bulkProgress";
+  const bar = document.createElement("div");
+  bar.id = "bulkProgressBar";
+  const text = document.createElement("div");
+  text.id = "bulkProgressText";
+  const percent = document.createElement("div");
+  percent.id = "bulkProgressPercent";
+  const track = document.createElement("div");
+  track.className = "bulk-progress-track";
+  progress.appendChild(track);
+  const ms1 = document.createElement("input");
+  ms1.id = "refMS1";
+  ms1.value = "2.10";
+  const home = document.createElement("input");
+  home.id = "refEvSahibi";
+  const away = document.createElement("input");
+  away.id = "refDeplasman";
+  const url = document.createElement("input");
+  url.id = "url";
+  document.body.append(runButton, status, output, recommendations, progress, bar, text, percent, ms1, home, away, url);
+  return { runButton, status, output, recommendations, progress, text };
+}
+
+function configureBulkAnalysisGlobals() {
+  window.EXOR = {
+    stats: {
+      wilsonLower: () => 50,
+      wilsonInterval: () => [50, 70]
+    },
+    mlModel: {
+      predictMatch: () => ({ probabilities: [0.6, 0.25, 0.15] })
+    }
+  };
+  window.FIRO_TOPLU_ANALIZ_AKTIF = false;
+  window.FIRO_TOPLU_FILTR_KEYS = ["before"];
+  window.FIRO_TOPLU_REF_CHECK_IDS = ["before"];
+}
+
+test("bulk analysis processes selected matches, renders results and restores global/UI state", async () => {
+  const ui = prepareBulkAnalysisDom();
+  configureBulkAnalysisGlobals();
+  const match = {
+    id: "bulk-success", home: "Ev Takımı", away: "Deplasman", league: "Test Lig",
+    date: "18/12/2026", time: "20:00", odds: { MS1: "2.10" }
+  };
+  bulletin.setMackolikBultenMaclari([match]);
+  bulletin.setMackolikSeciliMaclar(new Set([match.id]));
+  let selectedMatch = null;
+  globalThis.eslestir = async selected => {
+    selectedMatch = selected;
+    ui.recommendations._bulkOneriGruplari = [{
+      matchedCount: 1, selectedCount: 1, matchCount: 80, validCount: 80,
+      recommendations: [{
+        market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80,
+        hits: 48, method: "Birebir", noVigPercent: 55, edgePercent: 5
+      }],
+      allRecommendations: [{
+        market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80,
+        hits: 48, method: "Birebir"
+      }]
+    }];
+  };
+
+  try {
+    await bulletin.mackolikSecilenleriTopluAnalizEt();
+    assert.equal(selectedMatch, match);
+    assert.equal(ui.runButton.disabled, false);
+    assert.match(ui.output.textContent, /Toplu Analiz/);
+    assert.match(ui.output.textContent, /1 maç analiz edildi/);
+    assert.equal(ui.recommendations.style.display, "block");
+    assert.match(ui.recommendations.textContent, /Toplu Analizin Genel İlk 5 Tercihi/);
+    assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI.length, 1);
+    assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI[0].failed, false);
+    assert.equal(window.FIRO_TOPLU_ANALIZ_AKTIF, false);
+    assert.equal(window.FIRO_TOPLU_FILTR_KEYS, null);
+    assert.equal(window.FIRO_TOPLU_REF_CHECK_IDS, null);
+    assert.equal(ui.text.textContent, "Toplu analiz tamamlandı");
+  } finally {
+    delete globalThis.eslestir;
+    delete window.EXOR;
+    ui.runButton.remove();
+    ui.status.remove();
+    ui.output.remove();
+    ui.recommendations.remove();
+  }
+});
+
+test("bulk analysis catches a cohort conversion error and still executes finally cleanup", async () => {
+  const ui = prepareBulkAnalysisDom();
+  configureBulkAnalysisGlobals();
+  const match = {
+    id: "bulk-error", home: "Ev Takımı", away: "Deplasman", league: "Test Lig",
+    odds: { MS1: "2.10" }
+  };
+  bulletin.setMackolikBultenMaclari([match]);
+  bulletin.setMackolikSeciliMaclar(new Set([match.id]));
+  globalThis.eslestir = async () => {
+    ui.recommendations._bulkOneriGruplari = new Proxy([], {
+      get(target, property, receiver) {
+        if (property === "map") throw new Error("cohort conversion failed");
+        return Reflect.get(target, property, receiver);
+      }
+    });
+  };
+
+  try {
+    await bulletin.mackolikSecilenleriTopluAnalizEt();
+    assert.match(ui.status.textContent, /Toplu analiz durdu: cohort conversion failed/);
+    assert.equal(ui.runButton.disabled, false);
+    assert.equal(window.FIRO_TOPLU_ANALIZ_AKTIF, false);
+    assert.equal(window.FIRO_TOPLU_FILTR_KEYS, null);
+    assert.equal(window.FIRO_TOPLU_REF_CHECK_IDS, null);
+    assert.equal(ui.text.textContent, "Toplu analiz tamamlandı");
+  } finally {
+    delete globalThis.eslestir;
+    delete window.EXOR;
+    ui.runButton.remove();
+    ui.status.remove();
+    ui.output.remove();
+    ui.recommendations.remove();
+  }
+});
