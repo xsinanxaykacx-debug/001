@@ -39,7 +39,8 @@ const state = {
   bulletinMatchCandidates: [],
   bulletinMatchOdds: [],
   bulletinMatchTolerance: 0.03,
-  bulletinFilterOrdinals: new Set()
+  bulletinFilterOrdinals: new Set(),
+  bulletinMatchedOrdinals: new Set()
 };
 
 const byId = id => document.getElementById(id);
@@ -205,7 +206,7 @@ function renderFilterHistory() {
   host.hidden = state.filterHistory.length === 0;
   for (const item of state.filterHistory) {
     const row = document.createElement("div");
-    row.className = "rust-archive-filter-item";
+    row.className = "rust-archive-filter-item" + (state.bulletinMatchedOrdinals.has(Number(item.ordinal)) ? " is-bulletin-match" : "");
     const content = document.createElement("div");
     content.className = "rust-archive-filter-content";
     const label = document.createElement("span");
@@ -267,13 +268,14 @@ function renderVirtualGrid() {
     setCellPosition(title, item.start, 0, item.size, 34);
 
     const filterCell = document.createElement("div");
-    filterCell.className = "rust-source-filter-cell";
+    filterCell.className = "rust-source-filter-cell" + (state.bulletinMatchedOrdinals.has(Number(column.ordinal)) ? " is-bulletin-match" : "");
     setCellPosition(filterCell, item.start, 34, item.size, 38);
     const input = document.createElement("input");
     input.type = "search";
     input.placeholder = "Filtrele…";
     input.setAttribute("aria-label", column.name + " filtresi");
     input.value = state.columnFilters[column.ordinal] || "";
+    if (state.bulletinMatchedOrdinals.has(Number(column.ordinal))) input.classList.add("is-bulletin-match");
     input.addEventListener("input", () => {
       const value = input.value.trim();
       if (value) state.columnFilters[column.ordinal] = value;
@@ -569,6 +571,7 @@ export async function applyBulletinMatchOdds(match) {
   }
 
   state.bulletinMatchActive = true;
+  state.bulletinMatchedOrdinals = new Set();
   state.bulletinMatchOdds = updates.map(item => ({
     name: item.column.name,
     odd: item.odd,
@@ -715,6 +718,7 @@ async function runArchiveBulletinMatch(match) {
     for (let level = count; level >= 2; level--) {
       const combinations = makeCombinations(odds, level);
       const rowMap = new Map();
+      const levelMatchedOrdinals = new Set();
 
       for (const combination of combinations) {
         const params = new URLSearchParams(baseParams);
@@ -731,6 +735,7 @@ async function runArchiveBulletinMatch(match) {
           total = Number(result.total || 0);
           if (Array.isArray(result.columns) && result.columns.length) columns = result.columns;
           const rows = Array.isArray(result.rows) ? result.rows : [];
+          if (rows.length) for (const item of combination) levelMatchedOrdinals.add(Number(item.ordinal));
           for (const row of rows) {
             if (row && row.id != null) rowMap.set(String(row.id), row);
           }
@@ -748,6 +753,7 @@ async function runArchiveBulletinMatch(match) {
       if (rowMap.size) {
         matchedRows = Array.from(rowMap.values());
         matchedLevel = level;
+        state.bulletinMatchedOrdinals = levelMatchedOrdinals;
         break;
       }
     }
