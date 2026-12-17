@@ -547,7 +547,7 @@ export async function applyBulletinMatchOdds(match) {
     const numeric = Number(String(raw ?? "").trim().replace(",", "."));
     if (!Number.isFinite(numeric) || numeric <= 1) continue;
     const value = numeric.toFixed(2).replace(".", ",");
-    updates.push({ column, value });
+    updates.push({ column, value, odd: numeric });
   }
 
   if (!updates.length) {
@@ -555,8 +555,8 @@ export async function applyBulletinMatchOdds(match) {
     return false;
   }
 
-  // Hücreye tıklayarak filtreye aktarma davranışını aynen uygula.
-  // Yalnızca bültenden gelen market sütunları güncellenir; diğer filtreler korunur.
+  // Oranları ilgili sütun filtrelerine aktar; tam eşleşme sayımı bu oranların
+  // her birini bağımsız değerlendirerek aynı arşiv maçında kaçının tuttuğunu bulur.
   for (const item of updates) {
     const ordinal = Number(item.column.ordinal);
     state.columnFilters[ordinal] = item.value;
@@ -567,28 +567,33 @@ export async function applyBulletinMatchOdds(match) {
     else state.filterHistory.push(historyItem);
   }
 
-  state.bulletinMatchActive = false;
+  state.bulletinMatchActive = true;
   state.bulletinMatchRows = [];
   state.bulletinMatchCandidates = [];
-  state.bulletinMatchOdds = [];
+  state.bulletinMatchOdds = updates.map(item => ({
+    name: item.column.name,
+    odd: item.odd,
+    index: item.column.index,
+    ordinal: Number(item.column.ordinal)
+  }));
+  state.bulletinMatchTolerance = 0;
   state.page = 1;
   if (state.scrollElement) state.scrollElement.scrollTop = 0;
   renderFilterHistory();
   renderVirtualGrid();
 
-  const oldPanel = byId("rustArchiveBulletinProfile");
-  if (oldPanel) {
-    oldPanel.hidden = true;
-    oldPanel.replaceChildren();
-  }
-
   byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
   setStatus(
     match.home + " – " + match.away + " oranları " + updates.length +
-    " market sütununun filtrelerine aktarıldı · arşiv filtreleniyor…",
+    " market sütununa aktarıldı · önce tam eşleşmeler aranıyor…",
     "info"
   );
-  await runQuery();
+  const section = byId("rustArchiveBulletinProfile");
+  if (!section) {
+    setStatus("Tam eşleşme özeti gösterilemiyor: arşiv eşleşme alanı bulunamadı.", "warning");
+    return false;
+  }
+  await runArchiveBulletinMatch(match, section);
   return true;
 }
 
