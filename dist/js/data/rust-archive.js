@@ -532,7 +532,7 @@ function resolveBulletinOdd(odds, column, markets = []) {
   return undefined;
 }
 
-export async async function applyBulletinMatchOdds(match) {
+export async function applyBulletinMatchOdds(match) {
   if (!match || !state.sourceColumns.length) {
     setStatus("Arşiv hazır değil. Önce Excel Oran Arşivi bağlantısının yüklenmesini bekle.", "warning");
     byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
