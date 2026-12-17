@@ -681,6 +681,7 @@ test("virtual grid safely returns when required virtualizer elements are missing
 
 test("virtual grid covers reverse sorting, cleared filters, sparse rows, empty cells, and existing history", () => {
   const { canvas, scrollElement } = setupVirtualGridFixture();
+  document.body.appendChild(canvas);
   archive.state.sourceColumns = [
     { name: "Tarih", ordinal: 0 },
     { name: "Deplasman", ordinal: 1 },
