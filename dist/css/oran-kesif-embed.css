@@ -111,3 +111,16 @@
 #oranKesifContent .page-heading h1{font-size:22px}
 #oranKesifContent .overview-grid{margin-bottom:14px}
 @media(max-width:760px){#oranKesifContent main{padding:18px 13px 20px}}
+
+/* Özet metrikleri market havuzunun üstünde tek kart içinde dikey göster. */
+#oranKesifContent .overview-grid{display:none!important}
+#oranKesifContent .overview-compact{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 17px;padding:0 0 13px;border-bottom:1px solid var(--line)}
+#oranKesifContent .compact-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "hint value";align-items:center;column-gap:12px;padding:8px 2px;border-bottom:1px solid rgba(48,54,61,.55);min-width:0}
+#oranKesifContent .compact-metric:last-child{border-bottom:0}
+#oranKesifContent .compact-metric span{grid-area:label;color:var(--muted);font-size:10px}
+#oranKesifContent .compact-metric strong{grid-area:value;max-width:175px;text-align:right;color:var(--text);font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#oranKesifContent .compact-metric small{grid-area:hint;color:#8B949E;font-size:9px;line-height:1.3}
+#oranKesifContent .selector-panel>.panel-heading{margin-bottom:12px}
+#oranKesifContent .selector-panel .field-label{margin-top:10px;margin-bottom:5px}
+#oranKesifContent .selector-panel .list-caption{margin-top:13px}
+@media(max-width:760px){#oranKesifContent .compact-metric strong{max-width:145px;font-size:15px}}
