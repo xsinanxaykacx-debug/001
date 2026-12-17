@@ -591,6 +591,54 @@ export async function applyBulletinMatchOdds(match) {
   return true;
 }
 
+function summarizeBulletinRows(rows, columns) {
+  const normalized = name => String(name || "").toLocaleLowerCase("tr-TR").replace(/[ıİ]/g, "i").replace(/[^a-z0-9]/g, "");
+  const find = patterns => columns.findIndex(column => patterns.some(pattern => pattern.test(normalized(column.name))));
+  const indexes = {
+    league: find([/^lig$/, /^ligsezon$/, /^league$/]),
+    date: find([/^tarih$/, /^date$/]),
+    home: find([/^evsahibi$/, /^hometeam$/]),
+    away: find([/^deplasman$/, /^awayteam$/]),
+    ft: find([/^m skor$/, /^skor$/, /^score$/, /^ftscore$/, /^msskor$/]),
+    ht: find([/^1yskor$/, /^iyskor$/, /^htscore$/])
+  };
+  const value = (row, index) => index < 0 ? "" : String(row.values?.[index] ?? "").trim();
+  const parseScore = raw => {
+    const match = raw.match(/(\\d+)\\s*[-:]\\s*(\\d+)/);
+    return match ? [Number(match[1]), Number(match[2])] : null;
+  };
+  const summary = { matches: rows.length, leagues: 0, seasons: 0, teams: 0, total_goals: 0,
+    scored_matches: 0, ms1: 0, msx: 0, ms2: 0, kg_yes: 0, kg_no: 0,
+    under15: 0, over15: 0, under25: 0, over25: 0, under35: 0, over35: 0,
+    ht_scored: 0, ht1: 0, htx: 0, ht2: 0, ht_under05: 0, ht_over05: 0,
+    tg01: 0, tg23: 0, tg45: 0, tg6plus: 0 };
+  const leagues = new Set(), seasons = new Set(), teams = new Set();
+  for (const row of rows) {
+    const league = value(row, indexes.league), date = value(row, indexes.date);
+    if (league) leagues.add(league);
+    const year = date.match(/(?:19|20)\\d{2}/)?.[0]; if (year) seasons.add(year);
+    for (const index of [indexes.home, indexes.away]) { const team = value(row,index); if (team) teams.add(team); }
+    const ft = parseScore(value(row, indexes.ft));
+    if (ft) {
+      const goals = ft[0] + ft[1]; summary.scored_matches++; summary.total_goals += goals;
+      if (ft[0] > ft[1]) summary.ms1++; else if (ft[0] === ft[1]) summary.msx++; else summary.ms2++;
+      if (ft[0] > 0 && ft[1] > 0) summary.kg_yes++; else summary.kg_no++;
+      if (goals <= 1) summary.under15++; else summary.over15++;
+      if (goals <= 2) summary.under25++; else summary.over25++;
+      if (goals <= 3) summary.under35++; else summary.over35++;
+      if (goals <= 1) summary.tg01++; else if (goals <= 3) summary.tg23++; else if (goals <= 5) summary.tg45++; else summary.tg6plus++;
+    }
+    const ht = parseScore(value(row, indexes.ht));
+    if (ht) {
+      const goals = ht[0] + ht[1]; summary.ht_scored++;
+      if (ht[0] > ht[1]) summary.ht1++; else if (ht[0] === ht[1]) summary.htx++; else summary.ht2++;
+      if (goals === 0) summary.ht_under05++; else summary.ht_over05++;
+    }
+  }
+  summary.leagues = leagues.size; summary.seasons = seasons.size; summary.teams = teams.size;
+  return summary;
+}
+
 function renderArchiveBulletinAction() {
   const section = byId("rustArchiveBulletinProfile");
   if (section) {
