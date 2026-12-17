@@ -1324,6 +1324,10 @@ fn source_query(
         }
         names
     };
+    let has_matches_fts =
+        table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
+    let has_metadata_fts =
+        table_exists(connection, "matches_metadata_fts").map_err(|error| error.to_string())?;
     let has_odds_values =
         table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
 
@@ -2241,10 +2245,6 @@ fn source_benchmark(
         }
     }
 
-    let has_matches_fts =
-        table_exists(connection, "matches_fts").map_err(|error| error.to_string())?;
-    let has_metadata_fts =
-        table_exists(connection, "matches_metadata_fts").map_err(|error| error.to_string())?;
     let has_odds_values =
         table_exists(connection, "odds_values").map_err(|error| error.to_string())?;
     let mut results = Vec::with_capacity(columns.len());
