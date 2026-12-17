@@ -1,3 +1,5 @@
+import { exorAnalizTopluGecmisineEkle } from "../ui/render-history.js";
+import { firoMarketTone, firoProbabilityTone } from "../ui/render-cards.js";
 import { showProgress, updateProgress, hideProgress, showSkeleton, hideSkeleton } from "../ui/progress.js?v=20261210-2";
 import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
