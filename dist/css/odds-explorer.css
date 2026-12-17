@@ -40,3 +40,68 @@ footer{padding:20px 2px 4px;color:#8B949E;font-size:9px}
 .market-outcome-track{height:8px;border-radius:4px;overflow:hidden;background:#21262D}
 .market-outcome-track span{display:block;height:100%;border-radius:4px;background:var(--green);min-width:0}.market-outcome-percent{margin-top:4px;text-align:right;color:#9ba9b8;font-size:9px;font-variant-numeric:tabular-nums}
 @media(max-width:760px){.market-outcome-grid{grid-template-columns:1fr}}
+
+
+/* EXOR oran.html ile ortak renk ve tipografi sistemi */
+:root{
+  color-scheme:dark;
+  --bg:#000000;
+  --panel:#11151C;
+  --panel2:#161B22;
+  --line:#21262D;
+  --line-strong:#30363D;
+  --muted:#8B949E;
+  --text:#E6EDF3;
+  --green:#2EA043;
+  --green-hover:#22C55E;
+  --orange:#D29922;
+  --blue:#58A6FF;
+  --red:#F85149;
+}
+html,body{font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body{font-size:13.5px;line-height:1.5;background:var(--bg);color:var(--text)}
+.app-shell{background:var(--bg)}
+.topbar{background:var(--panel);border-bottom:1px solid var(--line)}
+.brand-mark{background:linear-gradient(135deg,var(--green),var(--green-hover));color:#fff;border-color:rgba(46,160,67,.5)}
+.brand strong{color:#F0F6FC;font-weight:800}
+.page-heading h1{color:#F0F6FC;font-size:20px;font-weight:700;letter-spacing:-.02em}
+.page-heading p{color:var(--muted);font-size:13px}
+.archive-status,.panel,.metric-card,.count-pill,.sample-badge,.sample-metric,.market-card,.odds-chip{
+  background:var(--panel);
+  border-color:var(--line);
+  color:var(--text);
+}
+.metric-card{background:var(--panel);border-radius:9px}
+.metric-card span,.metric-card small,.field-label,.list-caption,.panel-foot,
+.panel-heading p,.empty-selection p,.selection-title,.selection-subtitle,
+.result-heading span,.legend-item,.outcome-label,.market-outcome-percent,footer{
+  color:var(--muted);
+}
+.panel{border-radius:9px}
+.panel-heading h2,.empty-selection h2,.market-card h3,.result-heading strong{color:#F0F6FC}
+select,input{background:var(--panel2);border-color:var(--line-strong);color:var(--text);font:inherit}
+select:focus,input:focus{border-color:var(--green);box-shadow:0 0 0 2px rgba(46,160,67,.14)}
+.odds-table th{background:var(--panel2);color:var(--muted)}
+.odds-table td{color:#B8C2CF}
+.odds-table td:first-child{color:var(--text)}
+.odds-table tbody tr:hover{background:#202A35}
+.odds-table tbody tr.selected{background:rgba(46,160,67,.12);box-shadow:inset 2px 0 var(--green)}
+.odds-table tbody tr.selected td:first-child{color:#22C55E}
+.count-pill{background:var(--panel2);border-color:var(--line-strong);color:#CBD5E1}
+.back-link{color:var(--text);border-color:var(--line)}
+.back-link:hover{border-color:var(--green);color:#22C55E}
+.empty-icon{border-color:rgba(46,160,67,.4);color:var(--green)}
+.selection-odds,.odds-chip b{color:#22C55E}
+.sample-badge,.sample-metric,.market-card{background:var(--panel2)}
+.result-bar,.selected-market-bar,.market-outcome-track{background:var(--line)}
+.result-bar .home,.selected-market-win,.market-outcome-track span{background:var(--green)}
+.result-bar .draw{background:var(--orange)}
+.result-bar .away{background:var(--blue)}
+.odds-chip{background:var(--panel2);border-color:var(--line-strong);color:#D9E1EB}
+.selected-market-result{background:linear-gradient(110deg,rgba(46,160,67,.10),var(--panel));border-color:rgba(46,160,67,.3)}
+.selected-market-result.unavailable,.market-outcome-block.unavailable{background:var(--panel2);border-color:var(--line)}
+.selected-market-value{color:#22C55E}
+.selected-market-loss{background:var(--red)}
+@media(max-width:760px){
+  .page-heading h1{font-size:19px}
+}
