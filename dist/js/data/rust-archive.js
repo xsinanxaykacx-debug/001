@@ -744,7 +744,7 @@ async function runArchiveBulletinMatch(match) {
       const combinations = makeCombinations(odds, level);
       const rowMap = new Map();
       let bestCombinationCount = 0;
-      let bestCombinationOrdinals = new Set();
+      let bestCombination = [];
 
       for (const combination of combinations) {
         const combinationRows = new Map();
@@ -783,14 +783,18 @@ async function runArchiveBulletinMatch(match) {
         // of every combination that happened to return a match.
         if (combinationRows.size > bestCombinationCount) {
           bestCombinationCount = combinationRows.size;
-          bestCombinationOrdinals = new Set(combination.map(item => Number(item.ordinal)));
+          bestCombination = combination.slice();
         }
       }
 
       if (rowMap.size) {
         matchedRows = Array.from(rowMap.values());
-        matchedLevel = level;
-        state.bulletinMatchedOrdinals = bestCombinationOrdinals;
+        // The displayed match level and highlighted chips must come from the
+        // exact same winning combination, never from accumulated query results.
+        state.bulletinMatchedOrdinals = new Set(
+          bestCombination.map(item => Number(item.ordinal))
+        );
+        matchedLevel = state.bulletinMatchedOrdinals.size;
         break;
       }
     }
