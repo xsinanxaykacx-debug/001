@@ -1,6 +1,5 @@
 ﻿import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
 import { parseArchiveMinute, normalizeArchiveDate, createArchiveSnapshot, mergeArchiveSnapshot, buildOddsArchiveXlsx } from "../dist/js/iddaa/odds-archive.js";
 
 test("minute parser preserves stoppage-time positions in elapsed-minute columns", () => {
