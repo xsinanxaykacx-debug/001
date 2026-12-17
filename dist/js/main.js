@@ -197,7 +197,7 @@ Object.defineProperties(window,{EXOR_ANALIZ_GECMISI_KEY:{configurable:true,value
 window.temaDegistir = uiTheme.temaDegistir;
 window.temaUygula = uiTheme.temaUygula;
 let initialThemePreference="light";
-try { initialThemePreference=localStorage.getItem("exor-theme") || localStorage.getItem("oranEsle?tiriciTema") || "light"; } catch (_) {}
+try { initialThemePreference=localStorage.getItem("exor-theme") || localStorage.getItem("oranEsleştiriciTema") || "light"; } catch (_) {}
 uiTheme.temaUygula(initialThemePreference === "dark");
 
 // Faz 7: e?le?tirme mod?l? i?in klasik onclick k?pr?s?.
