@@ -142,3 +142,56 @@ test("bulk Excel export reports empty results and missing XLSX dependency", () =
   bulletin.mackolikTopluXlsxIndir();
   assert.match(globalThis.lastAlert, /Excel dışa aktarma bileşeni/);
 });
+
+
+test("single bulletin analysis transfers only explicitly selected market odds", async () => {
+  for (const [id, value] of [
+    ["refEvSahibi", ""], ["refDeplasman", ""], ["url", ""], ["durum", ""]
+  ]) {
+    if (!document.getElementById(id)) {
+      const node = document.createElement(id === "durum" ? "div" : "input");
+      node.id = id;
+      node.value = value;
+      document.body.appendChild(node);
+    }
+  }
+  const marketCheck = document.createElement("input");
+  marketCheck.type = "checkbox";
+  marketCheck.className = "market-fetch-check";
+  marketCheck.dataset.marketId = "MS1";
+  marketCheck.checked = true;
+  document.body.appendChild(marketCheck);
+  const button = document.createElement("button");
+  globalThis.eslestir = async match => { globalThis.lastAnalyzedMatch = match; };
+
+  try {
+    await bulletin.mackolikBultenMaciniSec({
+      id: "single-1", home: "Ev", away: "Dep", league: "Lig",
+      odds: { MS1: "2.15", MSX: "3.20" }
+    }, button, { silent: true });
+    assert.equal(button.disabled, false);
+    assert.equal(document.getElementById("refMS1").value, "2.15");
+    assert.equal(document.getElementById("refMSX")?.value || "", "");
+    assert.equal(document.getElementById("refEvSahibi").value, "Ev");
+    assert.equal(document.getElementById("refDeplasman").value, "Dep");
+    assert.equal(globalThis.lastAnalyzedMatch.id, "single-1");
+    assert.match(document.getElementById("bulletinStatus")?.textContent || document.getElementById("durum").textContent, /oran aktarıldı/);
+  } finally {
+    delete globalThis.eslestir;
+    delete globalThis.lastAnalyzedMatch;
+    marketCheck.remove();
+  }
+});
+
+test("single bulletin analysis reports missing selected odds and always re-enables its button", async () => {
+  const status = document.getElementById("bulletinStatus") || document.createElement("div");
+  status.id = "bulletinStatus";
+  if (!status.isConnected) document.body.appendChild(status);
+  const button = document.createElement("button");
+  button.disabled = false;
+  await bulletin.mackolikBultenMaciniSec({
+    id: "empty-odds", home: "Ev", away: "Dep", league: "Lig", odds: {}
+  }, button, { silent: true });
+  assert.equal(button.disabled, false);
+  assert.match(status.textContent, /oran bulunamadı/);
+});
