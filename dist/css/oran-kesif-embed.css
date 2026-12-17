@@ -19,7 +19,7 @@
 @media(max-width:1050px){#oranKesifContent main{padding:24px 20px}#oranKesifContent .explorer-layout{grid-template-columns:300px minmax(0,1fr)}#oranKesifContent .market-grid{grid-template-columns:1fr}}
 @media(max-width:760px){#oranKesifContent .topbar{padding:0 16px}#oranKesifContent .topbar-right{font-size:0}#oranKesifContent .topbar-right .live-dot{font-size:0}#oranKesifContent .back-link{font-size:10px;margin-left:5px}#oranKesifContent main{padding:20px 13px}#oranKesifContent .page-heading{align-items:flex-start;flex-direction:column}#oranKesifContent .page-heading h1{font-size:23px}#oranKesifContent .overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}#oranKesifContent .metric-card{padding:12px}#oranKesifContent .metric-card strong{font-size:21px}#oranKesifContent .explorer-layout{grid-template-columns:1fr}#oranKesifContent .selector-panel{position:static}#oranKesifContent .odds-list-wrap{max-height:360px}#oranKesifContent .sample-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}#oranKesifContent .market-grid{grid-template-columns:1fr}#oranKesifContent .selection-head{align-items:flex-start}#oranKesifContent .result-legend{gap:4px}#oranKesifContent .legend-item{font-size:9px}}
 
-#oranKesifContent .selected-market-result{background:linear-gradient(110deg,rgba(0,197,138,.095),rgba(16,21,29,.92));border:1px solid rgba(0,197,138,.28);border-radius:10px;padding:15px 16px;margin:0 0 15px}
+#oranKesifContent .selected-market-result{background:linear-gradient(110deg,rgba(0,197,138,.095),var(--surface));border:1px solid rgba(0,197,138,.28);border-radius:10px;padding:15px 16px;margin:0 0 15px}
 #oranKesifContent .selected-market-top{display:flex;align-items:center;justify-content:space-between;gap:16px}
 #oranKesifContent .selected-market-kicker{display:block;color:var(--muted);font-size:9px;letter-spacing:.12em}
 #oranKesifContent .selected-market-value{font-size:32px;line-height:1.15;color:var(--primary);font-weight:600;letter-spacing:-.05em;margin-top:5px;font-variant-numeric:tabular-nums}
@@ -99,7 +99,7 @@
 /* Özet metrikleri market havuzunun üstünde tek kart içinde dikey göster. */
 #oranKesifContent .overview-grid{display:none!important}
 #oranKesifContent .overview-compact{display:grid;grid-template-columns:minmax(0,1fr);gap:0;margin:0 0 17px;padding:0 0 13px;border-bottom:1px solid var(--border)}
-#oranKesifContent .compact-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "hint value";align-items:center;column-gap:12px;padding:8px 2px;border-bottom:1px solid rgba(48,54,61,.55);min-width:0}
+#oranKesifContent .compact-metric{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"label value" "hint value";align-items:center;column-gap:12px;padding:8px 2px;border-bottom:1px solid var(--border);min-width:0}
 #oranKesifContent .compact-metric:last-child{border-bottom:0}
 #oranKesifContent .compact-metric span{grid-area:label;color:var(--muted);font-size:10px}
 #oranKesifContent .compact-metric strong{grid-area:value;max-width:175px;text-align:right;color:var(--text);font-size:16px;line-height:1.25;font-weight:600;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -133,7 +133,7 @@
   grid-template-areas:"label" "value" "hint";
   gap:3px;
   padding:13px 2px;
-  border-bottom:1px solid rgba(48,54,61,.55);
+  border-bottom:1px solid var(--border);
   min-width:0;
 }
 #oranKesifContent .compact-metric:first-child{padding-top:3px}
@@ -173,7 +173,7 @@
 #oranKesifContent .explorer-layout{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:16px;align-items:start}
 #oranKesifContent .detail-column{grid-column:2;grid-row:1;display:grid;grid-template-columns:minmax(0,1fr);gap:16px;min-width:0}
 #oranKesifContent .overview-compact{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:0;margin:0;padding:15px 18px;border:1px solid var(--border);border-radius:9px;background:var(--surface);min-width:0}
-#oranKesifContent .compact-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-areas:"label value" "hint value";align-items:center;column-gap:14px;padding:9px 2px;border-bottom:1px solid rgba(48,54,61,.55);min-width:0}
+#oranKesifContent .compact-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);grid-template-areas:"label value" "hint value";align-items:center;column-gap:14px;padding:9px 2px;border-bottom:1px solid var(--border);min-width:0}
 #oranKesifContent .compact-metric:last-child{border-bottom:0}
 #oranKesifContent .compact-metric span{grid-area:label;color:var(--muted);font-size:10px}
 #oranKesifContent .compact-metric strong{grid-area:value;max-width:none;text-align:right;white-space:normal;overflow-wrap:anywhere;color:var(--text);font-size:15px;line-height:1.35;font-weight:600;letter-spacing:-.02em}
