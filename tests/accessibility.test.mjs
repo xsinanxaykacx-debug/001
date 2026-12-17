@@ -92,3 +92,9 @@ test('nav labels overlay icons without resizing navigation items', () => {
   assert.match(polish, /@media \(prefers-reduced-motion: reduce\)/);
   assert.match(polish, /transition: none !important/);
 });
+
+test('tema düğmesi inline onclick kullanmadan ES module listener ile çalışıyor', () => {
+  assert.match(html, /<button type="button" id="themeToggle" class="theme-icon-btn"(?![^>]*\\bonclick=)[^>]*><\\/button>/);
+  const main = readFileSync(new URL('../dist/js/main.js', import.meta.url), 'utf8');
+  assert.match(main, /getElementById\("themeToggle"\)\?\.addEventListener\("click", uiTheme\.temaDegistir\)/);
+});
