@@ -1707,6 +1707,11 @@ fn source_query(
     let away_ordinal = find_source_ordinal("Deplasman")?;
     let date_ordinal = find_source_ordinal("Tarih")?;
     let score_ordinal = find_source_ordinal("Ms Skor")?.or(find_source_ordinal("Skor")?);
+    type ArchiveSummaryValues = (
+        i64, i64, i64, i64, i64, i64, i64, i64, i64,
+        i64, i64, i64, i64, i64, i64, i64, i64, i64,
+        i64, i64, i64, i64, i64, i64, i64, i64, i64,
+    );
     let (
         summary_matches,
         summary_leagues,
@@ -1721,7 +1726,7 @@ fn source_query(
         kg_no,
         under15, over15, under25, over25, under35, over35,
         ht_scored, ht_under05, ht_over05, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
-    ): (i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64, i64) = if let Some(summary) = &ram_summary
+    ): ArchiveSummaryValues = if let Some(summary) = &ram_summary
     {
         (
             summary.matches,
@@ -2806,7 +2811,6 @@ mod tests {
     use super::*;
 
     #[test]
-    #[test]
     fn team_organization_audit_returns_all_teams_and_exact_team_leagues() {
         let connection = source_connection();
         let all = handle_request(
@@ -2845,6 +2849,7 @@ mod tests {
         assert!(detail.body.contains("\"match_count\":1"));
     }
 
+    #[test]
     fn league_summary_key_matches_sql_season_suffix_rule() {
         assert_eq!(league_summary_key(" Premier League 2023/2024 "), "Premier League");
         assert_eq!(league_summary_key("Premier League"), "Premier League");
