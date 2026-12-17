@@ -76,6 +76,14 @@ test("renderMarketResults reports broad tolerance samples and empty or unreadabl
     aktifKeys: ["MS1"],
     adaylar: rows,
     tekilMap: new Map(),
+    competitionPerformance: {
+      status: "OK",
+      leagueName: "Test Lig",
+      homeTeam: "Ev",
+      awayTeam: "Deplasman",
+      segments: Object.fromEntries(["league", "homeAtHome", "awayAway", "headToHead"].map(key => [key, { validScoreCount: 0, matchCount: 0 }]))
+    },
+    teamPerformance: { status: "ERROR", reason: "Takım performansı için uygun veri yok." },
     ortakOranAnalizi: () => ({
       candidateCount: 200,
       max: 0,
