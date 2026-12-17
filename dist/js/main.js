@@ -11,7 +11,7 @@ import * as archive from "./data/archive.js?v=20261211-46";
 import * as filterMatrix from "./filters/matrix.js?v=20261216-persist-clean-cache";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
-import * as bulletin from "./mackolik/bulletin.js?v=20261216-bulk-matrix";
+import * as bulletin from "./mackolik/bulletin.js?v=20261217-archive-odds-transfer";
 import * as analysisGroups from "./analysis/groups.js?v=20261216-score-aliases";
 import * as analysisCompare from "./analysis/compare.js";
 import * as analysisMatcher from "./analysis/matcher.js?v=20261216-score-aliases";
@@ -30,7 +30,7 @@ import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
 import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
 import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
-import { initRustArchivePanel } from "./data/rust-archive.js?v=20261216-summary-five-center";
+import { initRustArchivePanel } from "./data/rust-archive.js?v=20261217-bulletin-odds-transfer";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations, mlModel };
