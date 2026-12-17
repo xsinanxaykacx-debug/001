@@ -1,5 +1,61 @@
 export function loadSteppedHistory(storageKey){try{const x=JSON.parse(localStorage.getItem(storageKey)||"[]");return Array.isArray(x)?x:[];}catch(_){return[];}}
-export function saveSteppedHistory(storageKey,savedRecord){try{const history=loadSteppedHistory(storageKey);const i=history.findIndex(x=>x.signature===savedRecord.signature);if(i>=0)history.splice(i,1);history.unshift(savedRecord);localStorage.setItem(storageKey,JSON.stringify(history.slice(0,100)));}catch(e){console.warn("Kademeli analiz taray?c?ya kaydedilemedi:",e);}}
+export function saveSteppedHistory(storageKey,savedRecord){
+ try{
+  const history=loadSteppedHistory(storageKey);
+  const rawSignature=String(savedRecord?.signature||"");
+  let hash=2166136261;
+  for(let i=0;i<rawSignature.length;i++){hash^=rawSignature.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  const signature="kdo-"+(hash>>>0).toString(36)+"-"+rawSignature.length.toString(36);
+  const compactResults=(Array.isArray(savedRecord?.results)?savedRecord.results:[]).slice(0,100).map(item=>({
+   subset:Array.isArray(item.subset)?item.subset.slice():[],
+   labels:Array.isArray(item.labels)?item.labels.slice():[],
+   matchCount:Number(item.matchCount)||0,
+   validCount:Number(item.validCount)||0,
+   jointHits:Number(item.jointHits)||0,
+   jointPercent:Number(item.jointPercent)||0,
+   method:String(item.method||"")
+  }));
+  const compactRecord={
+   signature,
+   createdAt:String(savedRecord?.createdAt||new Date().toISOString()),
+   archiveCount:Number(savedRecord?.archiveCount)||0,
+   match:savedRecord?.match&&typeof savedRecord.match==="object"?{
+    id:String(savedRecord.match.id||""),
+    date:String(savedRecord.match.date||""),
+    time:String(savedRecord.match.time||""),
+    league:String(savedRecord.match.league||""),
+    home:String(savedRecord.match.home||""),
+    away:String(savedRecord.match.away||"")
+   }:{},
+   results:compactResults
+  };
+  const compactHistory=history.map(item=>({
+   signature:String(item?.signature||""),
+   createdAt:String(item?.createdAt||""),
+   archiveCount:Number(item?.archiveCount)||0,
+   match:item?.match&&typeof item.match==="object"?{
+    id:String(item.match.id||""),date:String(item.match.date||""),time:String(item.match.time||""),
+    league:String(item.match.league||""),home:String(item.match.home||""),away:String(item.match.away||"")
+   }:{},
+   results:(Array.isArray(item?.results)?item.results:[]).slice(0,100).map(result=>({
+    subset:Array.isArray(result?.subset)?result.subset.slice():[],
+    labels:Array.isArray(result?.labels)?result.labels.slice():[],
+    matchCount:Number(result?.matchCount)||0,
+    validCount:Number(result?.validCount)||0,
+    jointHits:Number(result?.jointHits)||0,
+    jointPercent:Number(result?.jointPercent)||0,
+    method:String(result?.method||"")
+   }))
+  })).filter(item=>item.signature!==signature);
+  compactHistory.unshift(compactRecord);
+  for(let keep=Math.min(compactHistory.length,30);keep>=1;keep=Math.floor(keep/2)){
+   try{localStorage.setItem(storageKey,JSON.stringify(compactHistory.slice(0,keep)));return true;}
+   catch(error){if(error?.name!=="QuotaExceededError"&&error?.code!==22)throw error;}
+  }
+  console.warn("Kademeli analiz geçmişi kaydedilemedi: Tarayıcı depolama alanı dolu.");
+  return false;
+ }catch(e){console.warn("Kademeli analiz tarayıcıya kaydedilemedi:",e);return false;}
+}
 export function renderSteppedAnalysis(context){
  const {kademeliPanel,matchLabel,selectedMatch,kademeliLimitAsildi,MAX_KADEMELI_ORAN,limitAsilanMarketler,arsivSatirlari,now,aktifKeys,kademeliSonuclar,storageKey,marketSonuclari,gruplar,marketCardsEl,marjdanArindirilmisOlasiliklar,targets,oranIndeksleri,grupByKey,onSelectRows}=context;
  if (kademeliSonuclar.length) {
