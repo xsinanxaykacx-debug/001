@@ -546,7 +546,7 @@ body { background:var(--bg); color:var(--text); }
 }
 
 @layer r491 {
-.brand-mark { background:linear-gradient(135deg,#059669 0%,#059669 100%); color:#FFFFFF; }
+.brand-mark { background:linear-gradient(135deg,#00C58A 0%,#16D6A0 100%); color:#FFFFFF; }
 }
 
 @layer r492 {
