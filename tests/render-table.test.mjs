@@ -54,6 +54,56 @@ test("renderMarketResults handles an empty archive result without stale shared m
   marketCardsEl.remove();
 });
 
+test("renderMarketResults reports broad tolerance samples and empty or unreadable common matches", () => {
+  const marketCardsEl = document.createElement("div");
+  const commonPanel = document.getElementById("commonMarketMatches");
+  const rows = Array.from({ length: 200 }, (_, index) => ({ index }));
+  const market = {
+    title: "MS 1",
+    rows,
+    matched: 200,
+    diagnostics: [{ rangeCount: 1 }],
+    type: "Tolerans",
+    aktifKeys: ["MS1"],
+    getOutcome: () => "1"
+  };
+  const baseContext = {
+    marketSonuclari: [market],
+    gruplar: [],
+    marketCardsEl,
+    marjdanArindirilmisOlasiliklar: {},
+    targets: [],
+    aktifKeys: ["MS1"],
+    adaylar: rows,
+    tekilMap: new Map(),
+    ortakOranAnalizi: () => ({
+      candidateCount: 200,
+      max: 0,
+      topRows: [],
+      dagilim: new Map([[0, 200]]),
+      matchedAny: 0
+    })
+  };
+
+  matchResults.renderMarketResults(baseContext);
+  assert.match(marketCardsEl.textContent, /Geniş örneklem, ancak ±0,05 tolerans etkili/);
+  assert.match(commonPanel.textContent, /Seçili oranlardan en az biriyle eşleşen tarihsel maç bulunamadı/);
+
+  baseContext.ortakOranAnalizi = () => ({
+    candidateCount: 200,
+    max: 1,
+    topRows: [],
+    dagilim: new Map([[0, 10], [1, 190]]),
+    matchedAny: 190,
+    conflict: false,
+    valid: 0,
+    wins: 0
+  });
+  matchResults.renderMarketResults(baseContext);
+  assert.match(commonPanel.textContent, /sonuç yüzdesi hesaplanacak okunabilir skor bulunamadı/);
+  marketCardsEl.remove();
+});
+
 test("cizSayfa tabloyu oluşturur ve sayfalamayı sınırlar",()=>{
  window.GORUNEN_ESLESENLER=[...sample]; table.cizSayfa();
  assert.equal(document.querySelectorAll("#sonucTablosu tbody tr").length,2); assert.equal(document.getElementById("sayfaBilgi").textContent,"Sayfa 1 / 2");
