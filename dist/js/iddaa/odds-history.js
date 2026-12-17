@@ -44,6 +44,25 @@ function normalizeMinute(value) {
   return Number.isFinite(minute) && minute >= 0 ? minute : null;
 }
 
+function buildSnapshotRecord(match, previous, timestamp, odds = normalizeOdds(match?.odds)) {
+  const matchId = String(match?.id ?? match?.matchId ?? "");
+  const score = String(match?.score ?? "").trim();
+  const minute = normalizeMinute(match?.minute ?? match?.label);
+  const state = String(match?.state || (match?.live ? "Canlı" : "Maç öncesi"));
+  const oddsChanged = !previous || JSON.stringify(previous.odds || {}) !== JSON.stringify(odds);
+  const scoreChanged = !!previous && String(previous.score ?? "") !== score;
+  const stateChanged = !!previous && String(previous.state || "") !== state;
+  if (previous && !oddsChanged && !scoreChanged && !stateChanged) {
+    return { saved: false, reason: "unchanged", record: previous };
+  }
+  const requestedTime = Number(timestamp);
+  const safeTime = Number.isFinite(requestedTime) ? requestedTime : Date.now();
+  return { saved: true, record: {
+    matchId,
+    timestamp: previous ? Math.max(safeTime, Number(previous.timestamp) + 1) : safeTime,
+    odds, score, minute, state
+  } };
+}
 function restoreCanonicalOdds(record) {
   const odds = { ...(record?.odds || {}) };
   const legacy = {
@@ -93,27 +112,9 @@ export function recordOddsSnapshot(match, { storage, timestamp = Date.now() } = 
   }
   const history = Array.isArray(all[id]) ? all[id] : [];
   const previous = history[history.length - 1];
-  const score = String(match.score ?? "").trim();
-  const minute = normalizeMinute(match.minute ?? match.label);
-  const state = String(match.state || (match.live ? "Canl\u0131" : "Ma\u00e7 \u00f6ncesi"));
-
-  const oddsChanged = !previous || JSON.stringify(previous.odds || {}) !== JSON.stringify(odds);
-  const scoreChanged = !!previous && String(previous.score ?? "") !== score;
-  const stateChanged = !!previous && String(previous.state || "") !== state;
-  if (previous && !oddsChanged && !scoreChanged && !stateChanged) {
-    return { saved: false, reason: "unchanged", record: previous };
-  }
-
-  const requestedTime = Number(timestamp);
-  const safeTime = Number.isFinite(requestedTime) ? requestedTime : Date.now();
-  const record = {
-    matchId: id,
-    timestamp: previous ? Math.max(safeTime, Number(previous.timestamp) + 1) : safeTime,
-    odds,
-    score,
-    minute,
-    state
-  };
+  const snapshot = buildSnapshotRecord(match, previous, timestamp, odds);
+  if (!snapshot.saved) return snapshot;
+  const record = snapshot.record;
 
   all[id] = [...history, record].slice(-MAX_POINTS_PER_MATCH);
   const ids = Object.keys(all).sort((a, b) => {
@@ -320,23 +321,12 @@ export async function recordOddsSnapshotAsync(match, { timestamp = Date.now() } 
   const current = await requestResult(store.get(id));
   const history = Array.isArray(current?.records) ? current.records : [];
   const previous = history[history.length - 1];
-  const score = String(match.score ?? "").trim();
-  const minute = normalizeMinute(match.minute ?? match.label);
-  const state = String(match.state || (match.live ? "Canlı" : "Maç öncesi"));
-  const oddsChanged = !previous || JSON.stringify(previous.odds || {}) !== JSON.stringify(odds);
-  const scoreChanged = !!previous && String(previous.score ?? "") !== score;
-  const stateChanged = !!previous && String(previous.state || "") !== state;
-  if (previous && !oddsChanged && !scoreChanged && !stateChanged) {
+  const snapshot = buildSnapshotRecord(match, previous, timestamp, odds);
+  if (!snapshot.saved) {
     await transactionDone(tx);
-    return { saved: false, reason: "unchanged", record: previous };
+    return snapshot;
   }
-  const requestedTime = Number(timestamp);
-  const safeTime = Number.isFinite(requestedTime) ? requestedTime : Date.now();
-  const record = {
-    matchId: id,
-    timestamp: previous ? Math.max(safeTime, Number(previous.timestamp) + 1) : safeTime,
-    odds, score, minute, state
-  };
+  const record = snapshot.record;
   store.put({ matchId: id, records: [...history, record].slice(-MAX_POINTS_PER_MATCH) });
   const allRows = await requestResult(store.getAll());
   const ordered = allRows
