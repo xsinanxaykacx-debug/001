@@ -512,23 +512,29 @@
 
 /* Karşılaştır Butonu */
 .bulletin-match .compare-match-button {
-  width: 95px;
+  width: 106px;
   min-width: 0;
   height: 32px;
   padding: 0;
   margin: 0;
-  background: transparent;
-  color: var(--text);
-  border: 1px solid var(--border-strong);
+  background: #2563eb;
+  color: #ffffff;
+  border: 1px solid #2563eb;
   border-radius: 4px;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
 }
 
+.bulletin-match .compare-match-button:hover {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+}
+
 .bulletin-match .compare-match-button.is-selected {
-  border-color: var(--primary);
-  color: var(--primary);
+  border-color: #1e40af;
+  background: #1e40af;
+  color: #ffffff;
 }
 
 /* Checkbox */
