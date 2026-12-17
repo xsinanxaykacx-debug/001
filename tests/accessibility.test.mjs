@@ -57,17 +57,23 @@ test('dashboard özeti ve kullanıcı dostu yan gezinme mevcut', () => {
   assert.match(html, /<nav class="main-nav"/);
 });
 
-test('arşiv varsayılan olarak açık ve erişilebilir akordeon olarak kalır', () => {
-  assert.match(html, /id="archiveSectionToggle"[^>]*aria-expanded="true"[^>]*aria-controls="archiveSectionContent"/);
+test('arşiv bölümü varsayılan olarak görünür ve erişilebilir kalır', () => {
+  assert.match(html, /<section class="card" id="arsivTablosu">/);
+  assert.match(html, /<div class="archive-section-content" id="archiveSectionContent">/);
   assert.doesNotMatch(html, /id="archiveSectionContent"[^>]*hidden/);
-  assert.match(html, /<span>ARŞİV<\/span>/);
-  assert.match(html, /class="archive-title-chevron"[^>]*aria-hidden="true"/);
+  assert.match(html, /id="archiveImportButton"/);
+  assert.match(html, /id="archiveExportButton"/);
+  assert.doesNotMatch(html, /id="archiveSectionToggle"/);
 });
 
-test('yan menü performans ve analiz sonuçları bölümlerine uzanıyor', () => {
+test('ana gezinme güncel EXOR bölümlerine bağlanıyor', () => {
   assert.doesNotMatch(html, /class="main-nav-icon"/);
-  assert.match(html, /<nav class="main-nav"[^>]*>[\s\S]*ARŞİV[\s\S]*Maç Merkezi[\s\S]*SSS/);
-  assert.match(html, /href="#backtestPanel"[^>]*title="Back-Forward-Test"/);
-  assert.match(html, /href="#exorAnalysisHistory"[^>]*title="Analiz Geçmişi"/);
+  const nav = html.match(/<nav class="main-nav"[^>]*>([\\s\\S]*?)<\\/nav>/)?.[1] || "";
+  for (const label of ["ARŞİV", "Bülten", "Filtreler", "Analiz", "Analiz Depo", "Oran Keşfi", "Sık Sorulan Sorular"]) {
+    assert.ok(nav.includes(label), `ana gezinmede ${label} bağlantısı bulunmalı`);
+  }
+  assert.doesNotMatch(nav, /Maç Merkezi/);
+  assert.match(html, /id="backtestPanel"/);
+  assert.match(html, /href="#exorAnalysisHistory"/);
   assert.match(html, /id="forwardValidationPanel"/);
 });
