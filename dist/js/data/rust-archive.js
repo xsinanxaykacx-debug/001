@@ -649,6 +649,14 @@ async function runArchiveBulletinMatch(section, button) {
     let total = state.total;
     do {
       const params = buildSourceQuery();
+      // Bulletin matching must compare odds progressively (5/5 down to 1/5).
+      // Keep non-odds archive filters, but do not require the clicked odds to
+      // match all at once before the progressive comparison can run.
+      for (const column of columns) {
+        params.delete("filter." + column.ordinal);
+        params.delete("filter_min." + column.ordinal);
+        params.delete("filter_max." + column.ordinal);
+      }
       params.set("limit", String(pageSize));
       params.set("offset", String(offset));
       const result = await api("/api/source-query?" + params.toString());
