@@ -819,17 +819,10 @@ async function runArchiveBulletinMatch(match) {
     state.page = 1;
     state.bulletinMatchRows = matchedRows;
     measureSourceColumnWidths();
-    if (state.rowVirtualizer && state.columnVirtualizer) {
-      state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
-      state.columnVirtualizer.setOptions({
-        ...state.columnVirtualizer.options,
-        count: state.sourceColumns.length,
-        estimateSize: index => state.columnWidths[index] || DEFAULT_COLUMN_WIDTH
-      });
-      state.rowVirtualizer.measure?.();
-      if (state.scrollElement) state.scrollElement.scrollTop = 0;
-      renderVirtualGrid();
-    }
+    // Recreate the virtual grid after replacing the result set. Updating
+    // only the virtualizer count can leave stale virtual items/DOM from the
+    // previous full archive visible even though sourceRows contains fewer rows.
+    await activateSourceGrid();
     updatePager();
     renderArchiveBulletinAction();
     text("rustArchiveTiming", checkedQueries + " sorgu · mevcut arşiv filtre motoru");
