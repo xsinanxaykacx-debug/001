@@ -535,8 +535,33 @@ function resolveBulletinOdd(odds, column, markets = []) {
 }
 
 export async function applyBulletinMatchOdds(match) {
-  if (!match || !state.sourceColumns.length) {
-    setStatus("Arşiv hazır değil. Önce Excel Oran Arşivi bağlantısının yüklenmesini bekle.", "warning");
+  if (!match) return false;
+
+  // The legacy archive table can return rows even when the initial
+  // /api/source-columns request failed. Rehydrate the column schema before
+  // rejecting the bulletin action.
+  if (!state.sourceColumns.length) {
+    try {
+      const columns = await api("/api/source-columns");
+      if (Array.isArray(columns) && columns.length) {
+        state.sourceColumns = columns;
+      }
+    } catch {
+      // Try the source-query response below; it also carries the schema.
+    }
+  }
+  if (!state.sourceColumns.length) {
+    try {
+      const result = await api("/api/source-query?limit=1&offset=0");
+      if (Array.isArray(result.columns) && result.columns.length) {
+        state.sourceColumns = result.columns;
+      }
+    } catch {
+      // The detailed error is shown by the final readiness message.
+    }
+  }
+  if (!state.sourceColumns.length) {
+    setStatus("Arşiv sütunları API'den alınamadı. Rust API bağlantısını yenile.", "warning");
     byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     return false;
   }
