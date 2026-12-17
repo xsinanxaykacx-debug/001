@@ -394,10 +394,8 @@ export function mackolikBulteniniGoster() {
       compare.type = "button";
       compare.className = "btn-secondary btn-sm compare-match-button";
       compare.dataset.matchId = String(match.id);
-      const compareIndex = MACKOLIK_COMPARE_SELECTED.findIndex(item => String(item.id) === String(match.id));
-      compare.textContent = compareIndex >= 0 ? (compareIndex + 1) + ". Maç" : "Karşılaştır";
-      compare.setAttribute("aria-pressed", String(compareIndex >= 0));
-      if (compareIndex >= 0) compare.classList.add("is-selected");
+      compare.textContent = "Karşılaştır";
+      compare.setAttribute("aria-pressed", "false");
       compare.addEventListener("click", () => void applyBulletinMatchOdds(match));
 
       const selectWrap = document.createElement("div");
