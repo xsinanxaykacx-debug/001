@@ -760,9 +760,12 @@ function runArchiveBulletinProfileMatch(section, button) {
   button.disabled = true;
   button.textContent = "Bülten oranları karşılaştırılıyor…";
   try {
-    const columns = getArchiveOddsColumns();
-    if (columns.length < 2) {
-      throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunları bulunamadı.");
+    // This bulletin comparison intentionally uses only the five 1X2 / BTTS outcomes.
+    const columns = getArchiveOddsColumns().filter(column =>
+      ["MS1", "MSX", "MS2", "KGVar", "KGYok"].includes(column.key)
+    );
+    if (!columns.length) {
+      throw new Error("Arşivde MS1, MSX, MS2, KG Var veya KG Yok oran sütunu bulunamadı.");
     }
 
     const toOdd = raw => {
@@ -770,10 +773,6 @@ function runArchiveBulletinProfileMatch(section, button) {
       return Number.isFinite(number) && number > 1 ? number : null;
     };
 
-    // Archive profiles are indexed by the real source-column ordinal.
-    // Bulletin odds must be resolved through the same market/column mapper
-    // used by the single-match archive action; match.odds is not keyed by
-    // these archive column aliases in every provider response.
     const archiveProfiles = [];
     for (const row of state.sourceRows) {
       const profile = Object.create(null);
@@ -781,10 +780,10 @@ function runArchiveBulletinProfileMatch(section, button) {
         const odd = toOdd(row.values?.[column.index]);
         if (odd != null) profile[String(column.ordinal)] = odd;
       }
-      if (Object.keys(profile).length >= 1) archiveProfiles.push(profile);
+      if (Object.keys(profile).length) archiveProfiles.push(profile);
     }
     if (!archiveProfiles.length) {
-      throw new Error("Filtrelenmiş arşiv satırlarında geçerli oran bulunamadı.");
+      throw new Error("Filtrelenmiş arşiv satırlarında bu beş marketten geçerli oran bulunamadı.");
     }
 
     const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
@@ -795,25 +794,27 @@ function runArchiveBulletinProfileMatch(section, button) {
       const odds = match.odds && typeof match.odds === "object" ? match.odds : {};
       const bulletinProfile = Object.create(null);
       for (const column of columns) {
-        const raw = resolveBulletinOdd(odds, column, match.markets);
-        const odd = toOdd(raw);
+        const odd = toOdd(resolveBulletinOdd(odds, column, match.markets));
         if (odd != null) bulletinProfile[String(column.ordinal)] = odd;
       }
-      if (Object.keys(bulletinProfile).length < 1) continue;
+      if (!Object.keys(bulletinProfile).length) continue;
 
       let best = null;
       for (const profile of archiveProfiles) {
         const common = Object.keys(bulletinProfile).filter(key => profile[key] != null);
-        if (common.length < 1) continue;
-        const differences = common.map(key => Math.abs(bulletinProfile[key] - profile[key]));
-        if (differences.some(value => value > 0.0500001)) continue;
-        const average = differences.reduce((sum, value) => sum + value, 0) / differences.length;
-        if (!best || average < best.difference) {
+        const matched = common
+          .map(key => ({ key, difference: Math.abs(bulletinProfile[key] - profile[key]) }))
+          .filter(item => item.difference <= 0.0500001);
+        // Any one of MS1 / MSX / MS2 / KG Var / KG Yok is sufficient.
+        if (!matched.length) continue;
+        const average = matched.reduce((sum, item) => sum + item.difference, 0) / matched.length;
+        if (!best || matched.length > best.values.length ||
+            (matched.length === best.values.length && average < best.difference)) {
           best = {
             difference: average,
-            values: common.map(key => {
-              const column = columns.find(item => String(item.ordinal) === key);
-              return { key: column?.name || key, odd: bulletinProfile[key] };
+            values: matched.map(item => {
+              const column = columns.find(entry => String(entry.ordinal) === item.key);
+              return { key: column?.name || item.key, odd: bulletinProfile[item.key] };
             })
           };
         }
@@ -821,7 +822,7 @@ function runArchiveBulletinProfileMatch(section, button) {
       if (best) found.push({ match, ...best });
     }
 
-    found.sort((a, b) => a.difference - b.difference);
+    found.sort((a, b) => b.values.length - a.values.length || a.difference - b.difference);
     renderArchiveBulletinMatches(section, found, columns, state.total);
   } catch (error) {
     const message = document.createElement("div");
