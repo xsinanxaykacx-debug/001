@@ -11,7 +11,7 @@ import * as archive from "./data/archive.js?v=20261211-46";
 import * as filterMatrix from "./filters/matrix.js?v=20261216-persist-clean-cache";
 import * as filterSaved from "./filters/saved.js";
 import * as scraper from "./mackolik/scraper.js";
-import * as bulletin from "./mackolik/bulletin.js?v=20261217-archive-odds-transfer";
+import * as bulletin from "./mackolik/bulletin.js?v=20261217-archive-odds-transfer-fix1";
 import * as analysisGroups from "./analysis/groups.js?v=20261216-score-aliases";
 import * as analysisCompare from "./analysis/compare.js";
 import * as analysisMatcher from "./analysis/matcher.js?v=20261216-score-aliases";
