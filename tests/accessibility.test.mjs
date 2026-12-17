@@ -79,3 +79,38 @@ test('ana gezinme güncel EXOR bölümlerine bağlanıyor', () => {
   assert.match(html, /href="#exorAnalysisHistory"/);
   assert.match(html, /id="forwardValidationPanel"/);
 });
+
+test('nav labels overlay icons without resizing navigation items', () => {
+  const baseCss = readFileSync(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const polish = baseCss.split('/* EXOR navigation polish: reveal labels without changing the nav layout. */')[1] || '';
+  assert.match(polish, /flex: 0 0 44px/);
+  assert.match(polish, /width: 44px/);
+  assert.match(polish, /\.nav-label\s*\{[\s\S]*?position: absolute/);
+  assert.match(polish, /transform: translate\(-50%, -50%\) scale\(1\)/);
+  assert.doesNotMatch(polish, /transition:\s*flex-basis/);
+  assert.match(polish, /@media \(max-width: 700px\)/);
+  assert.match(polish, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(polish, /transition: none !important/);
+});
+
+test('tema düğmesi inline onclick kullanmadan ES module listener ile çalışıyor', () => {
+  assert.ok(!html.includes('id="themeToggle" class="theme-icon-btn" onclick='));
+  const main = readFileSync(new URL('../dist/js/main.js', import.meta.url), 'utf8');
+  assert.ok(main.includes('document.getElementById("themeToggle")?.addEventListener("click", uiTheme.temaDegistir);'));
+});
+
+test('gömülü Oran Keşfi ana EXOR tema tokenlarını kullanıyor', () => {
+  const tokens = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
+  const embedded = readFileSync(new URL('../dist/css/oran-kesif-embed.css', import.meta.url), 'utf8');
+  const required = ['--bg', '--surface', '--surface-2', '--border', '--border-strong', '--text', '--muted', '--primary', '--primary-hover', '--warn', '--accent', '--danger'];
+  for (const token of required) {
+    assert.ok(tokens.includes(token + ':'), 'ana EXOR token tanımı eksik: ' + token);
+    assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS ana EXOR tokenını kullanmıyor: ' + token);
+  }
+  assert.ok(!embedded.includes('var(--ex-'), 'gömülü CSS eski bileşen tokenlarını kullanmamalı');
+  assert.ok(!embedded.includes('color-scheme:dark'), 'gömülü ekran koyu temaya sabitlenmemeli');
+  assert.ok(tokens.includes('--accent: #168BD2;'), 'ana palet accent tokenı eksik');
+  const page = readFileSync(new URL('../dist/oran.html', import.meta.url), 'utf8');
+  assert.ok(page.includes('css/tokens.css'));
+  assert.ok(page.includes('css/oran-kesif-embed.css?v=20261218-exor-theme'));
+});
