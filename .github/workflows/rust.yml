@@ -37,11 +37,8 @@ jobs:
         with:
           workspaces: rust-engine -> target
 
-      # Existing formatting drift spans several Rust modules. Keep lint, tests and
-      # release build blocking while formatting is normalized in a dedicated change.
-      - name: Check formatting (non-blocking legacy drift)
+      - name: Check formatting
         run: cargo fmt --all -- --check
-        continue-on-error: true
 
       - name: Clippy
         run: cargo clippy --all-targets -- -D warnings

@@ -4,12 +4,17 @@ use std::io::{BufRead, BufReader};
 use std::path::PathBuf;
 use std::time::Instant;
 
-use exor_engine::sqlite::{import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds};
+use exor_engine::sqlite::{
+    import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds,
+};
 
 fn detect_delimiter(reader: &mut BufReader<File>) -> Result<u8, Box<dyn Error>> {
     let (commas, semicolons) = {
         let buffer = reader.fill_buf()?;
-        let end = buffer.iter().position(|byte| *byte == b'\n').unwrap_or(buffer.len());
+        let end = buffer
+            .iter()
+            .position(|byte| *byte == b'\n')
+            .unwrap_or(buffer.len());
         let record = &buffer[..end];
         let mut commas = 0usize;
         let mut semicolons = 0usize;
@@ -50,11 +55,10 @@ fn main() -> Result<(), Box<dyn Error>> {
     });
 
     // Never default to the application's live database.
-    let db_path = args.get(2).map(PathBuf::from).unwrap_or_else(|| {
-        project_root
-            .join("dist")
-            .join("exor-data-254.db")
-    });
+    let db_path = args
+        .get(2)
+        .map(PathBuf::from)
+        .unwrap_or_else(|| project_root.join("dist").join("exor-data-254.db"));
 
     let batch_size = 500usize;
 

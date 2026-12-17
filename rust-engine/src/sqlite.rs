@@ -7,7 +7,6 @@ use rusqlite::{params, params_from_iter, Connection};
 
 use crate::pipeline::{process_csv_full, process_csv_full_with_delimiter, CsvStats};
 
-
 #[derive(Debug)]
 pub struct ImportStats {
     pub csv: CsvStats,
@@ -181,13 +180,32 @@ pub fn normalize_odds_values(conn: &mut Connection) -> Result<NormalizeStats, Bo
 
 fn metadata_indices(headers: &[String]) -> Vec<Option<usize>> {
     let aliases: [&[&str]; 13] = [
-        &["Tarih"], &["Saat"], &["Lig", "Lig/Sezon"], &["Ev Sahibi"], &["Deplasman"], &["Maç"],
-        &["1y Skor", "İY Skor"], &["Ms Skor", "Skor"], &["Maç Durumu"], &["Maç ID"], &["İddaa Kodu"], &["Kaynak URL"], &["Arşiv Sayfa Durumu"],
+        &["Tarih"],
+        &["Saat"],
+        &["Lig", "Lig/Sezon"],
+        &["Ev Sahibi"],
+        &["Deplasman"],
+        &["Maç"],
+        &["1y Skor", "İY Skor"],
+        &["Ms Skor", "Skor"],
+        &["Maç Durumu"],
+        &["Maç ID"],
+        &["İddaa Kodu"],
+        &["Kaynak URL"],
+        &["Arşiv Sayfa Durumu"],
     ];
-    aliases.iter().map(|names| headers.iter().enumerate().rev().find_map(|(i,h)| {
-        let value=h.trim().trim_start_matches('\u{feff}');
-        names.iter().any(|name| value.eq_ignore_ascii_case(name)).then_some(i)
-    })).collect()
+    aliases
+        .iter()
+        .map(|names| {
+            headers.iter().enumerate().rev().find_map(|(i, h)| {
+                let value = h.trim().trim_start_matches('\u{feff}');
+                names
+                    .iter()
+                    .any(|name| value.eq_ignore_ascii_case(name))
+                    .then_some(i)
+            })
+        })
+        .collect()
 }
 
 fn create_schema(
@@ -367,15 +385,19 @@ fn flush_batch(
         for (source_row_ordinal, row) in batch {
             let mut metadata_values = Vec::with_capacity(16);
             metadata_values.push(Value::Integer(*source_row_ordinal as i64));
-            for (field_no,index) in meta_indices.iter().take(8).enumerate() {
-                let value=match index {
-                    Some(i)=>Some(row[*i].clone()),
-                    None if field_no==5=>{
-                        let home=meta_indices[3].map(|i|row[i].as_str()).unwrap_or("");
-                        let away=meta_indices[4].map(|i|row[i].as_str()).unwrap_or("");
-                        Some(if home.is_empty()||away.is_empty(){String::new()}else{format!("{} - {}",home,away)})
-                    },
-                    _=>None,
+            for (field_no, index) in meta_indices.iter().take(8).enumerate() {
+                let value = match index {
+                    Some(i) => Some(row[*i].clone()),
+                    None if field_no == 5 => {
+                        let home = meta_indices[3].map(|i| row[i].as_str()).unwrap_or("");
+                        let away = meta_indices[4].map(|i| row[i].as_str()).unwrap_or("");
+                        Some(if home.is_empty() || away.is_empty() {
+                            String::new()
+                        } else {
+                            format!("{} - {}", home, away)
+                        })
+                    }
+                    _ => None,
                 };
                 metadata_values.push(value.map(Value::Text).unwrap_or(Value::Null));
             }
@@ -424,7 +446,14 @@ fn flush_batch(
     tx.commit()
 }
 
-fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, delimiter: u8, include_every_valid_row: bool) -> Result<ImportStats, Box<dyn Error>> {
+fn import_csv_inner<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+    delimiter: u8,
+    include_every_valid_row: bool,
+) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Veritabanı zaten mevcut; üzerine yazılmadı: {}",
@@ -465,59 +494,62 @@ fn import_csv_inner<R: BufRead>(reader: R, database_path: &Path, batch_size: usi
 
     let mut fingerprint_reader =
         BufReader::with_capacity(1024 * 1024, FingerprintingReader::new(reader));
-    let handle_row = |headers: &[String], market_indices: &[usize], row: &[String], source_row_ordinal: usize| {
-            if saved_error.is_some() {
+    let handle_row = |headers: &[String],
+                      market_indices: &[usize],
+                      row: &[String],
+                      source_row_ordinal: usize| {
+        if saved_error.is_some() {
+            return;
+        }
+
+        if !schema_created {
+            saved_market_indices = market_indices.to_vec();
+            saved_meta_indices = metadata_indices(headers);
+            saved_source_column_count = headers.len();
+
+            // SQLite supports at most 2000 columns per table by default.
+            // One additional match_id column is used in match_source_values.
+            if saved_source_column_count > 1999 {
+                saved_error = Some(format!(
+                    "CSV sütun sayısı SQLite sınırını aşıyor: {} (en fazla 1999).",
+                    saved_source_column_count
+                ));
                 return;
             }
 
-            if !schema_created {
-                saved_market_indices = market_indices.to_vec();
-                saved_meta_indices = metadata_indices(headers);
-                saved_source_column_count = headers.len();
+            if let Err(error) = create_schema(&mut conn, headers, &saved_market_indices) {
+                saved_error = Some(error.to_string());
+                return;
+            }
 
-                // SQLite supports at most 2000 columns per table by default.
-                // One additional match_id column is used in match_source_values.
-                if saved_source_column_count > 1999 {
-                    saved_error = Some(format!(
-                        "CSV sütun sayısı SQLite sınırını aşıyor: {} (en fazla 1999).",
-                        saved_source_column_count
-                    ));
-                    return;
+            schema_created = true;
+        }
+
+        let normalized_row = row
+            .iter()
+            .map(|value| value.replace("\r\n", "\n").replace('\r', "\n"))
+            .collect::<Vec<String>>();
+
+        batch.push((source_row_ordinal, normalized_row));
+
+        if batch.len() >= batch_size {
+            match flush_batch(
+                &mut conn,
+                &batch,
+                &saved_meta_indices,
+                &saved_market_indices,
+                saved_source_column_count,
+            ) {
+                Ok(()) => {
+                    imported_matches += batch.len();
+                    batch.clear();
                 }
-
-                if let Err(error) = create_schema(&mut conn, headers, &saved_market_indices) {
+                Err(error) => {
                     saved_error = Some(error.to_string());
-                    return;
-                }
-
-                schema_created = true;
-            }
-
-            let normalized_row = row
-                .iter()
-                .map(|value| value.replace("\r\n", "\n").replace('\r', "\n"))
-                .collect::<Vec<String>>();
-
-            batch.push((source_row_ordinal, normalized_row));
-
-            if batch.len() >= batch_size {
-                match flush_batch(
-                    &mut conn,
-                    &batch,
-                    &saved_meta_indices,
-                    &saved_market_indices,
-                    saved_source_column_count,
-                ) {
-                    Ok(()) => {
-                        imported_matches += batch.len();
-                        batch.clear();
-                    }
-                    Err(error) => {
-                        saved_error = Some(error.to_string());
-                    }
                 }
             }
-        };
+        }
+    };
 
     let csv_stats = if include_every_valid_row {
         process_csv_full_with_delimiter(&mut fingerprint_reader, delimiter, handle_row)?
@@ -762,15 +794,47 @@ pub fn import_csv_with_normalized_odds<R: BufRead>(
     import_csv_with_source_internal(reader, database_path, batch_size, source_filename, true)
 }
 
-fn import_csv_with_source_internal<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, normalize_odds: bool) -> Result<ImportStats, Box<dyn Error>> {
-    import_csv_with_source_internal_delimiter(reader,database_path,batch_size,source_filename,normalize_odds,b',')
+fn import_csv_with_source_internal<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+    normalize_odds: bool,
+) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal_delimiter(
+        reader,
+        database_path,
+        batch_size,
+        source_filename,
+        normalize_odds,
+        b',',
+    )
 }
 
-pub fn import_csv_with_semicolon_normalized_odds<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>) -> Result<ImportStats, Box<dyn Error>> {
-    import_csv_with_source_internal_delimiter(reader,database_path,batch_size,source_filename,true,b';')
+pub fn import_csv_with_semicolon_normalized_odds<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+) -> Result<ImportStats, Box<dyn Error>> {
+    import_csv_with_source_internal_delimiter(
+        reader,
+        database_path,
+        batch_size,
+        source_filename,
+        true,
+        b';',
+    )
 }
 
-fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_path: &Path, batch_size: usize, source_filename: Option<&str>, normalize_odds: bool, delimiter: u8) -> Result<ImportStats, Box<dyn Error>> {
+fn import_csv_with_source_internal_delimiter<R: BufRead>(
+    reader: R,
+    database_path: &Path,
+    batch_size: usize,
+    source_filename: Option<&str>,
+    normalize_odds: bool,
+    delimiter: u8,
+) -> Result<ImportStats, Box<dyn Error>> {
     if database_path.exists() {
         return Err(format!(
             "Database already exists; not overwritten: {}",
@@ -791,7 +855,14 @@ fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_pat
         .into());
     }
 
-    let result = import_csv_inner(reader, &temporary_path, batch_size, source_filename, delimiter, delimiter == b';');
+    let result = import_csv_inner(
+        reader,
+        &temporary_path,
+        batch_size,
+        source_filename,
+        delimiter,
+        delimiter == b';',
+    );
     let result = if normalize_odds {
         result.and_then(|mut stats| {
             let mut connection = Connection::open(&temporary_path)?;
@@ -830,8 +901,7 @@ fn import_csv_with_source_internal_delimiter<R: BufRead>(reader: R, database_pat
 mod tests {
     use super::{
         import_csv, import_csv_with_normalized_odds, import_csv_with_semicolon_normalized_odds,
-        metadata_indices, normalize_odds_values,
-        remove_import_artifacts, SQLITE_SCHEMA_VERSION,
+        metadata_indices, normalize_odds_values, remove_import_artifacts, SQLITE_SCHEMA_VERSION,
     };
     use rusqlite::{params, Connection};
     use std::io::{BufReader, Cursor, Read, Write};
@@ -1086,10 +1156,20 @@ mod tests {
     fn semicolon_import_preserves_254_bom_turkish_columns_and_normalizes_decimal_comma() {
         let path = unique_temp_path("semicolon-254-source");
         let mut headers = vec![
-            "Tarih", "Saat", "Lig", "Ev Sahibi", "Deplasman",
-            "1y Skor", "2y Skor", "Ms Skor",
-            "1y EvGol", "1y DepGol", "2y EvGol", "2y DepGol",
-            "Ms EvGol", "Ms DepGol",
+            "Tarih",
+            "Saat",
+            "Lig",
+            "Ev Sahibi",
+            "Deplasman",
+            "1y Skor",
+            "2y Skor",
+            "Ms Skor",
+            "1y EvGol",
+            "1y DepGol",
+            "2y EvGol",
+            "2y DepGol",
+            "Ms EvGol",
+            "Ms DepGol",
         ]
         .into_iter()
         .map(str::to_string)
