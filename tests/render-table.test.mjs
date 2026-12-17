@@ -28,6 +28,34 @@ test("match results table header and empty state exports render the current DOM"
   assert.equal(body.textContent, "Eşleşen maç bulunamadı.");
 });
 
+test("renderMarketResults handles an empty archive result without stale shared matches", () => {
+  const marketCardsEl = document.createElement("div");
+  const commonPanel = document.createElement("div");
+  commonPanel.id = "commonMarketMatches";
+  commonPanel.textContent = "old result";
+  document.body.append(marketCardsEl, commonPanel);
+  window.kartlariGoster = () => {};
+  window.gruplar = [];
+
+  matchResults.renderMarketResults({
+    marketSonuclari: [],
+    gruplar: [],
+    marketCardsEl,
+    marjdanArindirilmisOlasiliklar: {},
+    targets: [],
+    aktifKeys: [],
+    adaylar: [],
+    tekilMap: new Map(),
+    ortakOranAnalizi: () => null
+  });
+
+  assert.equal(marketCardsEl.children.length, 0);
+  assert.equal(commonPanel.style.display, "none");
+  assert.equal(commonPanel.childElementCount, 0);
+  marketCardsEl.remove();
+  commonPanel.remove();
+});
+
 test("cizSayfa tabloyu oluşturur ve sayfalamayı sınırlar",()=>{
  window.GORUNEN_ESLESENLER=[...sample]; table.cizSayfa();
  assert.equal(document.querySelectorAll("#sonucTablosu tbody tr").length,2); assert.equal(document.getElementById("sayfaBilgi").textContent,"Sayfa 1 / 2");
