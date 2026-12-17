@@ -92,3 +92,98 @@ test("bulletin archive matching exits safely when fewer than two odds are availa
 test("applying an absent bulletin match is a no-op", async () => {
   assert.equal(await archive.applyBulletinMatchOdds(null), false);
 });
+
+
+test("archive source query combines date, league, team, score, market and exact numeric filters", () => {
+  const sourceColumns = [
+    { name: "Tarih", ordinal: 0 },
+    { name: "Lig", ordinal: 1 },
+    { name: "Ms Skor", ordinal: 2 },
+    { name: "1y Skor", ordinal: 3 },
+    { name: "Ev Gol", ordinal: 4 },
+    { name: "MS1", ordinal: 5 }
+  ];
+  const params = archive.buildSourceQuery({
+    sourceColumns,
+    columnFilters: { 4: "2", 5: "2,10", 1: "Lig A" },
+    exactColumnFilters: new Set([5]),
+    markets: [{ name: "MS1", ordinal: 5 }],
+    page: 3,
+    sortOrdinal: 2,
+    sortDirection: "asc",
+    fields: {
+      rustArchiveDateFrom: "2024-01-01",
+      rustArchiveDateTo: "2024-12-31",
+      rustArchiveLeague: " Lig B ",
+      rustArchiveTeam: " Galatasaray ",
+      rustArchiveScore: "2-1",
+      rustArchiveHtScore: "1-0",
+      rustArchiveMarket: "5",
+      rustArchiveOddsMin: "1,80",
+      rustArchiveOddsMax: "2,50"
+    }
+  });
+  assert.equal(params.get("filter_min.0"), "2024-01-01");
+  assert.equal(params.get("filter_max.0"), "2024-12-31");
+  assert.equal(params.get("filter.1"), "Lig B");
+  assert.equal(params.get("filter.2"), "2-1");
+  assert.equal(params.get("filter.3"), "1-0");
+  assert.equal(params.get("team"), "Galatasaray");
+  assert.equal(params.get("filter.4"), "=2");
+  assert.equal(params.get("filter.5"), "=2.10");
+  assert.equal(params.get("filter_min.5"), "1.80");
+  assert.equal(params.get("filter_max.5"), "2.50");
+  assert.equal(params.get("sort_ordinal"), "2");
+  assert.equal(params.get("direction"), "asc");
+  assert.equal(params.get("limit"), "500");
+  assert.equal(params.get("offset"), "1000");
+});
+
+test("archive source query leaves nonnumeric and unknown filters as contains searches", () => {
+  const params = archive.buildSourceQuery({
+    sourceColumns: [{ name: "Lig", ordinal: 1 }, { name: "Ev Sahibi", ordinal: 2 }],
+    columnFilters: { 1: "Premier", 2: "Fenerbahçe", 9: "ignored" },
+    exactColumnFilters: new Set([1]),
+    page: 1,
+    sortOrdinal: 0,
+    sortDirection: "desc"
+  });
+  assert.equal(params.get("filter.1"), "Premier");
+  assert.equal(params.get("filter.2"), "Fenerbahçe");
+  assert.equal(params.has("filter.9"), true);
+});
+
+test("bulletin summary handles empty data and missing optional source columns", () => {
+  const empty = archive.summarizeBulletinRows([], []);
+  assert.equal(empty.matches, 0);
+  assert.equal(empty.leagues, 0);
+  assert.equal(empty.scored_matches, 0);
+  const summary = archive.summarizeBulletinRows(
+    [{ values: ["not-a-score"] }, { values: [""] }],
+    [{ name: "Ms Skor" }]
+  );
+  assert.equal(summary.matches, 2);
+  assert.equal(summary.scored_matches, 0);
+  assert.equal(summary.teams, 0);
+});
+
+test("bulletin odds application reports unavailable source schema without throwing", async () => {
+  const originalFetch = globalThis.fetch;
+  const requests = [];
+  globalThis.fetch = async url => {
+    requests.push(String(url));
+    const payload = requests.length === 1 ? [] : { columns: [], rows: [], total: 0 };
+    return { ok: true, json: async () => payload };
+  };
+  try {
+    const applied = await archive.applyBulletinMatchOdds({
+      home: "Ev", away: "Dep", odds: { MS1: "2.10" }, markets: []
+    });
+    assert.equal(applied, false);
+    assert.equal(requests.length, 2);
+    assert.equal(document.getElementById("rustArchiveStatus").dataset.state, "warning");
+    assert.match(document.getElementById("rustArchiveStatus").textContent, /Arşiv sütunları API'den alınamadı/);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
