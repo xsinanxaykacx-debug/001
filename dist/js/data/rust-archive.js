@@ -476,7 +476,7 @@ function getArchiveOddsColumns() {
       return normalized===compact||normalized===compact+"oran"||(normalized.startsWith(compact)&&/oran|odds/.test(normalized));
     });
     if(!key&&hints.test(normalized)&&/(oran|odds)/.test(normalized)) key="COL_"+normalized;
-    if(key) found.push({key,index,name:column.name});
+    if(key) found.push({key,index,name:column.name,ordinal:column.ordinal});
   }
   return found;
 }
@@ -524,6 +524,47 @@ function resolveBulletinOdd(odds, column, markets = []) {
     }
   }
   return undefined;
+}
+
+export async function applyBulletinMatchOdds(match) {
+  if (!match || !state.sourceColumns.length || !state.sourceGridActive) {
+    setStatus("Arşiv hazır değil. Önce Excel Oran Arşivi bağlantısının yüklenmesini bekle.", "warning");
+    byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    return false;
+  }
+
+  const columns = getArchiveOddsColumns();
+  const odds = match.odds && typeof match.odds === "object" ? match.odds : {};
+  const updates = [];
+  for (const column of columns) {
+    const raw = resolveBulletinOdd(odds, column, match.markets);
+    const numeric = Number(String(raw ?? "").trim().replace(",", "."));
+    if (!Number.isFinite(numeric) || numeric <= 1) continue;
+    const value = numeric.toFixed(2).replace(".", ",");
+    state.columnFilters[column.ordinal] = value;
+    state.exactColumnFilters.add(Number(column.ordinal));
+    const historyItem = { ordinal: column.ordinal, name: column.name, value };
+    const historyIndex = state.filterHistory.findIndex(item => Number(item.ordinal) === Number(column.ordinal));
+    if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
+    else state.filterHistory.push(historyItem);
+    updates.push({ name: column.name, value });
+  }
+
+  if (!updates.length) {
+    setStatus(match.home + " – " + match.away + ": arşiv sütunlarıyla eşleşen geçerli oran bulunamadı.", "warning");
+    byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    return false;
+  }
+
+  state.page = 1;
+  if (state.scrollElement) state.scrollElement.scrollTop = 0;
+  renderFilterHistory();
+  renderVirtualGrid();
+  setStatus(match.home + " – " + match.away + " oranları filtrelere aktarıldı · " +
+    updates.map(item => item.name + " " + item.value).join(" · "), "success");
+  byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  await runQuery();
+  return true;
 }
 
 function renderArchiveBulletinAction() {
