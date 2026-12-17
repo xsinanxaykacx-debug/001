@@ -722,3 +722,20 @@ body.oran-kesif-active #oranKesifView{display:block}
 body.oran-kesif-active .app-shell > :not(.topbar):not(#oranKesifView){display:none!important}
 body.oran-kesif-active #oranKesifView{width:100%;min-width:0}
 
+
+
+/* Icon-only main navigation with native hover tooltip */
+.topbar .main-nav { gap:5px; }
+.topbar .main-nav a {
+  position:relative; flex:0 0 40px; width:40px; height:38px; min-width:40px;
+  display:inline-flex; align-items:center; justify-content:center;
+  padding:0; text-align:center; border-radius:8px;
+}
+.topbar .main-nav a .nav-icon { display:block; width:18px; height:18px; flex:0 0 18px; }
+.topbar .main-nav a .nav-label {
+  position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden;
+  clip:rect(0,0,0,0); white-space:nowrap; border:0;
+}
+@media (max-width:700px) {
+  .topbar .main-nav a { flex:0 0 36px; width:36px; min-width:36px; height:36px; }
+}
