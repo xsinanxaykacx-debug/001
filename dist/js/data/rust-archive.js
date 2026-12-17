@@ -410,47 +410,57 @@ async function activateSourceGrid() {
   return true;
 }
 
-export function buildSourceQuery() {
+export function buildSourceQuery(options = {}) {
+  const sourceColumns = options.sourceColumns ?? state.sourceColumns;
+  const columnFilters = options.columnFilters ?? state.columnFilters;
+  const exactColumnFilters = options.exactColumnFilters ?? state.exactColumnFilters;
+  const markets = options.markets ?? state.markets;
+  const page = options.page ?? state.page;
+  const sortOrdinal = options.sortOrdinal ?? state.sortOrdinal;
+  const sortDirection = options.sortDirection ?? state.sortDirection;
+  const fields = options.fields || {};
+  const fieldValue = id => fields[id] ?? byId(id)?.value;
+  const ordinalFor = name => sourceColumns.find(column => column.name === name)?.ordinal;
   const params = new URLSearchParams();
   const addContains = (name, value) => {
-    const ordinal = sourceOrdinal(name);
+    const ordinal = ordinalFor(name);
     if (ordinal !== undefined && value) params.set("filter." + ordinal, value);
   };
   const addRange = (name, min, max) => {
-    const ordinal = sourceOrdinal(name);
+    const ordinal = ordinalFor(name);
     if (ordinal === undefined) return;
     if (min) params.set("filter_min." + ordinal, min.replace(",", "."));
     if (max) params.set("filter_max." + ordinal, max.replace(",", "."));
   };
 
-  for (const [ordinal, value] of Object.entries(state.columnFilters)) {
+  for (const [ordinal, value] of Object.entries(columnFilters)) {
     if (!value) continue;
-    const columnName = state.sourceColumns.find(column => Number(column.ordinal) === Number(ordinal))?.name || "";
+    const columnName = sourceColumns.find(column => Number(column.ordinal) === Number(ordinal))?.name || "";
     const normalizedName = columnName.toLocaleLowerCase("tr-TR").replace(/[ıİ]/g, "i").replace(/[^a-z]/g, "");
     const isGoalCountColumn = ["evgol", "depgol", "iyevgol", "iydepgol", "homescore", "awayscore", "homegoals", "awaygoals", "ht_home_goals", "ht_away_goals"].includes(normalizedName);
     const numericValue = /^[-+]?\d+(?:[.,]\d+)?$/.test(value);
-    const exactNumeric = numericValue && (state.exactColumnFilters.has(Number(ordinal)) || isGoalCountColumn);
+    const exactNumeric = numericValue && (exactColumnFilters.has(Number(ordinal)) || isGoalCountColumn);
     params.set("filter." + ordinal, exactNumeric ? "=" + value.replace(",", ".") : value);
   }
-  addRange("Tarih", byId("rustArchiveDateFrom")?.value, byId("rustArchiveDateTo")?.value);
-  addContains("Lig", byId("rustArchiveLeague")?.value?.trim() || "");
-  const team = byId("rustArchiveTeam")?.value?.trim();
+  addRange("Tarih", fieldValue("rustArchiveDateFrom"), fieldValue("rustArchiveDateTo"));
+  addContains("Lig", String(fieldValue("rustArchiveLeague") || "").trim());
+  const team = String(fieldValue("rustArchiveTeam") || "").trim();
   if (team) params.set("team", team);
-  addContains("Ms Skor", byId("rustArchiveScore")?.value?.trim() || "");
-  addContains("1y Skor", byId("rustArchiveHtScore")?.value?.trim() || "");
+  addContains("Ms Skor", String(fieldValue("rustArchiveScore") || "").trim());
+  addContains("1y Skor", String(fieldValue("rustArchiveHtScore") || "").trim());
 
-  const selectedMarket = byId("rustArchiveMarket")?.value;
+  const selectedMarket = fieldValue("rustArchiveMarket");
   if (selectedMarket) {
-    const market = state.markets.find(item => String(item.ordinal) === selectedMarket);
+    const market = markets.find(item => String(item.ordinal) === String(selectedMarket));
     if (market) {
-      addRange(market.name, byId("rustArchiveOddsMin")?.value?.trim(), byId("rustArchiveOddsMax")?.value?.trim());
+      addRange(market.name, String(fieldValue("rustArchiveOddsMin") || "").trim(), String(fieldValue("rustArchiveOddsMax") || "").trim());
     }
   }
 
-  params.set("sort_ordinal", String(state.sortOrdinal));
-  params.set("direction", state.sortDirection);
+  params.set("sort_ordinal", String(sortOrdinal));
+  params.set("direction", sortDirection);
   params.set("limit", String(PAGE_SIZE));
-  params.set("offset", String((state.page - 1) * PAGE_SIZE));
+  params.set("offset", String((page - 1) * PAGE_SIZE));
   return params;
 }
 
