@@ -7,9 +7,9 @@ const collator = new Intl.Collator("tr-TR", { numeric: true, sensitivity: "base"
 let archiveColumns = [];
 let oddsColumns = [];
 let marketOrdinals = new Map();
-const RUST_API = "http://127.0.0.1:8001";
+const getRustApiBase = () => (typeof window !== "undefined" && window.EXOR_CONFIG?.rustApi) || "http://127.0.0.1:8001";
 async function rustGet(path) {
-  const response = await fetch(RUST_API + path, { cache: "no-store" });
+  const response = await fetch(getRustApiBase() + path, { cache: "no-store" });
   const payload = await response.json();
   if (!response.ok) throw new Error(payload?.error || ("Rust API HTTP " + response.status));
   return payload;
