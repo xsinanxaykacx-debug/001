@@ -1,5 +1,5 @@
 import { parseCSVAsync } from "./csv-parser.js";
-import { CSV_ROWS, CSV_COLS, CSV_META, setCSVRows, setCSVCols, setCSVMeta, futbolMacimiMi } from "./csv-loader.js?v=20261211-12";
+import { CSV_ROWS, CSV_COLS, CSV_META, csvYukle, setCSVRows, setCSVCols, setCSVMeta, futbolMacimiMi } from "./csv-loader.js?v=20261216-persist-clean-cache";
 import { buildIndexes } from "./indexes.js";
 import { invalidateArchiveDatabaseCache } from "./sqlite.js?v=20261211-44";
 import { cleanArchiveRows, buildBacktestSamples } from "./archive-cleanup.js";
@@ -505,7 +505,7 @@ export function initArchiveTools() {
   window.exorArsivDenetiminiGuncelle = refresh;
   importButton.addEventListener("click", async () => {
     try {
-      if (!Array.isArray(CSV_ROWS)) await window.csvYukle();
+      if (!Array.isArray(CSV_ROWS)) await csvYukle();
       input.click();
     } catch (error) {
       alert(error?.message || String(error));
