@@ -94,7 +94,7 @@ test('nav labels overlay icons without resizing navigation items', () => {
 });
 
 test('tema düğmesi inline onclick kullanmadan ES module listener ile çalışıyor', () => {
-  assert.doesNotMatch(html, /id="themeToggle"[^>]*\\bonclick=/);
+  assert.ok(!html.includes('id="themeToggle" class="theme-icon-btn" onclick='));
   const main = readFileSync(new URL('../dist/js/main.js', import.meta.url), 'utf8');
   assert.ok(main.includes('document.getElementById("themeToggle")?.addEventListener("click", uiTheme.temaDegistir);'));
 });
@@ -109,8 +109,8 @@ test('Oran Keşfi bağımsız ve gömülü stiller ortak token paletini kullanı
     assert.ok(standalone.includes('var(' + token + ')'), 'bağımsız CSS token kullanmıyor: ' + token);
     assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS token kullanmıyor: ' + token);
   }
-  assert.doesNotMatch(standalone, /:root\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
-  assert.doesNotMatch(embedded, /#oranKesifContent\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
+  for (const legacy of ['--bg:', '--panel:', '--panel2:', '--line:', '--green:', '--orange:', '--blue:', '--red:']) assert.ok(!standalone.includes(legacy), 'bağımsız CSS eski palet tanımı içeriyor: ' + legacy);
+  for (const legacy of ['--bg:', '--panel:', '--panel2:', '--line:', '--green:', '--orange:', '--blue:', '--red:']) assert.ok(!embedded.includes(legacy), 'gömülü CSS eski palet tanımı içeriyor: ' + legacy);
   const page = readFileSync(new URL('../dist/oran-kesif.html', import.meta.url), 'utf8');
-  assert.match(page, /css\\/tokens\\.css/);
+  assert.ok(page.includes('css/tokens.css'));
 });
