@@ -739,3 +739,22 @@ body.oran-kesif-active #oranKesifView{width:100%;min-width:0}
 @media (max-width:700px) {
   .topbar .main-nav a { flex:0 0 36px; width:36px; min-width:36px; height:36px; }
 }
+
+
+/* Hover: simgeyi aynı noktada metinle değiştir; menü yerleşimini kaydırma. */
+.topbar .main-nav a .nav-icon { transition: opacity .12s ease; }
+.topbar .main-nav a .nav-label {
+  display:flex; align-items:center; justify-content:center;
+  left:50%; top:50%; transform:translate(-50%,-50%);
+  width:auto; height:38px; min-width:max-content;
+  padding:0 11px; margin:0;
+  clip:auto; overflow:hidden; opacity:0;
+  color:var(--text); background:var(--surface-2, #181818);
+  border:1px solid var(--primary); border-radius:8px;
+  pointer-events:none; z-index:20;
+  transition:opacity .12s ease;
+}
+.topbar .main-nav a:hover .nav-icon,
+.topbar .main-nav a:focus-visible .nav-icon { opacity:0; }
+.topbar .main-nav a:hover .nav-label,
+.topbar .main-nav a:focus-visible .nav-label { opacity:1; }
