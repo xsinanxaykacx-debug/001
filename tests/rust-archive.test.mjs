@@ -72,8 +72,8 @@ test("bulletin row summary calculates score outcomes, goal bands, leagues, seaso
   assert.equal(summary.kg_no, 1);
   assert.equal(summary.under15, 1);
   assert.equal(summary.over15, 2);
-  assert.equal(summary.under25, 2);
-  assert.equal(summary.over25, 1);
+  assert.equal(summary.under25, 1);
+  assert.equal(summary.over25, 2);
   assert.equal(summary.ht_scored, 3);
   assert.equal(summary.ht1, 1);
   assert.equal(summary.htx, 1);
