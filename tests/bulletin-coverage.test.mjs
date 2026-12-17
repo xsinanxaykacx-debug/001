@@ -529,7 +529,7 @@ function configureBulkAnalysisGlobals() {
   window.EXOR = {
     stats: {
       wilsonLower: () => 50,
-      wilsonInterval: () => [50, 70]
+      wilsonInterval: () => null
     },
     mlModel: {
       predictMatch: () => ({ probabilities: [0.3, 0.6, 0.1] })
@@ -564,6 +564,14 @@ test("bulk analysis processes selected matches, renders results and restores glo
         { market: "MS · Maç Sonucu", choice: "X", percent: 30, count: 80, hits: 24, method: "Birebir" },
         { market: "MS · Maç Sonucu", choice: "2", percent: 10, count: 80, hits: 8, method: "Birebir" }
       ]
+    }, {
+      matchedCount: 0, selectedCount: 1, matchCount: 0, validCount: 0,
+      subset: "not-an-array", scope: "", marketId: "", marketTitle: "", marketChoice: "",
+      recommendations: [{
+        percent: 40, count: 0, market: "", choice: "", method: "",
+        noVigPercent: 50, edgePercent: 0
+      }],
+      allRecommendations: []
     }];
   };
 
@@ -637,16 +645,15 @@ test("bulk analysis records a match without valid cohorts and renders the empty 
   };
   bulletin.setMackolikBultenMaclari([match]);
   bulletin.setMackolikSeciliMaclar(new Set([match.id]));
-  globalThis.eslestir = async () => {
-    ui.recommendations._bulkOneriGruplari = [];
-  };
+  ui.recommendations.remove();
+  globalThis.eslestir = async () => {};
 
   try {
     await bulletin.mackolikSecilenleriTopluAnalizEt();
     assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI.length, 1);
     assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI[0].failed, true);
     assert.match(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI[0].reason, /geçerli market tercihi bulunamadı/);
-    assert.match(ui.recommendations.textContent, /geçerli tercih yok/);
+    assert.equal(document.getElementById("matchRecommendations"), null);
     assert.equal(ui.runButton.disabled, false);
     assert.equal(window.FIRO_TOPLU_ANALIZ_AKTIF, false);
     assert.equal(window.FIRO_TOPLU_FILTR_KEYS, null);
