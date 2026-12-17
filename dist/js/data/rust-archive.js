@@ -730,7 +730,7 @@ function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
   if (!found.length) {
     const empty = document.createElement("div");
     empty.className = "recommendation-empty";
-    empty.textContent = "±0,05 toleransla aynı oran profiline uyan bülten maçı bulunamadı. Eşleşme için en az iki ortak market oranının bulunması gerekir.";
+    empty.textContent = "MS1, MSX, MS2, KG Var veya KG Yok oranlarından hiçbiri ±0,05 toleransla arşivde eşleşmedi.";
     results.appendChild(empty);
   } else {
     for (const item of found) {
