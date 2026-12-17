@@ -6,7 +6,8 @@ import {
   buildBacktestSamples,
   cleanArchiveRows,
   cleanArchiveRowsAsync,
-  isValidOdd
+  isValidOdd,
+  countFilledOdds
 } from "../dist/js/data/archive-cleanup.js";
 
 const fullOdds = {
@@ -28,6 +29,17 @@ test("invalid, missing, malformed and 15+ total-goal scores are removed", () => 
   assert.deepEqual(result.valid.map(row => row.Skor), ["1-0", "0:0"]);
   assert.equal(result.removed, 5);
   assert.deepEqual(result.breakdown, { missing: 1, malformed: 1, high: 3 });
+});
+
+test("countFilledOdds counts only valid odds in a match row", () => {
+  const row = {
+    "Maç Sonucu | 1": "1.85",
+    "Maç Sonucu | X": "3,20",
+    "Maç Sonucu | 2": "1.00",
+    "2,5 Alt/Üst | Alt": "",
+    "2,5 Alt/Üst | Üst": "2.10"
+  };
+  assert.equal(countFilledOdds(row), 3);
 });
 
 test("missing odds are marked without removing the match", () => {
