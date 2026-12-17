@@ -706,17 +706,17 @@ async function runArchiveBulletinMatch(section, button) {
           averageDifference: values.reduce((sum, value) => sum + value.difference, 0) / matchedCount
         };
         if (!best ||
-          Number(candidate.exactProfile) > Number(best.exactProfile) ||
-          (candidate.exactProfile === best.exactProfile && candidate.ratio > best.ratio) ||
-          (candidate.exactProfile === best.exactProfile && candidate.ratio === best.ratio && candidate.exactCount > best.exactCount) ||
-          (candidate.exactProfile === best.exactProfile && candidate.ratio === best.ratio && candidate.exactCount === best.exactCount && candidate.averageDifference < best.averageDifference)) {
+          candidate.matchedCount > best.matchedCount ||
+          (candidate.matchedCount === best.matchedCount && candidate.ratio > best.ratio) ||
+          (candidate.matchedCount === best.matchedCount && candidate.ratio === best.ratio && candidate.exactCount > best.exactCount) ||
+          (candidate.matchedCount === best.matchedCount && candidate.ratio === best.ratio && candidate.exactCount === best.exactCount && candidate.averageDifference < best.averageDifference)) {
           best = candidate;
         }
       }
       if (best) found.push({ match, ...best });
     }
     found.sort((a, b) =>
-      Number(b.exactProfile) - Number(a.exactProfile) ||
+      b.matchedCount - a.matchedCount ||
       b.ratio - a.ratio ||
       b.exactCount - a.exactCount ||
       a.averageDifference - b.averageDifference
