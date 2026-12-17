@@ -98,3 +98,20 @@ test('tema düğmesi inline onclick kullanmadan ES module listener ile çalış�
   const main = readFileSync(new URL('../dist/js/main.js', import.meta.url), 'utf8');
   assert.match(main, /getElementById\("themeToggle"\)\?\.addEventListener\("click", uiTheme\.temaDegistir\)/);
 });
+
+
+test('Oran Keşfi bağımsız ve gömülü stiller ortak token paletini kullanıyor', () => {
+  const tokens = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
+  const standalone = readFileSync(new URL('../dist/css/odds-explorer.css', import.meta.url), 'utf8');
+  const embedded = readFileSync(new URL('../dist/css/oran-kesif-embed.css', import.meta.url), 'utf8');
+  const required = ['--ex-bg', '--ex-surface', '--ex-surface-2', '--ex-border', '--ex-border-strong', '--ex-text', '--ex-muted', '--ex-primary', '--ex-primary-hover', '--ex-warning', '--ex-accent', '--ex-danger'];
+  for (const token of required) {
+    assert.match(tokens, new RegExp(token + '\\s*:'));
+    assert.match(standalone, new RegExp('var\\(' + token + '\\)'));
+    assert.match(embedded, new RegExp('var\\(' + token + '\\)'));
+  }
+  assert.doesNotMatch(standalone, /:root\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
+  assert.doesNotMatch(embedded, /#oranKesifContent\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
+  const page = readFileSync(new URL('../dist/oran-kesif.html', import.meta.url), 'utf8');
+  assert.match(page, /css\\/tokens\\.css/);
+});
