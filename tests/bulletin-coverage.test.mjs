@@ -618,3 +618,37 @@ test("bulk analysis catches a cohort conversion error and still executes finally
     ui.recommendations.remove();
   }
 });
+
+
+test("bulk analysis records a match without valid cohorts and renders the empty top-five state", async () => {
+  const ui = prepareBulkAnalysisDom();
+  configureBulkAnalysisGlobals();
+  const match = {
+    id: "bulk-no-cohort", home: "Ev Takımı", away: "Deplasman", league: "Test Lig",
+    odds: { MS1: "2.10" }
+  };
+  bulletin.setMackolikBultenMaclari([match]);
+  bulletin.setMackolikSeciliMaclar(new Set([match.id]));
+  globalThis.eslestir = async () => {
+    ui.recommendations._bulkOneriGruplari = [];
+  };
+
+  try {
+    await bulletin.mackolikSecilenleriTopluAnalizEt();
+    assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI.length, 1);
+    assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI[0].failed, true);
+    assert.match(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI[0].reason, /geçerli market tercihi bulunamadı/);
+    assert.match(ui.recommendations.textContent, /geçerli tercih yok/);
+    assert.equal(ui.runButton.disabled, false);
+    assert.equal(window.FIRO_TOPLU_ANALIZ_AKTIF, false);
+    assert.equal(window.FIRO_TOPLU_FILTR_KEYS, null);
+    assert.equal(window.FIRO_TOPLU_REF_CHECK_IDS, null);
+  } finally {
+    delete globalThis.eslestir;
+    delete window.EXOR;
+    ui.runButton.remove();
+    ui.status.remove();
+    ui.output.remove();
+    ui.recommendations.remove();
+  }
+});
