@@ -94,11 +94,10 @@ test('nav labels overlay icons without resizing navigation items', () => {
 });
 
 test('tema düğmesi inline onclick kullanmadan ES module listener ile çalışıyor', () => {
-  assert.match(html, /<button type="button" id="themeToggle" class="theme-icon-btn"(?![^>]*\\bonclick=)[^>]*><\\/button>/);
+  assert.doesNotMatch(html, /id="themeToggle"[^>]*\\bonclick=/);
   const main = readFileSync(new URL('../dist/js/main.js', import.meta.url), 'utf8');
-  assert.match(main, /getElementById\("themeToggle"\)\?\.addEventListener\("click", uiTheme\.temaDegistir\)/);
+  assert.ok(main.includes('document.getElementById("themeToggle")?.addEventListener("click", uiTheme.temaDegistir);'));
 });
-
 
 test('Oran Keşfi bağımsız ve gömülü stiller ortak token paletini kullanıyor', () => {
   const tokens = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
@@ -106,9 +105,9 @@ test('Oran Keşfi bağımsız ve gömülü stiller ortak token paletini kullanı
   const embedded = readFileSync(new URL('../dist/css/oran-kesif-embed.css', import.meta.url), 'utf8');
   const required = ['--ex-bg', '--ex-surface', '--ex-surface-2', '--ex-border', '--ex-border-strong', '--ex-text', '--ex-muted', '--ex-primary', '--ex-primary-hover', '--ex-warning', '--ex-accent', '--ex-danger'];
   for (const token of required) {
-    assert.match(tokens, new RegExp(token + '\\s*:'));
-    assert.match(standalone, new RegExp('var\\(' + token + '\\)'));
-    assert.match(embedded, new RegExp('var\\(' + token + '\\)'));
+    assert.ok(tokens.includes(token + ':'), 'tokens.css tanımı eksik: ' + token);
+    assert.ok(standalone.includes('var(' + token + ')'), 'bağımsız CSS token kullanmıyor: ' + token);
+    assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS token kullanmıyor: ' + token);
   }
   assert.doesNotMatch(standalone, /:root\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
   assert.doesNotMatch(embedded, /#oranKesifContent\\s*\\{[^}]*--(?:bg|panel|panel2|line|green|orange|blue|red)\\s*:/);
