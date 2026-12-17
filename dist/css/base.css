@@ -882,34 +882,15 @@ body.oran-kesif-active #oranKesifView{width:100%;min-width:0}
 }
 
 
-/* EXOR nav overflow fix: keep the icon menu visible without a horizontal scrollbar. */
+/* EXOR nav: preserve flexible single-row pills and hide only the scrollbar. */
 @layer r602 {
   .topbar .main-nav {
-    overflow: visible;
-    overflow-x: visible;
+    flex-wrap: nowrap;
+    overflow-x: auto;
     overflow-y: visible;
-    flex-wrap: wrap;
     scrollbar-width: none;
     -ms-overflow-style: none;
+    overscroll-behavior-x: contain;
   }
   .topbar .main-nav::-webkit-scrollbar { display: none; }
-  @media (max-width: 640px) {
-    .topbar > .main-nav {
-      width: 100%;
-      justify-self: stretch;
-      justify-content: center;
-      flex-wrap: wrap;
-      overflow: visible;
-    }
-    .topbar .main-nav { gap: 3px; }
-    .topbar .main-nav a.nav-pill,
-    .topbar .main-nav a.nav-pill:hover,
-    .topbar .main-nav a.nav-pill:focus-visible {
-      flex: 0 0 36px;
-      width: 36px;
-      min-width: 36px;
-      max-width: 36px;
-      height: 36px;
-    }
-  }
 }
