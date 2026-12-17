@@ -99,18 +99,18 @@ test('tema düğmesi inline onclick kullanmadan ES module listener ile çalış�
   assert.ok(main.includes('document.getElementById("themeToggle")?.addEventListener("click", uiTheme.temaDegistir);'));
 });
 
-test('Oran Keşfi bağımsız ve gömülü stiller ortak token paletini kullanıyor', () => {
+test('gömülü Oran Keşfi ana EXOR tema tokenlarını kullanıyor', () => {
   const tokens = readFileSync(new URL('../dist/css/tokens.css', import.meta.url), 'utf8');
-  const standalone = readFileSync(new URL('../dist/css/odds-explorer.css', import.meta.url), 'utf8');
   const embedded = readFileSync(new URL('../dist/css/oran-kesif-embed.css', import.meta.url), 'utf8');
-  const required = ['--ex-bg', '--ex-surface', '--ex-surface-2', '--ex-border', '--ex-border-strong', '--ex-text', '--ex-muted', '--ex-primary', '--ex-primary-hover', '--ex-warning', '--ex-accent', '--ex-danger'];
+  const required = ['--bg', '--surface', '--surface-2', '--border', '--border-strong', '--text', '--muted', '--primary', '--primary-hover', '--warn', '--accent', '--danger'];
   for (const token of required) {
-    assert.ok(tokens.includes(token + ':'), 'tokens.css tanımı eksik: ' + token);
-    assert.ok(standalone.includes('var(' + token + ')'), 'bağımsız CSS token kullanmıyor: ' + token);
-    assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS token kullanmıyor: ' + token);
+    assert.ok(tokens.includes(token + ':'), 'ana EXOR token tanımı eksik: ' + token);
+    assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS ana EXOR tokenını kullanmıyor: ' + token);
   }
-  for (const legacy of ['--bg:', '--panel:', '--panel2:', '--line:', '--green:', '--orange:', '--blue:', '--red:']) assert.ok(!standalone.includes(legacy), 'bağımsız CSS eski palet tanımı içeriyor: ' + legacy);
-  for (const legacy of ['--bg:', '--panel:', '--panel2:', '--line:', '--green:', '--orange:', '--blue:', '--red:']) assert.ok(!embedded.includes(legacy), 'gömülü CSS eski palet tanımı içeriyor: ' + legacy);
-  const page = readFileSync(new URL('../dist/oran-kesif.html', import.meta.url), 'utf8');
+  assert.doesNotMatch(embedded, /var\\(--ex-/);
+  assert.doesNotMatch(embedded, /color-scheme\\s*:\\s*dark/);
+  assert.ok(tokens.includes('--accent: #168BD2;'), 'ana palet accent tokenı eksik');
+  const page = readFileSync(new URL('../dist/oran.html', import.meta.url), 'utf8');
   assert.ok(page.includes('css/tokens.css'));
+  assert.ok(page.includes('css/oran-kesif-embed.css?v=20261218-exor-theme'));
 });
