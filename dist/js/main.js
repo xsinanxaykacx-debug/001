@@ -29,7 +29,7 @@ import * as uiTheme from "./ui/theme.js";
 import { eslestir } from "./analysis/eslestir.js?v=20261216-score-autofit";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
-import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
+import { initArchiveTools } from "./data/archive-import.js?v=20261217-archive-actions-bar";
 import { compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
 import { initRustArchivePanel } from "./data/rust-archive.js?v=20261217-bulletin-ms-kg-any";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
