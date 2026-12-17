@@ -254,14 +254,8 @@ function setArchiveMenuOpen(open) {
   archiveActionsToggle.setAttribute("aria-expanded", String(open));
   if (open) archiveActionsMenu.querySelector("[role='menuitem']")?.focus();
 }
-function setArchiveSectionOpen(open) {
-  if (archiveSectionContent) archiveSectionContent.hidden = !open;
-}
 archiveActionsToggle?.addEventListener("click", () => {
   setArchiveMenuOpen(Boolean(archiveActionsMenu?.hidden));
-});
-document.getElementById("arsivYukleBtn")?.addEventListener("click", () => {
-  setArchiveSectionOpen(true);
 });
 archiveActionsMenu?.addEventListener("click", event => {
   if (event.target.closest("[role='menuitem']")) setArchiveMenuOpen(false);
