@@ -68,7 +68,9 @@ test('arşiv bölümü varsayılan olarak görünür ve erişilebilir kalır', (
 
 test('ana gezinme güncel EXOR bölümlerine bağlanıyor', () => {
   assert.doesNotMatch(html, /class="main-nav-icon"/);
-  const nav = html.match(/<nav class="main-nav"[^>]*>([\\s\\S]*?)<\\/nav>/)?.[1] || "";
+  const navStart = html.indexOf('<nav class="main-nav"');
+  const navEnd = html.indexOf("</nav>", navStart);
+  const nav = navStart >= 0 && navEnd > navStart ? html.slice(navStart, navEnd) : "";
   for (const label of ["ARŞİV", "Bülten", "Filtreler", "Analiz", "Analiz Depo", "Oran Keşfi", "Sık Sorulan Sorular"]) {
     assert.ok(nav.includes(label), `ana gezinmede ${label} bağlantısı bulunmalı`);
   }
