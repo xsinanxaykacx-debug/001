@@ -484,7 +484,7 @@ test("bulk analysis exits without touching the UI when no matches are selected",
 
 
 function prepareBulkAnalysisDom() {
-  for (const id of ["bulkAnalyzeBtn", "bulkStatus", "bulkRecommendations", "matchRecommendations", "bulkProgress", "bulkProgressBar", "bulkProgressText", "bulkProgressPercent", "refMS1", "refEvSahibi", "refDeplasman", "url"]) {
+  for (const id of ["bulkAnalyzeBtn", "bulkStatus", "bulkRecommendations", "matchRecommendations", "bulkProgress", "bulkProgressBar", "bulkProgressText", "bulkProgressPercent", "refMS1", "refMSX", "refMS2", "refEvSahibi", "refDeplasman", "url"]) {
     document.getElementById(id)?.remove();
   }
   const runButton = document.createElement("button");
