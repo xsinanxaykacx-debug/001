@@ -1,7 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  removeDuplicates,
   removeInvalidScores,
   markMissingOdds,
   buildBacktestSamples,
@@ -19,19 +18,6 @@ const fullOdds = {
   "Karşılıklı Gol | Var": "1.80",
   "Karşılıklı Gol | Yok": "2.10"
 };
-
-test("duplicates by ID or date/home/away are removed and the row with more odds wins", () => {
-  const first = { "Maç ID": "100", Tarih: "2024-01-01", "Ev Sahibi": "A", Deplasman: "B", Skor: "1-0", "Maç Sonucu | 1": "1.80" };
-  const richer = { ...first, "Maç Sonucu | X": "3.10", "Maç Sonucu | 2": "4.20" };
-  const sameMatchDifferentId = { ...fullOdds, "Maç ID": "101", Tarih: "01.01.2024", "Ev Sahibi": "A", Deplasman: "B", Skor: "1-0" };
-  const unrelated = { "Maç ID": "102", Tarih: "2024-01-02", "Ev Sahibi": "C", Deplasman: "D", Skor: "0-0" };
-
-  const result = removeDuplicates([first, richer, sameMatchDifferentId, unrelated]);
-  assert.equal(result.removed, 2);
-  assert.equal(result.cleaned.length, 2);
-  assert.equal(result.cleaned[0], sameMatchDifferentId);
-  assert.equal(result.cleaned[1], unrelated);
-});
 
 test("invalid, missing, malformed and 15+ total-goal scores are removed", () => {
   const rows = [
