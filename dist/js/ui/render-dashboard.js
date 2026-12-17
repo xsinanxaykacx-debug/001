@@ -44,7 +44,6 @@ export function hesaplaIstatistik(rows) {
     "1Ust": 0, "XUst": 0, "2Ust": 0
   };
 
-  const skorParcala = skorParcala;
   const sonucKodu = skorSonucKodu;
 
   for (const row of rows) {
