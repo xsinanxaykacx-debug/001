@@ -43,10 +43,8 @@ jobs:
         run: cargo fmt --all -- --check
         continue-on-error: true
 
-      # Legacy lint debt is tracked separately; Rust tests and release build remain blocking.
-      - name: Clippy (non-blocking legacy lint debt)
+      - name: Clippy
         run: cargo clippy --all-targets -- -D warnings
-        continue-on-error: true
 
       - name: Tests
         run: cargo test --all-targets
