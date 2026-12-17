@@ -23,7 +23,6 @@ Uygulama tarayıcıda çalışır. Yerel Python sunucusu statik dosyaları sunar
 EXOR; CSV biçimindeki futbol maç arşivini yükler, maç ve oran kriterlerine göre aday kayıtları daraltır ve seçilen oranların geçmişteki gerçekleşmelerini hesaplar. Uygulama iki ana arayüz sunar:
 
 - `dist/oran.html`: geçmiş oranlarla tekli analiz, filtreleme, istatistik ve arşiv araçları.
-- `dist/oran-merkezi.html`: güncel maç bülteni, maç seçimi ve toplu analiz akışı.
 
 ## Hızlı Başlangıç
 
@@ -49,7 +48,6 @@ Bu komut mevcut statik/proxy sunucusunu ve Rust API'yi kontrol eder; çalışmay
 Tarayıcıda şu adresleri açın:
 
 - Tekli analiz: <http://localhost:8000/oran.html>
-- Maç merkezi: <http://localhost:8000/oran-merkezi.html>
 
 Uygulamayı `file://` adresinden açmayın. Yerel sunucu, CSV erişimi ve proxy istekleri için gereklidir.
 
@@ -105,7 +103,6 @@ Projede `package.json` veya npm bağımlılık kurulumu bulunmaz. Testler Node.j
 ├── proxy.py                  # Yerel HTTP sunucusu ve API proxy
 ├── dist/
 │   ├── oran.html             # Tekli analiz arayüzü
-│   ├── oran-merkezi.html     # Güncel maç merkezi
 │   ├── data.csv          # Tarihsel maç arşivi
 │   ├── firo-proxy.exe        # Windows için hazır sunucu
 │   ├── exor-storage.js       # Yerel klasör/dosya depolama köprüsü
