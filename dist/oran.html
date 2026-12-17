@@ -185,13 +185,17 @@ body.dark-mode a:focus-visible {
       <a href="#filtrePaneli" title="Filtreler">Filtreler</a>
       <a href="#macSonuclari" title="Analiz">Analiz</a>
       <a href="#exorAnalysisHistory" title="Analiz Geçmişi">Analiz Depo</a>
-      <a href="oran-kesif.html" target="_blank" rel="noopener" title="Oran Keşfi">Oran Keşfi</a>
+      <a href="#oranKesifView" id="oranKesifNavLink" title="Oran Keşfi">Oran Keşfi</a>
       <a href="kullanim-kilavuzu.html#sss" title="Sık Sorulan Sorular">SSS</a>
     </nav>
     <div class="topbar-actions">
       <button type="button" id="themeToggle" class="theme-icon-btn" onclick="temaDegistir()" aria-label="Koyu temaya geç" title="Koyu temaya geç"></button>
     </div>
   </header>
+
+  <section id="oranKesifView" aria-label="Oran Keşfi" hidden>
+    <iframe id="oranKesifFrame" src="oran-kesif.html" title="EXOR Oran Keşfi" loading="lazy"></iframe>
+  </section>
 
   <section class="card" id="arsivTablosu">
     <div class="card-head">
