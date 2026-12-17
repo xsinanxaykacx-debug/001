@@ -8,7 +8,7 @@ const VIRTUAL_CORE_URL = "https://esm.sh/@tanstack/virtual-core@3.13.12";
 
 import { getCurrentBulletin } from "../iddaa/provider.js";
 
-const state = {
+export const state = {
   page: 1,
   total: 0,
   markets: [],
