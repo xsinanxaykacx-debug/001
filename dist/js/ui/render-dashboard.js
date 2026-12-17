@@ -1,7 +1,8 @@
 // Faz 6: dashboard ve istatistik render katman?.
 import { veriKapsaminiGoster } from "../data/csv-loader.js?v=20261211-12";
 import { h } from "../core/dom.js";
-import { satirSkorunuAl } from "../core/score.js";
+import { satirSkorunuAl, skorParcala, skorSonucKodu } from "../core/score.js";
+import { wilsonInterval } from "../core/stats.js";
 import { renderHeatmap, renderLineChart, renderHistogram, buildOddsHistogram, buildScoreMatrix } from "./charts.js";
 export function drawBars(id,items,denominator,emptyText){
     const fmt=n=>Number(n).toLocaleString("tr-TR");
@@ -43,8 +44,8 @@ export function hesaplaIstatistik(rows) {
     "1Ust": 0, "XUst": 0, "2Ust": 0
   };
 
-  const skorParcala = window.EXOR.score.skorParcala;
-  const sonucKodu = window.EXOR.score.skorSonucKodu;
+  const skorParcala = skorParcala;
+  const sonucKodu = skorSonucKodu;
 
   for (const row of rows) {
     const msSkor = skorParcala(satirSkorunuAl(row, "ms"));
@@ -173,7 +174,7 @@ export function eslesenSkorIsiHaritasiniGuncelle(rows) {
   const host = document.getElementById("scoreHeatmap");
   if (!panel || !host) return;
   const liste = Array.isArray(rows) ? rows : [];
-  const matrix = buildScoreMatrix(liste, window.EXOR.score.skorParcala);
+  const matrix = buildScoreMatrix(liste, skorParcala);
   const scored = matrix.reduce((sum, row) => sum + row.reduce((n, value) => n + value, 0), 0);
   panel.style.display = liste.length ? "block" : "none";
   renderHeatmap(host, matrix);
@@ -190,13 +191,13 @@ export function analizPaneliniGuncelle(rows) {
   const skorlar = new Map();
   const matris = Array.from({length:5},()=>Array(5).fill(0));
   let gecerli = 0, toplamGol = 0, kgVar = 0, kgYok = 0, gecerliIY = 0;
-  const parseSkor = window.EXOR.score.skorParcala;
-  const sonucKodu = window.EXOR.score.skorSonucKodu;
+  const parseSkor = skorParcala;
+  const sonucKodu = skorSonucKodu;
   const sayisal = value => {
     const n = Number(String(value ?? "").trim().replace(",","."));
     return String(value ?? "").trim() !== "" && Number.isFinite(n) ? n : null;
   };
-  const pair = window.EXOR.score.skorParcala;
+  const pair = skorParcala;
   const countPair = (fields,kind) => {
     let n=0,total=0,over=0,home=0,draw=0,away=0;
     for(const row of liste) {
@@ -256,7 +257,7 @@ export function analizPaneliniGuncelle(rows) {
   if(!cardRows.length)cardEl.replaceChildren(h("div", { className: "analysis-empty" }, "CSV i\u00e7inde okunabilir kart verisi bulunamad\u0131."));
   else for(const [label,value] of cardRows){const row=document.createElement("div");row.className="score-row";const a=document.createElement("span");a.textContent=label;const b=document.createElement("strong");b.textContent=value.toFixed(2).replace(".",",");row.append(a,b);cardEl.appendChild(row);}
   el("ovKartNot").textContent=(cards.n||red.n)?"Sarı kart örneklemi: "+fmt(cards.n)+" · Kırmızı kart örneklemi: "+fmt(red.n):"";
-  const ci = window.EXOR.stats.wilsonInterval;
+  const ci = wilsonInterval;
   const ciEl=el("ovGuvenAraligi");ciEl.replaceChildren();
   if(!gecerli)ciEl.replaceChildren(h("div", { className: "analysis-empty" }, "G\u00fcven aral\u0131\u011f\u0131 i\u00e7in ge\u00e7erli skor \u00f6rneklemi yok."));
   else for(const [label,count] of [["Ev sahibi",sonuc["1"]],["Beraberlik",sonuc.X],["Deplasman",sonuc["2"]]]){
