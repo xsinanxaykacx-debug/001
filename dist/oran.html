@@ -7,8 +7,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <title>EXOR | Tüm Arşiv ve Analiz</title>
-<link rel="stylesheet" href="css/tokens.css">
-<link rel="stylesheet" href="css/base.css?v=20261211-66">
+<link rel="stylesheet" href="css/tokens.css?v=20261217-osiris-palette">
+<link rel="stylesheet" href="css/base.css?v=20261217-osiris-palette">
 <link rel="stylesheet" href="css/components.css?v=20261216-score-autofit">
 <link rel="stylesheet" href="css/progress.css">
 <link rel="stylesheet" href="css/dashboard.css?v=20261211-42">
@@ -18,38 +18,35 @@
 <link rel="stylesheet" href="css/archive.css?v=20261211-48">
 <link rel="stylesheet" href="css/rust-archive.css?v=20261217-match-highlight1">
 <link rel="stylesheet" href="css/bulletin.css?v=20261217-blue-archive-search">
-<link rel="stylesheet" href="css/dark.css">
+<link rel="stylesheet" href="css/dark.css?v=20261217-osiris-palette">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
-<link rel="stylesheet" href="css/oran-kesif-embed.css?v=5">
+<link rel="stylesheet" href="css/oran-kesif-embed.css?v=20261217-osiris-palette">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 
 <style id="exor-komodo-palette">
-/* EXOR KOMODO DARK PALETTE */
+/* EXOR graphite / Osiris-inspired dark palette */
 body.dark-mode {
-  --bg: #000000;
-  --surface: #11151C;
-  --surface-2: #161B22;
-  --border: #21262D;
-  --border-strong: #30363D;
-  --text: #E6EDF3;
-  --muted: #8B949E;
-  --primary: #2EA043;
-  --primary-hover: #22C55E;
-  --primary-soft: rgba(46,160,67,.16);
-  --success: #2EA043;
-  --success-hover: #22C55E;
-  --danger: #F85149;
-  --warn: #D29922;
-  --accent: #58A6FF;
-  --shadow: 0 8px 24px rgba(0,0,0,.32);
+  --bg: #0D0D0D;
+  --surface: #121212;
+  --surface-2: #181818;
+  --border: #292929;
+  --border-strong: #3A3A3A;
+  --text: #F2F2F2;
+  --muted: #929292;
+  --primary: #00C58A;
+  --primary-hover: #16D6A0;
+  --primary-soft: rgba(0,197,138,.15);
+  --success: #00C58A;
+  --success-hover: #16D6A0;
+  --danger: #F23664;
+  --warn: #F0A52B;
+  --accent: #168BD2;
+  --shadow: 0 8px 24px rgba(0,0,0,.34);
   color-scheme: dark;
 }
-body.dark-mode {
-  background: #000000;
-  color: #E6EDF3;
-}
+body.dark-mode { background:#0D0D0D; color:#F2F2F2; }
 body.dark-mode .app-shell,
 body.dark-mode .topbar,
 body.dark-mode .main-nav,
@@ -61,9 +58,7 @@ body.dark-mode .analysis-card,
 body.dark-mode .archive-table-wrap,
 body.dark-mode .odds-section,
 body.dark-mode .acc-item,
-body.dark-mode .fcell {
-  border-color: #21262D;
-}
+body.dark-mode .fcell { border-color:#292929; }
 body.dark-mode .topbar,
 body.dark-mode .main-nav,
 body.dark-mode .card,
@@ -73,26 +68,20 @@ body.dark-mode .overview-card,
 body.dark-mode .analysis-card,
 body.dark-mode .odds-section,
 body.dark-mode .acc-item,
-body.dark-mode .fcell {
-  background-color: #11151C;
-}
+body.dark-mode .fcell { background-color:#121212; }
 body.dark-mode input,
 body.dark-mode select,
 body.dark-mode textarea,
 body.dark-mode .acc-header,
 body.dark-mode .acc-body {
-  background-color: #161B22;
-  color: #E6EDF3;
-  border-color: #30363D;
+  background-color:#181818; color:#F2F2F2; border-color:#3A3A3A;
 }
 body.dark-mode h1,
 body.dark-mode h2,
 body.dark-mode h3,
 body.dark-mode h4,
 body.dark-mode .brand-title,
-body.dark-mode .card-title {
-  color: #F0F6FC;
-}
+body.dark-mode .card-title { color:#F2F2F2; }
 body.dark-mode small,
 body.dark-mode .muted,
 body.dark-mode .brand-sub,
@@ -100,72 +89,59 @@ body.dark-mode .analysis-detail-note,
 body.dark-mode .analysis-empty,
 body.dark-mode .acc-meta,
 body.dark-mode .pct,
-body.dark-mode .fcell label {
-  color: #8B949E;
-}
-body.dark-mode a:not(.main-nav a) { color: #58A6FF; }
+body.dark-mode .fcell label { color:#929292; }
+body.dark-mode a:not(.main-nav a) { color:#168BD2; }
 body.dark-mode .main-nav a.active,
 body.dark-mode .main-nav a[aria-current="page"] {
-  color: #F0F6FC;
-  border-bottom-color: #F97316;
+  color:#F2F2F2; border-bottom-color:#00C58A;
 }
 body.dark-mode .main-nav a.active::after,
-body.dark-mode .main-nav a[aria-current="page"]::after {
-  background: #F97316;
-}
+body.dark-mode .main-nav a[aria-current="page"]::after { background:#00C58A; }
 body.dark-mode .btn-primary,
 body.dark-mode .stat-chip.active {
-  background: #2EA043;
-  border-color: #2EA043;
-  color: #F0F6FC;
+  background:#00C58A; border-color:#00C58A; color:#07130F;
 }
-body.dark-mode .btn-primary:hover { background: #22C55E; border-color: #22C55E; }
+body.dark-mode .btn-primary:hover { background:#16D6A0; border-color:#16D6A0; }
 body.dark-mode .btn-success,
 body.dark-mode .status-ok,
 body.dark-mode .chip-yesil,
-body.dark-mode .oran-yesil {
-  --success: #2EA043;
-  color: #22C55E;
-}
+body.dark-mode .oran-yesil { --success:#00C58A; color:#00C58A; }
 body.dark-mode .status-err,
 body.dark-mode .chip-kirmizi,
-body.dark-mode .oran-kirmizi { color: #F85149; }
+body.dark-mode .oran-kirmizi { color:#F23664; }
 body.dark-mode .status-warn,
 body.dark-mode .chip-turuncu,
-body.dark-mode .oran-turuncu { color: #D29922; }
-body.dark-mode .oran-mavi { color: #58A6FF; }
-body.dark-mode .brand-mark { background: linear-gradient(135deg,#2EA043,#22C55E); }
+body.dark-mode .oran-turuncu { color:#F0A52B; }
+body.dark-mode .oran-mavi { color:#168BD2; }
+body.dark-mode .brand-mark { background:linear-gradient(135deg,#00C58A,#16D6A0); }
 body.dark-mode .stat-chip.chip-yesil,
-body.dark-mode .oran-yesil { background: rgba(46,160,67,.18); }
+body.dark-mode .oran-yesil { background:rgba(0,197,138,.16); }
 body.dark-mode .stat-chip.chip-turuncu,
-body.dark-mode .oran-turuncu { background: rgba(249,115,22,.16); }
+body.dark-mode .oran-turuncu { background:rgba(240,165,43,.16); }
 body.dark-mode .stat-chip.chip-kirmizi,
-body.dark-mode .oran-kirmizi { background: rgba(248,81,73,.16); }
+body.dark-mode .oran-kirmizi { background:rgba(242,54,100,.16); }
 body.dark-mode .tag-demo,
-body.dark-mode .demo { color:#F85149; background:rgba(218,54,51,.16); }
+body.dark-mode .demo { color:#F23664; background:rgba(242,54,100,.16); }
 body.dark-mode .tag-logging,
-body.dark-mode .logging { color:#D29922; background:rgba(210,153,34,.16); }
+body.dark-mode .logging { color:#F0A52B; background:rgba(240,165,43,.16); }
 body.dark-mode .tag-jellyfin,
 body.dark-mode .jellyfin,
 body.dark-mode .tag-world,
-body.dark-mode .world { color:#A371F7; background:rgba(137,87,229,.18); }
+body.dark-mode .world { color:#168BD2; background:rgba(22,139,210,.16); }
 body.dark-mode .tag-ui,
-body.dark-mode .ui { color:#58A6FF; background:rgba(88,166,255,.14); }
+body.dark-mode .ui { color:#168BD2; background:rgba(22,139,210,.14); }
 body.dark-mode .tag-komodo,
 body.dark-mode .komodo,
-body.dark-mode .immich { color:#22C55E; background:rgba(46,160,67,.15); }
-body.dark-mode #arsivTablosu thead th { background:#161B22; color:#F0F6FC; }
-body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#11151C; }
-body.dark-mode #arsivTablosu .archive-table-wrap { background:#11151C; border-color:#21262D; }
+body.dark-mode .immich { color:#00C58A; background:rgba(0,197,138,.15); }
+body.dark-mode #arsivTablosu thead th { background:#181818; color:#F2F2F2; }
+body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#121212; }
+body.dark-mode #arsivTablosu .archive-table-wrap { background:#121212; border-color:#292929; }
 body.dark-mode table th,
-body.dark-mode table td { border-color:#21262D; }
+body.dark-mode table td { border-color:#292929; }
 body.dark-mode button:focus-visible,
 body.dark-mode input:focus-visible,
 body.dark-mode select:focus-visible,
-body.dark-mode a:focus-visible {
-  outline: 2px solid #58A6FF;
-  outline-offset: 2px;
-}
+body.dark-mode a:focus-visible { outline:2px solid #168BD2; outline-offset:2px; }
 </style>
 
 </head>
