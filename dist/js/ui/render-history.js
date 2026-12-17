@@ -43,7 +43,7 @@ async function loadHistoryFallback(){
 }
 
 export function exorAnalizGecmisiniOku(){return EXOR_ANALIZ_GECMISI_CACHE;}
-window.addEventListener("exor-storage-ready",async()=>{try{const disk=await EXORStorage.readJSON("KAYITLAR/ANALIZLER/gecmis.json",null);if(Array.isArray(disk))EXOR_ANALIZ_GECMISI_CACHE=disk;else{try{const legacy=JSON.parse(localStorage.getItem(EXOR_ANALIZ_GECMISI_KEY)||"[]");if(Array.isArray(legacy)&&legacy.length){EXOR_ANALIZ_GECMISI_CACHE=legacy;await EXORStorage.writeJSON("KAYITLAR/ANALIZLER/gecmis.json",legacy);}}catch(_){}}exorAnalizGecmisiniCiz();}catch(e){EXORStorage.status("Analiz geçmişi okunamadı: "+e.message,true);}});
+if (typeof window !== "undefined" && typeof window.addEventListener === "function") window.addEventListener("exor-storage-ready",async()=>{try{const disk=await EXORStorage.readJSON("KAYITLAR/ANALIZLER/gecmis.json",null);if(Array.isArray(disk))EXOR_ANALIZ_GECMISI_CACHE=disk;else{try{const legacy=JSON.parse(localStorage.getItem(EXOR_ANALIZ_GECMISI_KEY)||"[]");if(Array.isArray(legacy)&&legacy.length){EXOR_ANALIZ_GECMISI_CACHE=legacy;await EXORStorage.writeJSON("KAYITLAR/ANALIZLER/gecmis.json",legacy);}}catch(_){}}exorAnalizGecmisiniCiz();}catch(e){EXORStorage.status("Analiz geçmişi okunamadı: "+e.message,true);}});
 export async function exorAnalizGecmisiniDiskeYaz(){
   if(EXORStorage.ready){
     try{
