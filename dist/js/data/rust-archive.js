@@ -728,6 +728,7 @@ async function runArchiveBulletinMatch(match) {
     state.sourceColumns = columns;
     state.sourceRows = matchedRows;
     state.total = matchedRows.length;
+    renderSummary(summarizeBulletinRows(matchedRows, columns));
     state.page = 1;
     state.bulletinMatchRows = matchedRows;
     measureSourceColumnWidths();
