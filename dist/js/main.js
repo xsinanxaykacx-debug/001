@@ -245,8 +245,8 @@ if ("IntersectionObserver" in window) {
 
 const archiveActionsToggle = document.getElementById("archiveActionsToggle");
 const archiveActionsMenu = document.getElementById("archiveActionsMenu");
-const archiveSectionToggle = document.getElementById("archiveSectionToggle");
 const archiveSectionContent = document.getElementById("archiveSectionContent");
+if (archiveSectionContent) archiveSectionContent.hidden = false;
 
 function setArchiveMenuOpen(open) {
   if (!archiveActionsToggle || !archiveActionsMenu) return;
@@ -255,15 +255,10 @@ function setArchiveMenuOpen(open) {
   if (open) archiveActionsMenu.querySelector("[role='menuitem']")?.focus();
 }
 function setArchiveSectionOpen(open) {
-  if (!archiveSectionToggle || !archiveSectionContent) return;
-  archiveSectionToggle.setAttribute("aria-expanded", String(open));
-  archiveSectionContent.hidden = !open;
+  if (archiveSectionContent) archiveSectionContent.hidden = !open;
 }
 archiveActionsToggle?.addEventListener("click", () => {
   setArchiveMenuOpen(Boolean(archiveActionsMenu?.hidden));
-});
-archiveSectionToggle?.addEventListener("click", () => {
-  setArchiveSectionOpen(archiveSectionContent?.hidden !== false);
 });
 document.getElementById("arsivYukleBtn")?.addEventListener("click", () => {
   setArchiveSectionOpen(true);
