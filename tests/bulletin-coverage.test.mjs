@@ -198,6 +198,9 @@ test("single bulletin analysis reports missing selected odds and always re-enabl
 
 
 test("bulletin renderer groups leagues, sorts kickoff times, shows odds changes and selected states", () => {
+  document.getElementById("bulletinList")?.remove();
+  document.getElementById("bulletinStatus")?.remove();
+  document.getElementById("bulletinLeagueFilter")?.remove();
   const list = document.createElement("div");
   list.id = "bulletinList";
   const status = document.createElement("div");
@@ -237,6 +240,9 @@ test("bulletin renderer groups leagues, sorts kickoff times, shows odds changes 
 });
 
 test("bulletin renderer distinguishes an empty bulletin from a filter with no matches", () => {
+  document.getElementById("bulletinList")?.remove();
+  document.getElementById("bulletinStatus")?.remove();
+  document.getElementById("bulletinLeagueFilter")?.remove();
   const list = document.createElement("div");
   list.id = "bulletinList";
   const status = document.createElement("div");
