@@ -33,7 +33,13 @@ const state = {
   scrollElement: null,
   canvas: null,
   teamPerformanceTimer: null,
-  teamPerformanceController: null
+  teamPerformanceController: null,
+  bulletinMatchActive: false,
+  bulletinMatchRows: [],
+  bulletinMatchCandidates: [],
+  bulletinMatchOdds: [],
+  bulletinMatchTolerance: 0.03,
+  bulletinFilterOrdinals: new Set()
 };
 
 const byId = id => document.getElementById(id);
@@ -547,7 +553,7 @@ export async function applyBulletinMatchOdds(match) {
     const historyIndex = state.filterHistory.findIndex(item => Number(item.ordinal) === Number(column.ordinal));
     if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
     else state.filterHistory.push(historyItem);
-    updates.push({ name: column.name, value });
+    updates.push({ column, value, numeric });
   }
 
   if (!updates.length) {
@@ -556,210 +562,241 @@ export async function applyBulletinMatchOdds(match) {
     return false;
   }
 
+  // Remove odds filters transferred by the previously selected bulletin match.
+  for (const ordinal of state.bulletinFilterOrdinals) {
+    delete state.columnFilters[ordinal];
+    state.exactColumnFilters.delete(Number(ordinal));
+    state.filterHistory = state.filterHistory.filter(item => Number(item.ordinal) !== Number(ordinal));
+  }
+  state.bulletinFilterOrdinals = new Set(updates.map(item => Number(item.column.ordinal)));
+  for (const item of updates) {
+    state.columnFilters[item.column.ordinal] = item.value;
+    state.exactColumnFilters.add(Number(item.column.ordinal));
+    const historyItem = { ordinal: item.column.ordinal, name: item.column.name, value: item.value };
+    const historyIndex = state.filterHistory.findIndex(entry => Number(entry.ordinal) === Number(item.column.ordinal));
+    if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
+    else state.filterHistory.push(historyItem);
+  }
+
+  state.bulletinMatchActive = true;
+  state.bulletinMatchTolerance = 0.03;
+  state.bulletinMatchOdds = updates.map(item => ({
+    ordinal: Number(item.column.ordinal),
+    index: item.column.index,
+    name: item.column.name,
+    key: item.column.key,
+    odd: item.numeric
+  }));
+  state.bulletinMatchRows = [];
+  state.bulletinMatchCandidates = [];
   state.page = 1;
   if (state.scrollElement) state.scrollElement.scrollTop = 0;
   renderFilterHistory();
   renderVirtualGrid();
-  setStatus(match.home + " – " + match.away + " oranları filtrelere aktarıldı · " +
-    updates.map(item => item.name + " " + item.value).join(" · "), "success");
   byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
-  // Load the archive without applying the transferred odds as AND filters.
-  // Those odds are evaluated progressively by runArchiveBulletinMatch (5/5 → 1/5).
-  const savedColumnFilters = state.columnFilters;
-  const savedExactColumnFilters = state.exactColumnFilters;
-  const oddsOrdinals = new Set(columns.map(column => Number(column.ordinal)));
-  state.columnFilters = Object.assign(Object.create(null), savedColumnFilters);
-  state.exactColumnFilters = new Set(savedExactColumnFilters);
-  for (const ordinal of oddsOrdinals) {
-    delete state.columnFilters[ordinal];
-    state.exactColumnFilters.delete(ordinal);
-  }
-  try {
-    await runQuery();
-  } finally {
-    state.columnFilters = savedColumnFilters;
-    state.exactColumnFilters = savedExactColumnFilters;
-    renderFilterHistory();
-    renderVirtualGrid();
-  }
-  return true;
-}
 
-function renderArchiveBulletinAction() {
   const pager = byId("rustArchiveCount")?.closest(".rust-archive-pager");
-  if (!pager) return;
   let section = byId("rustArchiveBulletinProfile");
-  if (!section) {
+  if (!section && pager) {
     section = document.createElement("section");
     section.id = "rustArchiveBulletinProfile";
     section.className = "recommendation-panel";
     pager.insertAdjacentElement("afterend", section);
   }
-  section.replaceChildren();
-  if (!state.total || !state.sourceRows.length || !state.sourceGridActive) {
-    section.hidden = true;
-    return;
-  }
-  section.hidden = false;
-  const button = document.createElement("button");
-  button.type = "button";
-  button.className = "btn-primary";
-  button.textContent = "Bültende Eşleşen Maçları Bul";
-  button.addEventListener("click", () => runArchiveBulletinMatch(section, button));
-  section.appendChild(button);
+  if (!section) throw new Error("Arşiv eşleştirme alanı oluşturulamadı.");
+
+  await runArchiveBulletinMatch(match, section);
+  return true;
 }
 
-function renderArchiveBulletinMatches(section, found, marketCount, archiveCount) {
+function renderArchiveBulletinAction() {
+  const section = byId("rustArchiveBulletinProfile");
+  if (section && !state.bulletinMatchActive) {
+    section.hidden = true;
+    section.replaceChildren();
+  }
+}
+
+function renderBulletinMatchPage() {
+  const tolerance = state.bulletinMatchTolerance;
+  const matched = [];
+  for (const candidate of state.bulletinMatchCandidates) {
+    const values = candidate.values;
+    const matchedCount = values.filter(value => value.difference <= tolerance + 0.0000001).length;
+    if (!matchedCount) continue;
+    const exactCount = values.filter(value => value.difference < 0.0000001).length;
+    const matchedValues = values.map(value => ({
+      ...value,
+      matched: value.difference <= tolerance + 0.0000001,
+      exact: value.difference < 0.0000001
+    }));
+    matched.push({
+      row: candidate.row,
+      matchedCount,
+      totalCount: values.length,
+      exactCount,
+      averageDifference: matchedValues.reduce((sum, value) => sum + value.difference, 0) / matchedCount,
+      values: matchedValues
+    });
+  }
+  matched.sort((a, b) =>
+    b.matchedCount - a.matchedCount ||
+    b.exactCount - a.exactCount ||
+    a.averageDifference - b.averageDifference
+  );
+
+  state.bulletinMatchRows = matched;
+  state.total = matched.length;
+  const start = (state.page - 1) * PAGE_SIZE;
+  state.sourceRows = matched.slice(start, start + PAGE_SIZE).map(item => item.row);
+  if (state.rowVirtualizer) {
+    state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
+    state.rowVirtualizer.measure?.();
+  }
+  renderVirtualGrid();
+  updatePager();
+
+  const section = byId("rustArchiveBulletinProfile");
+  if (section) {
+    const results = section.querySelector(".recommendation-list");
+    const summary = results?.querySelector(".recommendation-subtitle");
+    const empty = results?.querySelector(".recommendation-empty");
+    if (summary) summary.textContent =
+      "Arşivde " + formatNumber(state.total) + " eşleşen maç · " +
+      state.bulletinMatchOdds.length + " oran marketi · tolerans ±" +
+      tolerance.toFixed(2).replace(".", ",") + " · 5/5 → 1/5 sıralama";
+    if (empty) {
+      empty.hidden = state.total > 0;
+      empty.textContent = state.total
+        ? ""
+        : "±" + tolerance.toFixed(2).replace(".", ",") + " toleransında eşleşme bulunamadı. Kaydırma çubuğuyla toleransı artır.";
+    }
+    const list = results?.querySelector(".recommendation-items");
+    if (list) {
+      list.replaceChildren();
+      for (const item of matched.slice(0, 100)) {
+        const line = document.createElement("div");
+        line.className = "recommendation-item";
+        const identity = item.row.values || [];
+        const dateIndex = state.sourceColumns.findIndex(column => /^(tarih|date)$/i.test(column.name));
+        const timeIndex = state.sourceColumns.findIndex(column => /^(saat|time)$/i.test(column.name));
+        const leagueIndex = state.sourceColumns.findIndex(column => /^(lig|league)$/i.test(column.name));
+        const homeIndex = state.sourceColumns.findIndex(column => /ev sahibi|home/i.test(column.name));
+        const awayIndex = state.sourceColumns.findIndex(column => /deplasman|away/i.test(column.name));
+        const title = document.createElement("strong");
+        title.textContent = [identity[leagueIndex], identity[dateIndex], identity[timeIndex]].filter(Boolean).join(" · ");
+        const teams = document.createElement("div");
+        teams.textContent = [identity[homeIndex], identity[awayIndex]].filter(Boolean).join(" – ");
+        const detail = document.createElement("div");
+        detail.className = "recommendation-meta";
+        detail.textContent = item.matchedCount + "/" + item.totalCount +
+          " market · " + item.values.map(value =>
+            value.name + " Δ" + value.difference.toFixed(2).replace(".", ",")
+          ).join(" · ");
+        line.append(title, teams, detail);
+        list.appendChild(line);
+      }
+    }
+  }
+  setStatus(
+    "Bülten oran eşleştirmesi · " + formatNumber(state.total) +
+    " maç · ±" + tolerance.toFixed(2).replace(".", ",") +
+    " tolerans · " + state.bulletinMatchOdds.length + " market",
+    state.total ? "success" : "warning"
+  );
+}
+
+async function runArchiveBulletinMatch(match, section) {
+  section.hidden = false;
+  section.replaceChildren();
+  const heading = document.createElement("div");
+  heading.className = "recommendation-subtitle";
+  heading.textContent = match.home + " – " + match.away + " · arşiv oranları taranıyor…";
+  const controls = document.createElement("div");
+  controls.className = "recommendation-meta";
+  const label = document.createElement("label");
+  label.textContent = "Oran toleransı: ";
+  const value = document.createElement("strong");
+  value.textContent = "±0,03";
+  const slider = document.createElement("input");
+  slider.type = "range";
+  slider.min = "1";
+  slider.max = "10";
+  slider.step = "1";
+  slider.value = "3";
+  slider.className = "bulletin-tolerance-slider";
+  slider.setAttribute("aria-label", "Oran eşleşme toleransı");
+  slider.disabled = true;
+  label.append(value);
+  controls.append(label, slider);
+  const empty = document.createElement("div");
+  empty.className = "recommendation-empty";
+  empty.textContent = "Arşiv eşleşmeleri hesaplanıyor…";
+  const list = document.createElement("div");
+  list.className = "recommendation-items";
   const results = document.createElement("div");
   results.className = "recommendation-list";
-  const summary = document.createElement("div");
-  summary.className = "recommendation-subtitle";
-  summary.textContent = "Arşiv filtresinde " + formatNumber(archiveCount) +
-    " maç · " + marketCount + " market · Bülten eşleşmesi " + found.length;
-  results.appendChild(summary);
-  if (!found.length) {
-    const empty = document.createElement("div");
-    empty.className = "recommendation-empty";
-    empty.textContent = "Birebir veya ±0,03 toleransında eşleşen bülten maçı bulunamadı.";
-    results.appendChild(empty);
-  } else {
-    for (const item of found) {
-      const card = document.createElement("article");
-      card.className = "recommendation-item";
-      const heading = document.createElement("div");
-      heading.className = "recommendation-market";
-      heading.textContent = item.match.league + " · " + item.match.date + " " + item.match.time;
-      const teams = document.createElement("div");
-      teams.className = "recommendation-choice";
-      teams.textContent = item.match.home + " – " + item.match.away;
-      const odds = document.createElement("div");
-      odds.className = "recommendation-meta";
-      odds.textContent = item.values.map(value =>
-        value.key + " " + value.odd + (value.matched ? (value.exact ? " ✓" : " ≈ Δ" + value.difference.toFixed(2).replace(".", ",")) : " ✕ Δ" + value.difference.toFixed(2).replace(".", ","))
-      ).join(" · ");
-      const historical = document.createElement("div");
-      historical.className = "recommendation-meta";
-      const matchPercent = Math.round(item.ratio * 100);
-      historical.textContent = item.exactCount === item.totalCount
-        ? "Birebir eşleşme · %" + matchPercent + " · " + item.matchedCount + "/" + item.totalCount + " market"
-        : "Oran benzerliği · %" + matchPercent + " · " + item.matchedCount + "/" + item.totalCount + " market · " +
-          item.exactCount + " birebir";
-      card.append(heading, teams, odds, historical);
-      results.appendChild(card);
-    }
-  }
+  results.append(heading, controls, empty, list);
   section.appendChild(results);
-}
 
-async function runArchiveBulletinMatch(section, button) {
-  button.disabled = true;
-  button.textContent = "Arşiv ve bülten oranları taranıyor…";
+  const updateTolerance = () => {
+    state.bulletinMatchTolerance = Number(slider.value) / 100;
+    value.textContent = "±" + state.bulletinMatchTolerance.toFixed(2).replace(".", ",");
+    state.page = 1;
+    if (state.scrollElement) state.scrollElement.scrollTop = 0;
+    renderBulletinMatchPage();
+  };
+  slider.addEventListener("input", updateTolerance);
+
   try {
-    const columns = getArchiveOddsColumns();
-    if (!columns.length) {
-      throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunu bulunamadı.");
+    const odds = state.bulletinMatchOdds;
+    const params = buildSourceQuery();
+    for (const item of odds) {
+      params.delete("filter." + item.ordinal);
+      params.delete("filter_min." + item.ordinal);
+      params.delete("filter_max." + item.ordinal);
     }
-
-    const columnByKey = new Map(columns.map(column => [column.key, column]));
-    const archiveProfiles = [];
     const pageSize = 500;
     let offset = 0;
-    let total = state.total;
+    let total = 0;
+    const candidates = [];
     do {
-      const params = buildSourceQuery();
-      // Bulletin matching must compare odds progressively (5/5 down to 1/5).
-      // Keep non-odds archive filters, but do not require the clicked odds to
-      // match all at once before the progressive comparison can run.
-      for (const column of columns) {
-        params.delete("filter." + column.ordinal);
-        params.delete("filter_min." + column.ordinal);
-        params.delete("filter_max." + column.ordinal);
-      }
       params.set("limit", String(pageSize));
       params.set("offset", String(offset));
       const result = await api("/api/source-query?" + params.toString());
       total = Number(result.total ?? total);
       const rows = Array.isArray(result.rows) ? result.rows : [];
       for (const row of rows) {
-        const profile = {};
-        for (const column of columns) {
-          const value = Number(String(row.values?.[column.index] ?? "").replace(",", "."));
-          if (Number.isFinite(value) && value > 1) profile[column.key] = value;
+        const values = [];
+        let withinMaximum = false;
+        for (const item of odds) {
+          const actual = Number(String(row.values?.[item.index] ?? "").trim().replace(",", "."));
+          if (!Number.isFinite(actual) || actual <= 1) continue;
+          const difference = Math.abs(actual - item.odd);
+          values.push({ name: item.name, odd: item.odd, archiveOdd: actual, difference });
+          if (difference <= 0.1000001) withinMaximum = true;
         }
-        if (Object.keys(profile).length) archiveProfiles.push(profile);
+        if (withinMaximum && values.length) candidates.push({ row, values });
       }
       offset += rows.length;
+      heading.textContent = match.home + " – " + match.away +
+        " · arşiv taranıyor: " + formatNumber(Math.min(offset, total)) + " / " + formatNumber(total);
+      setStatus("Arşiv oranları taranıyor · " + formatNumber(Math.min(offset, total)) +
+        " / " + formatNumber(total), "info");
       if (!rows.length) break;
-      button.textContent = "Arşiv oran profilleri taranıyor… " +
-        formatNumber(Math.min(offset, total)) + " / " + formatNumber(total);
     } while (offset < total);
 
-    if (!archiveProfiles.length) throw new Error("Filtrelenmiş arşiv satırlarında kullanılabilir oran profili yok.");
-    const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
-    if (!bulletin.length) throw new Error("Önce Bülten bölümünden İddaa.com bültenini çek.");
-    const found = [];
-    for (const match of bulletin) {
-      const odds = match.odds || {};
-      let best = null;
-      for (const profile of archiveProfiles) {
-        const common = Object.keys(profile).filter(key => {
-          const column = columnByKey.get(key);
-          const actual = Number(String(column ? resolveBulletinOdd(odds, column, match.markets) ?? "" : odds[key] ?? "").replace(",", "."));
-          return Number.isFinite(actual) && actual > 1;
-        });
-        if (!common.length) continue;
-        let exactCount = 0;
-        const values = [];
-        for (const key of common) {
-          const column = columnByKey.get(key);
-          const actualOdd = column ? resolveBulletinOdd(odds, column, match.markets) : odds[key];
-          const actual = Number(String(actualOdd).replace(",", "."));
-          const difference = Math.abs(actual - profile[key]);
-          const exact = difference < 0.0000001;
-          if (exact) exactCount++;
-          const matched = exact || difference <= 0.0300001;
-          values.push({ key: columnByKey.get(key)?.name || key, odd: actualOdd, exact, difference, matched });
-        }
-        const matchedCount = values.filter(value => value.matched).length;
-        if (!matchedCount) continue;
-        const candidate = {
-          matchedCount,
-          totalCount: common.length,
-          exactCount,
-          values,
-          exactProfile: matchedCount === common.length && exactCount === common.length,
-          ratio: matchedCount / common.length,
-          averageDifference: values.reduce((sum, value) => sum + value.difference, 0) / matchedCount
-        };
-        if (!best ||
-          candidate.matchedCount > best.matchedCount ||
-          (candidate.matchedCount === best.matchedCount && candidate.ratio > best.ratio) ||
-          (candidate.matchedCount === best.matchedCount && candidate.ratio === best.ratio && candidate.exactCount > best.exactCount) ||
-          (candidate.matchedCount === best.matchedCount && candidate.ratio === best.ratio && candidate.exactCount === best.exactCount && candidate.averageDifference < best.averageDifference)) {
-          best = candidate;
-        }
-      }
-      if (best) found.push({ match, ...best });
-    }
-    found.sort((a, b) =>
-      b.matchedCount - a.matchedCount ||
-      b.ratio - a.ratio ||
-      b.exactCount - a.exactCount ||
-      a.averageDifference - b.averageDifference
-    );
-    renderArchiveBulletinMatches(section, found, columns.length, total);
-    const summary = section.querySelector(".recommendation-subtitle");
-    if (summary) summary.textContent = "Arşiv filtresinde " + formatNumber(total) +
-      " maçın tamamı tarandı · " + formatNumber(archiveProfiles.length) +
-      " oran profili · " + columns.length + " market · Bülten eşleşmesi " + found.length;
+    state.bulletinMatchCandidates = candidates;
+    slider.disabled = false;
+    empty.hidden = true;
+    heading.textContent = match.home + " – " + match.away + " · " +
+      formatNumber(total) + " arşiv maçı tarandı · " + formatNumber(candidates.length) +
+      " aday oran profili";
+    renderBulletinMatchPage();
   } catch (error) {
-    const message = document.createElement("div");
-    message.className = "recommendation-empty";
-    message.textContent = error?.message || String(error);
-    section.appendChild(message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Bültende Eşleşen Maçları Bul";
+    empty.hidden = false;
+    empty.textContent = "Eşleştirme başarısız: " + (error?.message || error);
+    setStatus("Bülten eşleştirmesi başarısız: " + (error?.message || error), "error");
   }
 }
 
@@ -921,6 +958,7 @@ async function runLegacyQuery(controller) {
 
 
 async function runSourceQuery(controller) {
+  state.bulletinMatchActive = false;
   const result = await api("/api/source-query?" + buildSourceQuery().toString(), { signal: controller.signal });
   state.total = Number(result.total || 0);
   renderSummary(result.summary || { matches: state.total });
@@ -1078,6 +1116,10 @@ async function runQuery() {
 }
 
 function resetFilters() {
+  state.bulletinMatchActive = false;
+  state.bulletinMatchCandidates = [];
+  state.bulletinMatchRows = [];
+  state.bulletinFilterOrdinals = new Set();
   for (const id of [
     "rustArchiveDateFrom", "rustArchiveDateTo", "rustArchiveLeague",
     "rustArchiveTeam", "rustArchiveScore", "rustArchiveHtScore",
@@ -1124,14 +1166,16 @@ export async function initRustArchivePanel() {
     if (state.page > 1) {
       state.page -= 1;
       if (state.scrollElement) state.scrollElement.scrollTop = 0;
-      void runQuery();
+      if (state.bulletinMatchActive) renderBulletinMatchPage();
+      else void runQuery();
     }
   });
   byId("rustArchiveNext")?.addEventListener("click", () => {
     if (state.page * PAGE_SIZE < state.total) {
       state.page += 1;
       if (state.scrollElement) state.scrollElement.scrollTop = 0;
-      void runQuery();
+      if (state.bulletinMatchActive) renderBulletinMatchPage();
+      else void runQuery();
     }
   });
   for (const id of []) {
