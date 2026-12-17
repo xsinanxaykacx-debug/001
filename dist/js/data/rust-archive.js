@@ -786,6 +786,9 @@ async function runArchiveBulletinMatch(match) {
     state.sourceColumns = columns;
     state.sourceRows = matchedRows;
     state.total = matchedRows.length;
+    // The filter chips were rendered before the asynchronous search started.
+    // Re-render them now that the successful matching ordinals are known.
+    renderFilterHistory();
     renderSummary(summarizeBulletinRows(matchedRows, columns));
     state.page = 1;
     state.bulletinMatchRows = matchedRows;
