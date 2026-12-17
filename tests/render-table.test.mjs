@@ -13,6 +13,21 @@ const sample=[
 {"Tarih":"01.01.2026","Saat":"12:00","Lig/Sezon":"Lig","Ev Sahibi":"A","Deplasman":"B","İY Skor":"1-0","Skor":"2-1","Maç Sonucu | 1":"1.80"},
 {"Tarih":"02.01.2026","Saat":"13:00","Lig/Sezon":"Lig","Ev Sahibi":"C","Deplasman":"D","İY Skor":"0-0","Skor":"1-1","Maç Sonucu | 1":"2.40"},
 {"Tarih":"03.01.2026","Saat":"14:00","Lig/Sezon":"Lig","Ev Sahibi":"E","Deplasman":"F","İY Skor":"0-1","Skor":"0-2","Maç Sonucu | 1":"3.20"}];
+const matchResults = await import("../dist/js/ui/render-match-results.js");
+test("match results table header and empty state exports render the current DOM", () => {
+  const header = document.createElement("tr");
+  window.sutunSirala = column => { window.lastSortedColumn = column; };
+  matchResults.renderMatchTableHeader(header, ["Tarih", "Ev Sahibi"]);
+  assert.deepEqual([...header.querySelectorAll("th")].map(cell => cell.textContent), ["Tarih", "Ev Sahibi"]);
+  header.querySelectorAll("th")[1].click();
+  assert.equal(window.lastSortedColumn, "Ev Sahibi");
+
+  const body = document.createElement("tbody");
+  matchResults.renderEmptyMatchTable(body, 4);
+  assert.equal(body.querySelector("td").colSpan, 4);
+  assert.equal(body.textContent, "Eşleşen maç bulunamadı.");
+});
+
 test("cizSayfa tabloyu oluşturur ve sayfalamayı sınırlar",()=>{
  window.GORUNEN_ESLESENLER=[...sample]; table.cizSayfa();
  assert.equal(document.querySelectorAll("#sonucTablosu tbody tr").length,2); assert.equal(document.getElementById("sayfaBilgi").textContent,"Sayfa 1 / 2");
