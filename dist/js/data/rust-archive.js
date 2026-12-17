@@ -757,6 +757,7 @@ function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
 }
 
 function runArchiveBulletinProfileMatch(section, button) {
+  // Karşılaştırma yalnızca Rust arşiv tablosunda şu anda yüklenmiş sayfa satırlarını kullanır.
   button.disabled = true;
   button.textContent = "Bülten oranları karşılaştırılıyor…";
   try {
@@ -783,7 +784,7 @@ function runArchiveBulletinProfileMatch(section, button) {
       if (Object.keys(profile).length) archiveProfiles.push(profile);
     }
     if (!archiveProfiles.length) {
-      throw new Error("Filtrelenmiş arşiv satırlarında bu beş marketten geçerli oran bulunamadı.");
+      throw new Error("Mevcut arşiv sayfasındaki satırlarda bu beş marketten geçerli oran bulunamadı.");
     }
 
     const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
