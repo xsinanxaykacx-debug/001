@@ -678,3 +678,76 @@ test("virtual grid safely returns when required virtualizer elements are missing
   assert.ok(canvas.querySelector(".rust-source-header"));
   assert.equal(canvas.querySelectorAll(".rust-source-data-cell").length, 0);
 });
+
+
+test("virtual grid covers reverse sorting, cleared filters, sparse rows, empty cells, and existing history", () => {
+  const { canvas, scrollElement } = setupVirtualGridFixture();
+  archive.state.sourceColumns = [
+    { name: "Tarih", ordinal: 0 },
+    { name: "Deplasman", ordinal: 1 },
+    { name: "Diğer", ordinal: 2 }
+  ];
+  archive.state.sourceRows = [
+    { values: ["2024-01-01", "Fenerbahçe", null] },
+    { values: ["2024-01-02", "Beşiktaş", ""] }
+  ];
+  archive.state.columnWidths = [90, 110, 100];
+  archive.state.columnFilters = Object.assign(Object.create(null), { 0: "2024" });
+  archive.state.exactColumnFilters = new Set([0]);
+  archive.state.filterHistory = [
+    { ordinal: 1, name: "Deplasman", value: "Eski değer" }
+  ];
+  archive.state.sortOrdinal = 1;
+  archive.state.sortDirection = "asc";
+  archive.state.bulletinMatchedOrdinals = new Set([2]);
+  archive.state.rowVirtualizer = {
+    getVirtualItems: () => [
+      { index: 0, start: 0, size: 34 },
+      { index: 1, start: 34, size: 34 },
+      { index: 2, start: 68, size: 34 }
+    ],
+    getTotalSize: () => 68
+  };
+  archive.state.columnVirtualizer = {
+    getVirtualItems: () => [
+      { index: 0, start: 0, size: 90 },
+      { index: 1, start: 90, size: 110 },
+      { index: 2, start: 200, size: 100 },
+      { index: 3, start: 300, size: 100 }
+    ],
+    getTotalSize: () => 400
+  };
+
+  archive.renderVirtualGrid();
+
+  const headings = [...canvas.querySelectorAll(".rust-source-head-cell")];
+  assert.equal(headings[1].textContent, "Deplasman ▲");
+  headings[1].click();
+  assert.equal(archive.state.sortDirection, "desc");
+
+  const dateFilter = canvas.querySelector('input[aria-label="Tarih filtresi"]');
+  assert.equal(dateFilter.value, "2024");
+  dateFilter.value = "";
+  dateFilter.dispatchEvent(new window.Event("input", { bubbles: true }));
+  assert.equal(Object.hasOwn(archive.state.columnFilters, 0), false);
+  assert.equal(archive.state.exactColumnFilters.has(0), false);
+
+  const cells = [...canvas.querySelectorAll(".rust-source-data-cell")];
+  assert.equal(cells.length, 6);
+  assert.equal(cells[1].classList.contains("is-match"), true);
+  assert.equal(cells[3].classList.contains("is-even"), true);
+  assert.equal(cells[2].textContent, "");
+  assert.equal(cells[2].title, "Diğer");
+  assert.equal(cells[2].classList.contains("is-clickable"), false);
+
+  scrollElement.scrollTop = 90;
+  cells[1].click();
+  assert.equal(archive.state.filterHistory.length, 1);
+  assert.deepEqual(archive.state.filterHistory[0], {
+    ordinal: 1, name: "Deplasman", value: "Fenerbahçe"
+  });
+  assert.equal(scrollElement.scrollTop, 0);
+  assert.equal(archive.state.exactColumnFilters.has(1), false);
+  assert.equal(canvas.querySelector('input[aria-label="Deplasman filtresi"]'), null);
+  assert.equal(document.activeElement.getAttribute("aria-label"), "Deplasman filtresi");
+});
