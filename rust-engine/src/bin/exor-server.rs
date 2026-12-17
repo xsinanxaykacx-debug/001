@@ -1076,8 +1076,7 @@ impl ArsivMotoru {
             + goals.len() * 4
             + ht_goals.len() * 4
             + ms.len()
-            + kg.len()
-;
+            + kg.len();
         Ok(Self {
             row_count: ids.len(),
             source_names,
