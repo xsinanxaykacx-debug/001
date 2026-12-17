@@ -748,6 +748,6 @@ test("virtual grid covers reverse sorting, cleared filters, sparse rows, empty c
   });
   assert.equal(scrollElement.scrollTop, 0);
   assert.equal(archive.state.exactColumnFilters.has(1), false);
-  assert.equal(canvas.querySelector('input[aria-label="Deplasman filtresi"]'), null);
+  assert.ok(canvas.querySelector('input[aria-label="Deplasman filtresi"]'));
   assert.equal(document.activeElement.getAttribute("aria-label"), "Deplasman filtresi");
 });
