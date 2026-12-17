@@ -336,6 +336,9 @@ test("archive summary renders match totals and all full-time and half-time distr
 });
 
 test("archive summary safely handles missing counts and zero scored matches", () => {
+  document.getElementById("rustArchiveSummaryMatches")?.remove();
+  document.getElementById("rustArchiveSummaryScored")?.remove();
+  document.getElementById("rustArchiveSummaryMs")?.remove();
   const matches = document.createElement("div");
   matches.id = "rustArchiveSummaryMatches";
   document.body.appendChild(matches);
@@ -352,6 +355,8 @@ test("archive summary safely handles missing counts and zero scored matches", ()
 });
 
 test("archive benchmark renders column measurements and restores controls", async () => {
+  for (const id of ["rustArchiveBenchmarkPanel","rustArchiveBenchmarkRows","rustArchiveBenchmark","rustArchiveBenchmarkStatus"]) document.getElementById(id)?.remove();
+  for (const id of ["rustArchiveBenchmarkPanel","rustArchiveBenchmarkRows","rustArchiveBenchmark","rustArchiveBenchmarkStatus"]) document.getElementById(id)?.remove();
   const panel = document.createElement("section");
   panel.id = "rustArchiveBenchmarkPanel";
   panel.hidden = true;
@@ -412,6 +417,10 @@ test("archive benchmark displays API errors and keeps the panel usable", async (
 });
 
 test("RAM archive engine preparation reports ready state and re-enables the button", async () => {
+  document.getElementById("rustArchivePrepareMemory")?.remove();
+  document.getElementById("rustArchiveStatus")?.remove();
+  document.getElementById("rustArchivePrepareMemory")?.remove();
+  document.getElementById("rustArchiveStatus")?.remove();
   const button = document.createElement("button");
   button.id = "rustArchivePrepareMemory";
   const status = document.createElement("div");
