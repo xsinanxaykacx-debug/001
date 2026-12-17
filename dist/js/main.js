@@ -300,3 +300,19 @@ sqliteBuildButton?.addEventListener("click", async () => {
 });
 void initRustArchivePanel();
 void initExorAnimations();
+
+
+// Oran Keşfi'ni yeni sekme yerine ana uygulamanın içerik alanında göster.
+const oranKesifNavLink = document.getElementById("oranKesifNavLink");
+const mainNavLinks = [...document.querySelectorAll(".main-nav a")];
+oranKesifNavLink?.addEventListener("click", event => {
+  event.preventDefault();
+  document.body.classList.add("oran-kesif-active");
+  mainNavLinks.forEach(link => link.classList.toggle("active", link === oranKesifNavLink));
+  document.getElementById("oranKesifView")?.removeAttribute("hidden");
+});
+mainNavLinks.filter(link => link !== oranKesifNavLink && link.getAttribute("href")?.startsWith("#"))
+  .forEach(link => link.addEventListener("click", () => {
+    document.body.classList.remove("oran-kesif-active");
+    mainNavLinks.forEach(item => item.classList.toggle("active", item === link));
+  }));
