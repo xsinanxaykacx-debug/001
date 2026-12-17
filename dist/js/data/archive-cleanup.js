@@ -61,65 +61,6 @@ function parseDate(value) {
   return "";
 }
 
-function identityKeys(row) {
-  const keys = [];
-  const id = normalize(getValue(row, ["Maç ID", "Maç Id", "Maç id"]));
-  const date = parseDate(getValue(row, ["Tarih"]));
-  const home = normalize(getValue(row, ["Ev Sahibi"]));
-  const away = normalize(getValue(row, ["Deplasman"]));
-  if (id) keys.push("id:" + id);
-  if (date && home && away) keys.push("match:" + date + "|" + home + "|" + away);
-  return keys;
-}
-
-export function removeDuplicates(rows) {
-  const source = Array.isArray(rows) ? rows : [];
-  const seen = new Map();
-  const cleaned = [];
-  let removed = 0;
-
-  for (const row of source) {
-    const keys = identityKeys(row);
-    const matched = [...new Set(keys.map(key => seen.get(key)).filter(Boolean))];
-
-    if (!matched.length) {
-      const group = { row, index: cleaned.length, odds: countFilledOdds(row), keys: new Set(keys) };
-      cleaned.push(row);
-      for (const key of keys) seen.set(key, group);
-      continue;
-    }
-
-    removed += matched.length;
-    const canonical = matched.reduce((best, group) => group.index < best.index ? group : best);
-    const allGroups = [...matched];
-    let bestRow = canonical.row;
-    let bestOdds = canonical.odds;
-
-    for (const group of allGroups) {
-      if (group.odds > bestOdds) {
-        bestRow = group.row;
-        bestOdds = group.odds;
-      }
-      for (const key of group.keys) canonical.keys.add(key);
-      if (group !== canonical) cleaned[group.index] = null;
-    }
-
-    const newOdds = countFilledOdds(row);
-    if (newOdds > bestOdds) {
-      bestRow = row;
-      bestOdds = newOdds;
-    }
-
-    canonical.row = bestRow;
-    canonical.odds = bestOdds;
-    for (const key of keys) canonical.keys.add(key);
-    cleaned[canonical.index] = bestRow;
-    for (const key of canonical.keys) seen.set(key, canonical);
-  }
-
-  return { cleaned: cleaned.filter(Boolean), removed };
-}
-
 export function removeInvalidScores(rows) {
   const valid = [];
   let removed = 0;
