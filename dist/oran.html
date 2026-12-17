@@ -209,13 +209,13 @@ body.dark-mode a:focus-visible {
     
 
     <section class="explorer-layout">
+      <aside class="panel overview-compact" aria-label="Arşiv özeti">
+        <div class="compact-metric"><span>Arşivdeki maç</span><strong id="archiveMatches">—</strong><small>SQLite kayıt sayısı</small></div>
+        <div class="compact-metric"><span>Aktif market</span><strong id="marketCount">—</strong><small>Gerçek bahis marketi</small></div>
+        <div class="compact-metric"><span>Seçili market</span><strong id="selectedMarketName">MS 1</strong><small>Oran frekansları</small></div>
+        <div class="compact-metric"><span>Farklı oran</span><strong id="distinctCount">—</strong><small>Ham değerler korunur</small></div>
+      </aside>
       <aside class="panel selector-panel">
-        <div class="overview-compact" aria-label="Arşiv özeti">
-          <div class="compact-metric"><span>Arşivdeki maç</span><strong id="archiveMatches">—</strong><small>SQLite kayıt sayısı</small></div>
-          <div class="compact-metric"><span>Aktif market</span><strong id="marketCount">—</strong><small>Gerçek bahis marketi</small></div>
-          <div class="compact-metric"><span>Seçili market</span><strong id="selectedMarketName">MS 1</strong><small>Oran frekansları</small></div>
-          <div class="compact-metric"><span>Farklı oran</span><strong id="distinctCount">—</strong><small>Ham değerler korunur</small></div>
-        </div>
         <div class="panel-heading"><div><span class="eyebrow">01 / MARKET SEÇİMİ</span><h2>Oran havuzu</h2></div><span class="count-pill" id="valueCount">—</span></div>
         <label class="field-label" for="marketSelect">Market / sonuç</label>
         <select id="marketSelect" disabled><option>Arşiv bekleniyor…</option></select>
