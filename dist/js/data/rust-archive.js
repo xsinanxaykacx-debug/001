@@ -1004,17 +1004,9 @@ async function runSourceQuery(controller) {
   state.sourceColumns = result.columns || state.sourceColumns;
   state.sourceRows = result.rows || [];
   measureSourceColumnWidths();
-  if (state.rowVirtualizer && state.columnVirtualizer) {
-    state.rowVirtualizer.setOptions({ ...state.rowVirtualizer.options, count: state.sourceRows.length });
-    state.columnVirtualizer.setOptions({
-      ...state.columnVirtualizer.options,
-      count: state.sourceColumns.length,
-      estimateSize: index => state.columnWidths[index] || DEFAULT_COLUMN_WIDTH
-    });
-    state.columnVirtualizer.measure?.();
-    if (state.page === 1 && state.scrollElement) state.scrollElement.scrollTop = 0;
-    renderVirtualGrid();
-  }
+  // Replace the virtual grid whenever a fresh source-query result arrives.
+  // This also removes stale rows left behind by a previous bulletin match.
+  await activateSourceGrid();
   updatePager();
   renderArchiveBulletinAction();
   text(
@@ -1159,6 +1151,7 @@ function resetFilters() {
   state.bulletinMatchCandidates = [];
   state.bulletinMatchRows = [];
   state.bulletinFilterOrdinals = new Set();
+  state.bulletinMatchedOrdinals = new Set();
   for (const id of [
     "rustArchiveDateFrom", "rustArchiveDateTo", "rustArchiveLeague",
     "rustArchiveTeam", "rustArchiveScore", "rustArchiveHtScore",
