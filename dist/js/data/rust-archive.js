@@ -410,7 +410,7 @@ async function activateSourceGrid() {
   return true;
 }
 
-function buildSourceQuery() {
+export function buildSourceQuery() {
   const params = new URLSearchParams();
   const addContains = (name, value) => {
     const ordinal = sourceOrdinal(name);
@@ -470,13 +470,13 @@ for (const line of ["05","15","25","35","45","55","65","75","85","95"]) {
 function normalizeOddsColumnName(value) {
   return String(value||"").toLocaleLowerCase("tr-TR").replace(/ı/g,"i").replace(/ü/g,"u").replace(/ş/g,"s").replace(/ğ/g,"g").replace(/ö/g,"o").replace(/ç/g,"c").replace(/[^a-z0-9]/g,"");
 }
-function getArchiveOddsColumns() {
+export function getArchiveOddsColumns(sourceColumns = state.sourceColumns) {
   const aliases=new Map();
   for (const [key,names] of Object.entries(BULLETIN_ODDS_KEYS)) for (const name of names) aliases.set(normalizeOddsColumnName(name),key);
   const found=[], excluded=/^(tarih|date|saat|time|lig|league|evsahibi|deplasman|home|away|skor|score|sezon|season)$/;
   const hints=/(oran|odds|ms1|msx|ms2|iy|kg|alt|ust|over|under|handikap|handicap|korner|corner|kart|card|cifte|sans|gol|goal|devre|yari)/;
-  for(let index=0;index<state.sourceColumns.length;index++){
-    const column=state.sourceColumns[index], normalized=normalizeOddsColumnName(column.name);
+  for(let index=0;index<sourceColumns.length;index++){
+    const column=sourceColumns[index], normalized=normalizeOddsColumnName(column.name);
     if(!normalized||excluded.test(normalized)) continue;
     let key=aliases.get(normalized);
     if(!key) key=Object.keys(BULLETIN_ODDS_KEYS).find(candidate=>{
@@ -489,7 +489,7 @@ function getArchiveOddsColumns() {
   return found;
 }
 
-function resolveBulletinOdd(odds, column, markets = []) {
+export function resolveBulletinOdd(odds, column, markets = []) {
   if (odds[column.key] != null) return odds[column.key];
   const columnName = normalizeOddsColumnName(column.name);
   const aliases = BULLETIN_ODDS_KEYS[column.key] || [];
@@ -619,7 +619,7 @@ export async function applyBulletinMatchOdds(match) {
   return true;
 }
 
-function summarizeBulletinRows(rows, columns) {
+export function summarizeBulletinRows(rows, columns) {
   const normalized = name => String(name || "").toLocaleLowerCase("tr-TR")
     .replace(/[ıİ]/g, "i").replace(/[^a-z0-9]/g, "");
   const names = columns.map(column => normalized(column.name));
@@ -836,7 +836,7 @@ function runArchiveBulletinProfileMatch(section, button) {
   }
 }
 
-async function runArchiveBulletinMatch(match) {
+export async function runArchiveBulletinMatch(match) {
   const odds = state.bulletinMatchOdds || [];
   const count = odds.length;
   if (count < 2) {
