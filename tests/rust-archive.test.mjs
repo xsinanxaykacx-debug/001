@@ -541,3 +541,138 @@ test("archive distribution renderer clamps bar widths and handles zero denominat
   assert.equal(host.querySelector(".rust-archive-dist-bar").style.width, "0%");
   assert.match(host.textContent, /%0,0/);
 });
+
+
+function setupVirtualGridFixture() {
+  const canvas = document.createElement("div");
+  const scrollElement = document.createElement("div");
+  Object.defineProperty(scrollElement, "clientWidth", { configurable: true, value: 180 });
+  Object.defineProperty(scrollElement, "clientHeight", { configurable: true, value: 120 });
+  const columns = [
+    { name: "Tarih", ordinal: 0 },
+    { name: "Ev Sahibi", ordinal: 1 }
+  ];
+  const rows = [{ values: ["2024-01-01", "Galatasaray"] }];
+  archive.state.canvas = canvas;
+  archive.state.scrollElement = scrollElement;
+  archive.state.sourceColumns = columns;
+  archive.state.sourceRows = rows;
+  archive.state.columnWidths = [90, 110];
+  archive.state.columnFilters = Object.create(null);
+  archive.state.exactColumnFilters = new Set();
+  archive.state.filterHistory = [];
+  archive.state.sortOrdinal = 0;
+  archive.state.sortDirection = "desc";
+  archive.state.bulletinMatchedOrdinals = new Set([1]);
+  archive.state.page = 1;
+  archive.state.rowVirtualizer = {
+    getVirtualItems: () => [{ index: 0, start: 5, size: 34 }],
+    getTotalSize: () => 34
+  };
+  archive.state.columnVirtualizer = {
+    getVirtualItems: () => [
+      { index: 0, start: 0, size: 90 },
+      { index: 1, start: 90, size: 110 }
+    ],
+    getTotalSize: () => 200
+  };
+  return { canvas, scrollElement };
+}
+
+test("virtual grid renders positioned headers, filter inputs, and source data cells", () => {
+  const { canvas } = setupVirtualGridFixture();
+  archive.renderVirtualGrid();
+
+  const header = canvas.querySelector(".rust-source-header");
+  const headings = [...header.querySelectorAll(".rust-source-head-cell")];
+  const filters = [...header.querySelectorAll(".rust-source-filter-cell")];
+  const cells = [...canvas.querySelectorAll(".rust-source-data-cell")];
+
+  assert.deepEqual(headings.map(node => node.textContent), ["Tarih ▼", "Ev Sahibi"]);
+  assert.equal(headings[0].style.top, "0px");
+  assert.equal(headings[0].style.height, "34px");
+  assert.equal(headings[1].style.left, "90px");
+  assert.equal(filters[0].style.top, "34px");
+  assert.equal(filters[0].style.height, "38px");
+  assert.equal(filters[1].classList.contains("is-bulletin-match"), true);
+  assert.equal(filters[1].querySelector("input").classList.contains("is-bulletin-match"), true);
+  assert.equal(cells.length, 2);
+  assert.equal(cells[0].textContent, "2024-01-01");
+  assert.equal(cells[0].style.top, "77px");
+  assert.equal(cells[0].style.width, "90px");
+  assert.equal(cells[1].classList.contains("is-match"), true);
+  assert.equal(cells[1].classList.contains("is-clickable"), true);
+  assert.equal(cells[1].getAttribute("role"), "button");
+  assert.equal(cells[1].tabIndex, 0);
+  assert.match(cells[1].getAttribute("aria-label"), /Ev Sahibi filtresini Galatasaray/);
+  assert.equal(canvas.style.width, "200px");
+  assert.equal(canvas.style.height, "192px");
+});
+
+test("virtual grid input updates contains filters, history, and clears exact numeric mode", () => {
+  const { canvas } = setupVirtualGridFixture();
+  archive.state.columnFilters[0] = "2023";
+  archive.state.exactColumnFilters.add(0);
+  archive.state.filterHistory = [{ ordinal: 0, name: "Tarih", value: "2023" }];
+  archive.renderVirtualGrid();
+
+  const input = canvas.querySelector('input[aria-label="Tarih filtresi"]');
+  assert.equal(input.value, "2023");
+  input.value = "2024";
+  input.dispatchEvent(new window.Event("input", { bubbles: true }));
+
+  assert.equal(archive.state.columnFilters[0], "2024");
+  assert.equal(archive.state.exactColumnFilters.has(0), false);
+  assert.equal(archive.state.filterHistory.length, 0);
+  assert.ok(archive.state.filterTimer);
+  clearTimeout(archive.state.filterTimer);
+  archive.state.filterTimer = null;
+});
+
+test("virtual grid data-cell click applies an exact numeric filter and resets scroll", () => {
+  const { canvas, scrollElement } = setupVirtualGridFixture();
+  archive.state.sourceColumns[1] = { name: "Ev Gol", ordinal: 7 };
+  archive.state.sourceRows[0] = { values: ["2024-01-01", "2"] };
+  scrollElement.scrollTop = 80;
+  archive.renderVirtualGrid();
+
+  const cell = canvas.querySelectorAll(".rust-source-data-cell")[1];
+  cell.click();
+
+  assert.equal(archive.state.columnFilters[7], "2");
+  assert.equal(archive.state.exactColumnFilters.has(7), true);
+  assert.deepEqual(archive.state.filterHistory, [{ ordinal: 7, name: "Ev Gol", value: "2" }]);
+  assert.equal(scrollElement.scrollTop, 0);
+});
+
+test("virtual grid supports keyboard sorting and keyboard data-cell filtering", () => {
+  const { canvas } = setupVirtualGridFixture();
+  archive.state.bulletinMatchedOrdinals = new Set();
+  archive.renderVirtualGrid();
+
+  const secondHeading = canvas.querySelectorAll(".rust-source-head-cell")[1];
+  secondHeading.dispatchEvent(new window.KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  assert.equal(archive.state.sortOrdinal, 1);
+  assert.equal(archive.state.sortDirection, "asc");
+
+  const firstCell = canvas.querySelector(".rust-source-data-cell");
+  firstCell.dispatchEvent(new window.KeyboardEvent("keydown", { key: " ", bubbles: true, cancelable: true }));
+  assert.equal(archive.state.columnFilters[0], "2024-01-01");
+  assert.equal(archive.state.filterHistory[0].value, "2024-01-01");
+});
+
+test("virtual grid safely returns when required virtualizer elements are missing", () => {
+  archive.state.canvas = null;
+  archive.state.rowVirtualizer = null;
+  archive.state.columnVirtualizer = null;
+  assert.doesNotThrow(() => archive.renderVirtualGrid());
+
+  const canvas = document.createElement("div");
+  archive.state.canvas = canvas;
+  archive.state.rowVirtualizer = { getVirtualItems: () => [], getTotalSize: () => 0 };
+  archive.state.columnVirtualizer = { getVirtualItems: () => [], getTotalSize: () => 0 };
+  archive.state.sourceRows = [];
+  archive.state.sourceColumns = [];
+  assert.doesNotThrow(() => archive.renderVirtualGrid());
+  assert.equal(canvas.querySelector(".rust-source-header"), null);
+});
