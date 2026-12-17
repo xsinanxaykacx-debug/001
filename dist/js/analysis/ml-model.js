@@ -1507,7 +1507,6 @@ export function renderAIPrediction(host, prediction, model, status = "") {
     host.appendChild(element("div", "ai-model-status", prediction?.error || "Tahmin için veri bekleniyor."));
     return;
   }
-  host.appendChild(element("div", "ai-model-status", prediction.home + " – " + prediction.away));
   const marketDefinitions = [
     { id: "iy", title: "İY Sonucu", choices: ["1", "X", "2"] },
     { id: "iy05", title: "İY 0,5 Alt / Üst", choices: ["Alt", "Üst"] },
