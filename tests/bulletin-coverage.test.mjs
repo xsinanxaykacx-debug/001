@@ -450,7 +450,7 @@ test("silent bulletin refresh preserves the last visible data after an API failu
 });
 
 test("bulk progress renderer clamps percentages and supports custom labels", () => {
-  for (const id of ["bulkProgress","bulkProgressBar","bulkProgressText","bulkProgressPercent"]) document.getElementById(id)?.remove();
+  document.querySelectorAll("#bulkProgress, #bulkProgressBar, #bulkProgressText, #bulkProgressPercent").forEach(node => node.remove());
   const progress = document.createElement("div");
   progress.id = "bulkProgress";
   const track = document.createElement("div");
