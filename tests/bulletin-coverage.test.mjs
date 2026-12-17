@@ -364,7 +364,15 @@ test("bulk Excel export refuses to write when the EXOR folder is not connected",
 
 
 test("bulletin fetch fills today's date, loads matches and starts live refresh", async () => {
-  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn","bulletinLastUpdated","bulletinLiveToggle","bulletinLiveBadge","bulletinLeagueFilter","bulletinLeagueOptions"]) document.getElementById(id)?.remove();
+  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn","bulletinLastUpdated","bulletinLiveToggle","bulletinLiveBadge","bulletinLeagueFilter","bulletinLeagueOptions","bulletinFilters"]) document.getElementById(id)?.remove();
+  const filterWrap = document.createElement("div");
+  filterWrap.id = "bulletinFilters";
+  const leagueFilter = document.createElement("select");
+  leagueFilter.id = "bulletinLeagueFilter";
+  filterWrap.appendChild(leagueFilter);
+  document.body.appendChild(filterWrap);
+  bulletin.setMackolikBultenMaclari([]);
+  bulletin.mackolikBultenFiltreleriniKur();
   const list = document.createElement("div");
   list.id = "bulletinList";
   const status = document.createElement("div");
@@ -442,6 +450,7 @@ test("silent bulletin refresh preserves the last visible data after an API failu
 });
 
 test("bulk progress renderer clamps percentages and supports custom labels", () => {
+  for (const id of ["bulkProgress","bulkProgressBar","bulkProgressText","bulkProgressPercent"]) document.getElementById(id)?.remove();
   const progress = document.createElement("div");
   progress.id = "bulkProgress";
   const track = document.createElement("div");
@@ -466,8 +475,9 @@ test("bulk progress renderer clamps percentages and supports custom labels", () 
 });
 
 test("bulk analysis exits without touching the UI when no matches are selected", async () => {
+  const previousResults = bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI;
   bulletin.setMackolikBultenMaclari([{ id: "not-selected", home: "Ev", away: "Dep" }]);
   bulletin.setMackolikSeciliMaclar(new Set());
   await bulletin.mackolikSecilenleriTopluAnalizEt();
-  assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI.length, 0);
+  assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI, previousResults);
 });
