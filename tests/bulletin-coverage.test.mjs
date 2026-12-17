@@ -195,3 +195,154 @@ test("single bulletin analysis reports missing selected odds and always re-enabl
   assert.equal(button.disabled, false);
   assert.match(status.textContent, /oranı bulunamadı/);
 });
+
+
+test("bulletin renderer groups leagues, sorts kickoff times, shows odds changes and selected states", () => {
+  const list = document.createElement("div");
+  list.id = "bulletinList";
+  const status = document.createElement("div");
+  status.id = "bulletinStatus";
+  const league = document.createElement("select");
+  league.id = "bulletinLeagueFilter";
+  league.innerHTML = '<option value="">All</option><option value="Lig A" selected>Lig A</option>';
+  league.value = "Lig A";
+  document.body.append(list, status, league);
+  bulletin.setMackolikSeciliMaclar(new Set(["a-late"]));
+  bulletin.setMackolikBultenMaclari([
+    {
+      id: "a-late", home: "Ev 2", away: "Dep 2", league: "Lig A",
+      date: "17/12/2026", time: "20:30", odds: { MS1: "2.20", MSX: "3.10", MS2: "4.00" },
+      oddsChanges: { MS1: { direction: "up", from: "2.10", to: "2.20" } }
+    },
+    {
+      id: "a-early", home: "Ev 1", away: "Dep 1", league: "Lig A",
+      date: "17/12/2026", time: "19:00", live: true,
+      odds: { MS1: "1.80" }
+    },
+    {
+      id: "b-other", home: "Other", away: "Other 2", league: "Lig B",
+      date: "17/12/2026", time: "18:00", odds: {}
+    }
+  ]);
+  bulletin.mackolikBulteniniGoster();
+  const matches = [...list.querySelectorAll(".bulletin-match")];
+  assert.equal(matches.length, 2);
+  assert.match(matches[0].textContent, /Ev 1 - Dep 1/);
+  assert.ok(matches[0].classList.contains("is-live"));
+  assert.match(matches[0].querySelector(".bulletin-match-live").textContent, /Canlı/);
+  assert.match(matches[1].querySelector(".odds-up").textContent, /2.10 → 2.20/);
+  assert.equal(matches[1].querySelector(".bulletin-pick").checked, true);
+  assert.match(status.textContent, /3 futbol maçı · Gösterilen 2/);
+  assert.equal(list.querySelectorAll(".bulletin-group").length, 1);
+});
+
+test("bulletin renderer distinguishes an empty bulletin from a filter with no matches", () => {
+  const list = document.createElement("div");
+  list.id = "bulletinList";
+  const status = document.createElement("div");
+  status.id = "bulletinStatus";
+  document.body.append(list, status);
+  bulletin.setMackolikBultenMaclari([]);
+  bulletin.mackolikBulteniniGoster();
+  assert.match(list.textContent, /Seçilen tarihte listelenecek futbol maçı bulunamadı/);
+  bulletin.setMackolikBultenMaclari([
+    { id: "one", home: "Ev", away: "Dep", league: "Lig A", time: "20:00", date: "17/12/2026", odds: {} }
+  ]);
+  const league = document.createElement("select");
+  league.id = "bulletinLeagueFilter";
+  league.innerHTML = '<option value="Lig B" selected>Lig B</option>';
+  league.value = "Lig B";
+  document.body.appendChild(league);
+  bulletin.mackolikBulteniniGoster();
+  assert.match(list.textContent, /Seçilen lig ve saat aralığında maç bulunamadı/);
+});
+
+test("bulletin live refresh controls update the button and badge state", () => {
+  const button = document.createElement("button");
+  button.id = "bulletinLiveToggle";
+  const badge = document.createElement("div");
+  badge.id = "bulletinLiveBadge";
+  const label = document.createElement("span");
+  label.className = "bulletin-live-label";
+  badge.appendChild(label);
+  document.body.append(button, badge);
+  bulletin.setMackolikBultenMaclari([
+    { id: "live-test", home: "Ev", away: "Dep", league: "Lig", odds: {} }
+  ]);
+  bulletin.mackolikCanliGuncellemeyiBaslat();
+  assert.equal(button.textContent, "Durdur");
+  assert.equal(label.textContent, "Canlı");
+  assert.equal(badge.classList.contains("is-paused"), false);
+  bulletin.mackolikCanliGuncellemeyiDurdur();
+  assert.equal(button.textContent, "Başlat");
+  assert.equal(label.textContent, "Duraklatıldı");
+  assert.equal(badge.classList.contains("is-paused"), true);
+});
+
+test("bulk Excel export builds workbook and writes it to the selected EXOR folder", async () => {
+  const originalXlsx = globalThis.XLSX;
+  const originalStorage = globalThis.EXORStorage;
+  const writes = [];
+  const sheets = [];
+  const workbook = { SheetNames: [], Sheets: {} };
+  globalThis.XLSX = {
+    utils: {
+      aoa_to_sheet: rows => ({ rows }),
+      book_new: () => workbook,
+      book_append_sheet: (wb, sheet, name) => { sheets.push({ sheet, name }); wb.SheetNames.push(name); },
+      encode_range: range => range
+    },
+    write: (wb, options) => { writes.push({ wb, options }); return new Uint8Array([1, 2, 3]); }
+  };
+  globalThis.EXORStorage = {
+    ready: true,
+    writeBlob: async (path, blob) => { writes.push({ path, blob }); },
+    status: message => { globalThis.lastStorageStatus = message; }
+  };
+  bulletin.setMackolikTopluAnalizSonuclari([{
+    match: { date: "17/12/2026", time: "20:00", league: "Lig", home: "Ev", away: "Dep" },
+    recommendations: [], allRecommendations: [], aiPrediction: null
+  }]);
+  try {
+    bulletin.mackolikTopluXlsxIndir();
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(sheets.length, 2);
+    assert.equal(sheets[0].name, "Toplu Analiz");
+    assert.equal(sheets[1].name, "Açıklamalar");
+    assert.equal(writes[0].options.bookType, "xlsx");
+    assert.match(writes[1].path, /^KAYITLAR\/EXCEL\/toplu_mac_analizi_.*\.xlsx$/);
+    assert.ok(writes[1].blob.size > 0);
+    assert.match(globalThis.lastStorageStatus, /Excel kaydedildi/);
+  } finally {
+    globalThis.XLSX = originalXlsx;
+    globalThis.EXORStorage = originalStorage;
+    delete globalThis.lastStorageStatus;
+  }
+});
+
+test("bulk Excel export refuses to write when the EXOR folder is not connected", () => {
+  const originalXlsx = globalThis.XLSX;
+  const originalStorage = globalThis.EXORStorage;
+  globalThis.XLSX = {
+    utils: {
+      aoa_to_sheet: rows => ({ rows }),
+      book_new: () => ({}),
+      book_append_sheet: () => {},
+      encode_range: range => range
+    },
+    write: () => new Uint8Array([1])
+  };
+  globalThis.EXORStorage = { ready: false };
+  bulletin.setMackolikTopluAnalizSonuclari([{
+    match: { date: "", time: "", league: "", home: "Ev", away: "Dep" },
+    recommendations: [], allRecommendations: [], aiPrediction: null
+  }]);
+  try {
+    bulletin.mackolikTopluXlsxIndir();
+    assert.match(globalThis.lastAlert, /Kayıt klasörünü bağla/);
+  } finally {
+    globalThis.XLSX = originalXlsx;
+    globalThis.EXORStorage = originalStorage;
+  }
+});
