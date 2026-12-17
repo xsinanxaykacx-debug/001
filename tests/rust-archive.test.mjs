@@ -393,6 +393,7 @@ test("archive benchmark renders column measurements and restores controls", asyn
 });
 
 test("archive benchmark displays API errors and keeps the panel usable", async () => {
+  for (const id of ["rustArchiveBenchmarkPanel","rustArchiveBenchmarkRows","rustArchiveBenchmark","rustArchiveBenchmarkStatus"]) document.getElementById(id)?.remove();
   const panel = document.createElement("section");
   panel.id = "rustArchiveBenchmarkPanel";
   const body = document.createElement("tbody");
@@ -445,6 +446,8 @@ test("RAM archive engine preparation reports ready state and re-enables the butt
 });
 
 test("RAM archive engine preparation reports failures without leaving the button disabled", async () => {
+  document.getElementById("rustArchivePrepareMemory")?.remove();
+  document.getElementById("rustArchiveStatus")?.remove();
   const button = document.createElement("button");
   button.id = "rustArchivePrepareMemory";
   const status = document.createElement("div");
