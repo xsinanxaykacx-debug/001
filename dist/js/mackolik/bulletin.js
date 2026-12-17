@@ -528,7 +528,7 @@ export function formatMackolikTopluSure(startedAt, endedAt = performance.now()) 
   return minutes + " dk " + seconds + " sn";
 }
 
-function bulkIlerlemeGuncelle(completed, total, label = "") {
+export function bulkIlerlemeGuncelle(completed, total, label = "") {
   const progress = document.getElementById("bulkProgress");
   const track = progress?.querySelector(".bulk-progress-track");
   const bar = document.getElementById("bulkProgressBar");
