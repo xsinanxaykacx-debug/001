@@ -657,7 +657,9 @@ function renderBulletinMatchPage() {
     const list = results?.querySelector(".recommendation-items");
     const breakdown = distribution.map((count, index) =>
       (state.bulletinMatchOdds.length - index) + "/" + state.bulletinMatchOdds.length + ": " + formatNumber(count)
-    ).reverse().join(" · ");
+).join(" · ");
+    const controls = results?.querySelector(".recommendation-meta");
+    if (controls) controls.hidden = !exactMode || distribution[distribution.length - 1] > 0;
     if (summary) summary.textContent = exactMode
       ? "Tam eşleşme dağılımı · " + breakdown
       : "±" + tolerance.toFixed(2).replace(".", ",") + " toleranslı sonuç · " +
