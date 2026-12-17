@@ -766,7 +766,6 @@ struct ArsivMotoru {
     away: Vec<u16>,
     ms: Vec<u8>,
     kg: Vec<u8>,
-    over25: Vec<u8>,
     ht_ms: Vec<u8>,
     ht_goals: Vec<u32>,
     goals: Vec<u32>,
@@ -937,7 +936,6 @@ impl ArsivMotoru {
         let mut aways = Vec::new();
         let mut ms = Vec::new();
         let mut kg = Vec::new();
-        let mut over25 = Vec::new();
         let mut ht_ms = Vec::new();
         let mut ht_goals = Vec::new();
         let mut goals = Vec::new();
@@ -970,10 +968,9 @@ impl ArsivMotoru {
                 seasons.push(dictionary_id(&season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
-                let (m, k, o) = score_codes(&score);
+                let (m, k, _) = score_codes(&score);
                 ms.push(m);
                 kg.push(k);
-                over25.push(o);
                 ht_ms.push(score_codes(&ht_score).0);
                 ht_goals.push(score_total_goals(&ht_score).unwrap_or(u32::MAX));
                 goals.push(if m > 0 { score_total_goals(&score).unwrap_or(u32::MAX) } else { u32::MAX });
@@ -1080,7 +1077,7 @@ impl ArsivMotoru {
             + ht_goals.len() * 4
             + ms.len()
             + kg.len()
-            + over25.len();
+;
         Ok(Self {
             row_count: ids.len(),
             source_names,
@@ -1098,7 +1095,6 @@ impl ArsivMotoru {
             away: aways,
             ms,
             kg,
-            over25,
             ht_ms,
             ht_goals,
             goals,
@@ -2284,34 +2280,6 @@ fn source_benchmark(
             .parse::<f64>()
             .ok()
             .filter(|value| value.is_finite() && *value > 0.0);
-        let metadata_fts_column = match name.as_str() {
-            "Tarih" => Some("match_date"),
-            "Saat" => Some("match_time"),
-            "Lig" | "Lig/Sezon" => Some("league"),
-            "Ev Sahibi" => Some("home_team"),
-            "Deplasman" => Some("away_team"),
-            "Maç" => Some("match_name"),
-            "1y Skor" | "İY Skor" => Some("ht_score"),
-            "Ms Skor" | "Skor" => Some("score"),
-            "Maç Durumu" => Some("match_status"),
-            "Maç ID" => Some("external_match_id"),
-            "İddaa Kodu" => Some("iddaa_code"),
-            "Kaynak URL" => Some("source_url"),
-            "Arşiv Sayfa Durumu" => Some("archive_status"),
-            "Kaynak" => Some("source_label"),
-            _ => None,
-        };
-        let legacy_fts_column = match name.as_str() {
-            "Lig/Sezon" => Some("league"),
-            "Ev Sahibi" => Some("home_team"),
-            "Deplasman" => Some("away_team"),
-            _ => None,
-        };
-        let can_use_metadata_fts =
-            has_metadata_fts && normalized.chars().count() >= 3 && metadata_fts_column.is_some();
-        let can_use_fts =
-            has_matches_fts && normalized.chars().count() >= 3 && legacy_fts_column.is_some();
-
         let started_column = std::time::Instant::now();
         let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
         let (matches, mode) = if let Some(engine) = memory_engine {
