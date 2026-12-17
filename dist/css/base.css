@@ -686,3 +686,46 @@ th { background:var(--surface-2); }
 #archiveSectionContent[hidden] {
   display: block !important;
 }
+
+
+/* Üst menü başlıklarını logo ve tema düğmesi arasında yatayda ortala. */
+@layer r601 {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .topbar > .brand { justify-self: start; }
+  .topbar > .main-nav {
+    justify-self: center;
+    flex: 0 1 auto;
+    width: auto;
+    min-width: 0;
+    justify-content: center;
+  }
+  .topbar > .topbar-actions { justify-self: end; }
+  @media (max-width: 640px) {
+    .topbar { grid-template-columns: auto minmax(0, 1fr) auto; }
+    .topbar > .main-nav {
+      width: 100%;
+      justify-self: stretch;
+      justify-content: center;
+      overflow-x: auto;
+    }
+  }
+}
+
+/* Oran Keşfi, ana uygulama içinde ayrı bir içerik görünümü olarak açılır. */
+#oranKesifView { display: none; margin-top: 12px; }
+#oranKesifView[hidden] { display: none !important; }
+#oranKesifView iframe {
+  display: block;
+  width: 100%;
+  height: calc(100vh - 100px);
+  min-height: 680px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: #000;
+}
+body.oran-kesif-active #oranKesifView { display: block; }
+body.oran-kesif-active .app-shell > :not(.topbar):not(#oranKesifView) { display: none !important; }
