@@ -1,9 +1,5 @@
 import "./analysis/odds-explorer.js?v=8";
 
-window.EXOR_CONFIG = {
-  ...(window.EXOR_CONFIG || {}),
-  rustApi: window.EXOR_CONFIG?.rustApi || "http://127.0.0.1:8001"
-};
 // EXOR Faz 1 — ortak çekirdek ve eski global API köprüleri
 import * as stats from "./core/stats.js";
 import { initExorAnimations } from "./ui/animations.js?v=20261214-anim1";
@@ -38,6 +34,11 @@ import { initArchiveTools } from "./data/archive-import.js?v=20261217-archive-ac
 import { compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
 import { initRustArchivePanel } from "./data/rust-archive.js?v=20261217-bulletin-ms-kg-any";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
+
+window.EXOR_CONFIG = {
+  ...(window.EXOR_CONFIG || {}),
+  rustApi: window.EXOR_CONFIG?.rustApi || "http://127.0.0.1:8001"
+};
 
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations, mlModel };
 window.temaUygula = uiTheme.temaUygula;
