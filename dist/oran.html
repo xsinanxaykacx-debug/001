@@ -21,7 +21,7 @@
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
-<link rel="stylesheet" href="css/oran-kesif-embed.css?v=2">
+<link rel="stylesheet" href="css/oran-kesif-embed.css?v=3">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 
@@ -206,15 +206,16 @@ body.dark-mode a:focus-visible {
       <div class="archive-status" id="archiveStatus">Arşiv yükleniyor…</div>
     </section>
 
-    <section class="overview-grid" aria-label="Arşiv özeti">
-      <article class="metric-card"><span>Arşivdeki maç</span><strong id="archiveMatches">—</strong><small>SQLite kayıt sayısı</small></article>
-      <article class="metric-card"><span>Aktif market</span><strong id="marketCount">—</strong><small>Gerçek bahis marketi</small></article>
-      <article class="metric-card"><span>Seçili market</span><strong id="selectedMarketName">MS 1</strong><small>Oran frekansları</small></article>
-      <article class="metric-card"><span>Farklı oran</span><strong id="distinctCount">—</strong><small>Ham değerler korunur</small></article>
-    </section>
+    
 
     <section class="explorer-layout">
       <aside class="panel selector-panel">
+        <div class="overview-compact" aria-label="Arşiv özeti">
+          <div class="compact-metric"><span>Arşivdeki maç</span><strong id="archiveMatches">—</strong><small>SQLite kayıt sayısı</small></div>
+          <div class="compact-metric"><span>Aktif market</span><strong id="marketCount">—</strong><small>Gerçek bahis marketi</small></div>
+          <div class="compact-metric"><span>Seçili market</span><strong id="selectedMarketName">MS 1</strong><small>Oran frekansları</small></div>
+          <div class="compact-metric"><span>Farklı oran</span><strong id="distinctCount">—</strong><small>Ham değerler korunur</small></div>
+        </div>
         <div class="panel-heading"><div><span class="eyebrow">01 / MARKET SEÇİMİ</span><h2>Oran havuzu</h2></div><span class="count-pill" id="valueCount">—</span></div>
         <label class="field-label" for="marketSelect">Market / sonuç</label>
         <select id="marketSelect" disabled><option>Arşiv bekleniyor…</option></select>
