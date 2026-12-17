@@ -305,3 +305,189 @@ test("bulletin combination search returns an empty result without calling the ar
   assert.equal(result.checkedQueries, 0);
   assert.equal(result.matchedOrdinals.size, 0);
 });
+
+
+test("archive summary renders match totals and all full-time and half-time distributions", () => {
+  const ids = [
+    "rustArchiveSummaryMatches","rustArchiveSummaryLeagues","rustArchiveSummarySeasons",
+    "rustArchiveSummaryTeams","rustArchiveSummaryGoals","rustArchiveSummaryScored",
+    "rustArchiveSummaryMs","rustArchiveSummaryKg","rustArchiveSummary15","rustArchiveSummary25",
+    "rustArchiveSummary35","rustArchiveSummaryHTGoalsScored","rustArchiveSummaryHT05",
+    "rustArchiveSummaryHTScored","rustArchiveSummaryHT","rustArchiveSummaryTG"
+  ];
+  for (const id of ids) {
+    const node = document.createElement("div");
+    node.id = id;
+    document.body.appendChild(node);
+  }
+  archive.renderSummary({
+    matches: 120, leagues: 8, seasons: 4, teams: 30, total_goals: 310,
+    scored_matches: 100, ms1: 45, msx: 25, ms2: 30, kg_yes: 60, kg_no: 40,
+    under15: 35, over15: 65, under25: 55, over25: 45, under35: 75, over35: 25,
+    ht_scored: 90, ht_under05: 20, ht_over05: 70, ht1: 40, htx: 30, ht2: 20,
+    tg01: 15, tg23: 50, tg45: 25, tg6plus: 10
+  });
+  assert.equal(document.getElementById("rustArchiveSummaryMatches").textContent, "120");
+  assert.equal(document.getElementById("rustArchiveSummaryScored").textContent, "100 skorlu maç");
+  assert.equal(document.querySelectorAll("#rustArchiveSummaryMs .rust-archive-dist-row").length, 3);
+  assert.equal(document.querySelector("#rustArchiveSummaryMs .rust-archive-dist-bar").style.width, "45%");
+  assert.equal(document.querySelectorAll("#rustArchiveSummaryHT .rust-archive-dist-row").length, 3);
+  assert.equal(document.querySelectorAll("#rustArchiveSummaryTG .rust-archive-dist-row").length, 4);
+});
+
+test("archive summary safely handles missing counts and zero scored matches", () => {
+  const matches = document.createElement("div");
+  matches.id = "rustArchiveSummaryMatches";
+  document.body.appendChild(matches);
+  const scored = document.createElement("div");
+  scored.id = "rustArchiveSummaryScored";
+  document.body.appendChild(scored);
+  const distribution = document.createElement("div");
+  distribution.id = "rustArchiveSummaryMs";
+  document.body.appendChild(distribution);
+  archive.renderSummary({ matches: 0, scored_matches: 0 });
+  assert.equal(matches.textContent, "0");
+  assert.equal(scored.textContent, "0 skorlu maç");
+  assert.equal(distribution.querySelector(".rust-archive-dist-percent").textContent, "%0,0");
+});
+
+test("archive benchmark renders column measurements and restores controls", async () => {
+  const panel = document.createElement("section");
+  panel.id = "rustArchiveBenchmarkPanel";
+  panel.hidden = true;
+  const body = document.createElement("tbody");
+  body.id = "rustArchiveBenchmarkRows";
+  const button = document.createElement("button");
+  button.id = "rustArchiveBenchmark";
+  const status = document.createElement("div");
+  status.id = "rustArchiveBenchmarkStatus";
+  document.body.append(panel, body, button, status);
+  const originalFetch = globalThis.fetch;
+  globalThis.window.EXOR_CONFIG = { rustApi: "http://rust.test" };
+  globalThis.fetch = async url => ({
+    ok: true,
+    json: async () => ({
+      columns: 2, elapsed_ms: 12.5, archive_matches: 2500, sample_rows: 10000,
+      results: [
+        { name: "Lig", ordinal: 1, mode: "contains", matches: 25, elapsed_ms: 1.234, sample: "Süper Lig" },
+        { name: "MS1", ordinal: 2, mode: "numeric", matches: 80, elapsed_ms: 2.5, sample: "2.10" }
+      ]
+    })
+  });
+  try {
+    await archive.runSourceBenchmark();
+    assert.equal(panel.hidden, false);
+    assert.equal(body.querySelectorAll("tr").length, 2);
+    assert.equal(body.querySelectorAll("tr")[0].children[1].textContent, "Lig · 1");
+    assert.match(status.textContent, /2 sütun ölçüldü/);
+    assert.equal(button.disabled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.window.EXOR_CONFIG;
+  }
+});
+
+test("archive benchmark displays API errors and keeps the panel usable", async () => {
+  const panel = document.createElement("section");
+  panel.id = "rustArchiveBenchmarkPanel";
+  const body = document.createElement("tbody");
+  body.id = "rustArchiveBenchmarkRows";
+  const button = document.createElement("button");
+  button.id = "rustArchiveBenchmark";
+  const status = document.createElement("div");
+  status.id = "rustArchiveBenchmarkStatus";
+  document.body.append(panel, body, button, status);
+  const originalFetch = globalThis.fetch;
+  globalThis.window.EXOR_CONFIG = { rustApi: "http://rust.test" };
+  globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ error: "Benchmark servisi kapalı" }) });
+  try {
+    await archive.runSourceBenchmark();
+    assert.match(status.textContent, /Benchmark başarısız: Benchmark servisi kapalı/);
+    assert.match(body.textContent, /Benchmark servisi kapalı/);
+    assert.equal(button.disabled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.window.EXOR_CONFIG;
+  }
+});
+
+test("RAM archive engine preparation reports ready state and re-enables the button", async () => {
+  const button = document.createElement("button");
+  button.id = "rustArchivePrepareMemory";
+  const status = document.createElement("div");
+  status.id = "rustArchiveStatus";
+  document.body.append(button, status);
+  const originalFetch = globalThis.fetch;
+  globalThis.window.EXOR_CONFIG = { rustApi: "http://rust.test" };
+  globalThis.fetch = async () => ({
+    ok: true,
+    json: async () => ({ ready: true, matches: 1234, odds_values: 5678, memory_bytes: 1048576 })
+  });
+  try {
+    await archive.prepareMemoryEngine();
+    assert.equal(button.disabled, false);
+    assert.equal(status.dataset.state, "success");
+    assert.match(status.textContent, /RAM motoru hazır/);
+    assert.match(status.textContent, /1\.234 maç/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.window.EXOR_CONFIG;
+  }
+});
+
+test("RAM archive engine preparation reports failures without leaving the button disabled", async () => {
+  const button = document.createElement("button");
+  button.id = "rustArchivePrepareMemory";
+  const status = document.createElement("div");
+  status.id = "rustArchiveStatus";
+  document.body.append(button, status);
+  const originalFetch = globalThis.fetch;
+  globalThis.window.EXOR_CONFIG = { rustApi: "http://rust.test" };
+  globalThis.fetch = async () => ({ ok: false, status: 500, json: async () => ({ error: "Bellek yetersiz" }) });
+  try {
+    await archive.prepareMemoryEngine();
+    assert.equal(button.disabled, false);
+    assert.equal(status.dataset.state, "error");
+    assert.match(status.textContent, /RAM motoru hazırlanamadı: Bellek yetersiz/);
+  } finally {
+    globalThis.fetch = originalFetch;
+    delete globalThis.window.EXOR_CONFIG;
+  }
+});
+
+test("archive bulletin action hides itself when the source grid has no loaded records", () => {
+  const pager = document.createElement("div");
+  pager.className = "rust-archive-pager";
+  const count = document.createElement("span");
+  count.id = "rustArchiveCount";
+  pager.appendChild(count);
+  document.body.appendChild(pager);
+  archive.renderArchiveBulletinAction();
+  const section = document.getElementById("rustArchiveBulletinProfile");
+  assert.ok(section);
+  assert.equal(section.hidden, true);
+  assert.equal(section.querySelector("button"), null);
+});
+
+test("archive bulletin result renderer handles empty and populated matches", () => {
+  const section = document.createElement("section");
+  archive.renderArchiveBulletinMatches(section, [], [], 250);
+  assert.match(section.textContent, /250 maç/);
+  assert.match(section.textContent, /hiçbiri/);
+  section.replaceChildren();
+  archive.renderArchiveBulletinMatches(section, [{
+    match: { league: "Süper Lig", date: "17/12/2026", time: "20:00", home: "Ev", away: "Dep" },
+    values: [{ key: "MS1", odd: 2.1 }, { key: "KG Var", odd: 1.8 }],
+    difference: 0.012
+  }], ["MS1", "KGVar"], 250);
+  assert.match(section.textContent, /Süper Lig/);
+  assert.match(section.textContent, /Ev – Dep/);
+  assert.match(section.textContent, /MS1 2.1 · KG Var 1.8/);
+  assert.match(section.textContent, /0,012/);
+});
+
+test("archive grid and filter history safely no-op before virtual grid initialization", () => {
+  archive.renderFilterHistory();
+  archive.renderVirtualGrid();
+  assert.equal(document.querySelector(".rust-source-header"), null);
+});
