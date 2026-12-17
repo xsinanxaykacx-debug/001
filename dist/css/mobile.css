@@ -47,8 +47,7 @@
   #sonucTablosu tbody td { display: flex; min-width: 0; align-items: center; padding: 7px 6px; border: 0; border-bottom: 1px solid var(--border); font-size: 11px; overflow-wrap: anywhere; }
   #sonucTablosu tbody td:nth-child(2), #sonucTablosu tbody td:nth-child(3), #sonucTablosu tbody td:nth-child(6), #sonucTablosu tbody td:nth-child(n+10) { display: none; }
   #sonucTablosu tbody td.oran { justify-content: center; min-height: 38px; margin: 2px; border: 1px solid var(--border); border-radius: 8px; font-size: 13px; font-weight: 750; font-variant-numeric: tabular-nums; }
-  #sayfalama { position: sticky; bottom: 8px; z-index: 5; justify-content: space-between; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 4px 16px rgba(0,0,0,.10); }
-  #sayfalama { justify-content: center; }
+  #sayfalama { position: sticky; bottom: 8px; z-index: 5; justify-content: center; gap: 8px; padding: 8px; border: 1px solid var(--border); border-radius: 12px; background: var(--surface); box-shadow: 0 4px 16px rgba(0,0,0,.10); }
   #sayfalama button { display: none; }
   .color-legend { display: none !important; }
   .market-analysis-grid, .recommendation-list, .bulk-results .recommendation-list { grid-template-columns: minmax(0, 1fr) !important; }
