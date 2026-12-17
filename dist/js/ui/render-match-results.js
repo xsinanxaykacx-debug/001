@@ -278,5 +278,5 @@ export function renderMatchTableHeader(theadRow,columns) {
 }
 export function renderEmptyMatchTable(tbody,columnCount) {
  const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=columnCount;
- td.style.cssText="text-align:center;color:var(--muted);padding:28px";td.textContent="E?le?en ma? bulunamad?.";tr.appendChild(td);tbody.replaceChildren(tr);
+ td.style.cssText="text-align:center;color:var(--muted);padding:28px";td.textContent="Eşleşen maç bulunamadı.";tr.appendChild(td);tbody.replaceChildren(tr);
 }
