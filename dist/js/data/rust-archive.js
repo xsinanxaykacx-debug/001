@@ -547,65 +547,48 @@ export async function applyBulletinMatchOdds(match) {
     const numeric = Number(String(raw ?? "").trim().replace(",", "."));
     if (!Number.isFinite(numeric) || numeric <= 1) continue;
     const value = numeric.toFixed(2).replace(".", ",");
-    state.columnFilters[column.ordinal] = value;
-    state.exactColumnFilters.add(Number(column.ordinal));
-    const historyItem = { ordinal: column.ordinal, name: column.name, value };
-    const historyIndex = state.filterHistory.findIndex(item => Number(item.ordinal) === Number(column.ordinal));
-    if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
-    else state.filterHistory.push(historyItem);
-    updates.push({ column, value, numeric });
+    updates.push({ column, value });
   }
 
   if (!updates.length) {
     setStatus(match.home + " – " + match.away + ": arşiv sütunlarıyla eşleşen geçerli oran bulunamadı.", "warning");
-    byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     return false;
   }
 
-  // Remove odds filters transferred by the previously selected bulletin match.
-  for (const ordinal of state.bulletinFilterOrdinals) {
-    delete state.columnFilters[ordinal];
-    state.exactColumnFilters.delete(Number(ordinal));
-    state.filterHistory = state.filterHistory.filter(item => Number(item.ordinal) !== Number(ordinal));
-  }
-  state.bulletinFilterOrdinals = new Set(updates.map(item => Number(item.column.ordinal)));
+  // Hücreye tıklayarak filtreye aktarma davranışını aynen uygula.
+  // Yalnızca bültenden gelen market sütunları güncellenir; diğer filtreler korunur.
   for (const item of updates) {
-    state.columnFilters[item.column.ordinal] = item.value;
-    state.exactColumnFilters.add(Number(item.column.ordinal));
-    const historyItem = { ordinal: item.column.ordinal, name: item.column.name, value: item.value };
-    const historyIndex = state.filterHistory.findIndex(entry => Number(entry.ordinal) === Number(item.column.ordinal));
+    const ordinal = Number(item.column.ordinal);
+    state.columnFilters[ordinal] = item.value;
+    state.exactColumnFilters.add(ordinal);
+    const historyItem = { ordinal, name: item.column.name, value: item.value };
+    const historyIndex = state.filterHistory.findIndex(entry => Number(entry.ordinal) === ordinal);
     if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
     else state.filterHistory.push(historyItem);
   }
 
-  state.bulletinMatchActive = true;
-  state.bulletinMatchTolerance = 0.03;
-  state.bulletinMatchOdds = updates.map(item => ({
-    ordinal: Number(item.column.ordinal),
-    index: item.column.index,
-    name: item.column.name,
-    key: item.column.key,
-    odd: item.numeric
-  }));
+  state.bulletinMatchActive = false;
   state.bulletinMatchRows = [];
   state.bulletinMatchCandidates = [];
+  state.bulletinMatchOdds = [];
   state.page = 1;
   if (state.scrollElement) state.scrollElement.scrollTop = 0;
   renderFilterHistory();
   renderVirtualGrid();
-  byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
 
-  const pager = byId("rustArchiveCount")?.closest(".rust-archive-pager");
-  let section = byId("rustArchiveBulletinProfile");
-  if (!section && pager) {
-    section = document.createElement("section");
-    section.id = "rustArchiveBulletinProfile";
-    section.className = "recommendation-panel";
-    pager.insertAdjacentElement("afterend", section);
+  const oldPanel = byId("rustArchiveBulletinProfile");
+  if (oldPanel) {
+    oldPanel.hidden = true;
+    oldPanel.replaceChildren();
   }
-  if (!section) throw new Error("Arşiv eşleştirme alanı oluşturulamadı.");
 
-  await runArchiveBulletinMatch(match, section);
+  byId("rustArchivePanel")?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+  setStatus(
+    match.home + " – " + match.away + " oranları " + updates.length +
+    " market sütununun filtrelerine aktarıldı · arşiv filtreleniyor…",
+    "info"
+  );
+  await runQuery();
   return true;
 }
 
