@@ -642,3 +642,6 @@
 .bulk-results-table tr:last-child td{border-bottom:0}
 .bulk-results-note{margin:9px 2px 0;color:var(--muted);font-size:11px;line-height:1.5}
 @media(max-width:700px){.bulk-results-table-wrap{max-height:560px}.bulk-results-table{font-size:10px}.bulk-results-table th,.bulk-results-table td{padding:6px 7px}.bulk-results-table .bulk-results-value-cell{min-width:105px}}
+
+/* Toplu analiz seçim açıklaması: maç kutularıyla aynı hizada sağda göster. */
+.bulk-selection-hint{width:100%;box-sizing:border-box;text-align:right;margin:0 0 10px;padding:0 4px;color:var(--muted);font-size:12px;line-height:1.5}
