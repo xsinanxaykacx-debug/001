@@ -5,7 +5,7 @@ import { JSDOM } from "jsdom";
 const dom = new JSDOM(`<!doctype html><body><div id="rustArchiveStatus"></div></body>`, { url: "http://localhost" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
-globalThis.CSS = dom.window.CSS || { escape: value => String(value).replace(/[^a-zA-Z0-9_-]/g, "\\globalThis.document = dom.window.document;") };
+globalThis.CSS = { ...(dom.window.CSS || {}), escape: dom.window.CSS?.escape || (value => String(value).replace(/[^a-zA-Z0-9_-]/g, char => "\\" + char)) };
 
 const archive = await import("../dist/js/data/rust-archive.js");
 
