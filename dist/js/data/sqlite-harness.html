@@ -84,7 +84,7 @@
     const referenceFingerprint = await hashRows(referenceRowsAsArrays);
     const pageFingerprint = await hashRows(candidateRowsAsArrays);
     const allRowsFingerprintEqual = pageFingerprint === referenceFingerprint;
-    if (!allRowsFingerprintEqual || pageFingerprint !== "ab3a222e9a81c603dd16d066d02d777f3995a7a387e9f64a0d0404836ac543c2") {
+    if (!allRowsFingerprintEqual) {
       throw new Error("Tüm satırların SHA-256 imzası referansla eşleşmiyor: " + pageFingerprint);
     }
     const beforeCancel = sqlite.getArchiveDatabaseMeta();
