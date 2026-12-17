@@ -59,27 +59,20 @@ test("bulletin odds history is matched by event ID and does not invent first-loa
   assert.deepEqual(result[1].oddsChanges, {});
 });
 
-test("bulletin compare buttons open a two-match comparison and close resets selection", () => {
+test("bulletin match cards expose the current archive-search action", () => {
   bulletin.setMackolikBultenMaclari([
-    { id: "cmp-1", home: "First Home", away: "First Away", league: "Test", time: "10:00", odds: { MS1: "2.10", MSX: "3.20" } },
-    { id: "cmp-2", home: "Second Home", away: "Second Away", league: "Test", time: "11:00", odds: { MS1: "2.50", MS2: "4.00" } }
+    { id: "archive-1", home: "First Home", away: "First Away", league: "Test", time: "10:00", odds: { MS1: "2.10" } },
+    { id: "archive-2", home: "Second Home", away: "Second Away", league: "Test", time: "11:00", odds: { MS1: "2.50" } }
   ]);
   bulletin.mackolikBulteniniGoster();
+
   const buttons = [...document.querySelectorAll(".compare-match-button")];
   assert.equal(buttons.length, 2);
-  buttons[0].click();
-  assert.equal(buttons[0].textContent, "1. Maç");
+  assert.deepEqual(buttons.map(button => button.textContent), ["Arşivde Ara", "Arşivde Ara"]);
+  assert.deepEqual(buttons.map(button => button.dataset.matchId), ["archive-1", "archive-2"]);
+  assert.ok(buttons.every(button => button.getAttribute("aria-pressed") === "false"));
   assert.equal(document.getElementById("comparePanel").hidden, true);
-  buttons[1].click();
-  const panel = document.getElementById("comparePanel");
-  assert.equal(panel.hidden, false);
-  assert.match(panel.textContent, /First Home - First Away/);
-  assert.match(panel.textContent, /Second Home - Second Away/);
-  panel.querySelector(".compare-close").click();
-  assert.equal(panel.hidden, true);
-  assert.equal(document.querySelectorAll(".compare-match-button.is-selected").length, 0);
 });
-
 test("bulletin league filter supports selecting multiple leagues", () => {
   bulletin.setMackolikBultenMaclari([
     { id: "league-1", home: "A", away: "B", league: "İngiltere - Premier Lig", time: "10:00", odds: {} },
