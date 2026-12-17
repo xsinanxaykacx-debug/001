@@ -781,10 +781,10 @@ function runArchiveBulletinProfileMatch(section, button) {
         const odd = toOdd(row.values?.[column.index]);
         if (odd != null) profile[String(column.ordinal)] = odd;
       }
-      if (Object.keys(profile).length >= 2) archiveProfiles.push(profile);
+      if (Object.keys(profile).length >= 1) archiveProfiles.push(profile);
     }
     if (!archiveProfiles.length) {
-      throw new Error("Filtrelenmiş arşiv satırlarında en az iki geçerli oran içeren profil bulunamadı.");
+      throw new Error("Filtrelenmiş arşiv satırlarında geçerli oran bulunamadı.");
     }
 
     const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
@@ -799,12 +799,12 @@ function runArchiveBulletinProfileMatch(section, button) {
         const odd = toOdd(raw);
         if (odd != null) bulletinProfile[String(column.ordinal)] = odd;
       }
-      if (Object.keys(bulletinProfile).length < 2) continue;
+      if (Object.keys(bulletinProfile).length < 1) continue;
 
       let best = null;
       for (const profile of archiveProfiles) {
         const common = Object.keys(bulletinProfile).filter(key => profile[key] != null);
-        if (common.length < 2) continue;
+        if (common.length < 1) continue;
         const differences = common.map(key => Math.abs(bulletinProfile[key] - profile[key]));
         if (differences.some(value => value > 0.0500001)) continue;
         const average = differences.reduce((sum, value) => sum + value, 0) / differences.length;
