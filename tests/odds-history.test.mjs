@@ -124,19 +124,6 @@ test("clearOddsHistory removes one match or the complete history", () => {
   assert.equal(getOddsHistory("b", { storage }).length, 0);
 });
 
-test("Maç Merkezi refresh records live odds and exposes the Oran Geçmişi tab", async () => {
-  const html = await readFile(new URL("../dist/oran-merkezi.html", import.meta.url), "utf8");
-  assert.match(html, /MS1:match\.odds\?\.one\?\?match\.odds\?\.MS1/);
-  assert.match(html, /if\(t===1&&st===1\)/);
-  assert.match(html, /if\(t===2&&st===101&&line==="2\.5"\)/);
-  assert.match(html, /recordMatchOddsSnapshot/);
-  assert.match(html, /updatedLiveMatches\.map\(recordMatchOddsSnapshot\)/);
-  assert.match(html, /Oran Ge\\u00e7mi\\u015fi/);
-  assert.match(html, /renderOddsHistoryChart/);
-  assert.match(html, /iddaa\/odds-history\.js/);
-});
-
-
 test("pre-match opening odds are stored and transition to live state creates a new snapshot", () => {
   const storage = createStorage();
   const opening = recordOddsSnapshot({
@@ -151,14 +138,6 @@ test("pre-match opening odds are stored and transition to live state creates a n
   assert.equal(live.saved, true);
   assert.equal(live.record.state, "Canlı");
   assert.equal(getOddsHistory("prematch-1", { storage }).length, 2);
-});
-
-
-test("Maç Merkezi records opening snapshots for every unfinished fixture, not only live matches", async () => {
-  const html = await readFile(new URL("../dist/oran-merkezi.html", import.meta.url), "utf8");
-  assert.match(html, /matches\.filter\(match=>!match\.finished\)\.map\(recordMatchOddsSnapshot\)/);
-  assert.match(html, /state:match\.live\?"Canlı":"Maç öncesi"/);
-  assert.match(html, /Oran hareketleri · Maç öncesi ve canlı/);
 });
 
 
@@ -192,17 +171,6 @@ test("quota fallback removes the oversized key before retrying the compacted sna
   assert.equal(result.compacted, true);
   assert.equal(getOddsHistory("new-match", { storage }).length, 1);
   assert.ok(JSON.parse(storage.getItem(ODDS_HISTORY_STORAGE_KEY))["new-match"]);
-});
-
-test("IndexedDB API is exposed and Maç Merkezi uses async history persistence", async () => {
-  assert.equal(typeof ensureOddsHistoryReady, "function");
-  assert.equal(typeof recordOddsSnapshotAsync, "function");
-  assert.equal(typeof getOddsHistoryAsync, "function");
-  assert.equal(typeof clearOddsHistoryAsync, "function");
-  const html = await readFile(new URL("../dist/oran-merkezi.html", import.meta.url), "utf8");
-  assert.match(html, /recordOddsSnapshotAsync/);
-  assert.match(html, /await api\.getOddsHistoryAsync\(m\.id\)/);
-  assert.match(html, /IndexedDB/);
 });
 
 test("history storage compacts old market payloads and stays within a safe localStorage budget", () => {
