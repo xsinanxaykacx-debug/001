@@ -406,7 +406,7 @@ async function queryFrequency(column) {
   return buildOddsFrequencyRows(await rustGet("/api/oran-kesif/frequency?ordinal=" + ordinal));
 }
 
-function renderOddsList() {
+export function renderOddsList() {
   const body = document.getElementById("oddsList");
   const search = String(document.getElementById("oddsSearch")?.value || "").trim().replace(",", ".").toLocaleLowerCase("tr-TR");
   if (!body) return;
@@ -483,7 +483,7 @@ function renderMarketDistributions(analysis) {
   target.innerHTML = visibleGroups.length ? visibleGroups.join("") : '<div class="empty-cell">Bu maç kümesinde diğer marketler için geçerli oran verisi bulunamadı.</div>';
 }
 
-async function selectOdds(odds) {
+export async function selectOdds(odds) {
   selectedOdds = String(odds || "").trim();
   if (!selectedOdds) return;
   renderOddsList();
@@ -509,7 +509,7 @@ async function selectOdds(odds) {
   }
 }
 
-async function loadMarket(column) {
+export async function loadMarket(column) {
   selectedMarket = column;
   selectedOdds = "";
   const name = document.getElementById("selectedMarketName");
@@ -535,7 +535,7 @@ async function loadMarket(column) {
   }
 }
 
-async function initialize() {
+export async function initialize() {
   try {
     setStatus("Rust API ve arşiv bağlantısı kontrol ediliyor…");
     const results = await Promise.all([rustGet("/api/health"), rustGet("/api/archive/meta"), rustGet("/api/markets"), rustGet("/api/source-columns")]);
