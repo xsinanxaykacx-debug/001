@@ -602,15 +602,20 @@ function renderArchiveBulletinAction() {
 
 function renderBulletinMatchPage() {
   const tolerance = state.bulletinMatchTolerance;
+  const exactMode = tolerance <= 0;
   const matched = [];
+  const distribution = Array.from({ length: state.bulletinMatchOdds.length }, () => 0);
   for (const candidate of state.bulletinMatchCandidates) {
     const values = candidate.values;
-    const matchedCount = values.filter(value => value.difference <= tolerance + 0.0000001).length;
-    if (!matchedCount) continue;
     const exactCount = values.filter(value => value.difference < 0.0000001).length;
+    if (exactCount > 0) distribution[exactCount - 1]++;
+    const matchedCount = exactMode
+      ? exactCount
+      : values.filter(value => value.difference <= tolerance + 0.0000001).length;
+    if (!matchedCount) continue;
     const matchedValues = values.map(value => ({
       ...value,
-      matched: value.difference <= tolerance + 0.0000001,
+      matched: exactMode ? value.difference < 0.0000001 : value.difference <= tolerance + 0.0000001,
       exact: value.difference < 0.0000001
     }));
     matched.push({
@@ -644,17 +649,20 @@ function renderBulletinMatchPage() {
     const results = section.querySelector(".recommendation-list");
     const summary = results?.querySelector(".recommendation-subtitle");
     const empty = results?.querySelector(".recommendation-empty");
-    if (summary) summary.textContent =
-      "Arşivde " + formatNumber(state.total) + " eşleşen maç · " +
-      state.bulletinMatchOdds.length + " oran marketi · tolerans ±" +
-      tolerance.toFixed(2).replace(".", ",") + " · 5/5 → 1/5 sıralama";
-    if (empty) {
-      empty.hidden = state.total > 0;
-      empty.textContent = state.total
-        ? ""
-        : "±" + tolerance.toFixed(2).replace(".", ",") + " toleransında eşleşme bulunamadı. Kaydırma çubuğuyla toleransı artır.";
-    }
     const list = results?.querySelector(".recommendation-items");
+    const breakdown = distribution.map((count, index) =>
+      (state.bulletinMatchOdds.length - index) + "/" + state.bulletinMatchOdds.length + ": " + formatNumber(count)
+    ).reverse().join(" · ");
+    if (summary) summary.textContent = exactMode
+      ? "Tam eşleşme dağılımı · " + breakdown
+      : "±" + tolerance.toFixed(2).replace(".", ",") + " toleranslı sonuç · " +
+        formatNumber(matched.length) + " maç · " + breakdown;
+    if (empty) {
+      empty.hidden = matched.length > 0;
+      empty.textContent = exactMode
+        ? "Tam eşleşme bulunamadı. Oran toleransı seçip “Toleranslı ara” düğmesine basabilirsiniz."
+        : "Seçilen tolerans aralığında eşleşme bulunamadı. Toleransı artırabilirsiniz.";
+    }
     if (list) {
       list.replaceChildren();
       for (const item of matched.slice(0, 100)) {
@@ -673,8 +681,9 @@ function renderBulletinMatchPage() {
         const detail = document.createElement("div");
         detail.className = "recommendation-meta";
         detail.textContent = item.matchedCount + "/" + item.totalCount +
-          " market · " + item.values.map(value =>
-            value.name + (value.matched ? " Δ" + value.difference.toFixed(2).replace(".", ",") : " eşleşmedi")
+          " tam eşleşme: " + item.exactCount + "/" + item.totalCount + " · " +
+          item.values.map(value =>
+            value.name + (value.matched ? (value.exact ? " ✓" : " ±" + value.difference.toFixed(2).replace(".", ",")) : " eşleşmedi")
           ).join(" · ");
         line.append(title, teams, detail);
         list.appendChild(line);
@@ -682,10 +691,11 @@ function renderBulletinMatchPage() {
     }
   }
   setStatus(
-    "Bülten oran eşleştirmesi · " + formatNumber(state.total) +
-    " maç · ±" + tolerance.toFixed(2).replace(".", ",") +
-    " tolerans · " + state.bulletinMatchOdds.length + " market",
-    state.total ? "success" : "warning"
+    exactMode
+      ? "Tam oran eşleşmesi · " + formatNumber(matched.length) + " maç · " + breakdown
+      : "Toleranslı oran eşleşmesi · " + formatNumber(matched.length) +
+        " maç · ±" + tolerance.toFixed(2).replace(".", ","),
+    matched.length ? "success" : "warning"
   );
 }
 
@@ -694,27 +704,32 @@ async function runArchiveBulletinMatch(match, section) {
   section.replaceChildren();
   const heading = document.createElement("div");
   heading.className = "recommendation-subtitle";
-  heading.textContent = match.home + " – " + match.away + " · arşiv oranları taranıyor…";
+  heading.textContent = match.home + " – " + match.away + " · arşivde tam oran eşleşmeleri aranıyor…";
   const controls = document.createElement("div");
   controls.className = "recommendation-meta";
   const label = document.createElement("label");
-  label.textContent = "Oran toleransı: ";
+  label.textContent = "Tolerans aralığı: ";
   const value = document.createElement("strong");
-  value.textContent = "±0,03";
+  value.textContent = "±0,01";
   const slider = document.createElement("input");
   slider.type = "range";
   slider.min = "1";
   slider.max = "10";
   slider.step = "1";
-  slider.value = "3";
+  slider.value = "1";
   slider.className = "bulletin-tolerance-slider";
   slider.setAttribute("aria-label", "Oran eşleşme toleransı");
   slider.disabled = true;
+  const searchButton = document.createElement("button");
+  searchButton.type = "button";
+  searchButton.className = "rust-archive-search-button";
+  searchButton.textContent = "Toleranslı ara";
+  searchButton.disabled = true;
   label.append(value);
-  controls.append(label, slider);
+  controls.append(label, slider, searchButton);
   const empty = document.createElement("div");
   empty.className = "recommendation-empty";
-  empty.textContent = "Arşiv eşleşmeleri hesaplanıyor…";
+  empty.textContent = "Arşiv oranları taranıyor…";
   const list = document.createElement("div");
   list.className = "recommendation-items";
   const results = document.createElement("div");
@@ -722,14 +737,15 @@ async function runArchiveBulletinMatch(match, section) {
   results.append(heading, controls, empty, list);
   section.appendChild(results);
 
-  const updateTolerance = () => {
+  slider.addEventListener("input", () => {
+    value.textContent = "±" + (Number(slider.value) / 100).toFixed(2).replace(".", ",");
+  });
+  searchButton.addEventListener("click", () => {
     state.bulletinMatchTolerance = Number(slider.value) / 100;
-    value.textContent = "±" + state.bulletinMatchTolerance.toFixed(2).replace(".", ",");
     state.page = 1;
     if (state.scrollElement) state.scrollElement.scrollTop = 0;
     renderBulletinMatchPage();
-  };
-  slider.addEventListener("input", updateTolerance);
+  });
 
   try {
     const odds = state.bulletinMatchOdds;
@@ -751,30 +767,31 @@ async function runArchiveBulletinMatch(match, section) {
       const rows = Array.isArray(result.rows) ? result.rows : [];
       for (const row of rows) {
         const values = [];
-        let withinMaximum = false;
+        let hasCandidate = false;
         for (const item of odds) {
           const actual = Number(String(row.values?.[item.index] ?? "").trim().replace(",", "."));
           const valid = Number.isFinite(actual) && actual > 1;
           const difference = valid ? Math.abs(actual - item.odd) : Number.POSITIVE_INFINITY;
           values.push({ name: item.name, odd: item.odd, archiveOdd: valid ? actual : null, difference });
-          if (difference <= 0.1000001) withinMaximum = true;
+          if (difference <= 0.1000001) hasCandidate = true;
         }
-        if (withinMaximum && values.length) candidates.push({ row, values });
+        if (hasCandidate && values.length) candidates.push({ row, values });
       }
       offset += rows.length;
       heading.textContent = match.home + " – " + match.away +
         " · arşiv taranıyor: " + formatNumber(Math.min(offset, total)) + " / " + formatNumber(total);
-      setStatus("Arşiv oranları taranıyor · " + formatNumber(Math.min(offset, total)) +
+      setStatus("Tam oran eşleşmeleri aranıyor · " + formatNumber(Math.min(offset, total)) +
         " / " + formatNumber(total), "info");
       if (!rows.length) break;
     } while (offset < total);
 
     state.bulletinMatchCandidates = candidates;
+    state.bulletinMatchTolerance = 0;
     slider.disabled = false;
+    searchButton.disabled = false;
     empty.hidden = true;
     heading.textContent = match.home + " – " + match.away + " · " +
-      formatNumber(total) + " arşiv maçı tarandı · " + formatNumber(candidates.length) +
-      " aday oran profili";
+      formatNumber(total) + " arşiv maçı tarandı · tam eşleşme dağılımı:";
     renderBulletinMatchPage();
   } catch (error) {
     empty.hidden = false;
