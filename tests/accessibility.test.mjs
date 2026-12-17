@@ -107,8 +107,8 @@ test('gömülü Oran Keşfi ana EXOR tema tokenlarını kullanıyor', () => {
     assert.ok(tokens.includes(token + ':'), 'ana EXOR token tanımı eksik: ' + token);
     assert.ok(embedded.includes('var(' + token + ')'), 'gömülü CSS ana EXOR tokenını kullanmıyor: ' + token);
   }
-  assert.doesNotMatch(embedded, /var\\(--ex-/);
-  assert.doesNotMatch(embedded, /color-scheme\\s*:\\s*dark/);
+  assert.ok(!embedded.includes('var(--ex-'), 'gömülü CSS eski bileşen tokenlarını kullanmamalı');
+  assert.ok(!embedded.includes('color-scheme:dark'), 'gömülü ekran koyu temaya sabitlenmemeli');
   assert.ok(tokens.includes('--accent: #168BD2;'), 'ana palet accent tokenı eksik');
   const page = readFileSync(new URL('../dist/oran.html', import.meta.url), 'utf8');
   assert.ok(page.includes('css/tokens.css'));
