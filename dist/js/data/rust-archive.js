@@ -417,7 +417,11 @@ function buildSourceQuery() {
 
   for (const [ordinal, value] of Object.entries(state.columnFilters)) {
     if (!value) continue;
-    const exactNumeric = state.exactColumnFilters.has(Number(ordinal)) && /^[-+]?\\d+(?:[.,]\\d+)?$/.test(value);
+    const columnName = state.sourceColumns.find(column => Number(column.ordinal) === Number(ordinal))?.name || "";
+    const normalizedName = columnName.toLocaleLowerCase("tr-TR").replace(/[ıİ]/g, "i").replace(/[^a-z]/g, "");
+    const isGoalCountColumn = ["evgol", "depgol", "homescore", "awayscore", "homegoals", "awaygoals"].includes(normalizedName);
+    const numericValue = /^[-+]?\d+(?:[.,]\d+)?$/.test(value);
+    const exactNumeric = numericValue && (state.exactColumnFilters.has(Number(ordinal)) || isGoalCountColumn);
     params.set("filter." + ordinal, exactNumeric ? "=" + value.replace(",", ".") : value);
   }
   addRange("Tarih", byId("rustArchiveDateFrom")?.value, byId("rustArchiveDateTo")?.value);
