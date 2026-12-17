@@ -30,7 +30,7 @@ import { eslestir } from "./analysis/eslestir.js?v=20261216-score-autofit";
 import { initForwardValidationPanel } from "./analysis/forward-validation-ui.js?v=20261209-7";
 import { initBacktestPanel } from "./ui/render-backtest.js?v=20261211-30";
 import { initArchiveTools } from "./data/archive-import.js?v=20261211-48";
-import { createArchiveDatabase, cancelArchiveDatabaseCreation, compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
+import { compareArchiveQuery, getArchiveDatabaseMeta, queryArchiveSql, queryArchiveByFilters, queryArchivePage, readArchiveRows } from "./data/sqlite.js?v=20261216-data-csv-cache";
 import { initRustArchivePanel } from "./data/rust-archive.js?v=20261217-bulletin-ms-kg-any";
 import { analyzeArchiveQuality, isMissingOddsRow } from "./data/archive-quality.js";
 
@@ -244,61 +244,9 @@ if ("IntersectionObserver" in window) {
   });
 }
 
-const archiveActionsToggle = document.getElementById("archiveActionsToggle");
-const archiveActionsMenu = document.getElementById("archiveActionsMenu");
 const archiveSectionContent = document.getElementById("archiveSectionContent");
 if (archiveSectionContent) archiveSectionContent.hidden = false;
 
-function setArchiveMenuOpen(open) {
-  if (!archiveActionsToggle || !archiveActionsMenu) return;
-  archiveActionsMenu.hidden = !open;
-  archiveActionsToggle.setAttribute("aria-expanded", String(open));
-  if (open) archiveActionsMenu.querySelector("[role='menuitem']")?.focus();
-}
-archiveActionsToggle?.addEventListener("click", () => {
-  setArchiveMenuOpen(Boolean(archiveActionsMenu?.hidden));
-});
-archiveActionsMenu?.addEventListener("click", event => {
-  if (event.target.closest("[role='menuitem']")) setArchiveMenuOpen(false);
-});
-document.addEventListener("click", event => {
-  if (!event.target.closest(".archive-actions")) setArchiveMenuOpen(false);
-});
-document.addEventListener("keydown", event => {
-  if (event.key === "Escape" && archiveActionsMenu && !archiveActionsMenu.hidden) {
-    setArchiveMenuOpen(false);
-    archiveActionsToggle?.focus();
-  }
-});
-
-const sqliteBuildButton = document.getElementById("archiveSqliteBuild");
-const sqliteStatus = document.getElementById("archiveSqliteStatus");
-const sqliteCancelButton = document.getElementById("archiveSqliteCancel");
-sqliteCancelButton?.addEventListener("click", () => {
-  const requested = cancelArchiveDatabaseCreation();
-  if (sqliteStatus) sqliteStatus.textContent = requested
-    ? "İptal isteği alındı; işlem güvenli noktada durdurulacak ve önceki arşiv korunacak."
-    : "İptal edilecek etkin SQLite hazırlama işlemi yok.";
-});
-sqliteBuildButton?.addEventListener("click", async () => {
-  if (!Array.isArray(csvLoader.CSV_ROWS) || !Array.isArray(csvLoader.CSV_COLS)) { if (sqliteStatus) sqliteStatus.textContent = "Önce arşivi yükleyin."; return; }
-  sqliteBuildButton.disabled = true;
-  if (sqliteCancelButton) sqliteCancelButton.hidden = false;
-  if (sqliteStatus) sqliteStatus.textContent = "SQLite hazırlanıyor: " + csvLoader.CSV_ROWS.length.toLocaleString("tr-TR") + " maç aktarılacak. Bu işlem bellek kullanır.";
-  try {
-    const meta = await createArchiveDatabase(csvLoader.CSV_ROWS, csvLoader.CSV_COLS, (done,total) => { if (sqliteStatus && (done === total || done % 5000 === 0)) sqliteStatus.textContent = "SQLite aktarımı: " + done.toLocaleString("tr-TR") + " / " + total.toLocaleString("tr-TR"); }, csvLoader.CSV_META, { rowStore: csvLoader.getCSVRowStore() });
-    const sampleLeague = csvLoader.CSV_ROWS.find(row => row["Lig/Sezon"]?.trim())?.["Lig/Sezon"] || "";
-    const benchmark = compareArchiveQuery(csvLoader.CSV_ROWS, sampleLeague ? { league: sampleLeague } : {});
-    if (sqliteStatus) sqliteStatus.textContent = "SQLite hazır · " + meta.rowCount.toLocaleString("tr-TR") + " maç · " + meta.columnCount + " kolon · " + meta.durationMs.toFixed(0) + " ms kurulum. " + (meta.cachePersisted ? "Kalıcı önbelleğe kaydedildi; sonraki açılışta hazır olacak." : "Kalıcı önbellek kaydedilemedi; bu oturumda kullanılacak.") + " Kontrol: CSV " + benchmark.csvCount + " / SQLite " + benchmark.sqliteCount + " (" + (benchmark.equal ? "eşleşiyor" : "FARK VAR") + "). Sorgu süresi: CSV " + benchmark.csvDurationMs.toFixed(2) + " ms / SQLite " + benchmark.sqliteDurationMs.toFixed(2) + " ms.";
-  } catch (error) {
-    if (sqliteStatus) sqliteStatus.textContent = error?.name === "AbortError"
-      ? "SQLite hazırlama işlemi iptal edildi; önceki arşiv korundu."
-      : "SQLite oluşturulamadı: " + (error?.message || error);
-  } finally {
-    if (sqliteCancelButton) sqliteCancelButton.hidden = true;
-    sqliteBuildButton.disabled = false;
-  }
-});
 void initRustArchivePanel();
 void initExorAnimations();
 
