@@ -102,15 +102,15 @@
 .market-analysis-fill { height:100%; background:var(--primary); border-radius:99px; transition:width .25s ease,background-color .2s ease; }
 }
 
-@layer r193 {
+@layer r556 {
 .market-analysis-fill.is-high { background:#059669; }
 }
 
-@layer r194 {
+@layer r557 {
 .market-analysis-fill.is-mid { background:#10B981; }
 }
 
-@layer r195 {
+@layer r558 {
 .market-analysis-fill.is-low { background:#DC2626; }
 }
 
