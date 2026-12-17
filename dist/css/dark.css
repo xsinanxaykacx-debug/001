@@ -145,3 +145,19 @@ body.dark-mode #arsivTablosu thead th { background:#1B222E; }
 @layer r518 {
 body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#151A23; }
 }
+
+
+/* Osiris-inspired neutral graphite surfaces */
+body.dark-mode #genelBakis,
+body.dark-mode #istatistikler { background:linear-gradient(145deg,#121212,#181818); border-color:#292929; }
+body.dark-mode #genelBakis .overview-card,
+body.dark-mode #genelBakis .analysis-card,
+body.dark-mode #genelBakis .analysis-detail-card,
+body.dark-mode #istatistikler .stats-row-group,
+body.dark-mode #marketAnalysisCards .market-analysis-card { background:linear-gradient(145deg,#181818,#121212); border-color:#292929; }
+body.dark-mode #genelBakis .bar-track,
+body.dark-mode #marketAnalysisCards .market-analysis-track { background:#292929; }
+body.dark-mode #genelBakis .score-row,
+body.dark-mode #genelBakis .confidence-row { background:#181818; border-color:#292929; }
+body.dark-mode #arsivTablosu thead th { background:#181818; }
+body.dark-mode #arsivTablosu thead tr.archive-filter-row th { background:#121212; }
