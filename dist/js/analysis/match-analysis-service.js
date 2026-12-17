@@ -12,7 +12,7 @@ import { ensureMLModel, predictMatch, renderAIPrediction, renderMLBacktest } fro
 import { renderSummary, renderProgress } from "../ui/render-summary.js";
 import { firoMarketTone } from "../ui/render-cards.js?v=20261211-30";
 import { resetMatchResultsUI } from "../ui/render-reset.js";
-import { renderSteppedAnalysis, saveSteppedHistory } from "../ui/render-stepped-analysis.js";
+import { renderSteppedAnalysis, saveSteppedHistory } from "../ui/render-stepped-analysis.js?v=20261217-history-quota-fix1";
 import { renderMarketResults, renderMatchTableHeader, renderEmptyMatchTable } from "../ui/render-match-results.js?v=20261216-score-autofit";
 import { trLower, skorNormalize } from "../core/score.js";
 import { aktifCsvKutulariniAl, oranUygunMu, sayiAl, altSinir, ustSinir, oranFarki as matcherOranFarki, marjdanArindirilmisOlasiliklar as matcherMarjdanArindirilmisOlasiliklar, temelUygun as matcherTemelUygun, ortakOranAnalizi as matcherOrtakOranAnalizi, macKimligi } from "./matcher.js?v=20261216-score-aliases";
