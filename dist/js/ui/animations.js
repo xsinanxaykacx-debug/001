@@ -1,4 +1,4 @@
-﻿/**
+/**
  * EXOR presentation-only animations.
  * Motion handles page-section entrances; Anime.js handles result-table rows
  * and small odds-selection feedback. No business/data logic lives here.
@@ -36,7 +36,7 @@ export async function initExorAnimations() {
         );
         initialized = true;
       } catch (error) {
-        console.warn("[EXOR] Motion animasyonu ba┼şlat─▒lamad─▒:", error);
+        console.warn("[EXOR] Motion animasyonu başlatılamadı:", error);
       }
     }
   }
@@ -63,7 +63,7 @@ export async function initExorAnimations() {
         });
         initialized = true;
       } catch (error) {
-        console.warn("[EXOR] Anime.js sat─▒r animasyonu ba┼şlat─▒lamad─▒:", error);
+        console.warn("[EXOR] Anime.js satır animasyonu başlatılamadı:", error);
       }
     };
 
@@ -95,14 +95,14 @@ export async function initExorAnimations() {
           ease: "outQuad"
         });
       } catch (error) {
-        console.warn("[EXOR] Anime.js oran vurgusu ba┼şlat─▒lamad─▒:", error);
+        console.warn("[EXOR] Anime.js oran vurgusu başlatılamadı:", error);
       }
     }, { passive: true });
     initialized = true;
   }
 
   if (initialized) {
-    console.info("[EXOR] Animasyon katman─▒ haz─▒r", {
+    console.info("[EXOR] Animasyon katmanı hazır", {
       motion: Boolean(motion?.animate),
       anime: Boolean(anime?.animate)
     });
