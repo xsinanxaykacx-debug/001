@@ -257,14 +257,8 @@ body.dark-mode a:focus-visible {
         <span class="archive-title-static"></span>
       </h2>
       <div class="archive-actions">
-        <button type="button" class="archive-menu-toggle" id="archiveActionsToggle" aria-label="Arşiv işlemleri" aria-expanded="false" aria-controls="archiveActionsMenu" title="Arşiv işlemleri">
-          <span class="archive-menu-icon" aria-hidden="true"><span></span><span></span><span></span></span>
-        </button>
-        <div class="archive-actions-menu" id="archiveActionsMenu" role="menu" hidden>
-          <button type="button" class="archive-menu-item" role="menuitem" id="archiveImportButton">CSV ile Arşivi Genişlet</button>
-          <button type="button" class="archive-menu-item" role="menuitem" id="archiveExportButton">Birleşik Arşivi İndir</button>
-          <button type="button" class="archive-menu-item" role="menuitem" id="archiveSqliteBuild">SQLite Motorunu Hazırla</button>
-        </div>
+        <button type="button" class="btn-secondary btn-sm" id="archiveImportButton">Arşiv Güncelle</button>
+        <button type="button" class="btn-secondary btn-sm" id="archiveExportButton">Arşiv İndir</button>
         <input type="file" id="archiveCsvInput" accept=".csv,text/csv" hidden>
       </div>
     </div>
