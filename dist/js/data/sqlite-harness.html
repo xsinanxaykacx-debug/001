@@ -79,8 +79,8 @@
       candidateRowsAsArrays.push(...pageRows);
       candidatePageSignatures.push(await hashRows(pageRows));
     }
-    const all464PageSignaturesEqual = JSON.stringify(candidatePageSignatures) === JSON.stringify(referencePageSignatures);
-    if (!all464PageSignaturesEqual) throw new Error("464 sayfanın sıralı sayfa imzaları referansla eşleşmiyor.");
+    const allPageSignaturesEqual = JSON.stringify(candidatePageSignatures) === JSON.stringify(referencePageSignatures);
+    if (!allPageSignaturesEqual) throw new Error("Tüm sayfaların sıralı imzaları referansla eşleşmiyor.");
     const referenceFingerprint = await hashRows(referenceRowsAsArrays);
     const pageFingerprint = await hashRows(candidateRowsAsArrays);
     const allRowsFingerprintEqual = pageFingerprint === referenceFingerprint;
@@ -126,7 +126,7 @@
       firstPageNewHash,
       indexList,
       indexSql,
-      all464PageSignaturesEqual,
+      allPageSignaturesEqual,
       allRowsFingerprintEqual,
       referenceFingerprint,
       pageFingerprint,
