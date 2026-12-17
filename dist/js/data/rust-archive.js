@@ -588,11 +588,23 @@ export async function applyBulletinMatchOdds(match) {
     " market sütununa aktarıldı · önce tam eşleşmeler aranıyor…",
     "info"
   );
-  const section = byId("rustArchiveBulletinProfile");
+  let section = byId("rustArchiveBulletinProfile");
   if (!section) {
-    setStatus("Tam eşleşme özeti gösterilemiyor: arşiv eşleşme alanı bulunamadı.", "warning");
+    section = document.createElement("section");
+    section.id = "rustArchiveBulletinProfile";
+    section.className = "rust-archive-bulletin-profile";
+    const panel = byId("rustArchivePanel");
+    const filterHistory = byId("rustArchiveFilterHistory");
+    const sourceGrid = byId("rustArchiveSourceGrid");
+    if (filterHistory?.parentNode) filterHistory.parentNode.insertBefore(section, filterHistory.nextSibling);
+    else if (sourceGrid?.parentNode) sourceGrid.parentNode.insertBefore(section, sourceGrid);
+    else if (panel) panel.appendChild(section);
+  }
+  if (!section) {
+    setStatus("Tam eşleşme özeti gösterilemiyor: arşiv paneli bulunamadı.", "warning");
     return false;
   }
+  section.hidden = false;
   await runArchiveBulletinMatch(match, section);
   return true;
 }
