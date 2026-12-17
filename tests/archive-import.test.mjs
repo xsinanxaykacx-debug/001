@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 
 globalThis.window = {};
-const loader = await import("../dist/js/data/csv-loader.js?v=20261211-12");
+const loader = await import("../dist/js/data/csv-loader.js?v=20261216-persist-clean-cache");
 const { auditArchive, normalizeArchiveLeague, mergeArchiveFile, downloadFullArchive } = await import("../dist/js/data/archive-import.js");
 
 test("archive audit counts duplicates, scores, odds coverage and seasons", () => {
