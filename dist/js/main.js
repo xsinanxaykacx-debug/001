@@ -43,8 +43,9 @@ window.EXOR_CONFIG = {
 window.EXOR = { ...(window.EXOR || {}), stats, score, dom, storage, csvParser, csvLoader, archive, filterMatrix, filterSaved, scraper, bulletin, analysisGroups, analysisCompare, analysisMatcher, analysisStepped, analysisRecommendations, mlModel };
 window.temaUygula = uiTheme.temaUygula;
 window.temaDegistir = uiTheme.temaDegistir;
+document.getElementById("themeToggle")?.addEventListener("click", uiTheme.temaDegistir);
 
-// Inline onclick ve klasik script uyumluluğu: Faz 6'ya kadar korunacak.
+// Klasik script uyumluluğu: Faz 6'ya kadar korunacak.
 window.parseCSV = csvParser.parseCSV;
 window.parseCSVAsync = csvParser.parseCSVAsync;
 window.futbolBaslikMi = csvParser.futbolBaslikMi;
