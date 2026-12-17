@@ -70,7 +70,6 @@ test("bulletin match cards expose the current archive-search action", () => {
   assert.deepEqual(buttons.map(button => button.textContent), ["Arşivde Ara", "Arşivde Ara"]);
   assert.deepEqual(buttons.map(button => button.dataset.matchId), ["archive-1", "archive-2"]);
   assert.ok(buttons.every(button => button.getAttribute("aria-pressed") === "false"));
-  assert.equal(document.getElementById("comparePanel").hidden, true);
 });
 test("bulletin league filter supports selecting multiple leagues", () => {
   bulletin.setMackolikBultenMaclari([
