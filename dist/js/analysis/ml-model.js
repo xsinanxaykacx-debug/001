@@ -1519,6 +1519,10 @@ export function renderAIPrediction(host, prediction, model, status = "") {
   const definitions = hasMarketPredictions
     ? marketDefinitions
     : [{ id: "ms", title: "Maç Sonucu", choices: ["1", "X", "2"] }];
+  const card = element("section", "ai-prediction-card");
+  card.appendChild(element("div", "ai-prediction-match", prediction.home + " – " + prediction.away));
+  const grid = element("div", "ai-market-grid");
+  let usedTeamHistory = false;
   for (const definition of definitions) {
     const market = hasMarketPredictions ? prediction.markets[definition.id] : {
       probabilities: prediction.probabilities, choices: definition.choices
@@ -1526,35 +1530,43 @@ export function renderAIPrediction(host, prediction, model, status = "") {
     const section = element("section", "ai-market-prediction");
     section.appendChild(element("h4", "ai-market-prediction-title", definition.title));
     if (!market?.probabilities || market.probabilities.length !== definition.choices.length) {
-      section.appendChild(element("div", "ai-model-status", "Bu market için yeterli oran veya eğitim verisi yok."));
-      host.appendChild(section);
+      section.appendChild(element("div", "ai-market-unavailable", "Tahmin verisi yok"));
+      grid.appendChild(section);
       continue;
     }
-    const grid = element("div", "ai-probability-grid");
+    if (market.oddsSource === "team-form") usedTeamHistory = true;
+    const outcomes = element("div", "ai-outcome-list");
     definition.choices.forEach((choice, index) => {
       const probability = Number(market.probabilities[index]);
-      const item = element("div", "ai-probability-item");
-      const line = element("div", "ai-probability-line");
-      line.append(element("span", "", choice), element("strong", "", "%" +
-        (probability * 100).toFixed(1).replace(".", ",")));
-      const track = element("div", "ai-probability-track");
-      const fill = element("span", "ai-probability-fill");
-      fill.style.width = (probability * 100).toFixed(2) + "%";
+      if (!Number.isFinite(probability)) return;
+      const key = choice === "1" ? "home" : choice === "X" ? "draw" :
+        choice === "2" ? "away" : choice === "Alt" ? "under" :
+        choice === "Üst" ? "over" : choice === "Var" ? "yes" : "no";
+      const item = element("div", "ai-outcome-chip is-" + key);
+      const line = element("div", "ai-outcome-line");
+      line.append(element("span", "ai-outcome-label", choice), element("strong", "ai-outcome-percent",
+        "%" + (probability * 100).toFixed(1).replace(".", ",")));
+      const track = element("div", "ai-outcome-track");
+      const fill = element("span", "ai-outcome-fill");
+      fill.style.width = Math.max(0, Math.min(100, probability * 100)).toFixed(2) + "%";
       track.appendChild(fill);
       item.append(line, track);
-      grid.appendChild(item);
+      outcomes.appendChild(item);
     });
-    section.appendChild(grid);
-    if (market.oddsSource === "team-form") section.appendChild(element("div", "ai-model-status", "Güncel market oranı yok; takım geçmişi kullanıldı."));
-    host.appendChild(section);
+    section.appendChild(outcomes);
+    grid.appendChild(section);
   }
+  card.appendChild(grid);
+  if (usedTeamHistory) card.appendChild(element("div", "ai-model-status ai-card-note",
+    "Güncel market oranı yok; takım geçmişi kullanıldı."));
   if (model?.metrics && model?.baseline) {
     const gap = (model.metrics.accuracy - model.baseline.accuracy) * 100;
     const note = gap < 0
       ? "Deneysel tahmin: son kronolojik testte EXOR oran referansından " + Math.abs(gap).toFixed(2).replace(".", ",") + " yüzde puan düşük doğruluk gösterdi."
       : "Son kronolojik testte AI doğruluğu EXOR oran referansını geçti.";
-    host.appendChild(element("div", "ai-model-status", note));
+    card.appendChild(element("div", "ai-model-status ai-card-note ai-accuracy-note", note));
   }
+  host.appendChild(card);
 }
 
 export function renderMLBacktest(host, model) {
