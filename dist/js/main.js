@@ -1,3 +1,4 @@
+import "./analysis/odds-explorer.js?v=8";
 // EXOR Faz 1 — ortak çekirdek ve eski global API köprüleri
 import * as stats from "./core/stats.js";
 import { initExorAnimations } from "./ui/animations.js?v=20261214-anim1";
