@@ -254,7 +254,13 @@ test("bulletin renderer distinguishes an empty bulletin from a filter with no ma
   bulletin.setMackolikBultenMaclari([
     { id: "one", home: "Ev", away: "Dep", league: "Lig A", time: "20:00", date: "17/12/2026", odds: {} }
   ]);
-  const league = document.getElementById("bulletinLeagueFilter");
+  const league = document.createElement("select");
+  league.id = "bulletinLeagueFilter";
+  const option = document.createElement("option");
+  option.value = "Lig B";
+  option.textContent = "Lig B";
+  league.appendChild(option);
+  document.body.appendChild(league);
   if (!league.querySelector('option[value="Lig B"]')) {
     const option = document.createElement("option");
     option.value = "Lig B";
