@@ -509,13 +509,19 @@ function prepareBulkAnalysisDom() {
   const ms1 = document.createElement("input");
   ms1.id = "refMS1";
   ms1.value = "2.10";
+  const msx = document.createElement("input");
+  msx.id = "refMSX";
+  msx.value = "3.20";
+  const ms2 = document.createElement("input");
+  ms2.id = "refMS2";
+  ms2.value = "4.50";
   const home = document.createElement("input");
   home.id = "refEvSahibi";
   const away = document.createElement("input");
   away.id = "refDeplasman";
   const url = document.createElement("input");
   url.id = "url";
-  document.body.append(runButton, status, output, recommendations, progress, bar, text, percent, ms1, home, away, url);
+  document.body.append(runButton, status, output, recommendations, progress, bar, text, percent, ms1, msx, ms2, home, away, url);
   return { runButton, status, output, recommendations, progress, text };
 }
 
@@ -526,7 +532,7 @@ function configureBulkAnalysisGlobals() {
       wilsonInterval: () => [50, 70]
     },
     mlModel: {
-      predictMatch: () => ({ probabilities: [0.6, 0.25, 0.15] })
+      predictMatch: () => ({ probabilities: [0.3, 0.6, 0.1] })
     }
   };
   window.FIRO_TOPLU_ANALIZ_AKTIF = false;
@@ -539,7 +545,7 @@ test("bulk analysis processes selected matches, renders results and restores glo
   configureBulkAnalysisGlobals();
   const match = {
     id: "bulk-success", home: "Ev Takımı", away: "Deplasman", league: "Test Lig",
-    date: "18/12/2026", time: "20:00", odds: { MS1: "2.10" }
+    date: "18/12/2026", time: "20:00", odds: { MS1: "2.10", MSX: "3.20", MS2: "4.50" }
   };
   bulletin.setMackolikBultenMaclari([match]);
   bulletin.setMackolikSeciliMaclar(new Set([match.id]));
@@ -548,14 +554,16 @@ test("bulk analysis processes selected matches, renders results and restores glo
     selectedMatch = selected;
     ui.recommendations._bulkOneriGruplari = [{
       matchedCount: 1, selectedCount: 1, matchCount: 80, validCount: 80,
-      recommendations: [{
-        market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80,
-        hits: 48, method: "Birebir", noVigPercent: 55, edgePercent: 5
-      }],
-      allRecommendations: [{
-        market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80,
-        hits: 48, method: "Birebir"
-      }]
+      recommendations: [
+        { market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80, hits: 48, method: "Birebir", noVigPercent: 55, edgePercent: 5 },
+        { market: "MS · Maç Sonucu", choice: "X", percent: 30, count: 80, hits: 24, method: "Birebir" },
+        { market: "MS · Maç Sonucu", choice: "2", percent: 10, count: 80, hits: 8, method: "Birebir" }
+      ],
+      allRecommendations: [
+        { market: "MS · Maç Sonucu", choice: "1", percent: 60, count: 80, hits: 48, method: "Birebir" },
+        { market: "MS · Maç Sonucu", choice: "X", percent: 30, count: 80, hits: 24, method: "Birebir" },
+        { market: "MS · Maç Sonucu", choice: "2", percent: 10, count: 80, hits: 8, method: "Birebir" }
+      ]
     }];
   };
 
