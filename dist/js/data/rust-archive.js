@@ -419,7 +419,7 @@ function buildSourceQuery() {
     if (!value) continue;
     const columnName = state.sourceColumns.find(column => Number(column.ordinal) === Number(ordinal))?.name || "";
     const normalizedName = columnName.toLocaleLowerCase("tr-TR").replace(/[ıİ]/g, "i").replace(/[^a-z]/g, "");
-    const isGoalCountColumn = ["evgol", "depgol", "homescore", "awayscore", "homegoals", "awaygoals"].includes(normalizedName);
+    const isGoalCountColumn = ["evgol", "depgol", "iyevgol", "iydepgol", "homescore", "awayscore", "homegoals", "awaygoals", "ht_home_goals", "ht_away_goals"].includes(normalizedName);
     const numericValue = /^[-+]?\d+(?:[.,]\d+)?$/.test(value);
     const exactNumeric = numericValue && (state.exactColumnFilters.has(Number(ordinal)) || isGoalCountColumn);
     params.set("filter." + ordinal, exactNumeric ? "=" + value.replace(",", ".") : value);
