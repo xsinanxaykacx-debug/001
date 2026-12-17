@@ -2899,7 +2899,7 @@ mod tests {
             .collect::<Vec<_>>()
             .join(", ");
         connection.execute_batch(&format!(
-            "CREATE TABLE matches (id INTEGER PRIMARY KEY, score_norm TEXT NOT NULL DEFAULT '');
+            "CREATE TABLE matches (id INTEGER PRIMARY KEY, score_norm TEXT NOT NULL DEFAULT '', ht_score TEXT NOT NULL DEFAULT '');
              INSERT INTO matches (id, score_norm) VALUES (1, '2-0');
              CREATE TABLE source_columns (source_ordinal INTEGER PRIMARY KEY, name TEXT NOT NULL);
              CREATE TABLE match_source_values (match_id INTEGER PRIMARY KEY REFERENCES matches(id), {source_definitions});"
