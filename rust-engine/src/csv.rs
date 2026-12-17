@@ -7,12 +7,22 @@ fn take_field(field: &mut Vec<u8>) -> io::Result<String> {
 
 /// CSV satırlarını akış hâlinde işler; tırnaklı virgül ve çok satırlı alanları destekler.
 pub fn for_each_csv_row<R, F>(reader: R, on_row: F) -> io::Result<()>
-where R: BufRead, F: FnMut(Vec<String>) {
+where
+    R: BufRead,
+    F: FnMut(Vec<String>),
+{
     for_each_csv_row_with_delimiter(reader, b',', on_row)
 }
 
-pub fn for_each_csv_row_with_delimiter<R, F>(mut reader: R, delimiter: u8, mut on_row: F) -> io::Result<()>
-where R: BufRead, F: FnMut(Vec<String>) {
+pub fn for_each_csv_row_with_delimiter<R, F>(
+    mut reader: R,
+    delimiter: u8,
+    mut on_row: F,
+) -> io::Result<()>
+where
+    R: BufRead,
+    F: FnMut(Vec<String>),
+{
     let mut physical_line = Vec::new();
     let mut row: Vec<String> = Vec::new();
     let mut field: Vec<u8> = Vec::new();

@@ -78,7 +78,9 @@ fn audit_all_source_cells(
             }
             if !header_checked {
                 if headers != source_headers {
-                    mismatch = Some("CSV başlıkları SQLite source_columns ile bire bir aynı değil.".to_string());
+                    mismatch = Some(
+                        "CSV başlıkları SQLite source_columns ile bire bir aynı değil.".to_string(),
+                    );
                     return;
                 }
                 header_checked = true;
@@ -121,9 +123,7 @@ fn audit_all_source_cells(
                         return;
                     }
                 };
-                let expected = source_row[column]
-                    .replace("\r\n", "\n")
-                    .replace('\r', "\n");
+                let expected = source_row[column].replace("\r\n", "\n").replace('\r', "\n");
                 if actual != expected {
                     mismatch = Some(format!(
                         "Hücre farkı: kaynak satır {source_ordinal}, sütun {} ('{}'), CSV={:?}, SQLite={:?}",
@@ -200,16 +200,25 @@ fn audit_normalized_odds(
                 (None, None) => {}
             }
         }
-        println!("Oran denetimi: {}/{} - {}", ordinal + 1, source_market_columns.len(), name);
+        println!(
+            "Oran denetimi: {}/{} - {}",
+            ordinal + 1,
+            source_market_columns.len(),
+            name
+        );
     }
     Ok((expected_values, matched_values))
 }
 
 fn main() -> Result<(), Box<dyn Error>> {
     let mut args = std::env::args_os().skip(1);
-    let database_path = args.next().map(PathBuf::from)
+    let database_path = args
+        .next()
+        .map(PathBuf::from)
         .ok_or("Kullanım: exor-data-audit <db-yolu> <DATA.csv-yolu>")?;
-    let csv_path = args.next().map(PathBuf::from)
+    let csv_path = args
+        .next()
+        .map(PathBuf::from)
         .ok_or("Kullanım: exor-data-audit <db-yolu> <DATA.csv-yolu>")?;
     if !csv_path.is_file() {
         return Err(format!("CSV bulunamadı: {}", csv_path.display()).into());
@@ -222,10 +231,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("CSV: {}", csv_path.display());
     println!("DB:  {}", database_path.display());
 
-    let connection = Connection::open_with_flags(
-        &database_path,
-        OpenFlags::SQLITE_OPEN_READ_ONLY,
-    )?;
+    let connection = Connection::open_with_flags(&database_path, OpenFlags::SQLITE_OPEN_READ_ONLY)?;
     // The database contains indexes built with the application's EXOR_TR_V2
     // Turkish collation. The audit binary intentionally does not implement or
     // substitute that comparator; doing so would make SQLite's index-order
@@ -239,16 +245,16 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err("SQLite şema sürümü okunamadı.".into());
     }
 
-    let source_column_count = scalar_i64(&connection, "SELECT COUNT(*) FROM source_columns")? as usize;
+    let source_column_count =
+        scalar_i64(&connection, "SELECT COUNT(*) FROM source_columns")? as usize;
     let matches = scalar_i64(&connection, "SELECT COUNT(*) FROM matches")?;
     let source_rows = scalar_i64(&connection, "SELECT COUNT(*) FROM match_source_values")?;
     let odds_rows = scalar_i64(&connection, "SELECT COUNT(*) FROM match_odds")?;
     let market_count = scalar_i64(&connection, "SELECT COUNT(*) FROM market_columns")?;
 
     let source_headers = {
-        let mut statement = connection.prepare(
-            "SELECT name FROM source_columns ORDER BY source_ordinal"
-        )?;
+        let mut statement =
+            connection.prepare("SELECT name FROM source_columns ORDER BY source_ordinal")?;
         let rows = statement.query_map([], |row| row.get::<_, String>(0))?;
         rows.collect::<rusqlite::Result<Vec<_>>>()?
     };
@@ -256,13 +262,13 @@ fn main() -> Result<(), Box<dyn Error>> {
         return Err(format!(
             "Kaynak sütun sayısı 254 değil: source_columns={source_column_count}, headers={}",
             source_headers.len()
-        ).into());
+        )
+        .into());
     }
 
     let market_columns = {
-        let mut statement = connection.prepare(
-            "SELECT ordinal, source_ordinal, name FROM market_columns ORDER BY ordinal"
-        )?;
+        let mut statement = connection
+            .prepare("SELECT ordinal, source_ordinal, name FROM market_columns ORDER BY ordinal")?;
         let rows = statement.query_map([], |row| {
             Ok((
                 row.get::<_, i64>(0)?,
@@ -324,8 +330,7 @@ fn main() -> Result<(), Box<dyn Error>> {
     println!("Doğrulanan maç: {verified_rows}");
     println!("Doğrulanan hücre: {verified_cells}");
 
-    let (expected_odds, matched_odds) =
-        audit_normalized_odds(&connection, &market_columns)?;
+    let (expected_odds, matched_odds) = audit_normalized_odds(&connection, &market_columns)?;
     println!("Normalize oran sayısı: {expected_odds}");
     println!("Eşleşen normalize oran: {matched_odds}");
     if expected_odds != matched_odds {

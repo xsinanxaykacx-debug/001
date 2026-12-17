@@ -832,7 +832,10 @@ fn football_season_from_date(value: &str) -> String {
     let (year_text, month_text) = if let Some((year, month, _day)) = parsed {
         (year.to_string(), month.to_string())
     } else {
-        let digits = value.chars().filter(|c| c.is_ascii_digit()).collect::<String>();
+        let digits = value
+            .chars()
+            .filter(|c| c.is_ascii_digit())
+            .collect::<String>();
         if digits.len() != 8 {
             return String::new();
         }
@@ -958,13 +961,17 @@ impl ArsivMotoru {
                 })
                 .map_err(|e| e.to_string())?;
             for row in rows {
-                let (id, league, date, home, away, score, ht_score) = row.map_err(|e| e.to_string())?;
+                let (id, league, date, home, away, score, ht_score) =
+                    row.map_err(|e| e.to_string())?;
                 let ix = u32::try_from(ids.len())
                     .map_err(|_| "Satır sayısı u32 sınırını aşıyor.".to_string())?;
                 row_map.insert(id, ix);
                 ids.push(id);
                 let season = football_season_from_date(&date);
-                leagues.push(dictionary_id(&league_summary_key(&league), &mut league_map)?);
+                leagues.push(dictionary_id(
+                    &league_summary_key(&league),
+                    &mut league_map,
+                )?);
                 seasons.push(dictionary_id(&season, &mut season_map)?);
                 homes.push(dictionary_id(&home, &mut team_map)?);
                 aways.push(dictionary_id(&away, &mut team_map)?);
@@ -973,7 +980,11 @@ impl ArsivMotoru {
                 kg.push(k);
                 ht_ms.push(score_codes(&ht_score).0);
                 ht_goals.push(score_total_goals(&ht_score).unwrap_or(u32::MAX));
-                goals.push(if m > 0 { score_total_goals(&score).unwrap_or(u32::MAX) } else { u32::MAX });
+                goals.push(if m > 0 {
+                    score_total_goals(&score).unwrap_or(u32::MAX)
+                } else {
+                    u32::MAX
+                });
             }
         }
         if ids.is_empty() {
@@ -982,7 +993,10 @@ impl ArsivMotoru {
         // Load every source column, not only odds and the handful of metadata
         // fields used by the summary. Dictionary encoding keeps repeated values
         // compact while retaining the exact original text for display/filtering.
-        let source_names = cols.iter().map(|(_, name)| name.clone()).collect::<Vec<_>>();
+        let source_names = cols
+            .iter()
+            .map(|(_, name)| name.clone())
+            .collect::<Vec<_>>();
         let mut source_values = (0..cols.len())
             .map(|_| Vec::<u32>::with_capacity(ids.len()))
             .collect::<Vec<_>>();
@@ -997,9 +1011,8 @@ impl ArsivMotoru {
             .map(|(ordinal, _)| format!("COALESCE(c{ordinal:03},'')"))
             .collect::<Vec<_>>()
             .join(", ");
-        let source_sql = format!(
-            "SELECT match_id, {projection} FROM match_source_values ORDER BY match_id"
-        );
+        let source_sql =
+            format!("SELECT match_id, {projection} FROM match_source_values ORDER BY match_id");
         let mut source_value_count = 0usize;
         {
             let mut statement = db.prepare(&source_sql).map_err(|e| e.to_string())?;
@@ -1019,8 +1032,11 @@ impl ArsivMotoru {
                     } else if let Some(existing) = source_maps[column_index].get(&value) {
                         *existing
                     } else {
-                        let next = u32::try_from(source_dictionaries[column_index].len())
-                            .map_err(|_| format!("{} sözlüğü u32 sınırını aştı.", source_names[column_index]))?;
+                        let next = u32::try_from(source_dictionaries[column_index].len()).map_err(
+                            |_| {
+                                format!("{} sözlüğü u32 sınırını aştı.", source_names[column_index])
+                            },
+                        )?;
                         source_dictionaries[column_index].push(value.clone());
                         source_maps[column_index].insert(value, next);
                         next
@@ -1034,8 +1050,15 @@ impl ArsivMotoru {
             return Err("RAM kaynak sütunlarının satır sayısı arşivle eşleşmiyor.".into());
         }
         drop(source_maps);
-        let source_memory_bytes = source_values.iter().map(|column| column.capacity() * std::mem::size_of::<u32>()).sum::<usize>()
-            + source_dictionaries.iter().flat_map(|dictionary| dictionary.iter()).map(|value| value.capacity()).sum::<usize>();
+        let source_memory_bytes = source_values
+            .iter()
+            .map(|column| column.capacity() * std::mem::size_of::<u32>())
+            .sum::<usize>()
+            + source_dictionaries
+                .iter()
+                .flat_map(|dictionary| dictionary.iter())
+                .map(|value| value.capacity())
+                .sum::<usize>();
         let mut odds = (0..cols.iter().map(|(i, _)| i + 1).max().unwrap_or(0))
             .map(|_| Vec::new())
             .collect::<Vec<Vec<(u32, u32)>>>();
@@ -1067,7 +1090,8 @@ impl ArsivMotoru {
             }
         }
         let odds_count = odds.iter().map(Vec::len).sum::<usize>();
-        let memory_bytes = source_memory_bytes + odds_count * 8
+        let memory_bytes = source_memory_bytes
+            + odds_count * 8
             + ids.len() * 8
             + seasons.len() * 2
             + homes.len() * 2
@@ -1193,25 +1217,50 @@ impl ArsivMotoru {
             }
             if self.goals[i] != u32::MAX {
                 let g = self.goals[i];
-                if g <= 1 { x.under15 += 1; x.tg01 += 1; } else { x.over15 += 1; }
-                if g <= 2 { x.under25 += 1; } else { x.over25 += 1; }
-                if g <= 3 { x.under35 += 1; } else { x.over35 += 1; }
+                if g <= 1 {
+                    x.under15 += 1;
+                    x.tg01 += 1;
+                } else {
+                    x.over15 += 1;
+                }
+                if g <= 2 {
+                    x.under25 += 1;
+                } else {
+                    x.over25 += 1;
+                }
+                if g <= 3 {
+                    x.under35 += 1;
+                } else {
+                    x.over35 += 1;
+                }
                 match g {
-                    0..=1 => {},
+                    0..=1 => {}
                     2..=3 => x.tg23 += 1,
                     4..=5 => x.tg45 += 1,
                     _ => x.tg6plus += 1,
                 }
             }
             match self.ht_ms[i] {
-                1 => { x.ht1 += 1; x.ht_scored += 1; }
-                2 => { x.htx += 1; x.ht_scored += 1; }
-                3 => { x.ht2 += 1; x.ht_scored += 1; }
+                1 => {
+                    x.ht1 += 1;
+                    x.ht_scored += 1;
+                }
+                2 => {
+                    x.htx += 1;
+                    x.ht_scored += 1;
+                }
+                3 => {
+                    x.ht2 += 1;
+                    x.ht_scored += 1;
+                }
                 _ => {}
             }
             if self.ht_goals[i] != u32::MAX {
-                if self.ht_goals[i] == 0 { x.ht_under05 += 1; }
-                else { x.ht_over05 += 1; }
+                if self.ht_goals[i] == 0 {
+                    x.ht_under05 += 1;
+                } else {
+                    x.ht_over05 += 1;
+                }
             }
         }
         x
@@ -1231,7 +1280,8 @@ impl ArsivMotoru {
         )
     }
     fn benchmark_sample(&self, ordinal: usize) -> Option<&str> {
-        self.source_dictionaries.get(ordinal)?
+        self.source_dictionaries
+            .get(ordinal)?
             .iter()
             .find(|value| !value.trim().is_empty())
             .map(String::as_str)
@@ -1248,16 +1298,20 @@ impl ArsivMotoru {
         let matching_ids = dictionary
             .iter()
             .map(|value| {
-                value.trim()
+                value
+                    .trim()
                     .replace(',', ".")
                     .parse::<f64>()
                     .map(|number| number.is_finite() && number >= min && number <= max)
                     .unwrap_or(false)
             })
             .collect::<Vec<_>>();
-        Some(values.iter()
-            .filter(|&&id| matching_ids.get(id as usize).copied().unwrap_or(false))
-            .count() as i64)
+        Some(
+            values
+                .iter()
+                .filter(|&&id| matching_ids.get(id as usize).copied().unwrap_or(false))
+                .count() as i64,
+        )
     }
     fn benchmark_text(&self, ordinal: i64, needle: &str) -> Option<i64> {
         let ordinal = usize::try_from(ordinal).ok()?;
@@ -1271,9 +1325,12 @@ impl ArsivMotoru {
             .iter()
             .map(|value| exor_engine::tr_lower(value).contains(&needle))
             .collect::<Vec<_>>();
-        Some(values.iter()
-            .filter(|&&id| matching_ids.get(id as usize).copied().unwrap_or(false))
-            .count() as i64)
+        Some(
+            values
+                .iter()
+                .filter(|&&id| matching_ids.get(id as usize).copied().unwrap_or(false))
+                .count() as i64,
+        )
     }
 }
 
@@ -1708,9 +1765,33 @@ fn source_query(
     let date_ordinal = find_source_ordinal("Tarih")?;
     let score_ordinal = find_source_ordinal("Ms Skor")?.or(find_source_ordinal("Skor")?);
     type ArchiveSummaryValues = (
-        i64, i64, i64, i64, i64, i64, i64, i64, i64,
-        i64, i64, i64, i64, i64, i64, i64, i64, i64,
-        i64, i64, i64, i64, i64, i64, i64, i64, i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
+        i64,
     );
     let (
         summary_matches,
@@ -1724,10 +1805,23 @@ fn source_query(
         ms2,
         kg_yes,
         kg_no,
-        under15, over15, under25, over25, under35, over35,
-        ht_scored, ht_under05, ht_over05, ht1, htx, ht2, tg01, tg23, tg45, tg6plus,
-    ): ArchiveSummaryValues = if let Some(summary) = &ram_summary
-    {
+        under15,
+        over15,
+        under25,
+        over25,
+        under35,
+        over35,
+        ht_scored,
+        ht_under05,
+        ht_over05,
+        ht1,
+        htx,
+        ht2,
+        tg01,
+        tg23,
+        tg45,
+        tg6plus,
+    ): ArchiveSummaryValues = if let Some(summary) = &ram_summary {
         (
             summary.matches,
             summary.leagues,
@@ -1740,13 +1834,30 @@ fn source_query(
             summary.ms2,
             summary.kg_yes,
             summary.kg_no,
-            summary.under15, summary.over15, summary.under25, summary.over25,
-            summary.under35, summary.over35, summary.ht_scored, summary.ht_under05, summary.ht_over05, summary.ht1, summary.htx, summary.ht2,
-            summary.tg01, summary.tg23, summary.tg45, summary.tg6plus,
+            summary.under15,
+            summary.over15,
+            summary.under25,
+            summary.over25,
+            summary.under35,
+            summary.over35,
+            summary.ht_scored,
+            summary.ht_under05,
+            summary.ht_over05,
+            summary.ht1,
+            summary.htx,
+            summary.ht2,
+            summary.tg01,
+            summary.tg23,
+            summary.tg45,
+            summary.tg6plus,
         )
-    } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) =
-        (league_ordinal, home_ordinal, away_ordinal, date_ordinal, score_ordinal)
-    {
+    } else if let (Some(league), Some(home), Some(away), Some(date), Some(score_col)) = (
+        league_ordinal,
+        home_ordinal,
+        away_ordinal,
+        date_ordinal,
+        score_ordinal,
+    ) {
         let summary_sql = format!(
             "WITH filtered AS MATERIALIZED (
                 SELECT s.match_id, s.c{league:03} AS league,
@@ -1831,15 +1942,29 @@ fn source_query(
                     row.get(8)?,
                     row.get(9)?,
                     row.get(10)?,
-                    row.get(11)?, row.get(12)?, row.get(13)?, row.get(14)?,
-                    row.get(15)?, row.get(16)?, row.get(17)?, row.get(18)?,
-                    row.get(19)?, row.get(20)?, row.get(21)?, row.get(22)?,
-                    row.get(23)?, row.get(24)?, row.get(25)?, row.get(26)?,
+                    row.get(11)?,
+                    row.get(12)?,
+                    row.get(13)?,
+                    row.get(14)?,
+                    row.get(15)?,
+                    row.get(16)?,
+                    row.get(17)?,
+                    row.get(18)?,
+                    row.get(19)?,
+                    row.get(20)?,
+                    row.get(21)?,
+                    row.get(22)?,
+                    row.get(23)?,
+                    row.get(24)?,
+                    row.get(25)?,
+                    row.get(26)?,
                 ))
             })
             .map_err(|error| error.to_string())?
     } else {
-        (total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0)
+        (
+            total, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,
+        )
     };
     let elapsed_ms = started.elapsed().as_millis();
     Ok(HttpResponse::json(200, format!(
@@ -1848,8 +1973,6 @@ fn source_query(
     ), origin))
 }
 
-
-
 fn team_performance(
     connection: &Connection,
     parameters: &HashMap<String, String>,
@@ -1857,11 +1980,17 @@ fn team_performance(
 ) -> Result<HttpResponse, String> {
     let team = parameters.get("team").map(|v| v.trim()).unwrap_or("");
     if team.chars().count() < 2 {
-        return Ok(HttpResponse::json(200, "{\"groups\":[]}".to_string(), origin));
+        return Ok(HttpResponse::json(
+            200,
+            "{\"groups\":[]}".to_string(),
+            origin,
+        ));
     }
     let league_filter = parameters.get("league").map(|v| v.trim()).unwrap_or("");
     exor_engine::query::register_query_functions(connection).map_err(|e| e.to_string())?;
-    let scanned_matches: i64 = connection.query_row("SELECT COUNT(*) FROM matches", [], |row| row.get(0)).map_err(|e| e.to_string())?;
+    let scanned_matches: i64 = connection
+        .query_row("SELECT COUNT(*) FROM matches", [], |row| row.get(0))
+        .map_err(|e| e.to_string())?;
     let sql = r#"
       WITH parsed AS (
         SELECT league, match_date, home_team, away_team,
@@ -1925,31 +2054,84 @@ fn team_performance(
       ORDER BY league COLLATE NOCASE,season DESC,team COLLATE NOCASE
     "#;
     let mut statement = connection.prepare(sql).map_err(|e| e.to_string())?;
-    let rows = statement.query_map((team, league_filter), |row| {
-        Ok((
-            row.get::<_,String>(0)?, row.get::<_,String>(1)?, row.get::<_,String>(2)?,
-            row.get::<_,i64>(3)?, row.get::<_,i64>(4)?, row.get::<_,i64>(5)?,
-            row.get::<_,i64>(6)?, row.get::<_,i64>(7)?, row.get::<_,i64>(8)?,
-            row.get::<_,i64>(9)?, row.get::<_,i64>(10)?, row.get::<_,i64>(11)?,
-            row.get::<_,i64>(12)?, row.get::<_,i64>(13)?, row.get::<_,i64>(14)?,
-            row.get::<_,i64>(15)?, row.get::<_,i64>(16)?, row.get::<_,i64>(17)?,
-            row.get::<_,i64>(18)?, row.get::<_,i64>(19)?, row.get::<_,i64>(20)?,
-            row.get::<_,i64>(21)?, row.get::<_,i64>(22)?, row.get::<_,i64>(23)?,
-            row.get::<_,i64>(24)?, row.get::<_,i64>(25)?, row.get::<_,i64>(26)?,
-        ))
-    }).map_err(|e| e.to_string())?;
+    let rows = statement
+        .query_map((team, league_filter), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, String>(1)?,
+                row.get::<_, String>(2)?,
+                row.get::<_, i64>(3)?,
+                row.get::<_, i64>(4)?,
+                row.get::<_, i64>(5)?,
+                row.get::<_, i64>(6)?,
+                row.get::<_, i64>(7)?,
+                row.get::<_, i64>(8)?,
+                row.get::<_, i64>(9)?,
+                row.get::<_, i64>(10)?,
+                row.get::<_, i64>(11)?,
+                row.get::<_, i64>(12)?,
+                row.get::<_, i64>(13)?,
+                row.get::<_, i64>(14)?,
+                row.get::<_, i64>(15)?,
+                row.get::<_, i64>(16)?,
+                row.get::<_, i64>(17)?,
+                row.get::<_, i64>(18)?,
+                row.get::<_, i64>(19)?,
+                row.get::<_, i64>(20)?,
+                row.get::<_, i64>(21)?,
+                row.get::<_, i64>(22)?,
+                row.get::<_, i64>(23)?,
+                row.get::<_, i64>(24)?,
+                row.get::<_, i64>(25)?,
+                row.get::<_, i64>(26)?,
+            ))
+        })
+        .map_err(|e| e.to_string())?;
     let mut groups = Vec::new();
     for row in rows {
-        let (league,season,team,played,home,away,w,d,l,home_w,home_d,home_l,away_w,away_d,away_l,by,bn,u15,o15,u25,o25,u35,o35,hw,hd,hl,hp) =
-            row.map_err(|e| e.to_string())?;
+        let (
+            league,
+            season,
+            team,
+            played,
+            home,
+            away,
+            w,
+            d,
+            l,
+            home_w,
+            home_d,
+            home_l,
+            away_w,
+            away_d,
+            away_l,
+            by,
+            bn,
+            u15,
+            o15,
+            u25,
+            o25,
+            u35,
+            o35,
+            hw,
+            hd,
+            hl,
+            hp,
+        ) = row.map_err(|e| e.to_string())?;
         groups.push(format!(
           "{{\"league\":{},\"season\":{},\"team\":{},\"played\":{played},\"home_played\":{home},\"away_played\":{away},\"wins\":{w},\"draws\":{d},\"losses\":{l},\"home_wins\":{home_w},\"home_draws\":{home_d},\"home_losses\":{home_l},\"away_wins\":{away_w},\"away_draws\":{away_d},\"away_losses\":{away_l},\"btts_yes\":{by},\"btts_no\":{bn},\"under15\":{u15},\"over15\":{o15},\"under25\":{u25},\"over25\":{o25},\"under35\":{u35},\"over35\":{o35},\"ht_wins\":{hw},\"ht_draws\":{hd},\"ht_losses\":{hl},\"ht_played\":{hp}}}",
           json_string(&league),json_string(&season),json_string(&team)
         ));
     }
-    Ok(HttpResponse::json(200, format!("{{\"matches_scanned\":{scanned_matches},\"groups\":[{}]}}", groups.join(",")), origin))
+    Ok(HttpResponse::json(
+        200,
+        format!(
+            "{{\"matches_scanned\":{scanned_matches},\"groups\":[{}]}}",
+            groups.join(",")
+        ),
+        origin,
+    ))
 }
-
 
 fn team_organization_audit(
     connection: &Connection,
@@ -1980,9 +2162,14 @@ fn team_organization_audit(
     let league_col = format!("c{league:03}");
     let home_col = format!("c{home:03}");
     let away_col = format!("c{away:03}");
-    let team_filter = parameters.get("team").map(|value| value.trim()).filter(|value| !value.is_empty());
+    let team_filter = parameters
+        .get("team")
+        .map(|value| value.trim())
+        .filter(|value| !value.is_empty());
 
-    let limit = parse_optional_number::<usize>(parameters, "limit")?.unwrap_or(250).clamp(1, 1000);
+    let limit = parse_optional_number::<usize>(parameters, "limit")?
+        .unwrap_or(250)
+        .clamp(1, 1000);
     let offset = parse_optional_number::<usize>(parameters, "offset")?.unwrap_or(0);
 
     if parameters.get("details").map(String::as_str) == Some("all") {
@@ -2006,7 +2193,11 @@ fn team_organization_audit(
             )"
         );
         let total_pairs: i64 = connection
-            .query_row(&format!("{cte} SELECT COUNT(*) FROM team_leagues"), [], |row| row.get(0))
+            .query_row(
+                &format!("{cte} SELECT COUNT(*) FROM team_leagues"),
+                [],
+                |row| row.get(0),
+            )
             .map_err(|error| error.to_string())?;
         let sql = format!(
             "{cte}
@@ -2015,14 +2206,18 @@ fn team_organization_audit(
              ORDER BY team COLLATE NOCASE, match_appearances DESC, league COLLATE NOCASE
              LIMIT ?1 OFFSET ?2"
         );
-        let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
-        let rows = statement.query_map((limit as i64, offset as i64), |row| {
-            Ok((
-                row.get::<_, String>(0)?,
-                row.get::<_, String>(1)?,
-                row.get::<_, i64>(2)?,
-            ))
-        }).map_err(|error| error.to_string())?;
+        let mut statement = connection
+            .prepare(&sql)
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map((limit as i64, offset as i64), |row| {
+                Ok((
+                    row.get::<_, String>(0)?,
+                    row.get::<_, String>(1)?,
+                    row.get::<_, i64>(2)?,
+                ))
+            })
+            .map_err(|error| error.to_string())?;
         let mut items = Vec::new();
         for row in rows {
             let (team, title, count) = row.map_err(|error| error.to_string())?;
@@ -2061,10 +2256,14 @@ fn team_organization_audit(
              GROUP BY league
              ORDER BY matches DESC, league COLLATE NOCASE"
         );
-        let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
-        let rows = statement.query_map([team], |row| {
-            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-        }).map_err(|error| error.to_string())?;
+        let mut statement = connection
+            .prepare(&sql)
+            .map_err(|error| error.to_string())?;
+        let rows = statement
+            .query_map([team], |row| {
+                Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+            })
+            .map_err(|error| error.to_string())?;
         let mut items = Vec::new();
         let mut appearances = 0i64;
         for row in rows {
@@ -2109,7 +2308,11 @@ fn team_organization_audit(
         )"
     );
     let total_teams: i64 = connection
-        .query_row(&format!("{cte} SELECT COUNT(*) FROM team_summary"), [], |row| row.get(0))
+        .query_row(
+            &format!("{cte} SELECT COUNT(*) FROM team_summary"),
+            [],
+            |row| row.get(0),
+        )
         .map_err(|error| error.to_string())?;
     let sql = format!(
         "{cte}
@@ -2118,14 +2321,18 @@ fn team_organization_audit(
          ORDER BY team COLLATE NOCASE
          LIMIT ?1 OFFSET ?2"
     );
-    let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
-    let rows = statement.query_map((limit as i64, offset as i64), |row| {
-        Ok((
-            row.get::<_, String>(0)?,
-            row.get::<_, i64>(1)?,
-            row.get::<_, i64>(2)?,
-        ))
-    }).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&sql)
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map((limit as i64, offset as i64), |row| {
+            Ok((
+                row.get::<_, String>(0)?,
+                row.get::<_, i64>(1)?,
+                row.get::<_, i64>(2)?,
+            ))
+        })
+        .map_err(|error| error.to_string())?;
     let mut items = Vec::new();
     for row in rows {
         let (team, appearances, titles) = row.map_err(|error| error.to_string())?;
@@ -2170,10 +2377,14 @@ fn league_inventory(
          ORDER BY league COLLATE NOCASE"
     );
 
-    let mut statement = connection.prepare(&sql).map_err(|error| error.to_string())?;
-    let rows = statement.query_map([], |row| {
-        Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
-    }).map_err(|error| error.to_string())?;
+    let mut statement = connection
+        .prepare(&sql)
+        .map_err(|error| error.to_string())?;
+    let rows = statement
+        .query_map([], |row| {
+            Ok((row.get::<_, String>(0)?, row.get::<_, i64>(1)?))
+        })
+        .map_err(|error| error.to_string())?;
 
     let mut items = Vec::new();
     let mut total_matches = 0i64;
@@ -2220,7 +2431,9 @@ fn source_benchmark(
         columns
     };
     let archive_matches: i64 = connection
-        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| row.get(0))
+        .query_row("SELECT COUNT(*) FROM match_source_values", [], |row| {
+            row.get(0)
+        })
         .map_err(|error| error.to_string())?;
 
     // Select one representative value from the full in-memory dictionary.
@@ -2228,25 +2441,37 @@ fn source_benchmark(
     let mut samples = vec![None::<String>; columns.len()];
     if let Some(engine) = memory_engine {
         for (index, (ordinal, _)) in columns.iter().enumerate() {
-            samples[index] = engine.benchmark_sample(*ordinal as usize).map(str::to_string);
+            samples[index] = engine
+                .benchmark_sample(*ordinal as usize)
+                .map(str::to_string);
         }
     } else {
-        let selected_sql = columns.iter()
+        let selected_sql = columns
+            .iter()
             .map(|(ordinal, _)| format!("c{ordinal:03}"))
             .collect::<Vec<_>>()
             .join(", ");
-        let sample_sql = format!("SELECT {selected_sql} FROM match_source_values ORDER BY match_id");
-        let mut statement = connection.prepare(&sample_sql).map_err(|error| error.to_string())?;
+        let sample_sql =
+            format!("SELECT {selected_sql} FROM match_source_values ORDER BY match_id");
+        let mut statement = connection
+            .prepare(&sample_sql)
+            .map_err(|error| error.to_string())?;
         let mut rows = statement.query([]).map_err(|error| error.to_string())?;
         while let Some(row) = rows.next().map_err(|error| error.to_string())? {
             for (index, sample) in samples.iter_mut().enumerate() {
-                if sample.is_some() { continue; }
-                let value = row.get::<_, Option<String>>(index).map_err(|error| error.to_string())?;
+                if sample.is_some() {
+                    continue;
+                }
+                let value = row
+                    .get::<_, Option<String>>(index)
+                    .map_err(|error| error.to_string())?;
                 if let Some(value) = value.filter(|value| !value.trim().is_empty()) {
                     *sample = Some(value);
                 }
             }
-            if samples.iter().all(Option::is_some) { break; }
+            if samples.iter().all(Option::is_some) {
+                break;
+            }
         }
     }
 
@@ -2284,19 +2509,29 @@ fn source_benchmark(
         let indexed_ordinal = market_ordinal.filter(|value| (0..256).contains(value));
         let (matches, mode) = if let Some(engine) = memory_engine {
             if let Some(sample_value) = sample_number {
-                if let Some(count) = engine.benchmark(*ordinal, sample_value * 0.9, sample_value * 1.1) {
+                if let Some(count) =
+                    engine.benchmark(*ordinal, sample_value * 0.9, sample_value * 1.1)
+                {
                     (count, "RAM · oran belleği · tüm arşiv")
                 } else if let Some(count) = engine.benchmark_source_numeric(
-                    *ordinal, sample_value * 0.9, sample_value * 1.1
+                    *ordinal,
+                    sample_value * 0.9,
+                    sample_value * 1.1,
                 ) {
                     (count, "RAM · sayısal sütun belleği · tüm arşiv")
                 } else {
-                    return Err(format!("{} sayısal sütunu RAM benchmark'ında bulunamadı.", name));
+                    return Err(format!(
+                        "{} sayısal sütunu RAM benchmark'ında bulunamadı.",
+                        name
+                    ));
                 }
             } else if let Some(count) = engine.benchmark_text(*ordinal, sample) {
                 (count, "RAM · metin · tüm arşiv")
             } else {
-                return Err(format!("{} sütunu RAM metin benchmark'ında bulunamadı.", name));
+                return Err(format!(
+                    "{} sütunu RAM metin benchmark'ında bulunamadı.",
+                    name
+                ));
             }
         } else if let (Some(ordinal), Some(sample_value)) = (indexed_ordinal, sample_number) {
             let min_value = sample_value * 0.9;
@@ -2309,7 +2544,8 @@ fn source_benchmark(
         } else {
             let column = format!("c{ordinal:03}");
             let sql = format!("SELECT COUNT(*) FROM match_source_values WHERE instr(exor_tr_lower(COALESCE(\"{column}\",'')), ?1) > 0");
-            let count = connection.query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
+            let count = connection
+                .query_row(&sql, [&normalized], |row| row.get::<_, i64>(0))
                 .map_err(|error| error.to_string())?;
             (count, "Metin · tüm arşiv")
         };
@@ -2407,8 +2643,17 @@ fn handle_request_with_memory(
             let info = memory_engine
                 .and_then(|lock| {
                     lock.read().ok().map(|g| {
-                        g.as_ref()
-                            .map(|e| (e.row_count, e.odds_count, e.memory_bytes, e.odds.len(), e.source_names.len(), e.source_value_count, e.source_memory_bytes))
+                        g.as_ref().map(|e| {
+                            (
+                                e.row_count,
+                                e.odds_count,
+                                e.memory_bytes,
+                                e.odds.len(),
+                                e.source_names.len(),
+                                e.source_value_count,
+                                e.source_memory_bytes,
+                            )
+                        })
                     })
                 })
                 .flatten();
@@ -2453,12 +2698,10 @@ fn handle_request_with_memory(
                 Err(error) => error_response(500, &error, allowed_origin),
             }
         }
-        "/api/league-inventory" => {
-            match league_inventory(connection, allowed_origin.clone()) {
-                Ok(response) => response,
-                Err(error) => error_response(500, &error, allowed_origin),
-            }
-        }
+        "/api/league-inventory" => match league_inventory(connection, allowed_origin.clone()) {
+            Ok(response) => response,
+            Err(error) => error_response(500, &error, allowed_origin),
+        },
         "/api/source-benchmark" => {
             let engine = memory_engine.and_then(|l| l.read().ok()?.as_ref().cloned());
             match source_benchmark(connection, allowed_origin.clone(), engine.as_deref()) {
@@ -2851,11 +3094,17 @@ mod tests {
 
     #[test]
     fn league_summary_key_matches_sql_season_suffix_rule() {
-        assert_eq!(league_summary_key(" Premier League 2023/2024 "), "Premier League");
+        assert_eq!(
+            league_summary_key(" Premier League 2023/2024 "),
+            "Premier League"
+        );
         assert_eq!(league_summary_key("Premier League"), "Premier League");
         assert_eq!(league_summary_key("League 2023/24"), "League 2023/24");
         assert_eq!(league_summary_key(""), "");
-        assert_eq!(league_summary_key("Türkiye Süper Lig 2022/2023"), "Türkiye Süper Lig");
+        assert_eq!(
+            league_summary_key("Türkiye Süper Lig 2022/2023"),
+            "Türkiye Süper Lig"
+        );
     }
 
     fn test_connection() -> Connection {
@@ -3362,14 +3611,16 @@ mod tests {
             )
             .unwrap();
 
-        connection.execute(
-            "UPDATE match_source_values
+        connection
+            .execute(
+                "UPDATE match_source_values
              SET c002='Türkiye Süper Lig 2019/2020',
                  c003='Galatasaray',
                  c004='Fenerbahçe'
              WHERE match_id=1",
-            [],
-        ).unwrap();
+                [],
+            )
+            .unwrap();
         let engine = ArsivMotoru::load(&connection).unwrap();
         assert_eq!(engine.row_count, 1);
         assert_eq!(engine.odds_count, 1);
