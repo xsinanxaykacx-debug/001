@@ -318,7 +318,7 @@ export function renderVirtualGrid() {
           if (historyIndex >= 0) state.filterHistory[historyIndex] = historyItem;
           else state.filterHistory.push(historyItem);
           renderFilterHistory();
-          if (/^[-+]?\\d+(?:[.,]\\d+)?$/.test(value)) state.exactColumnFilters.add(column.ordinal);
+          if (/^[-+]?\d+(?:[.,]\d+)?$/.test(value)) state.exactColumnFilters.add(column.ordinal);
           else state.exactColumnFilters.delete(column.ordinal);
           state.page = 1;
           if (state.scrollElement) state.scrollElement.scrollTop = 0;
