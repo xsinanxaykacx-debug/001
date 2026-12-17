@@ -614,3 +614,63 @@ th { background:var(--surface-2); }
 @layer r544 {
 .brand-mark span {display:block!important}
 }
+
+
+/* EXOR birleşik sabit üst çubuğu */
+@layer r600 {
+  .topbar {
+    position: sticky;
+    top: 8px;
+    z-index: 100;
+    flex-wrap: nowrap;
+    gap: 14px;
+    padding: 10px 14px;
+    min-width: 0;
+    backdrop-filter: blur(14px);
+  }
+  .topbar .brand { flex: 0 0 auto; min-width: max-content; }
+  .topbar .main-nav {
+    position: static;
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 0;
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 3px;
+    padding: 3px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    white-space: nowrap;
+    scrollbar-width: thin;
+    box-shadow: none;
+    border: 0;
+    background: transparent;
+    border-radius: 8px;
+    overscroll-behavior-x: contain;
+  }
+  .topbar .main-nav a {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    padding: 8px 10px;
+    font-size: 12px;
+  }
+  .topbar .topbar-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+  .topbar .theme-icon-btn { width: 36px; height: 36px; }
+}
+@media (max-width: 900px) {
+  .topbar { gap: 8px; padding: 8px 10px; }
+  .topbar .brand { gap: 7px; }
+  .topbar .brand-mark { width: 34px; height: 34px; }
+  .topbar .brand-title { font-size: 16px; }
+  .topbar .brand-sub { font-size: 9px; }
+  .topbar .main-nav a { padding: 7px 8px; font-size: 11px; }
+}
+@media (max-width: 640px) {
+  .topbar { top: 4px; gap: 6px; padding: 7px 8px; }
+  .topbar .brand-sub { display: none; }
+  .topbar .brand-title { font-size: 14px; }
+  .topbar .brand-mark { width: 30px; height: 30px; }
+  .topbar .main-nav { gap: 2px; }
+  .topbar .main-nav a { padding: 7px 8px; font-size: 10px; }
+  .topbar .theme-icon-btn { width: 32px; height: 32px; }
+}
