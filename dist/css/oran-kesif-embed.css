@@ -124,3 +124,62 @@
 #oranKesifContent .selector-panel .field-label{margin-top:10px;margin-bottom:5px}
 #oranKesifContent .selector-panel .list-caption{margin-top:13px}
 @media(max-width:760px){#oranKesifContent .compact-metric strong{max-width:145px;font-size:15px}}
+
+
+/* Arşiv özeti kartı, market seçimi kartının soluna alınır. */
+#oranKesifContent .explorer-layout{
+  grid-template-columns:minmax(230px,270px) minmax(300px,350px) minmax(0,1fr);
+  align-items:start;
+}
+#oranKesifContent .overview-compact{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  align-content:start;
+  gap:0;
+  margin:0;
+  padding:17px;
+  border:1px solid var(--line);
+  border-radius:9px;
+  background:var(--panel);
+  min-width:0;
+}
+#oranKesifContent .compact-metric{
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  grid-template-areas:"label" "value" "hint";
+  gap:3px;
+  padding:13px 2px;
+  border-bottom:1px solid rgba(48,54,61,.55);
+  min-width:0;
+}
+#oranKesifContent .compact-metric:first-child{padding-top:3px}
+#oranKesifContent .compact-metric:last-child{border-bottom:0;padding-bottom:3px}
+#oranKesifContent .compact-metric span{grid-area:label;color:var(--muted);font-size:10px}
+#oranKesifContent .compact-metric strong{
+  grid-area:value;
+  max-width:none;
+  text-align:left;
+  white-space:normal;
+  overflow:visible;
+  overflow-wrap:anywhere;
+  color:var(--text);
+  font-size:17px;
+  line-height:1.35;
+  font-weight:600;
+  letter-spacing:-.025em;
+  font-variant-numeric:tabular-nums;
+}
+#oranKesifContent .compact-metric small{grid-area:hint;color:#8B949E;font-size:9px;line-height:1.35}
+#oranKesifContent .selector-panel{min-width:0}
+#oranKesifContent .detail-column{grid-column:3;grid-row:1}
+@media(max-width:1050px){
+  #oranKesifContent .explorer-layout{grid-template-columns:minmax(220px,.85fr) minmax(300px,1.15fr)}
+  #oranKesifContent .detail-column{grid-column:1 / -1;grid-row:auto}
+}
+@media(max-width:760px){
+  #oranKesifContent .explorer-layout{grid-template-columns:minmax(0,1fr)}
+  #oranKesifContent .overview-compact,#oranKesifContent .selector-panel,#oranKesifContent .detail-column{grid-column:1;grid-row:auto}
+  #oranKesifContent .overview-compact{padding:13px 16px}
+  #oranKesifContent .compact-metric{padding:10px 2px}
+  #oranKesifContent .compact-metric strong{max-width:none;font-size:16px}
+}
