@@ -24,6 +24,20 @@
     --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px;
     --r-sm: 6px; --r-md: 9px; --r-lg: 14px; --r-pill: 999px;
     --odd-high: #DC2626; --odd-mid: #F97316; --odd-low: #EAB308; --odd-good: #059669; --odd-best: #059669;
+    /* Oran Keşfi: ortak, koyu bileşen paleti */
+    --ex-bg: #0D0D0D;
+    --ex-surface: #121212;
+    --ex-surface-2: #181818;
+    --ex-border: #292929;
+    --ex-border-strong: #3A3A3A;
+    --ex-text: #F2F2F2;
+    --ex-muted: #929292;
+    --ex-primary: #00C58A;
+    --ex-primary-hover: #16D6A0;
+    --ex-warning: #F0A52B;
+    --ex-accent: #168BD2;
+    --ex-danger: #F23664;
+
   }
 }
 
