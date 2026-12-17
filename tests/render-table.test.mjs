@@ -30,10 +30,9 @@ test("match results table header and empty state exports render the current DOM"
 
 test("renderMarketResults handles an empty archive result without stale shared matches", () => {
   const marketCardsEl = document.createElement("div");
-  const commonPanel = document.createElement("div");
-  commonPanel.id = "commonMarketMatches";
+  const commonPanel = document.getElementById("commonMarketMatches");
   commonPanel.textContent = "old result";
-  document.body.append(marketCardsEl, commonPanel);
+  document.body.append(marketCardsEl);
   window.kartlariGoster = () => {};
   window.gruplar = [];
 
@@ -53,7 +52,6 @@ test("renderMarketResults handles an empty archive result without stale shared m
   assert.equal(commonPanel.style.display, "none");
   assert.equal(commonPanel.childElementCount, 0);
   marketCardsEl.remove();
-  commonPanel.remove();
 });
 
 test("cizSayfa tabloyu oluşturur ve sayfalamayı sınırlar",()=>{
