@@ -21,6 +21,7 @@
 <link rel="stylesheet" href="css/dark.css">
 <link rel="stylesheet" href="css/accessibility.css">
 <link rel="stylesheet" href="css/mobile.css">
+<link rel="stylesheet" href="css/oran-kesif-embed.css?v=1">
 <link rel="stylesheet" href="css/compare.css">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 64%22%3E%3Ccircle cx=%2232%22 cy=%2232%22 r=%2229%22 fill=%22%23007FFF%22 stroke=%22white%22 stroke-width=%223%22/%3E%3Cpath d=%22M20 19L44 45M44 19L20 45%22 stroke=%22white%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E%3C/svg%3E">
 
@@ -194,8 +195,59 @@ body.dark-mode a:focus-visible {
   </header>
 
   <section id="oranKesifView" aria-label="Oran Keşfi" hidden>
-    <iframe id="oranKesifFrame" src="oran-kesif.html" title="EXOR Oran Keşfi" loading="lazy"></iframe>
-  </section>
+  <div id="oranKesifContent" class="oran-kesif-embed">
+    <main>
+    <section class="page-heading">
+      <div>
+        <div class="eyebrow"></div>
+        <h1>Dinamik Oran Sorgulayıcı</h1>
+        <p>Bir oran seç. O oranla oynanan maçların sonuçlarını ve aynı maçlardaki diğer marketleri keşfet.</p>
+      </div>
+      <div class="archive-status" id="archiveStatus">Arşiv yükleniyor…</div>
+    </section>
+
+    <section class="overview-grid" aria-label="Arşiv özeti">
+      <article class="metric-card"><span>Arşivdeki maç</span><strong id="archiveMatches">—</strong><small>SQLite kayıt sayısı</small></article>
+      <article class="metric-card"><span>Aktif market</span><strong id="marketCount">—</strong><small>Gerçek bahis marketi</small></article>
+      <article class="metric-card"><span>Seçili market</span><strong id="selectedMarketName">MS 1</strong><small>Oran frekansları</small></article>
+      <article class="metric-card"><span>Farklı oran</span><strong id="distinctCount">—</strong><small>Ham değerler korunur</small></article>
+    </section>
+
+    <section class="explorer-layout">
+      <aside class="panel selector-panel">
+        <div class="panel-heading"><div><span class="eyebrow">01 / MARKET SEÇİMİ</span><h2>Oran havuzu</h2></div><span class="count-pill" id="valueCount">—</span></div>
+        <label class="field-label" for="marketSelect">Market / sonuç</label>
+        <select id="marketSelect" disabled><option>Arşiv bekleniyor…</option></select>
+        <label class="field-label" for="oddsSearch">Oran ara</label>
+        <input id="oddsSearch" type="search" placeholder="Örn. 1.85" disabled>
+        <div class="list-caption"><span>ORAN DEĞERİ</span><span>MAÇ</span></div>
+        <div class="odds-list-wrap">
+          <table class="odds-table">
+            <thead><tr><th>Oran</th><th>Maç</th><th>Skorlu</th></tr></thead>
+            <tbody id="oddsList"><tr><td colspan="3" class="empty-cell">Arşiv hazırlanıyor…</td></tr></tbody>
+          </table>
+        </div>
+        <div class="panel-foot" id="listFoot">Bir market seçildiğinde benzersiz oranlar listelenir.</div>
+      </aside>
+
+      <section class="detail-column">
+        <section class="panel selection-panel" id="selectionPanel">
+          <div class="empty-selection">
+            <div class="empty-icon">↗</div>
+            <h2>Bir oran seçerek başla</h2>
+            <p>Soldaki listeden bir oran seçtiğinde maç sayısı, MS 1 / MS X / MS 2 dağılımı ve diğer marketlerin aynı maç kümesindeki oranları burada görünecek.</p>
+          </div>
+        </section>
+        <section class="panel market-panel">
+          <div class="panel-heading"><div><span class="eyebrow">03 / AYNI MAÇ KÜMESİ</span><h2>Diğer marketlerin oran dağılımı</h2><p>Seçilen oranı taşıyan maçlardaki diğer oranların en sık görülen değerleri.</p></div><span class="count-pill" id="marketGroupCount">—</span></div>
+          <div id="marketDistributions" class="market-grid"><div class="empty-cell">Önce bir oran seç.</div></div>
+        </section>
+      </section>
+    </section>
+    <footer>EXOR · Tarihsel arşiv sorgusu · Sonuç yüzdeleri yalnızca geçerli maç skoru bulunan kayıtlar üzerinden hesaplanır.</footer>
+  </main>
+  </div>
+</section>
 
   <section class="card" id="arsivTablosu">
     <div class="card-head">
