@@ -633,9 +633,9 @@ function renderBulletinMatchPage() {
     matched.push({
       row: candidate.row,
       matchedCount,
-      totalCount: values.length,
+      totalCount: state.bulletinMatchOdds.length,
       exactCount,
-      averageDifference: matchedValues.reduce((sum, value) => sum + value.difference, 0) / matchedCount,
+      averageDifference: matchedValues.filter(value => value.matched).reduce((sum, value) => sum + value.difference, 0) / matchedCount,
       values: matchedValues
     });
   }
@@ -691,7 +691,7 @@ function renderBulletinMatchPage() {
         detail.className = "recommendation-meta";
         detail.textContent = item.matchedCount + "/" + item.totalCount +
           " market · " + item.values.map(value =>
-            value.name + " Δ" + value.difference.toFixed(2).replace(".", ",")
+            value.name + (value.matched ? " Δ" + value.difference.toFixed(2).replace(".", ",") : " eşleşmedi")
           ).join(" · ");
         line.append(title, teams, detail);
         list.appendChild(line);
@@ -771,9 +771,9 @@ async function runArchiveBulletinMatch(match, section) {
         let withinMaximum = false;
         for (const item of odds) {
           const actual = Number(String(row.values?.[item.index] ?? "").trim().replace(",", "."));
-          if (!Number.isFinite(actual) || actual <= 1) continue;
-          const difference = Math.abs(actual - item.odd);
-          values.push({ name: item.name, odd: item.odd, archiveOdd: actual, difference });
+          const valid = Number.isFinite(actual) && actual > 1;
+          const difference = valid ? Math.abs(actual - item.odd) : Number.POSITIVE_INFINITY;
+          values.push({ name: item.name, odd: item.odd, archiveOdd: valid ? actual : null, difference });
           if (difference <= 0.1000001) withinMaximum = true;
         }
         if (withinMaximum && values.length) candidates.push({ row, values });
