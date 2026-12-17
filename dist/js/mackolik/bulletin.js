@@ -3,7 +3,7 @@ import { fetchBulletin } from "../iddaa/provider.js";
 import { referansCek, durumMesajiGoster, mackolikProxyJson, mackolikTarihFormatla, mackolikSayi } from "./scraper.js";
 import { applyBulkRefCheckSnapshot } from "../filters/bulk-selection.js";
 import { startLiveUpdate, stopLiveUpdate, isLiveUpdateActive, compareOddsChanges } from "./live-update.js";
-import { compareMatches, renderComparePanel } from "../analysis/compare.js";
+import { applyBulletinMatchOdds } from "../data/rust-archive.js";
 import { buildBulkResultRow, buildBulkResultsExportRows, renderBulkResultsTable } from "../ui/render-bulk-results.js";
 import { CSV_ROWS } from "../data/csv-loader.js?v=20261216-delimiter-auto2";
 import { predictMultiMarketMatch } from "../analysis/multi-market-walk-forward.js?v=20261216-production-ai";
@@ -33,30 +33,6 @@ export function mackolikCanliGuncellemeyiBaslat() {
 }
 export function mackolikCanliGuncellemeyiDegistir() { if (isLiveUpdateActive()) mackolikCanliGuncellemeyiDurdur(); else mackolikCanliGuncellemeyiBaslat(); }
 
-let MACKOLIK_COMPARE_SELECTED = [];
-let compareCloseBound = false;
-function compareSecimDurumunuGuncelle() {
-  document.querySelectorAll(".compare-match-button").forEach(button => {
-    const index = MACKOLIK_COMPARE_SELECTED.findIndex(match => String(match.id) === button.dataset.matchId);
-    button.textContent = index >= 0 ? (index + 1) + ". Maç" : "Karşılaştır";
-    button.classList.toggle("is-selected", index >= 0);
-    button.setAttribute("aria-pressed", String(index >= 0));
-  });
-}
-function compareSeciminiSifirla() { MACKOLIK_COMPARE_SELECTED = []; compareSecimDurumunuGuncelle(); }
-function compareMacSeciminiDegistir(match) {
-  const id = String(match.id);
-  const existing = MACKOLIK_COMPARE_SELECTED.findIndex(item => String(item.id) === id);
-  if (existing >= 0) MACKOLIK_COMPARE_SELECTED.splice(existing, 1);
-  else { if (MACKOLIK_COMPARE_SELECTED.length >= 2) MACKOLIK_COMPARE_SELECTED = []; MACKOLIK_COMPARE_SELECTED.push(match); }
-  compareSecimDurumunuGuncelle();
-  const panel = document.getElementById("comparePanel");
-  if (!panel) return;
-  if (!compareCloseBound) { panel.addEventListener("compare:close", compareSeciminiSifirla); compareCloseBound = true; }
-  if (MACKOLIK_COMPARE_SELECTED.length === 2) { renderComparePanel(panel, compareMatches(MACKOLIK_COMPARE_SELECTED[0], MACKOLIK_COMPARE_SELECTED[1])); panel.hidden = false; panel.scrollIntoView?.({ behavior: "smooth", block: "nearest" }); }
-  else { panel.hidden = true; panel.replaceChildren(); }
-}
-
 export let MACKOLIK_SECILI_MACLAR = new Set();
 let MACKOLIK_SECILI_LIGLER = new Set();
 
@@ -64,12 +40,6 @@ export let MACKOLIK_TOPLU_ANALIZ_SONUCLARI = [];
 
 export function setMackolikBultenMaclari(maclar) {
   MACKOLIK_BULTEN_MACLARI = maclar;
-  if (MACKOLIK_COMPARE_SELECTED.length) {
-    const byId = new Map((Array.isArray(maclar) ? maclar : []).map(match => [String(match.id), match]));
-    MACKOLIK_COMPARE_SELECTED = MACKOLIK_COMPARE_SELECTED.map(match => byId.get(String(match.id)) || match);
-    const panel = document.getElementById("comparePanel");
-    if (panel && !panel.hidden && MACKOLIK_COMPARE_SELECTED.length === 2) renderComparePanel(panel, compareMatches(MACKOLIK_COMPARE_SELECTED[0], MACKOLIK_COMPARE_SELECTED[1]));
-  }
 }
 
 export function setMackolikSeciliMaclar(maclar) { MACKOLIK_SECILI_MACLAR = maclar; }
@@ -428,7 +398,7 @@ export function mackolikBulteniniGoster() {
       compare.textContent = compareIndex >= 0 ? (compareIndex + 1) + ". Maç" : "Karşılaştır";
       compare.setAttribute("aria-pressed", String(compareIndex >= 0));
       if (compareIndex >= 0) compare.classList.add("is-selected");
-      compare.addEventListener("click", () => compareMacSeciminiDegistir(match));
+      compare.addEventListener("click", () => void applyBulletinMatchOdds(match));
 
       const selectWrap = document.createElement("div");
       selectWrap.className = "bulletin-select-wrap";
