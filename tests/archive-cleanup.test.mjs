@@ -40,6 +40,12 @@ test("countFilledOdds counts only valid odds in a match row", () => {
     "2,5 Alt/Üst | Üst": "2.10"
   };
   assert.equal(countFilledOdds(row), 3);
+
+  const compactPrototype = Object.create(null);
+  Object.defineProperty(compactPrototype, "__exorCompact", { value: true });
+  Object.defineProperty(compactPrototype, "Maç Sonucu | 1", { value: "1.85" });
+  const compactRow = Object.create(compactPrototype);
+  assert.equal(countFilledOdds(compactRow), 1);
 });
 
 test("missing odds are marked without removing the match", () => {
