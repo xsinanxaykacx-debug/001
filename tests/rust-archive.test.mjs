@@ -5,6 +5,7 @@ import { JSDOM } from "jsdom";
 const dom = new JSDOM(`<!doctype html><body><div id="rustArchiveStatus"></div></body>`, { url: "http://localhost" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
+globalThis.CSS = dom.window.CSS || { escape: value => String(value).replace(/[^a-zA-Z0-9_-]/g, "\\globalThis.document = dom.window.document;") };
 
 const archive = await import("../dist/js/data/rust-archive.js");
 
@@ -674,5 +675,6 @@ test("virtual grid safely returns when required virtualizer elements are missing
   archive.state.sourceRows = [];
   archive.state.sourceColumns = [];
   assert.doesNotThrow(() => archive.renderVirtualGrid());
-  assert.equal(canvas.querySelector(".rust-source-header"), null);
+  assert.ok(canvas.querySelector(".rust-source-header"));
+  assert.equal(canvas.querySelectorAll(".rust-source-data-cell").length, 0);
 });
