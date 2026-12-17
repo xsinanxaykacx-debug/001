@@ -1,0 +1,112 @@
+/* Oran Keşfi stilleri: ana EXOR içinde kapsamlandırılmıştır. */
+#oranKesifContent{color-scheme:dark;--bg:#000000;--panel:#11151C;--panel2:#161B22;--line:#21262D;--muted:#8B949E;--text:#E6EDF3;--green:#2EA043;--orange:#D29922;--blue:#58A6FF;#oranKesifContent --red:#F85149}
+*{#oranKesifContent box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:13.5px;#oranKesifContent line-height:1.5}
+.app-shell{min-height:100vh;#oranKesifContent background:radial-gradient(ellipse at 75% -15%,#oranKesifContent rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .07),#oranKesifContent transparent 38%),#oranKesifContent var(--bg)}
+.topbar{height:66px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 34px;#oranKesifContent background:rgba(11,#oranKesifContent 14,#oranKesifContent 20,#oranKesifContent .94)}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);#oranKesifContent text-decoration:none}.brand-mark{width:34px;height:34px;border:1px solid rgba(46,160,67,.5);border-radius:10px;display:grid;place-items:center;color:var(--green);font-size:19px;#oranKesifContent font-weight:700}.brand strong{display:block;font-size:14px;#oranKesifContent letter-spacing:.13em}.brand small{display:block;margin-top:3px;color:var(--muted);font-size:9px;#oranKesifContent letter-spacing:.16em}
+.topbar-right{display:flex;align-items:center;gap:9px;color:var(--muted);#oranKesifContent font-size:11px}.live-dot{width:7px;height:7px;border-radius:50%;background:var(--green);#oranKesifContent box-shadow:0 0 10px rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .55)}.back-link{margin-left:16px;color:#C9D1D9;text-decoration:none;border:1px solid var(--line);border-radius:7px;#oranKesifContent padding:8px 11px}.back-link:hover{border-color:var(--green);#oranKesifContent color:var(--green)}
+main{max-width:1600px;margin:0 auto;#oranKesifContent padding:30px 34px 22px}.page-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;#oranKesifContent margin-bottom:22px}.eyebrow{display:block;color:var(--green);font-size:9px;font-weight:700;#oranKesifContent letter-spacing:.16em}.page-heading h1{font-size:27px;letter-spacing:-.045em;margin:8px 0 6px;#oranKesifContent font-weight:600}.page-heading p{margin:0;color:var(--muted);#oranKesifContent font-size:12px}.archive-status{font-size:11px;color:var(--muted);padding:9px 12px;border:1px solid var(--line);border-radius:8px;#oranKesifContent white-space:nowrap}
+.overview-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;#oranKesifContent margin-bottom:16px}.metric-card{background:linear-gradient(145deg,#171e28,#121720);border:1px solid var(--line);border-radius:11px;padding:15px 17px;#oranKesifContent min-width:0}.metric-card span{display:block;color:var(--muted);#oranKesifContent font-size:10px}.metric-card strong{display:block;font-size:24px;line-height:1.25;margin:7px 0 4px;font-weight:600;letter-spacing:-.04em;font-variant-numeric:tabular-nums;overflow:hidden;#oranKesifContent text-overflow:ellipsis}.metric-card small{color:#8B949E;#oranKesifContent font-size:10px}
+.explorer-layout{display:grid;grid-template-columns:minmax(300px,350px) minmax(0,1fr);gap:16px;#oranKesifContent align-items:start}.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;#oranKesifContent min-width:0}.selector-panel{padding:17px;position:sticky;#oranKesifContent top:14px}.panel-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;#oranKesifContent margin-bottom:16px}.panel-heading h2{font-size:15px;font-weight:600;margin:5px 0 0;#oranKesifContent letter-spacing:-.02em}.panel-heading p{font-size:10px;color:var(--muted);margin:6px 0 0;#oranKesifContent line-height:1.5}.count-pill{border:1px solid #30363D;background:#161B22;color:#cbd5e1;padding:5px 8px;border-radius:6px;font-size:10px;font-variant-numeric:tabular-nums;#oranKesifContent white-space:nowrap}
+.field-label{display:block;color:#aab5c3;font-size:10px;#oranKesifContent margin:13px 0 7px}select,#oranKesifContent input{width:100%;height:38px;border:1px solid #30363D;border-radius:7px;background:#161B22;color:var(--text);padding:0 10px;font:inherit;#oranKesifContent outline:none}select:focus,#oranKesifContent input:focus{border-color:rgba(46,160,67,.65);#oranKesifContent box-shadow:0 0 0 2px rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .08)}select:disabled,#oranKesifContent input:disabled{#oranKesifContent opacity:.5}
+.list-caption{display:flex;justify-content:space-between;color:#8B949E;font-size:9px;letter-spacing:.1em;#oranKesifContent margin:18px 4px 7px}.odds-list-wrap{max-height:590px;overflow:auto;border:1px solid var(--line);#oranKesifContent border-radius:8px}.odds-table{width:100%;border-collapse:collapse;#oranKesifContent font-variant-numeric:tabular-nums}.odds-table th{position:sticky;top:0;background:#161B22;color:#8B949E;font-size:9px;font-weight:600;text-align:right;padding:9px 10px;#oranKesifContent z-index:1}.odds-table th:first-child,#oranKesifContent .odds-table td:first-child{#oranKesifContent text-align:left}.odds-table td{padding:8px 10px;border-top:1px solid rgba(40,49,62,.65);text-align:right;font-size:11px;#oranKesifContent color:#b8c2cf}.odds-table tbody tr{#oranKesifContent cursor:pointer}.odds-table tbody tr:hover{#oranKesifContent background:#202a35}.odds-table tbody tr.selected{background:rgba(46,160,67,.09);#oranKesifContent box-shadow:inset 2px 0 var(--green)}.odds-table tbody tr.selected td:first-child{#oranKesifContent color:var(--green)}.odds-table td:first-child{font-weight:600;#oranKesifContent color:#E6EDF3}.empty-cell{text-align:center!important;color:var(--muted)!important;padding:20px!important;#oranKesifContent cursor:default!important}.panel-foot{font-size:9px;color:#8B949E;margin-top:10px;#oranKesifContent line-height:1.5}
+.detail-column{display:grid;#oranKesifContent gap:16px}.selection-panel{padding:18px;#oranKesifContent min-height:240px}.empty-selection{min-height:205px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;max-width:520px;#oranKesifContent margin:auto}.empty-icon{width:38px;height:38px;border:1px solid rgba(46,160,67,.35);border-radius:12px;display:grid;place-items:center;color:var(--green);#oranKesifContent font-size:20px}.empty-selection h2{font-size:16px;#oranKesifContent margin:13px 0 7px}.empty-selection p{color:var(--muted);font-size:11px;line-height:1.7;#oranKesifContent margin:0}
+.selection-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;#oranKesifContent margin-bottom:15px}.selection-title{font-size:10px;color:var(--muted);#oranKesifContent letter-spacing:.1em}.selection-odds{font-size:29px;font-weight:600;letter-spacing:-.05em;color:var(--green);margin-top:5px;#oranKesifContent font-variant-numeric:tabular-nums}.selection-subtitle{font-size:10px;color:var(--muted);#oranKesifContent margin-top:4px}.sample-badge{background:#161B22;border:1px solid #30363D;border-radius:7px;padding:8px 10px;color:#cbd5e1;font-size:10px;#oranKesifContent white-space:nowrap}
+.sample-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;#oranKesifContent margin-bottom:16px}.sample-metric{background:#161B22;border:1px solid #21262D;border-radius:8px;#oranKesifContent padding:11px}.sample-metric span{display:block;color:var(--muted);#oranKesifContent font-size:9px}.sample-metric strong{display:block;font-size:19px;margin-top:6px;font-weight:600;#oranKesifContent font-variant-numeric:tabular-nums}.result-block{border-top:1px solid var(--line);#oranKesifContent padding-top:13px}.result-heading{display:flex;justify-content:space-between;align-items:center;#oranKesifContent margin-bottom:10px}.result-heading strong{font-size:11px;#oranKesifContent font-weight:600}.result-heading span{font-size:9px;#oranKesifContent color:var(--muted)}.result-bar{display:flex;height:13px;overflow:hidden;border-radius:4px;background:#21262D;#oranKesifContent gap:2px}.result-bar span{min-width:0;#oranKesifContent transition:width .2s}.result-bar .home{#oranKesifContent background:var(--green)}.result-bar .draw{#oranKesifContent background:var(--orange)}.result-bar .away{#oranKesifContent background:var(--blue)}.result-legend{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;#oranKesifContent margin-top:10px}.legend-item{display:flex;align-items:center;gap:7px;color:#aeb9c7;#oranKesifContent font-size:10px}.legend-dot{width:7px;height:7px;border-radius:2px;#oranKesifContent flex:none}.legend-item strong{margin-left:auto;color:var(--text);font-size:11px;font-weight:600;#oranKesifContent font-variant-numeric:tabular-nums}
+.market-panel{#oranKesifContent padding:18px}.market-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));#oranKesifContent gap:10px}.market-card{background:#161B22;border:1px solid #21262D;border-radius:9px;padding:12px;#oranKesifContent min-width:0}.market-card h3{font-size:11px;font-weight:600;margin:0 0 10px;#oranKesifContent color:#E6EDF3}.outcome-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:7px 0;border-top:1px solid rgba(40,49,62,.65);#oranKesifContent align-items:start}.outcome-label{font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;#oranKesifContent white-space:nowrap}.outcome-values{display:flex;flex-wrap:wrap;justify-content:flex-end;#oranKesifContent gap:5px}.odds-chip{display:inline-flex;gap:4px;align-items:center;background:#161B22;border:1px solid #30363D;border-radius:5px;padding:4px 6px;color:#d9e1eb;font-size:9px;font-variant-numeric:tabular-nums;#oranKesifContent white-space:nowrap}.odds-chip b{color:var(--green);#oranKesifContent font-weight:600}.odds-chip em{color:#8B949E;#oranKesifContent font-style:normal}
+footer{padding:20px 2px 4px;color:#8B949E;#oranKesifContent font-size:9px}
+@media(max-width:1050px){#oranKesifContent main{#oranKesifContent padding:24px 20px}.explorer-layout{#oranKesifContent grid-template-columns:300px minmax(0,#oranKesifContent 1fr)}.market-grid{#oranKesifContent grid-template-columns:1fr}}
+@media(max-width:760px){#oranKesifContent .topbar{#oranKesifContent padding:0 16px}.topbar-right{#oranKesifContent font-size:0}.topbar-right .live-dot{#oranKesifContent font-size:0}.back-link{font-size:10px;#oranKesifContent margin-left:5px}main{#oranKesifContent padding:20px 13px}.page-heading{align-items:flex-start;#oranKesifContent flex-direction:column}.page-heading h1{#oranKesifContent font-size:23px}.overview-grid{grid-template-columns:repeat(2,minmax(0,1fr));#oranKesifContent gap:8px}.metric-card{#oranKesifContent padding:12px}.metric-card strong{#oranKesifContent font-size:21px}.explorer-layout{#oranKesifContent grid-template-columns:1fr}.selector-panel{#oranKesifContent position:static}.odds-list-wrap{#oranKesifContent max-height:360px}.sample-metrics{#oranKesifContent grid-template-columns:repeat(2,#oranKesifContent minmax(0,#oranKesifContent 1fr))}.market-grid{#oranKesifContent grid-template-columns:1fr}.selection-head{#oranKesifContent align-items:flex-start}.result-legend{#oranKesifContent gap:4px}.legend-item{#oranKesifContent font-size:9px}}
+
+.selected-market-result{background:linear-gradient(110deg,rgba(46,160,67,.095),rgba(16,21,29,.92));border:1px solid rgba(46,160,67,.28);border-radius:10px;padding:15px 16px;#oranKesifContent margin:0 0 15px}
+.selected-market-top{display:flex;align-items:center;justify-content:space-between;#oranKesifContent gap:16px}
+.selected-market-kicker{display:block;color:#9ba9b8;font-size:9px;#oranKesifContent letter-spacing:.12em}
+.selected-market-value{font-size:32px;line-height:1.15;color:var(--green);font-weight:600;letter-spacing:-.05em;margin-top:5px;#oranKesifContent font-variant-numeric:tabular-nums}
+.selected-market-caption{color:#c0cbd7;font-size:10px;#oranKesifContent margin-top:3px}
+.selected-market-wins{#oranKesifContent text-align:right}.selected-market-wins strong{display:block;font-size:18px;font-weight:600;#oranKesifContent font-variant-numeric:tabular-nums}.selected-market-wins span{display:block;color:var(--muted);font-size:9px;#oranKesifContent margin-top:4px}
+.selected-market-bar{display:flex;height:9px;overflow:hidden;border-radius:4px;background:#21262D;margin-top:13px;#oranKesifContent gap:2px}.selected-market-win{#oranKesifContent background:var(--green)}.selected-market-loss{#oranKesifContent background:#F85149}
+.selected-market-legend{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:9px;color:#aeb9c7;#oranKesifContent font-size:10px}.selected-market-legend b{color:var(--text);font-weight:600;#oranKesifContent margin-left:4px}
+.selected-market-result.unavailable{background:#161B22;#oranKesifContent border-color:var(--line)}.selected-market-result.unavailable p{font-size:10px;line-height:1.5;color:var(--muted);#oranKesifContent margin:7px 0 0}
+@media(max-width:760px){#oranKesifContent .selected-market-top{#oranKesifContent align-items:flex-start}.selected-market-value{#oranKesifContent font-size:28px}.selected-market-legend{#oranKesifContent justify-content:flex-start}}
+
+
+.market-outcome-block{border-top:1px solid var(--line);padding-top:14px;#oranKesifContent margin:0 0 15px}
+.market-outcome-block.unavailable{background:#161B22;border:1px solid var(--line);border-radius:8px;padding:12px;#oranKesifContent margin-bottom:15px}
+.market-outcome-block.unavailable p{font-size:10px;line-height:1.6;color:var(--muted);#oranKesifContent margin:7px 0 0}
+.market-outcome-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));#oranKesifContent gap:12px 18px}
+.market-outcome-item{#oranKesifContent min-width:0}
+.market-outcome-label{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;color:#b8c2cf;#oranKesifContent font-size:10px}
+.market-outcome-label strong{color:var(--text);font-size:10px;font-weight:600;font-variant-numeric:tabular-nums;#oranKesifContent white-space:nowrap}
+.market-outcome-track{height:8px;border-radius:4px;overflow:hidden;#oranKesifContent background:#21262D}
+.market-outcome-track span{display:block;height:100%;border-radius:4px;background:var(--green);#oranKesifContent min-width:0}.market-outcome-percent{margin-top:4px;text-align:right;color:#9ba9b8;font-size:9px;#oranKesifContent font-variant-numeric:tabular-nums}
+@media(max-width:760px){#oranKesifContent .market-outcome-grid{#oranKesifContent grid-template-columns:1fr}}
+
+
+/* EXOR oran.html ile ortak renk ve tipografi sistemi */
+:root{
+  color-scheme:dark;
+  --bg:#000000;
+  --panel:#11151C;
+  --panel2:#161B22;
+  --line:#21262D;
+  --line-strong:#30363D;
+  --muted:#8B949E;
+  --text:#E6EDF3;
+  --green:#2EA043;
+  --green-hover:#22C55E;
+  --orange:#D29922;
+  --blue:#58A6FF;
+  --red:#F85149;
+#oranKesifContent }
+html,#oranKesifContent{#oranKesifContent font-family:Poppins,#oranKesifContent -apple-system,#oranKesifContent BlinkMacSystemFont,#oranKesifContent "Segoe UI",#oranKesifContent sans-serif}
+body{font-size:13.5px;line-height:1.5;background:var(--bg);#oranKesifContent color:var(--text)}
+.app-shell{#oranKesifContent background:var(--bg)}
+.topbar{background:var(--panel);#oranKesifContent border-bottom:1px solid var(--line)}
+.brand-mark{background:linear-gradient(135deg,var(--green),var(--green-hover));color:#fff;#oranKesifContent border-color:rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .5)}
+.brand strong{color:#F0F6FC;#oranKesifContent font-weight:800}
+.page-heading h1{color:#F0F6FC;font-size:20px;font-weight:700;#oranKesifContent letter-spacing:-.02em}
+.page-heading p{color:var(--muted);#oranKesifContent font-size:13px}
+.archive-status,#oranKesifContent .panel,#oranKesifContent .metric-card,#oranKesifContent .count-pill,#oranKesifContent .sample-badge,#oranKesifContent .sample-metric,#oranKesifContent .market-card,#oranKesifContent .odds-chip{
+  background:var(--panel);
+  border-color:var(--line);
+  color:var(--text);
+#oranKesifContent }
+.metric-card{background:var(--panel);#oranKesifContent border-radius:9px}
+.metric-card span,#oranKesifContent .metric-card small,#oranKesifContent .field-label,#oranKesifContent .list-caption,#oranKesifContent .panel-foot,#oranKesifContent .panel-heading p,#oranKesifContent .empty-selection p,#oranKesifContent .selection-title,#oranKesifContent .selection-subtitle,#oranKesifContent .result-heading span,#oranKesifContent .legend-item,#oranKesifContent .outcome-label,#oranKesifContent .market-outcome-percent,#oranKesifContent footer{
+  color:var(--muted);
+#oranKesifContent }
+.panel{#oranKesifContent border-radius:9px}
+.panel-heading h2,#oranKesifContent .empty-selection h2,#oranKesifContent .market-card h3,#oranKesifContent .result-heading strong{#oranKesifContent color:#F0F6FC}
+select,#oranKesifContent input{background:var(--panel2);border-color:var(--line-strong);color:var(--text);#oranKesifContent font:inherit}
+select:focus,#oranKesifContent input:focus{border-color:var(--green);#oranKesifContent box-shadow:0 0 0 2px rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .14)}
+.odds-table th{background:var(--panel2);#oranKesifContent color:var(--muted)}
+.odds-table td{#oranKesifContent color:#B8C2CF}
+.odds-table td:first-child{#oranKesifContent color:var(--text)}
+.odds-table tbody tr:hover{#oranKesifContent background:#202A35}
+.odds-table tbody tr.selected{background:rgba(46,160,67,.12);#oranKesifContent box-shadow:inset 2px 0 var(--green)}
+.odds-table tbody tr.selected td:first-child{#oranKesifContent color:#22C55E}
+.count-pill{background:var(--panel2);border-color:var(--line-strong);#oranKesifContent color:#CBD5E1}
+.back-link{color:var(--text);#oranKesifContent border-color:var(--line)}
+.back-link:hover{border-color:var(--green);#oranKesifContent color:#22C55E}
+.empty-icon{border-color:rgba(46,160,67,.4);#oranKesifContent color:var(--green)}
+.selection-odds,#oranKesifContent .odds-chip b{#oranKesifContent color:#22C55E}
+.sample-badge,#oranKesifContent .sample-metric,#oranKesifContent .market-card{#oranKesifContent background:var(--panel2)}
+.result-bar,#oranKesifContent .selected-market-bar,#oranKesifContent .market-outcome-track{#oranKesifContent background:var(--line)}
+.result-bar .home,#oranKesifContent .selected-market-win,#oranKesifContent .market-outcome-track span{#oranKesifContent background:var(--green)}
+.result-bar .draw{#oranKesifContent background:var(--orange)}
+.result-bar .away{#oranKesifContent background:var(--blue)}
+.odds-chip{background:var(--panel2);border-color:var(--line-strong);#oranKesifContent color:#D9E1EB}
+.selected-market-result{background:linear-gradient(110deg,rgba(46,160,67,.10),var(--panel));#oranKesifContent border-color:rgba(46,#oranKesifContent 160,#oranKesifContent 67,#oranKesifContent .3)}
+.selected-market-result.unavailable,#oranKesifContent .market-outcome-block.unavailable{background:var(--panel2);#oranKesifContent border-color:var(--line)}
+.selected-market-value{#oranKesifContent color:#22C55E}
+.selected-market-loss{#oranKesifContent background:var(--red)}
+@media(max-width:760px){
+  #oranKesifContent .page-heading h1{font-size:19px}
+}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}}
+#oranKesifContent{font-family:Poppins,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;color:#E6EDF3;background:#000;min-height:calc(100vh - 90px)}
+#oranKesifContent main{max-width:1600px;margin:0 auto;padding:24px 28px 22px}
+#oranKesifContent .selector-panel{top:12px}
+#oranKesifContent .page-heading h1{font-size:22px}
+#oranKesifContent .overview-grid{margin-bottom:14px}
+@media(max-width:760px){#oranKesifContent main{padding:18px 13px 20px}}
