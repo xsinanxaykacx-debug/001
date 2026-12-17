@@ -853,8 +853,10 @@ export async function mackolikBultenMaciniSec(match, button, options = {}) {
     if (!options.silent) document.getElementById("macSonuclari")?.scrollIntoView({ behavior: "smooth", block: "start" });
     await eslestir(match);
   } catch (error) {
-    if (status) status.textContent = "Maç seçimi tamamlanamadı";
-    durumMesajiGoster("İddaa.com maç oranları aktarılamadı: " + error.message, "status-msg status-err");
+    const detail = error?.message || String(error || "Bilinmeyen hata");
+    console.error("[EXOR Tekli Analiz] Bülten maçı seçilemedi:", error);
+    if (status) status.textContent = "Tekli analiz başlatılamadı: " + detail;
+    durumMesajiGoster("Tekli analiz başlatılamadı: " + detail, "status-msg status-err");
   } finally {
     if (button) button.disabled = false;
   }
