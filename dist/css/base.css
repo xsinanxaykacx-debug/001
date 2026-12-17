@@ -674,3 +674,8 @@ th { background:var(--surface-2); }
   .topbar .main-nav a { padding: 7px 8px; font-size: 10px; }
   .topbar .theme-icon-btn { width: 32px; height: 32px; }
 }
+
+
+@layer r600 {
+.archive-title-static { display:inline-flex; align-items:center; padding:0; color:inherit; font:inherit; cursor:default; }
+}
