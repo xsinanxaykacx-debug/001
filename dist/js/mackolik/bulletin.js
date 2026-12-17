@@ -394,7 +394,7 @@ export function mackolikBulteniniGoster() {
       compare.type = "button";
       compare.className = "btn-secondary btn-sm compare-match-button";
       compare.dataset.matchId = String(match.id);
-      compare.textContent = "Karşılaştır";
+      compare.textContent = "Arşivde Ara";
       compare.setAttribute("aria-pressed", "false");
       compare.addEventListener("click", () => void applyBulletinMatchOdds(match));
 
