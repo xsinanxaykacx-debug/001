@@ -1,4 +1,9 @@
 import "./analysis/odds-explorer.js?v=8";
+
+window.EXOR_CONFIG = {
+  ...(window.EXOR_CONFIG || {}),
+  rustApi: window.EXOR_CONFIG?.rustApi || "http://127.0.0.1:8001"
+};
 // EXOR Faz 1 — ortak çekirdek ve eski global API köprüleri
 import * as stats from "./core/stats.js";
 import { initExorAnimations } from "./ui/animations.js?v=20261214-anim1";
