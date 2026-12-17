@@ -187,3 +187,107 @@ test("bulletin odds application reports unavailable source schema without throwi
     globalThis.fetch = originalFetch;
   }
 });
+
+
+test("bulletin combination search rejects partial backend matches and keeps exact odds only", async () => {
+  const requests = [];
+  const progress = [];
+  const odds = [
+    { ordinal: 10, index: 0, odd: 2.1 },
+    { ordinal: 11, index: 1, odd: 3.2 }
+  ];
+  const result = await archive.searchArchiveBulletinCombinations({
+    odds,
+    baseParams: new URLSearchParams("filter.10=old&filter_min.11=1.2&team=Ev"),
+    columns: [{ name: "Lig" }],
+    request: async path => {
+      requests.push(path);
+      return {
+        total: 3,
+        columns: [{ name: "Ms Skor" }],
+        rows: [
+          { id: 1, values: ["2,10", "3.20"] },
+          { id: 2, values: ["2.10", "3.21"] },
+          { id: 3, values: ["2.11", "3.20"] },
+          { id: null, values: ["2.10", "3.20"] }
+        ]
+      };
+    },
+    onProgress: item => progress.push(item)
+  });
+  assert.equal(result.matchedLevel, 2);
+  assert.deepEqual(result.matchedRows.map(row => row.id), [1]);
+  assert.deepEqual([...result.matchedOrdinals], [10, 11]);
+  assert.equal(result.checkedQueries, 1);
+  assert.equal(result.columns[0].name, "Ms Skor");
+  assert.equal(progress[0].rowCount, 1);
+  const params = new URL("http://localhost" + requests[0]).searchParams;
+  assert.equal(params.get("filter.10"), "=2.10");
+  assert.equal(params.get("filter.11"), "=3.20");
+  assert.equal(params.get("team"), "Ev");
+});
+
+test("bulletin combination search falls back to smaller groups and highlights the strongest combination", async () => {
+  const odds = [
+    { ordinal: 1, index: 0, odd: 2.1 },
+    { ordinal: 2, index: 1, odd: 3.1 },
+    { ordinal: 3, index: 2, odd: 4.1 }
+  ];
+  const result = await archive.searchArchiveBulletinCombinations({
+    odds,
+    request: async path => {
+      const params = new URL("http://localhost" + path).searchParams;
+      const active = [1, 2, 3].filter(ordinal => params.has("filter." + ordinal));
+      if (active.length === 3) return { total: 0, rows: [] };
+      if (active.join(",") === "1,2") {
+        return { total: 1, rows: [{ id: "12", values: ["2.10", "3.10", "4.10"] }] };
+      }
+      if (active.join(",") === "1,3") {
+        return { total: 2, rows: [
+          { id: "13a", values: ["2.10", "3.10", "4.10"] },
+          { id: "13b", values: ["2.10", "3.10", "4.10"] }
+        ] };
+      }
+      return { total: 0, rows: [] };
+    }
+  });
+  assert.equal(result.checkedQueries, 4);
+  assert.equal(result.matchedRows.length, 3);
+  assert.equal(result.matchedLevel, 2);
+  assert.deepEqual([...result.matchedOrdinals], [1, 3]);
+});
+
+test("bulletin combination search paginates all matching archive rows", async () => {
+  const offsets = [];
+  const result = await archive.searchArchiveBulletinCombinations({
+    odds: [
+      { ordinal: 1, index: 0, odd: 2.1 },
+      { ordinal: 2, index: 1, odd: 3.1 }
+    ],
+    request: async path => {
+      const params = new URL("http://localhost" + path).searchParams;
+      const offset = Number(params.get("offset"));
+      offsets.push(offset);
+      const rows = offset === 0
+        ? Array.from({ length: 500 }, (_, index) => ({ id: index, values: ["2.10", "3.10"] }))
+        : [{ id: 500, values: ["2.10", "3.10"] }];
+      return { total: 501, rows };
+    }
+  });
+  assert.deepEqual(offsets, [0, 500]);
+  assert.equal(result.checkedQueries, 2);
+  assert.equal(result.matchedRows.length, 501);
+});
+
+test("bulletin combination search propagates archive API failures to its caller", async () => {
+  await assert.rejects(
+    archive.searchArchiveBulletinCombinations({
+      odds: [
+        { ordinal: 1, index: 0, odd: 2.1 },
+        { ordinal: 2, index: 1, odd: 3.1 }
+      ],
+      request: async () => { throw new Error("Rust API kapalı"); }
+    }),
+    /Rust API kapalı/
+  );
+});
