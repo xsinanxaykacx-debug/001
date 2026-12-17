@@ -1,4 +1,4 @@
-const API_BASE = "http://127.0.0.1:8001";
+const getApiBase = () => (typeof window !== "undefined" && window.EXOR_CONFIG?.rustApi) || "http://127.0.0.1:8001";
 const PAGE_SIZE = 500;
 const ROW_HEIGHT = 34;
 const DEFAULT_COLUMN_WIDTH = 112;
@@ -61,7 +61,7 @@ function makeCell(value, className = "") {
 }
 
 async function api(path, options = {}) {
-  const response = await fetch(API_BASE + path, {
+  const response = await fetch(getApiBase() + path, {
     method: "GET",
     cache: "no-store",
     headers: { Accept: "application/json" },
