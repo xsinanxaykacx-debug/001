@@ -763,11 +763,21 @@ async function runArchiveBulletinMatch(match) {
           if (Array.isArray(result.columns) && result.columns.length) columns = result.columns;
           const rows = Array.isArray(result.rows) ? result.rows : [];
           for (const row of rows) {
-            if (row && row.id != null) {
-              const id = String(row.id);
-              combinationRows.set(id, row);
-              rowMap.set(id, row);
-            }
+            if (!row || row.id == null || !Array.isArray(row.values)) continue;
+
+            // Verify every requested odds value against the actual returned
+            // source cells. This prevents a backend text/partial filter from
+            // leaking unrelated archive rows into the visible result table.
+            const exactCombinationMatch = combination.every(item => {
+              const raw = row.values[item.index];
+              const value = Number(String(raw ?? "").trim().replace(",", "."));
+              return Number.isFinite(value) && Math.abs(value - item.odd) < 0.000001;
+            });
+            if (!exactCombinationMatch) continue;
+
+            const id = String(row.id);
+            combinationRows.set(id, row);
+            rowMap.set(id, row);
           }
           offset += rows.length;
           checkedQueries++;
