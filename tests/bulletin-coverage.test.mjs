@@ -248,11 +248,9 @@ test("bulletin renderer distinguishes an empty bulletin from a filter with no ma
   bulletin.setMackolikBultenMaclari([
     { id: "one", home: "Ev", away: "Dep", league: "Lig A", time: "20:00", date: "17/12/2026", odds: {} }
   ]);
-  const league = document.createElement("select");
-  league.id = "bulletinLeagueFilter";
-  league.innerHTML = '<option value="Lig B" selected>Lig B</option>';
+  const league = document.getElementById("bulletinLeagueFilter");
+  if (!league.querySelector('option[value="Lig B"]')) league.add(new Option("Lig B", "Lig B"));
   league.value = "Lig B";
-  document.body.appendChild(league);
   bulletin.mackolikBulteniniGoster();
   assert.match(list.textContent, /Seçilen lig ve saat aralığında maç bulunamadı/);
 });
