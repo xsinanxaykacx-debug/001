@@ -25,7 +25,6 @@ const dom = new JSDOM(`<!doctype html><body>
       </div>
     </div>
   </div>
-  <section id="comparePanel" hidden></section>
 </body>`, { url: "http://localhost" });
 globalThis.window = dom.window;
 globalThis.document = dom.window.document;
