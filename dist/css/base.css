@@ -679,3 +679,10 @@ th { background:var(--surface-2); }
 @layer r600 {
 .archive-title-static { display:inline-flex; align-items:center; padding:0; color:inherit; font:inherit; cursor:default; }
 }
+
+
+/* EXOR archive panel is permanently expanded; the actions hamburger remains independent. */
+#archiveSectionContent,
+#archiveSectionContent[hidden] {
+  display: block !important;
+}
