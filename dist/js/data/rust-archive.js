@@ -971,7 +971,7 @@ export async function runArchiveBulletinMatch(match) {
   }
 }
 
-function renderRows(matches) {
+export function renderRows(matches) {
   const body = byId("rustArchiveRows");
   if (!body) return;
   const fragment = document.createDocumentFragment();
@@ -1001,7 +1001,7 @@ function renderRows(matches) {
   }
 }
 
-function renderDistribution(containerId, items, total) {
+export function renderDistribution(containerId, items, total) {
   const container = byId(containerId);
   if (!container) return;
   container.replaceChildren();
