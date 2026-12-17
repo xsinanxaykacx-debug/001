@@ -193,5 +193,5 @@ test("single bulletin analysis reports missing selected odds and always re-enabl
     id: "empty-odds", home: "Ev", away: "Dep", league: "Lig", odds: {}
   }, button, { silent: true });
   assert.equal(button.disabled, false);
-  assert.match(status.textContent, /oran bulunamadı/);
+  assert.match(status.textContent, /oranı bulunamadı/);
 });
