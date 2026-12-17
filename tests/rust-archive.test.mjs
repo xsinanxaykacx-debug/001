@@ -291,3 +291,17 @@ test("bulletin combination search propagates archive API failures to its caller"
     /Rust API kapalı/
   );
 });
+
+
+test("bulletin combination search returns an empty result without calling the archive API when no odds exist", async () => {
+  let called = false;
+  const result = await archive.searchArchiveBulletinCombinations({
+    odds: [],
+    request: async () => { called = true; throw new Error("API should not be called"); }
+  });
+  assert.equal(called, false);
+  assert.deepEqual(result.matchedRows, []);
+  assert.equal(result.matchedLevel, 0);
+  assert.equal(result.checkedQueries, 0);
+  assert.equal(result.matchedOrdinals.size, 0);
+});
