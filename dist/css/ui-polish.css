@@ -1,0 +1,158 @@
+/* EXOR UI polish — applied principles from apple-design, better-ui,
+   fluid-functionalism and interaction-design.
+   Existing tokens, density, Rust/HTML architecture and page behavior stay intact. */
+
+:root {
+  --exor-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --exor-ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+/* A floating, translucent toolbar keeps the page context visible beneath it. */
+.topbar {
+  background: color-mix(in srgb, var(--surface) 88%, transparent);
+  border-color: color-mix(in srgb, var(--border) 82%, transparent);
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.075);
+  -webkit-backdrop-filter: blur(16px) saturate(150%);
+  backdrop-filter: blur(16px) saturate(150%);
+}
+
+/* Press feedback starts immediately; no layout-affecting animation. */
+button,
+button *,
+.theme-icon-btn {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  transition:
+    color 140ms ease,
+    background-color 140ms ease,
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    opacity 140ms ease,
+    transform 100ms ease-out;
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.56;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent, #168BD2);
+  outline-offset: 3px;
+}
+
+input,
+select,
+textarea {
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  border-color: var(--accent, #168BD2);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent, #168BD2) 18%, transparent);
+}
+
+/* Hover is reserved for devices that actually have a hover-capable pointer. */
+@media (hover: hover) and (pointer: fine) {
+  button:not(:disabled):hover {
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.08);
+  }
+
+  .theme-icon-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--primary);
+  }
+
+  .card,
+  .analysis-detail-card,
+  .overview-card,
+  .analysis-card,
+  .odd-cell,
+  .fcell {
+    transition:
+      border-color 150ms ease,
+      box-shadow 150ms ease;
+  }
+
+  .odd-cell:hover,
+  .fcell:hover {
+    border-color: color-mix(in srgb, var(--primary) 42%, var(--border));
+  }
+
+  .stat-chip.clickable:hover {
+    border-color: var(--primary);
+  }
+
+  .main-nav a {
+    transition:
+      color 140ms ease,
+      background-color 140ms ease,
+      border-color 140ms ease;
+  }
+}
+
+/* Keep scroll gestures inside data surfaces instead of chaining to the page. */
+.table-wrap,
+.archive-table-wrap,
+.odds-list-wrap {
+  overscroll-behavior: contain;
+}
+
+/* Translucency is optional: preserve a solid, legible toolbar when requested. */
+@media (prefers-reduced-transparency: reduce) {
+  .topbar {
+    background: var(--surface);
+    border-color: var(--border);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+
+@media (prefers-contrast: more) {
+  .topbar,
+  .card,
+  .analysis-detail-card,
+  .overview-card,
+  .analysis-card,
+  .odd-cell,
+  .fcell {
+    border-color: var(--border-strong);
+  }
+}
+
+/* Existing reduced-motion policy remains authoritative; no new motion is forced. */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  input,
+  select,
+  textarea,
+  .main-nav a,
+  .card,
+  .analysis-detail-card,
+  .overview-card,
+  .analysis-card,
+  .odd-cell,
+  .fcell {
+    transition-duration: 0.01ms !important;
+  }
+
+  button:active:not(:disabled),
+  .theme-icon-btn:hover {
+    transform: none;
+  }
+}
