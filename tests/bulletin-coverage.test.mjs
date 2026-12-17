@@ -361,3 +361,113 @@ test("bulk Excel export refuses to write when the EXOR folder is not connected",
     globalThis.EXORStorage = originalStorage;
   }
 });
+
+
+test("bulletin fetch fills today's date, loads matches and starts live refresh", async () => {
+  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn","bulletinLastUpdated","bulletinLiveToggle","bulletinLiveBadge"]) document.getElementById(id)?.remove();
+  const list = document.createElement("div");
+  list.id = "bulletinList";
+  const status = document.createElement("div");
+  status.id = "bulletinStatus";
+  const date = document.createElement("input");
+  date.id = "bulletinDate";
+  const button = document.createElement("button");
+  button.id = "bulletinLoadBtn";
+  const updated = document.createElement("div");
+  updated.id = "bulletinLastUpdated";
+  const liveButton = document.createElement("button");
+  liveButton.id = "bulletinLiveToggle";
+  const liveBadge = document.createElement("div");
+  liveBadge.id = "bulletinLiveBadge";
+  const liveLabel = document.createElement("span");
+  liveLabel.className = "bulletin-live-label";
+  liveBadge.appendChild(liveLabel);
+  document.body.append(list, status, date, button, updated, liveButton, liveBadge);
+  const now = new Date();
+  const eventDate = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 12, 0, 0);
+  const event = {
+    sid: 1, i: 99123, hn: "Ev Takımı", an: "Deplasman", d: Math.floor(eventDate.getTime() / 1000),
+    ci: 77, s: 0, m: [{ t: 1, st: 1, o: [
+      { n: "1", odd: "2.10" }, { n: "0", odd: "3.20" }, { n: "2", odd: "4.50" }
+    ] }]
+  };
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async input => {
+    const url = new URL(String(input), "http://localhost");
+    const path = decodeURIComponent(url.searchParams.get("path") || "");
+    let data = [];
+    if (path === "/sportsbook/competitions") data = [{ i: 77, n: "Süper Lig", cid: "TR" }];
+    else if (path.startsWith("/sportsbook/events?st=1&type=0")) data = { events: [event] };
+    else if (path.startsWith("/sportsbook/events?st=1&type=1")) data = { events: [] };
+    return { ok: true, json: async () => ({ isSuccess: true, data }) };
+  };
+  try {
+    await bulletin.mackolikBulteniniCek({ silent: true });
+    assert.match(date.value, /^\d{4}-\d{2}-\d{2}$/);
+    assert.match(list.textContent, /Ev Takımı - Deplasman/);
+    assert.match(status.textContent, /1 futbol maçı/);
+    assert.notEqual(updated.textContent, "");
+    assert.equal(button.disabled, false);
+    assert.equal(liveButton.textContent, "Durdur");
+    assert.equal(liveLabel.textContent, "Canlı");
+  } finally {
+    bulletin.mackolikCanliGuncellemeyiDurdur();
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("silent bulletin refresh preserves the last visible data after an API failure", async () => {
+  for (const id of ["bulletinList","bulletinStatus","bulletinDate","bulletinLoadBtn"]) document.getElementById(id)?.remove();
+  const list = document.createElement("div");
+  list.id = "bulletinList";
+  list.textContent = "Önceki bülten verisi";
+  const status = document.createElement("div");
+  status.id = "bulletinStatus";
+  const date = document.createElement("input");
+  date.id = "bulletinDate";
+  date.value = "2026-12-17";
+  const button = document.createElement("button");
+  button.id = "bulletinLoadBtn";
+  document.body.append(list, status, date, button);
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async () => ({ ok: false, status: 503, json: async () => ({ message: "Servis geçici olarak kapalı" }) });
+  try {
+    await bulletin.mackolikBulteniniCek({ silent: true });
+    assert.equal(list.textContent, "Önceki bülten verisi");
+    assert.match(status.textContent, /Otomatik yenileme başarısız/);
+    assert.equal(button.disabled, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test("bulk progress renderer clamps percentages and supports custom labels", () => {
+  const progress = document.createElement("div");
+  progress.id = "bulkProgress";
+  const track = document.createElement("div");
+  track.className = "bulk-progress-track";
+  progress.appendChild(track);
+  const bar = document.createElement("div");
+  bar.id = "bulkProgressBar";
+  const text = document.createElement("div");
+  text.id = "bulkProgressText";
+  const percent = document.createElement("div");
+  percent.id = "bulkProgressPercent";
+  document.body.append(progress, bar, text, percent);
+  bulletin.bulkIlerlemeGuncelle(3, 4, "Üç maç tamamlandı");
+  assert.equal(progress.hidden, false);
+  assert.equal(bar.style.width, "75%");
+  assert.equal(track.getAttribute("aria-valuenow"), "75");
+  assert.equal(percent.textContent, "75%");
+  assert.equal(text.textContent, "Üç maç tamamlandı");
+  bulletin.bulkIlerlemeGuncelle(99, 4);
+  assert.equal(bar.style.width, "100%");
+  assert.equal(text.textContent, "4 / 4 maç tamamlandı");
+});
+
+test("bulk analysis exits without touching the UI when no matches are selected", async () => {
+  bulletin.setMackolikBultenMaclari([{ id: "not-selected", home: "Ev", away: "Dep" }]);
+  bulletin.setMackolikSeciliMaclar(new Set());
+  await bulletin.mackolikSecilenleriTopluAnalizEt();
+  assert.equal(bulletin.MACKOLIK_TOPLU_ANALIZ_SONUCLARI.length, 0);
+});
