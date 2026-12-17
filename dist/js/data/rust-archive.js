@@ -695,10 +695,119 @@ function summarizeBulletinRows(rows, columns) {
 }
 
 function renderArchiveBulletinAction() {
-  const section = byId("rustArchiveBulletinProfile");
-  if (section) {
+  const pager = byId("rustArchiveCount")?.closest(".rust-archive-pager");
+  if (!pager) return;
+  let section = byId("rustArchiveBulletinProfile");
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "rustArchiveBulletinProfile";
+    section.className = "recommendation-panel";
+    pager.insertAdjacentElement("afterend", section);
+  }
+  section.replaceChildren();
+  if (!state.total || !state.sourceRows.length || !state.sourceGridActive) {
     section.hidden = true;
-    section.replaceChildren();
+    return;
+  }
+  section.hidden = false;
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "btn-primary";
+  button.textContent = "Bültende Eşleşen Maçları Bul";
+  button.addEventListener("click", () => runArchiveBulletinMatch(section, button));
+  section.appendChild(button);
+}
+
+function renderArchiveBulletinMatches(section, found, keys, archiveCount) {
+  const results = document.createElement("div");
+  results.className = "recommendation-list";
+  const summary = document.createElement("div");
+  summary.className = "recommendation-subtitle";
+  summary.textContent = "Arşiv filtresinde " + formatNumber(archiveCount) +
+    " maç · Oran profili karşılaştırmasında " + keys.length +
+    " market · Bülten eşleşmesi " + found.length;
+  results.appendChild(summary);
+  if (!found.length) {
+    const empty = document.createElement("div");
+    empty.className = "recommendation-empty";
+    empty.textContent = "±0,05 toleransla aynı oran profiline uyan bülten maçı bulunamadı. Eşleşme için en az iki ortak market oranının bulunması gerekir.";
+    results.appendChild(empty);
+  } else {
+    for (const item of found) {
+      const card = document.createElement("article");
+      card.className = "recommendation-item";
+      const heading = document.createElement("div");
+      heading.className = "recommendation-market";
+      heading.textContent = item.match.league + " · " + item.match.date + " " + item.match.time;
+      const teams = document.createElement("div");
+      teams.className = "recommendation-choice";
+      teams.textContent = item.match.home + " – " + item.match.away;
+      const odds = document.createElement("div");
+      odds.className = "recommendation-meta";
+      odds.textContent = item.values.map(value => value.key + " " + value.odd).join(" · ");
+      const historical = document.createElement("div");
+      historical.className = "recommendation-meta";
+      historical.textContent = "En yakın arşiv oran profili farkı: " +
+        item.difference.toFixed(3).replace(".", ",");
+      card.append(heading, teams, odds, historical);
+      results.appendChild(card);
+    }
+  }
+  section.appendChild(results);
+}
+
+function runArchiveBulletinMatch(section, button) {
+  button.disabled = true;
+  button.textContent = "Bülten oranları karşılaştırılıyor…";
+  try {
+    const columns = getArchiveOddsColumns();
+    if (columns.length < 2) {
+      throw new Error("Arşiv tablosunda bültenle karşılaştırılabilecek oran sütunları bulunamadı.");
+    }
+    const archiveProfiles = [];
+    for (const row of state.sourceRows) {
+      const profile = {};
+      for (const column of columns) {
+        const value = Number(String(row.values?.[column.index] ?? "").replace(",", "."));
+        if (Number.isFinite(value) && value > 1) profile[column.key] = value;
+      }
+      if (Object.keys(profile).length >= 2) archiveProfiles.push(profile);
+    }
+    if (!archiveProfiles.length) throw new Error("Filtrelenmiş arşiv satırlarında kullanılabilir oran profili yok.");
+    const bulletin = getCurrentBulletin().filter(match => match && !match.finished);
+    if (!bulletin.length) throw new Error("Önce Bülten bölümünden İddaa.com bültenini çek.");
+    const found = [];
+    for (const match of bulletin) {
+      const odds = match.odds || {};
+      let best = null;
+      for (const profile of archiveProfiles) {
+        const common = Object.keys(profile).filter(key => {
+          const actual = Number(String(odds[key] ?? "").replace(",", "."));
+          return Number.isFinite(actual) && actual > 1;
+        });
+        if (common.length < 2) continue;
+        const differences = common.map(key => Math.abs(Number(odds[key]) - profile[key]));
+        if (differences.some(value => value > 0.0500001)) continue;
+        const average = differences.reduce((sum, value) => sum + value, 0) / differences.length;
+        if (!best || average < best.difference) {
+          best = {
+            difference: average,
+            values: common.map(key => ({ key, odd: odds[key] }))
+          };
+        }
+      }
+      if (best) found.push({ match, ...best });
+    }
+    found.sort((a, b) => a.difference - b.difference);
+    renderArchiveBulletinMatches(section, found, columns, state.total);
+  } catch (error) {
+    const message = document.createElement("div");
+    message.className = "recommendation-empty";
+    message.textContent = error?.message || String(error);
+    section.appendChild(message);
+  } finally {
+    button.disabled = false;
+    button.textContent = "Bültende Eşleşen Maçları Bul";
   }
 }
 
