@@ -503,3 +503,41 @@ test("archive grid and filter history safely no-op before virtual grid initializ
   archive.renderVirtualGrid();
   assert.equal(document.querySelector(".rust-source-header"), null);
 });
+
+
+test("archive result table renders full match rows and an empty-state row", () => {
+  document.getElementById("rustArchiveRows")?.remove();
+  const body = document.createElement("tbody");
+  body.id = "rustArchiveRows";
+  document.body.appendChild(body);
+  archive.renderRows([{
+    date: "17/12/2026", time: "20:00", league: "Süper Lig",
+    home_team: "Ev", away_team: "Dep", ht_score: "1-0", score: "2-1", matched_odds: 2.125
+  }]);
+  assert.equal(body.querySelectorAll("tr").length, 1);
+  assert.equal(body.querySelectorAll("td").length, 7);
+  assert.equal(body.querySelectorAll("td")[3].textContent, "Ev – Dep");
+  assert.equal(body.querySelectorAll("td")[6].textContent, "2,125");
+  archive.renderRows([]);
+  assert.equal(body.querySelectorAll("tr").length, 1);
+  assert.equal(body.querySelector("td").colSpan, 7);
+  assert.match(body.textContent, /Filtrelerle eşleşen maç bulunamadı/);
+});
+
+test("archive distribution renderer clamps bar widths and handles zero denominators", () => {
+  document.getElementById("distributionFixture")?.remove();
+  const host = document.createElement("div");
+  host.id = "distributionFixture";
+  document.body.appendChild(host);
+  archive.renderDistribution("distributionFixture", [
+    { label: "Normal", count: 25, color: "success" },
+    { label: "Over", count: 150, color: "warning" },
+    { label: "Negative", count: -10, color: "danger" }
+  ], 100);
+  const bars = [...host.querySelectorAll(".rust-archive-dist-bar")];
+  assert.deepEqual(bars.map(bar => bar.style.width), ["25%", "100%", "0%"]);
+  assert.match(host.textContent, /Normal/);
+  archive.renderDistribution("distributionFixture", [{ label: "Empty", count: 10 }], 0);
+  assert.equal(host.querySelector(".rust-archive-dist-bar").style.width, "0%");
+  assert.match(host.textContent, /%0,0/);
+});
