@@ -79,3 +79,16 @@ test('ana gezinme güncel EXOR bölümlerine bağlanıyor', () => {
   assert.match(html, /href="#exorAnalysisHistory"/);
   assert.match(html, /id="forwardValidationPanel"/);
 });
+
+test('nav labels overlay icons without resizing navigation items', () => {
+  const baseCss = readFileSync(new URL('../dist/css/base.css', import.meta.url), 'utf8');
+  const polish = baseCss.split('/* EXOR navigation polish: reveal labels without changing the nav layout. */')[1] || '';
+  assert.match(polish, /flex: 0 0 44px/);
+  assert.match(polish, /width: 44px/);
+  assert.match(polish, /\.nav-label\s*\{[\s\S]*?position: absolute/);
+  assert.match(polish, /transform: translate\(-50%, -50%\) scale\(1\)/);
+  assert.doesNotMatch(polish, /transition:\s*flex-basis/);
+  assert.match(polish, /@media \(max-width: 700px\)/);
+  assert.match(polish, /@media \(prefers-reduced-motion: reduce\)/);
+  assert.match(polish, /transition: none !important/);
+});
