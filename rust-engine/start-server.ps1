@@ -4,6 +4,12 @@ param(
 )
 
 $ErrorActionPreference = "Stop"
+# Rust/Cargo çıktısını Windows konsolunda UTF-8 göster.
+$utf8 = New-Object System.Text.UTF8Encoding($false)
+[Console]::InputEncoding = $utf8
+[Console]::OutputEncoding = $utf8
+$OutputEncoding = $utf8
+& cmd.exe /d /c "chcp 65001 >nul"
 
 $rustRoot = $PSScriptRoot
 $repoRoot = Split-Path -Parent $rustRoot
