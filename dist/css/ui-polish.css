@@ -156,3 +156,30 @@ textarea:focus-visible {
     transform: none;
   }
 }
+
+
+/* BÜLTEN typography: loaded last so desktop/mobile legacy rules cannot override it. */
+#bulten .bulletin-league {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+}
+#bulten .bulletin-teams {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+#bulten .bulletin-odd,
+#bulten .bulletin-odd-value {
+  font-size: 12px !important;
+  font-weight: 400 !important;
+}
+#bulten button {
+  box-sizing: border-box !important;
+  height: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  padding: 0 12px !important;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1 !important;
+  letter-spacing: 0 !important;
+}
