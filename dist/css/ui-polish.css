@@ -214,3 +214,26 @@ textarea:focus-visible {
 #filtrePaneli .acc-header {
   justify-content: space-between !important;
 }
+
+
+/* FILTER PANEL bulk-clear actions: distinct, high-contrast colors. */
+#filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniTemizle()"] {
+  color: #0B0E14 !important;
+  background: #F5B942 !important;
+  border: 1px solid #D99A1B !important;
+  font-weight: 500 !important;
+}
+#filtrePaneli .filter-bulk-tools button[onclick="isaretliMarketleriTemizle()"] {
+  color: #FFFFFF !important;
+  background: #D9485F !important;
+  border: 1px solid #B83249 !important;
+  font-weight: 500 !important;
+}
+#filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniTemizle()"]:hover {
+  background: #FFD166 !important;
+  border-color: #F5B942 !important;
+}
+#filtrePaneli .filter-bulk-tools button[onclick="isaretliMarketleriTemizle()"]:hover {
+  background: #EF5B70 !important;
+  border-color: #D9485F !important;
+}
