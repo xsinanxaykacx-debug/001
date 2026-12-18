@@ -183,3 +183,34 @@ textarea:focus-visible {
   line-height: 1 !important;
   letter-spacing: 0 !important;
 }
+
+/* FILTER PANEL typography and left-aligned controls */
+#filtrePaneli .card-title,
+#filtrePaneli .acc-header,
+#filtrePaneli .acc-left,
+#filtrePaneli .acc-meta,
+#filtrePaneli .acc-body,
+#filtrePaneli .market-select-cell,
+#filtrePaneli .market-select-cell label,
+#filtrePaneli .fcell,
+#filtrePaneli .fcell label,
+#filtrePaneli .fcell-label-row,
+#filtrePaneli .fcell-market-check,
+#filtrePaneli .filter-bulk-tools button,
+#filtrePaneli .saved-filter-tools button,
+#filtrePaneli .saved-filter-tools input,
+#filtrePaneli .saved-filter-tools select,
+#filtrePaneli .saved-filter-status {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  text-align: left !important;
+}
+
+#filtrePaneli .filter-bulk-tools button,
+#filtrePaneli .saved-filter-tools button {
+  justify-content: flex-start !important;
+}
+
+#filtrePaneli .acc-header {
+  justify-content: space-between !important;
+}
