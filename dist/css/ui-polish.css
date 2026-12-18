@@ -216,24 +216,34 @@ textarea:focus-visible {
 }
 
 
-/* FILTER PANEL bulk-clear actions: distinct, high-contrast colors. */
+/* FILTER PANEL bulk actions: green, blue and red with readable contrast. */
+#filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniSec()"] {
+  color: #071A10 !important;
+  background: #00E676 !important;
+  border: 1px solid #00C853 !important;
+  font-weight: 500 !important;
+}
 #filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniTemizle()"] {
-  color: #0B0E14 !important;
-  background: #F5B942 !important;
-  border: 1px solid #D99A1B !important;
+  color: #FFFFFF !important;
+  background: #1976D2 !important;
+  border: 1px solid #125EAA !important;
   font-weight: 500 !important;
 }
 #filtrePaneli .filter-bulk-tools button[onclick="isaretliMarketleriTemizle()"] {
   color: #FFFFFF !important;
-  background: #D9485F !important;
-  border: 1px solid #B83249 !important;
+  background: #D32F2F !important;
+  border: 1px solid #B71C1C !important;
   font-weight: 500 !important;
 }
+#filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniSec()"]:hover {
+  background: #33EB91 !important;
+  border-color: #00E676 !important;
+}
 #filtrePaneli .filter-bulk-tools button[onclick="tumMarketTikleriniTemizle()"]:hover {
-  background: #FFD166 !important;
-  border-color: #F5B942 !important;
+  background: #2688E3 !important;
+  border-color: #1976D2 !important;
 }
 #filtrePaneli .filter-bulk-tools button[onclick="isaretliMarketleriTemizle()"]:hover {
-  background: #EF5B70 !important;
-  border-color: #D9485F !important;
+  background: #E34848 !important;
+  border-color: #D32F2F !important;
 }
