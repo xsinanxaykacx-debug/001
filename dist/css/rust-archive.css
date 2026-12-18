@@ -526,3 +526,29 @@
   color: #bfdbfe !important;
   box-shadow: inset 0 0 0 1px rgba(59, 130, 246, 0.35);
 }
+
+
+/* Final archive typography overrides — intentionally unlayered to win over legacy layered rules. */
+#rustArchivePanel #rustArchiveTable tbody td:nth-child(3) {
+  font-size:13px !important;
+  font-weight:400 !important;
+}
+#rustArchivePanel #rustArchiveTable tbody td:nth-child(4),
+#rustArchivePanel #rustArchiveTable tbody td:nth-child(7) {
+  font-size:12px !important;
+  font-weight:400 !important;
+}
+#rustArchivePanel #rustArchiveTable .rust-archive-match {
+  font-size:12px !important;
+  font-weight:400 !important;
+}
+#rustArchivePanel button:not(.theme-icon-btn) {
+  box-sizing:border-box !important;
+  height:36px !important;
+  min-height:36px !important;
+  padding:0 12px !important;
+  font-size:13px !important;
+  font-weight:400 !important;
+  line-height:1 !important;
+  letter-spacing:0 !important;
+}
