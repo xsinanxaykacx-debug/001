@@ -710,7 +710,7 @@ export async function mackolikSecilenleriTopluAnalizEt() {
 
     const exportButton=document.createElement("button");
     exportButton.type="button";exportButton.className="btn-success btn-sm bulk-export-btn";
-    exportButton.textContent="Excel (.xlsx) İndir";exportButton.addEventListener("click",mackolikTopluXlsxIndir);head.appendChild(exportButton);
+    exportButton.textContent="EXCEL KAYDET";exportButton.addEventListener("click",mackolikTopluXlsxIndir);head.appendChild(exportButton);
     const clearButton=document.createElement("button");
     clearButton.type="button";clearButton.className="btn-secondary btn-sm bulk-clear-btn";
     clearButton.textContent="Temizle";clearButton.addEventListener("click",mackolikTopluAnalizTemizle);head.appendChild(clearButton);
