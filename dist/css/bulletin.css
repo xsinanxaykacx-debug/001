@@ -656,10 +656,10 @@
 .recommendation-head .bulk-export-btn {
   min-height:38px;
   padding:0 16px;
-  border:1px solid #1D4ED8;
+  border:1px solid #00C853;
   border-radius:8px;
-  background:#2563EB;
-  color:#FFFFFF !important;
+  background:#00E676;
+  color:#0B0E14 !important;
   font-size:12px;
   font-weight:800;
   letter-spacing:.035em;
@@ -669,10 +669,10 @@
   cursor:pointer;
 }
 .recommendation-head .bulk-export-btn:hover {
-  background:#1D4ED8;
-  color:#FFFFFF !important;
+  background:#00C853;
+  color:#0B0E14 !important;
 }
 .recommendation-head .bulk-export-btn:focus-visible {
-  outline:3px solid rgba(96,165,250,.75);
+  outline:3px solid rgba(0,230,118,.55);
   outline-offset:2px;
 }
