@@ -34,7 +34,10 @@
   #rustArchiveTable thead th {background:var(--surface-2);color:var(--muted);font-weight:800}
   #rustArchiveTable tbody tr:nth-child(even) {background:var(--surface-2)}
   #rustArchiveTable tbody tr:hover {background:var(--primary-soft)}
-  #rustArchiveTable .rust-archive-match {font-weight:700}
+  /* Lig ve takım adları: sade, regular tipografi. */
+  #rustArchiveTable tbody td:nth-child(3) {font-size:13px;font-weight:400}
+  #rustArchiveTable tbody td:nth-child(4) {font-size:12px;font-weight:400}
+  #rustArchiveTable .rust-archive-match {font-weight:400}
   .rust-archive-pager {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}
   .rust-archive-pager-info {font-size:11px;color:var(--muted)}
   .rust-archive-page-controls {display:flex;align-items:center;gap:10px;flex-wrap:wrap}
