@@ -652,27 +652,20 @@
 
 /* Toplu analiz seçim açıklaması: maç kutularıyla aynı hizada sağda göster. */
 .bulk-selection-hint{width:100%;box-sizing:border-box;text-align:right;margin:0 0 10px;padding:0 4px;color:var(--muted);font-size:12px;line-height:1.5}
-/* Toplu analiz Excel dışa aktarma butonu */
+/* Excel butonu, Temizle ile aynı btn-sm ölçülerini kullanır. */
 .recommendation-head .bulk-export-btn {
-  min-height:38px;
-  padding:0 16px;
-  border:1px solid #00C853;
-  border-radius:8px;
   background:#00E676;
+  border-color:#00C853;
   color:#0B0E14 !important;
-  font-size:12px;
-  font-weight:800;
-  letter-spacing:.035em;
-  line-height:1.2;
   text-shadow:none;
   opacity:1;
-  cursor:pointer;
 }
 .recommendation-head .bulk-export-btn:hover {
   background:#00C853;
+  border-color:#00B84A;
   color:#0B0E14 !important;
 }
 .recommendation-head .bulk-export-btn:focus-visible {
-  outline:3px solid rgba(0,230,118,.55);
+  outline:2px solid rgba(0,230,118,.55);
   outline-offset:2px;
 }
